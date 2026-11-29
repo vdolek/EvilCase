@@ -1,7 +1,12 @@
+using AngleSharp.Dom;
 using Bunit;
+using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Client;
+using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
+using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Contract.Labels;
+using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Pages;
 using EvilBrains.EvilCase.Domain.Cases;
 using Microsoft.AspNetCore.Components;
@@ -16,7 +21,7 @@ public class NewActRenderTests
     [Test]
     public void TheFormForAnActOfACaseRenders()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         var caseId = Guid.CreateVersion7();
 
@@ -30,7 +35,7 @@ public class NewActRenderTests
     [Test]
     public void TheFormForAnActWithoutACaseRenders()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         Serve(ctx, Guid.CreateVersion7());
 
@@ -42,7 +47,7 @@ public class NewActRenderTests
     [Test]
     public async Task PickingOutgoingPrefillsInProgress()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         var component = RenderInCase(ctx);
 
@@ -54,7 +59,7 @@ public class NewActRenderTests
     [Test]
     public async Task PickingOutgoingKeepsAStatusAlreadyPicked()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         var component = RenderInCase(ctx);
 
@@ -67,13 +72,196 @@ public class NewActRenderTests
     [Test]
     public async Task PickingIncomingLeavesTheStatusEmpty()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         var component = RenderInCase(ctx);
 
         await component.Find("#act-direction-incoming").ClickAsync(new MouseEventArgs());
 
         Assert.That(Pressed(component), Is.Empty, "only an outgoing act gets a status prefilled");
+    }
+
+    [Test]
+    public void FilesFromTheCaseMakeTheFirstMainAndNameTheAct()
+    {
+        using var ctx = FrontendContext.Create();
+
+        var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"), Held(2, "Obálka.jpg"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(MainFiles(component), Is.EqualTo(["Rozhodnutí.pdf"]), "the first file of the list is main");
+            Assert.That(Title(component), Is.EqualTo("Rozhodnutí"), "the title comes from the main file without its extension");
+        }
+    }
+
+    [Test]
+    public async Task MovingTheMainFileRenamesAnUntouchedTitleAndUnsettingItKeepsIt()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"), Held(2, "Obálka.jpg"));
+
+        await Star(component, "Obálka.jpg").ClickAsync(new MouseEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(MainFiles(component), Is.EqualTo(["Obálka.jpg"]));
+            Assert.That(Title(component), Is.EqualTo("Obálka"), "a title the user has not edited follows the main file");
+        }
+
+        await Star(component, "Obálka.jpg").ClickAsync(new MouseEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(MainFiles(component), Is.Empty);
+            Assert.That(Title(component), Is.EqualTo("Obálka"), "unsetting the main file keeps the title");
+        }
+    }
+
+    [Test]
+    public async Task ATypedTitleOutlivesANewMainFile()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"), Held(2, "Obálka.jpg"));
+
+        await component.Find("#act-title").ChangeAsync(new ChangeEventArgs { Value = "Odvolání" });
+        await Star(component, "Obálka.jpg").ClickAsync(new MouseEventArgs());
+
+        Assert.That(Title(component), Is.EqualTo("Odvolání"), "a title the user typed is never overwritten");
+    }
+
+    [Test]
+    public async Task RemovingTheMainFileMakesTheNextOneMain()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"), Held(2, "Obálka.jpg"));
+
+        await component.Find("[aria-label='Odebrat Rozhodnutí.pdf']").ClickAsync(new MouseEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(MainFiles(component), Is.EqualTo(["Obálka.jpg"]), "the new first file becomes main");
+            Assert.That(Title(component), Is.EqualTo("Obálka"));
+            Assert.That(ctx.Services.GetRequiredService<StubBrowserFiles>().Released, Is.EqualTo([1]), "a removed file is let go");
+        }
+    }
+
+    [Test]
+    public async Task APickedFileJoinsTheListWithoutTakingTheMainMark()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"));
+
+        ctx.Services.GetRequiredService<StubBrowserFiles>().Picks.Enqueue([Held(2, "Obálka.jpg")]);
+        await component.Find("#act-files-input").ChangeAsync(new ChangeEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(component.FindAll(".ec-act-files .ec-file-row"), Has.Count.EqualTo(2));
+            Assert.That(MainFiles(component), Is.EqualTo(["Rozhodnutí.pdf"]), "a list with a main file keeps it");
+        }
+    }
+
+    [Test]
+    public async Task AFileOverTheLimitBlocksTheSubmit()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var component = RenderWithFiles(ctx, new HeldFile(1, "Záznam.mp4", FileLimits.MaxUploadBytes + 1));
+
+        await Submit(component).ClickAsync(new MouseEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(component.FindAll(".ec-field-error .validation-message").Select(static message => message.TextContent), Has.Some.StartsWith("Záznam.mp4: soubor je větší než"));
+            Assert.That(ctx.Services.GetRequiredService<IActsClient>().ReceivedCalls(), Is.Empty, "no act is created with a file the upload refuses");
+        }
+    }
+
+    [Test]
+    public async Task TheChosenMainFileBecomesTheActsAfterTheUpload()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var (component, transfer, mainFiles, actId) = await SubmitWithFiles(ctx, static async component => await Star(component, "Obálka.jpg").ClickAsync(new MouseEventArgs()));
+
+        await mainFiles.Received(1).SetMainFile(transfer.Stored["Obálka.jpg"], Arg.Any<CancellationToken>());
+        Assert.That(ctx.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith($"/acts/{actId}"), "the act's detail opens");
+    }
+
+    [Test]
+    public async Task NoMainFileUnsetsTheOneTheUploadMade()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var (_, transfer, mainFiles, _) = await SubmitWithFiles(ctx, static async component => await Star(component, "Rozhodnutí.pdf").ClickAsync(new MouseEventArgs()));
+
+        await mainFiles.Received(1).UnsetMainFile(transfer.Stored["Rozhodnutí.pdf"], Arg.Any<CancellationToken>());
+        Assert.That(mainFiles.ReceivedCalls().Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task TheFirstFileAsMainNeedsNoChange()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var (_, _, mainFiles, _) = await SubmitWithFiles(ctx, static _ => Task.CompletedTask);
+
+        Assert.That(mainFiles.ReceivedCalls(), Is.Empty, "the server already made the first uploaded file main");
+    }
+
+    [Test]
+    public async Task AFailedUploadReachesTheActsDetail()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var (_, _, _, actId) = await SubmitWithFiles(ctx, static _ => Task.CompletedTask, failing: "Obálka.jpg");
+
+        var uploaded = ctx.Services.GetRequiredService<IActFileHandoff>().TakeUploaded(actId);
+
+        Assert.That(uploaded?.Failures, Is.EqualTo(["Obálka.jpg: nahrání se nezdařilo."]), "the act stays and its files card names the file that failed");
+    }
+
+    private static async Task<(IRenderedComponent<NewAct> Component, ServerTransfer Transfer, IMainFileClient MainFiles, Guid ActId)> SubmitWithFiles(
+        BunitContext ctx, Func<IRenderedComponent<NewAct>, Task> beforeSubmit, string? failing = null)
+    {
+        var transfer = new ServerTransfer(failing);
+        ctx.Services.AddSingleton<IFileTransferClient>(transfer);
+
+        var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"), Held(2, "Obálka.jpg"));
+
+        var actId = Guid.CreateVersion7();
+        ctx.Services.GetRequiredService<IActsClient>()
+            .CreateAct(Arg.Any<CreateActRequest>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ActListItem
+            {
+                ActId = actId,
+                CaseId = Guid.CreateVersion7(),
+                CaseNumber = "EC/20260807-001",
+                CaseTitle = "Překročení rychlosti",
+                ActNumber = "EC/20260807-001/1",
+                Title = "Rozhodnutí",
+                Date = new DateOnly(2026, 8, 7),
+                Changed = DateTime.UtcNow,
+            }));
+
+        // The browser raises the upload input's change with the held files in the list's order.
+        ctx.Services.GetRequiredService<StubBrowserFiles>().LoadingHeld = async fileIds =>
+        {
+            var names = new Dictionary<int, string> { [1] = "Rozhodnutí.pdf", [2] = "Obálka.jpg" };
+            var picked = new InputFileChangeEventArgs([.. fileIds.Select(fileId => new NamedFile(names[fileId]))]);
+
+            await component.FindComponent<InputFile>().Instance.OnChange.InvokeAsync(picked);
+        };
+
+        await beforeSubmit(component);
+        await Submit(component).ClickAsync(new MouseEventArgs());
+
+        return (component, transfer, ctx.Services.GetRequiredService<IMainFileClient>(), actId);
     }
 
     private static IRenderedComponent<NewAct> RenderInCase(BunitContext ctx)
@@ -87,6 +275,51 @@ public class NewActRenderTests
         component.WaitForAssertion(() => Assert.That(component.FindAll("#act-direction-outgoing"), Is.Not.Empty));
 
         return component;
+    }
+
+    private static IRenderedComponent<NewAct> RenderWithFiles(BunitContext ctx, params HeldFile[] files)
+    {
+        var caseId = Guid.CreateVersion7();
+
+        Serve(ctx, caseId);
+        ctx.Services.GetRequiredService<IActFileHandoff>().HandPicked(caseId, files);
+
+        var component = Render(ctx, caseId);
+
+        component.WaitForAssertion(() => Assert.That(component.FindAll(".ec-act-files .ec-file-row"), Has.Count.EqualTo(files.Length)));
+
+        return component;
+    }
+
+    private static HeldFile Held(int fileId, string name)
+    {
+        return new HeldFile(fileId, name, 1024);
+    }
+
+    private static List<string> MainFiles(IRenderedComponent<NewAct> component)
+    {
+        var main = component.FindAll(".ec-act-files .ec-file-row")
+            .Where(static row => row.QuerySelector(".ec-main-star-on") is not null)
+            .Select(static row => row.QuerySelector(".ec-file-name-static")!.TextContent);
+
+        return [.. main];
+    }
+
+    private static IElement Star(IRenderedComponent<NewAct> component, string fileName)
+    {
+        return component.FindAll(".ec-act-files .ec-file-row")
+            .Single(row => string.Equals(row.QuerySelector(".ec-file-name-static")!.TextContent, fileName, StringComparison.Ordinal))
+            .QuerySelector(".ec-main-star")!;
+    }
+
+    private static string? Title(IRenderedComponent<NewAct> component)
+    {
+        return component.Find("#act-title").GetAttribute("value");
+    }
+
+    private static IElement Submit(IRenderedComponent<NewAct> component)
+    {
+        return component.FindAll(".ec-form-actions button").Single(static button => button.TextContent.Contains("Založit úkon", StringComparison.Ordinal));
     }
 
     private static List<string?> Pressed(IRenderedComponent<NewAct> component)
@@ -117,6 +350,10 @@ public class NewActRenderTests
         ctx.Services.AddSingleton(casesClient);
         ctx.Services.AddSingleton(Substitute.For<IContactsClient>());
         ctx.Services.AddSingleton(labelsClient);
+        ctx.Services.AddSingleton(Substitute.For<IActFilesClient>());
+        ctx.Services.AddSingleton(Substitute.For<IFilesClient>());
+        ctx.Services.AddSingleton(Substitute.For<IFileVersionsClient>());
+        ctx.Services.AddSingleton(Substitute.For<IMainFileClient>());
     }
 
     private static IRenderedComponent<NewAct> Render(BunitContext ctx, Guid? caseId)
@@ -125,5 +362,56 @@ public class NewActRenderTests
         navigation.NavigateTo(caseId is null ? "/acts/new" : $"/acts/new?case={caseId}");
 
         return ctx.Render<NewAct>();
+    }
+
+    /// <summary>
+    /// Stores uploads as the server does: the first file of the act is its main file.
+    /// </summary>
+    private sealed class ServerTransfer(string? failing) : IFileTransferClient
+    {
+        public Dictionary<string, Guid> Stored { get; } = [];
+
+        public Task<FileUploadResult> UploadActFile(Guid actId, IBrowserFile file, CancellationToken token)
+        {
+            if (string.Equals(file.Name, failing, StringComparison.Ordinal))
+                throw new ApiException(System.Net.HttpStatusCode.InternalServerError, responseBody: null);
+
+            var fileId = Guid.CreateVersion7();
+            var main = this.Stored.Count == 0;
+
+            this.Stored[file.Name] = fileId;
+
+            return Task.FromResult(new FileUploadResult
+            {
+                File = new FileListItem { FileId = fileId, FileName = file.Name, IsMain = main, SizeBytes = file.Size, Created = DateTime.UtcNow, Version = 1, VersionCount = 1 },
+                Outcome = FileUploadOutcome.NewFile,
+            });
+        }
+
+        public Task<FileUploadResult> UploadFileVersion(Guid fileId, IBrowserFile file, CancellationToken token)
+        {
+            throw new NotSupportedException();
+        }
+
+        public Task<Stream> DownloadFileContent(Guid fileId, int? version, CancellationToken token)
+        {
+            throw new NotSupportedException();
+        }
+    }
+
+    private sealed class NamedFile(string name) : IBrowserFile
+    {
+        public string Name { get; } = name;
+
+        public DateTimeOffset LastModified { get; } = DateTimeOffset.UtcNow;
+
+        public long Size => 1;
+
+        public string ContentType => "application/octet-stream";
+
+        public Stream OpenReadStream(long maxAllowedSize = 512000, CancellationToken cancellationToken = default)
+        {
+            return new MemoryStream("a"u8.ToArray());
+        }
     }
 }

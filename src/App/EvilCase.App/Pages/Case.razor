@@ -10,6 +10,8 @@
 @inject ICaseLabelsClient CaseLabelsClient
 @inject ICaseCommentsClient CaseCommentsClient
 @inject ILogger<Case> FilesLogger
+@inject IBrowserFiles BrowserFiles
+@inject IActFileHandoff ActFileHandoff
 
 <PageTitle>@(this.Detail is null ? "Spis" : this.Detail.Title) – EvilCase</PageTitle>
 
@@ -123,28 +125,51 @@
         <DetailAnchors Path="@this.LinkPath" Anchors="this.Anchors" />
 
         <div class="ec-detail-halves">
-            <ActList @key="(nameof(ActList), this.CaseId)"
-                     Id="acts"
-                     TotalChanged="count => this.actCount = count"
-                     Columns="ActColumns"
-                     Filter="this.ActFilter"
-                     Title="Úkony"
-                     CaseContactId="this.Detail.Contact?.ContactId"
-                     ShowSearch="true"
-                     ShowDates="true"
-                     ShowLabelFilter="true"
-                     ShowDirectionFilter="true"
-                     ShowPaging="true"
-                     EmptyText="Zatím tu není žádný úkon.">
-                <Actions>
-                    <EcButton Variant="EcButtonVariant.Primary" Size="EcButtonSize.Compact" Icon="@AppIcons.Plus"
-                              Href="@($"/acts/new?case={this.CaseId}")">Nový úkon</EcButton>
-                </Actions>
-                <EmptyAction>
-                    <EcButton Variant="EcButtonVariant.Primary" Icon="@AppIcons.Plus"
-                              Href="@($"/acts/new?case={this.CaseId}")">Založit úkon</EcButton>
-                </EmptyAction>
-            </ActList>
+            @* The acts card is the drop zone of a new act's files (files.js). *@
+            <div class="ec-act-drop" @ref="this.actDropZone">
+                <div class="ec-visually-hidden">
+                    <input type="file" multiple id="case-act-files-input" tabindex="-1" aria-label="Soubory nového úkonu"
+                           @ref="this.actFilesInput" @onchange="this.ActFilesPicked" />
+                </div>
+                <ActList @key="(nameof(ActList), this.CaseId)"
+                         Id="acts"
+                         TotalChanged="count => this.actCount = count"
+                         Columns="ActColumns"
+                         Filter="this.ActFilter"
+                         Title="Úkony"
+                         CaseContactId="this.Detail.Contact?.ContactId"
+                         ShowSearch="true"
+                         ShowDates="true"
+                         ShowLabelFilter="true"
+                         ShowDirectionFilter="true"
+                         ShowPaging="true"
+                         EmptyText="Zatím tu není žádný úkon.">
+                    <Actions>
+                        @* Below lg the case menu carries it instead. *@
+                        <span class="ec-act-files-button">
+                            <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Upload"
+                                      OnClick="this.PickActFiles">Úkon ze souborů</EcButton>
+                        </span>
+                        <EcButton Variant="EcButtonVariant.Primary" Size="EcButtonSize.Compact" Icon="@AppIcons.Plus"
+                                  Href="@($"/acts/new?case={this.CaseId}")">Nový úkon</EcButton>
+                    </Actions>
+                    <EmptyAction>
+                        <div class="ec-empty-actions">
+                            <EcButton Variant="EcButtonVariant.Primary" Icon="@AppIcons.Plus"
+                                      Href="@($"/acts/new?case={this.CaseId}")">Založit úkon</EcButton>
+                            <span class="ec-act-files-button">
+                                <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Upload"
+                                          OnClick="this.PickActFiles">Úkon ze souborů</EcButton>
+                            </span>
+                        </div>
+                    </EmptyAction>
+                </ActList>
+                <div class="ec-file-drop-overlay" aria-hidden="true">
+                    <span class="ec-file-drop-badge"><EcIcon Paths="@AppIcons.Upload" Size="EcIconSize.Large" /></span>
+                    <span class="ec-file-drop-title">Pusťte soubory pro nový úkon</span>
+                    <span class="ec-file-drop-limits">Otevře se formulář nového úkonu s těmito soubory</span>
+                </div>
+            </div>
 
             <CaseList @key="(nameof(CaseList), this.CaseId)"
                       Id="children"
@@ -232,6 +257,13 @@
 
     private int? commentCount;
 
+    private ElementReference actDropZone;
+
+    private ElementReference actFilesInput;
+
+    // The drop zone element the listeners sit on; a new element after a reload needs them again.
+    private string? attachedDropZone;
+
     private IReadOnlyList<DetailAnchor> Anchors =>
     [
         new DetailAnchor("Úkony", "acts", () => this.actCount),
@@ -265,6 +297,7 @@
             return
             [
                 new EcMenuItem { Text = "Nový úkon", Icon = AppIcons.Plus, OnSelect = EventCallback.Factory.Create(this, this.OpenNewAct) },
+                new EcMenuItem { Text = "Úkon ze souborů", Icon = AppIcons.Upload, OnSelect = EventCallback.Factory.Create(this, this.PickActFiles) },
                 new EcMenuItem { Text = "Nový podřízený spis", Icon = AppIcons.FolderPlus, OnSelect = EventCallback.Factory.Create(this, this.OpenNewChildCase) },
                 new EcMenuItem { Text = "Zkopírovat odkaz na spis", Icon = AppIcons.Link, OnSelect = EventCallback.Factory.Create(this, this.CopyLink) },
                 new EcMenuItem { Text = "Smazat spis", Icon = AppIcons.Trash, OnSelect = EventCallback.Factory.Create(this, this.StartDeleting), Danger = true, DividerBefore = true },
@@ -282,6 +315,16 @@
         this.childCount = null;
         this.actCount = null;
         this.commentCount = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (this.Detail is null || string.Equals(this.actDropZone.Id, this.attachedDropZone, StringComparison.Ordinal))
+            return;
+
+        this.attachedDropZone = this.actDropZone.Id;
+
+        await this.BrowserFiles.AttachDropZone(this.actDropZone, CancellationToken.None);
     }
 
     protected override Task<CaseDetail> Fetch()
@@ -306,6 +349,23 @@
 
     private void OpenNewAct()
     {
+        this.Navigation.NavigateTo($"/acts/new?case={this.CaseId}");
+    }
+
+    private async Task PickActFiles()
+    {
+        await this.BrowserFiles.PickFile(this.actFilesInput, CancellationToken.None);
+    }
+
+    // A pick or a drop opens the new act form with the files, which the browser holds across the navigation.
+    private async Task ActFilesPicked()
+    {
+        var files = await this.BrowserFiles.HoldFiles(this.actFilesInput, CancellationToken.None);
+
+        if (files.Count == 0)
+            return;
+
+        this.ActFileHandoff.HandPicked(this.CaseId, files);
         this.Navigation.NavigateTo($"/acts/new?case={this.CaseId}");
     }
 

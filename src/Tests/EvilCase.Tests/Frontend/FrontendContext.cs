@@ -31,6 +31,7 @@ internal static class FrontendContext
         AddStub<IAuthSession, StubAuthSession>(ctx);
         ctx.Services.AddSingleton<LazyAssemblyLoader>();
         ctx.Services.AddTransient<IFilesStates, FilesStates>();
+        ctx.Services.AddSingleton<IActFileHandoff, ActFileHandoff>();
 
         return ctx;
     }

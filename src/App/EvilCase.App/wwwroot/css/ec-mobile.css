@@ -301,6 +301,7 @@
     }
 
     .ec .ec-file-drop-hint,
+    .ec-act-files-button,
     .ec-split-button-text {
         display: none;
     }

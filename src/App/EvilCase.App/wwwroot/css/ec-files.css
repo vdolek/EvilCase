@@ -250,8 +250,9 @@
     accent-color: var(--ec-accent);
 }
 
-/* files.js puts "hover" on the card while a drag is over it. */
-.ec-file-card {
+/* files.js puts "hover" on the card while a drag is over it; the acts card of a case takes files for a new act. */
+.ec-file-card,
+.ec-act-drop {
     position: relative;
 }
 
@@ -271,8 +272,33 @@
     pointer-events: none;
 }
 
-.ec-file-card.hover .ec-file-drop-overlay {
+:is(.ec-file-card, .ec-act-drop).hover .ec-file-drop-overlay {
     display: flex;
+}
+
+/* The files of the new act form: the files card's rows, then the row that adds more. */
+.ec-act-files-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ec-space-3);
+    min-height: var(--ec-act-files-add-height);
+    box-sizing: border-box;
+    padding: var(--ec-space-2) var(--ec-space-3);
+    border-radius: var(--ec-radius-xl);
+    background: var(--ec-surface-header);
+    font-size: var(--ec-text-sm);
+    color: var(--ec-text-muted);
+}
+
+.ec-file-row + .ec-act-files-add {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.ec-act-files.hover .ec-file-list {
+    border: 2px dashed var(--ec-accent);
+    background: var(--ec-drop-overlay);
 }
 
 .ec-file-drop-badge {

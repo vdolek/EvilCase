@@ -51,6 +51,7 @@ internal static class Program
         builder.Services.AddSingleton<IBrowserHistory, BrowserHistory>();
         builder.Services.AddSingleton<IClipboardWriter, ClipboardWriter>();
         builder.Services.AddTransient<IFilesStates, FilesStates>();
+        builder.Services.AddSingleton<IActFileHandoff, ActFileHandoff>();
 
         // The same handler chain as the generated clients, so the upload and the download carry the same authorization.
         // No timeout: the largest file takes longer than the default 100 s on a slow line.

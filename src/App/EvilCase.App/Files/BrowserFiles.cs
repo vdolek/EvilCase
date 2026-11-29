@@ -51,4 +51,19 @@ internal sealed class BrowserFiles(IJSRuntime jsRuntime, IAuthSession session) :
     {
         await this.InvokeVoid("attachDropZone", token, card);
     }
+
+    public async Task<IReadOnlyList<HeldFile>> HoldFiles(ElementReference input, CancellationToken token)
+    {
+        return await this.Invoke<HeldFile[]>("holdFiles", token, input);
+    }
+
+    public async Task ReleaseFiles(IReadOnlyList<int> fileIds)
+    {
+        await this.InvokeVoid("releaseFiles", fileIds);
+    }
+
+    public async Task LoadHeldFiles(ElementReference input, IReadOnlyList<int> fileIds, CancellationToken token)
+    {
+        await this.InvokeVoid("loadHeldFiles", token, input, fileIds);
+    }
 }

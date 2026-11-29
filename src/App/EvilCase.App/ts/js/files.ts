@@ -70,3 +70,49 @@ function upload(card: HTMLElement, files: FileList) {
     input.files = files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
 }
+
+// Files picked or dropped for a new act stay here, outside any input, until the form uploads them or
+// lets them go. They outlive the page that picked them, so the case detail hands them to the form.
+const held = new Map<number, File>();
+let lastHeld = 0;
+
+interface HeldFile {
+    id: number;
+    name: string;
+    size: number;
+}
+
+export function holdFiles(input: HTMLInputElement): HeldFile[] {
+    const files = Array.from(input.files ?? [], file => {
+        held.set(++lastHeld, file);
+
+        return { id: lastHeld, name: file.name, size: file.size };
+    });
+
+    // The next pick of the same file is a change again.
+    input.value = '';
+
+    return files;
+}
+
+export function releaseFiles(ids: number[]) {
+    for (const id of ids)
+        held.delete(id);
+}
+
+// Hands the held files, in the given order, to a file input as if they were picked there.
+export function loadHeldFiles(input: HTMLInputElement, ids: number[]) {
+    const transfer = new DataTransfer();
+
+    for (const id of ids) {
+        const file = held.get(id);
+
+        if (file === undefined)
+            throw new Error(`The held file ${id} is gone.`);
+
+        transfer.items.add(file);
+    }
+
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+}

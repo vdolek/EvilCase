@@ -38,4 +38,16 @@ internal interface IBrowserFiles
     /// Makes the card a drop zone that hands dropped files to its first file input.
     /// </summary>
     public Task AttachDropZone(ElementReference card, CancellationToken token);
+
+    /// <summary>
+    /// Keeps the files picked in the input beyond the page and clears the input; answers them in their order.
+    /// </summary>
+    public Task<IReadOnlyList<HeldFile>> HoldFiles(ElementReference input, CancellationToken token);
+
+    public Task ReleaseFiles(IReadOnlyList<int> fileIds);
+
+    /// <summary>
+    /// Puts the held files into the file input in the given order and raises its change, as a pick does.
+    /// </summary>
+    public Task LoadHeldFiles(ElementReference input, IReadOnlyList<int> fileIds, CancellationToken token);
 }
