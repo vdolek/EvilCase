@@ -201,7 +201,19 @@ public class NewActRenderTests
         var (_, transfer, mainFiles, _) = await SubmitWithFiles(ctx, static async component => await Star(component, "Rozhodnutí.pdf").ClickAsync(new MouseEventArgs()));
 
         await mainFiles.Received(1).UnsetMainFile(transfer.Stored["Rozhodnutí.pdf"], Arg.Any<CancellationToken>());
-        Assert.That(mainFiles.ReceivedCalls().Count(), Is.EqualTo(1));
+        Assert.That(mainFiles.ReceivedCalls().Count(), Is.EqualTo(1), "the act ends without a main file and nothing else changes");
+    }
+
+    [Test]
+    public async Task AChosenMainFileThatFailsToUploadLeavesTheActWithoutOne()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var (_, transfer, mainFiles, _) = await SubmitWithFiles(
+            ctx, static async component => await Star(component, "Obálka.jpg").ClickAsync(new MouseEventArgs()), failing: "Obálka.jpg");
+
+        await mainFiles.Received(1).UnsetMainFile(transfer.Stored["Rozhodnutí.pdf"], Arg.Any<CancellationToken>());
+        Assert.That(mainFiles.ReceivedCalls().Count(), Is.EqualTo(1), "the act carries the form's main file or none, never another one");
     }
 
     [Test]

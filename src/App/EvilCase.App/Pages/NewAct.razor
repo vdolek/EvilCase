@@ -137,7 +137,7 @@
                                                         <span class="ec-file-meta">@FileSizeDisplay.Text(file.Size)</span>
                                                     </div>
                                                     <div class="ec-file-actions">
-                                                        <MainFileStar IsMain="file.Id == this.mainFileId" FileName="@file.Name" OnChange="main => this.ChangeMainFile(file, main)" />
+                                                        <MainFileStar IsMain="file.Id == this.mainFileId" FileName="@file.Name" OnChange="main => this.SetMainFile(main ? file : null)" />
                                                         <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.X"
                                                                   AriaLabel="@($"Odebrat {file.Name}")" data-tooltip="Odebrat"
                                                                   OnClick="() => this.RemoveFile(file)" />

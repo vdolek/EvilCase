@@ -104,11 +104,6 @@ public partial class NewAct : IAsyncDisposable
             this.SetMainFile(added[0]);
     }
 
-    private void ChangeMainFile(HeldFile file, bool main)
-    {
-        this.SetMainFile(main ? file : null);
-    }
-
     // Removing the main file makes the new first file main.
     private async Task RemoveFile(HeldFile file)
     {
@@ -180,11 +175,11 @@ public partial class NewAct : IAsyncDisposable
         var chosen = this.files.FindIndex(file => file.Id == this.mainFileId) is var index and >= 0 ? uploaded[index]?.File : null;
         var stored = uploaded.FirstOrDefault(static result => result?.File.IsMain == true)?.File;
 
-        // A chosen main file that failed to upload leaves the server's choice.
-        var mainFailure = (this.mainFileId, chosen, stored) switch
+        // No main file in the form, or a chosen one that failed to upload, leaves the act without one.
+        var mainFailure = (chosen, stored) switch
         {
-            (null, _, { } main) => await state.ChangeMainFile(main, main: false, this.Logger),
-            (not null, { IsMain: false } main, _) => await state.ChangeMainFile(main, main: true, this.Logger),
+            ({ IsMain: false } main, _) => await state.ChangeMainFile(main, main: true, this.Logger),
+            (null, { } main) => await state.ChangeMainFile(main, main: false, this.Logger),
             _ => null,
         };
 
