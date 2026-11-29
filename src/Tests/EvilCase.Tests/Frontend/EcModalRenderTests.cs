@@ -158,7 +158,7 @@ public class EcModalRenderTests
         {
             Assert.That(component.FindAll("dialog"), Has.Count.EqualTo(1), "a hosted frame brings no dialog of its own");
             Assert.That(component.Find("dialog").ClassList, Does.Contain("ec-modal-maximized"), "the frame's maximize is the host's");
-            Assert.That(component.Find(".ec-modal-header button[aria-pressed]").GetAttribute("aria-pressed"), Is.EqualTo("true"));
+            Assert.That(component.Find(".ec-modal-header button[aria-pressed]").GetAttribute("aria-pressed"), Is.EqualTo("true"), "the button shows the window's state");
         }
     }
 
@@ -179,7 +179,47 @@ public class EcModalRenderTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(requested, Is.EqualTo(2), "Escape and the backdrop ask the frame, which may be guarding unsaved changes");
-            Assert.That(raised, Is.Null);
+            Assert.That(raised, Is.Null, "the host does not close past its frame");
+        }
+    }
+
+    [Test]
+    public async Task ASwitchOfFramesSendsTheCloseToTheNewFrameAndNamesTheDialogAfterIt()
+    {
+        await using var ctx = new BunitContext();
+        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+
+        var asked = new List<string>();
+        var shown = "strom";
+        var component = ctx.Render<EcModal>(parameters => parameters
+            .Add(static modal => modal.Title, "Soubory spisu")
+            .Add(static modal => modal.Hosting, value: true)
+            .Add(static modal => modal.Open, value: true)
+            .Add(
+                static modal => modal.ChildContent,
+                builder =>
+                {
+                    var name = shown;
+
+                    builder.OpenComponent<EcModal>(0);
+                    builder.SetKey(name);
+                    builder.AddComponentParameter(1, nameof(EcModal.Title), name);
+                    builder.AddComponentParameter(2, nameof(EcModal.Hosted), value: true);
+                    builder.AddComponentParameter(3, nameof(EcModal.Open), value: true);
+                    builder.AddComponentParameter(4, nameof(EcModal.OnCloseRequest), EventCallback.Factory.Create(ctx, () => asked.Add(name)));
+                    builder.CloseComponent();
+                }));
+
+        shown = "priloha.pdf";
+        component.Render(static parameters => parameters.Add(static modal => modal.Hosting, value: true));
+
+        await component.InvokeAsync(component.Instance.NotifyCloseRequested);
+        await component.Find(".ec-modal-header button[aria-label=Zavřít]").ClickAsync(new MouseEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(asked, Is.EqualTo(["priloha.pdf", "priloha.pdf"]), "the frame that replaced the first one is the one asked");
+            Assert.That(component.Find("dialog").GetAttribute("aria-label"), Is.EqualTo("priloha.pdf"), "the dialog is named by the frame it shows");
         }
     }
 

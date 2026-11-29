@@ -4,11 +4,14 @@
 
 @if (this.IsFrame)
 {
-    @this.Frame()
+    @if (this.Open)
+    {
+        @this.Frame()
+    }
 }
 else
 {
-    <dialog class="@this.CssClass" @ref="this.dialog" aria-label="@this.Title" data-ec-guarded="@(this.OnCloseRequest.HasDelegate || this.Hosting)"
+    <dialog class="@this.CssClass" @ref="this.dialog" aria-label="@(this.frame?.Title ?? this.Title)" data-ec-guarded="@(this.OnCloseRequest.HasDelegate || this.Hosting)"
             data-ec-maximizable="@this.Maximizable" @onpointerdown="this.PressBackdrop" @onclick="this.ClickBackdrop">
         @* Events from the content stop here, so the dialog only sees presses and clicks on its backdrop. *@
         <div class="ec-modal-frame" @onpointerdown:stopPropagation @onclick:stopPropagation>
@@ -107,6 +110,8 @@ else
     // The frame a hosting modal shows.
     private EcModal? frame;
 
+    private string? namedTitle;
+
     private bool IsFrame => this.Hosted && this.Host is not null;
 
     private bool Maximized => this.IsFrame ? this.Host!.maximized : this.maximized;
@@ -199,6 +204,13 @@ else
 
     protected override void OnParametersSet()
     {
+        // The dialog is named by the frame it shows.
+        if (this.IsFrame && !string.Equals(this.namedTitle, this.Title, StringComparison.Ordinal))
+        {
+            this.namedTitle = this.Title;
+            this.Host!.Rename();
+        }
+
         if (!this.Open)
             this.maximized = false;
     }
@@ -245,6 +257,12 @@ else
         }
 
         this.shown = this.Open;
+    }
+
+    // The shown frame's title names the dialog.
+    private void Rename()
+    {
+        this.StateHasChanged();
     }
 
     private async Task FocusContent()
