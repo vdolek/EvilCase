@@ -7,7 +7,7 @@
    own files; it pages over the act's other files only where asked to. *@
 @if (this.state.ListFailure is { } failure)
 {
-    <EcModal Title="Soubor úkonu" Open OpenChanged="this.Close">
+    <EcModal Title="Soubor úkonu" Hosted="this.Hosted" Open OpenChanged="this.Close">
         <div class="ec-card-error">
             <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@failure</div>
             <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Refresh" OnClick="this.Reload">Zkusit znovu</EcButton>
@@ -19,7 +19,7 @@ else if (this.File is { } file)
     if (this.previewing)
     {
         <FilePreviewModal Files="@(this.PageActFiles ? this.state.Items : [file])" FileId="file.FileId" FileIdChanged="this.PreviewFile"
-                          Version="this.previewVersion" VersionChanged="this.PreviewVersion" StartMaximized="this.StartMaximized" MaximizedChanged="this.MaximizedChanged"
+                          Version="this.previewVersion" VersionChanged="this.PreviewVersion" Hosted="this.Hosted"
                           OnBack="this.OnBack" BackText="@this.BackText"
                           LoadContent="this.state.LoadFileContent" Rename="this.state.RenameFile"
                           LoadVersions="this.state.ListFileVersions" UploadVersion="this.UploadVersion" RestoreVersion="this.RestoreVersion" OnManageVersions="this.ManageVersions"
@@ -63,11 +63,11 @@ else if (this.File is { } file)
     [Parameter]
     public bool PageActFiles { get; set; }
 
+    /// <summary>
+    /// The preview is a frame of the enclosing hosting modal.
+    /// </summary>
     [Parameter]
-    public bool StartMaximized { get; set; }
-
-    [Parameter]
-    public EventCallback<bool> MaximizedChanged { get; set; }
+    public bool Hosted { get; set; }
 
     /// <summary>
     /// The preview's own close, the X: where set, it takes the place of <see cref="OnClosed"/> for it.

@@ -18,7 +18,7 @@
     var preview = FileTypeDisplay.Preview(stagedName);
     var shownVersion = this.ShownVersionItem;
 
-    <EcModal Title="@shownName" Large Maximizable StartMaximized="this.StartMaximized" MaximizedChanged="this.MaximizedChanged" Open="this.Open" OpenChanged="this.OpenChanged" OnCloseRequest="this.CloseRequest">
+    <EcModal Title="@shownName" Large Maximizable Hosted="this.Hosted" Open="this.Open" OpenChanged="this.OpenChanged" OnCloseRequest="this.CloseRequest">
         <Heading>
             @if (attachment is not null)
             {
@@ -307,13 +307,10 @@
     public bool CompareOnOpen { get; set; }
 
     /// <summary>
-    /// Opens the preview filling the whole window; read when the preview opens.
+    /// The preview is a frame of the enclosing hosting modal, which keeps its size and backdrop.
     /// </summary>
     [Parameter]
-    public bool StartMaximized { get; set; }
-
-    [Parameter]
-    public EventCallback<bool> MaximizedChanged { get; set; }
+    public bool Hosted { get; set; }
 
     /// <summary>
     /// Shows a back button, labelled <see cref="BackText"/>, before the stored file's name: the preview is a view of a

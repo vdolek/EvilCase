@@ -85,3 +85,8 @@ export function openModal(dialog: HTMLDialogElement, owner: DotNetObject) {
 export function closeModal(dialog: HTMLDialogElement) {
     if (dialog.open) dialog.close();
 }
+
+// A frame that replaced another in a dialog taking the focus the old one held.
+export function focusContent(dialog: HTMLDialogElement) {
+    if (dialog.open && !dialog.contains(document.activeElement)) dialog.querySelector<HTMLElement>('input:not([type=file]), select, textarea, button')?.focus();
+}
