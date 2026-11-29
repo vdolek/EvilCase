@@ -131,6 +131,63 @@
     background: var(--ec-surface);
 }
 
+/* The search takes the title's place in the header: the field, the count of matching files and Zrušit. */
+.ec-tree-searchfield {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ec-space-3);
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--ec-control-lg);
+    padding: 0 var(--ec-space-2) 0 var(--ec-space-4);
+    border: 1px solid var(--ec-accent);
+    border-radius: var(--ec-radius-md);
+    background: var(--ec-surface);
+    box-shadow: var(--ec-focus-ring);
+    color: var(--ec-text-muted);
+
+    & .ec-search-input {
+        font-size: var(--ec-text-md);
+    }
+
+    /* The field has its own clear button. */
+    & .ec-search-input::-webkit-search-cancel-button {
+        display: none;
+    }
+}
+
+.ec-tree-searchclear {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ec-control-sm);
+    height: var(--ec-control-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ec-radius-sm);
+    background: transparent;
+    color: var(--ec-text-muted);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--ec-surface-track);
+        color: var(--ec-text);
+    }
+}
+
+.ec-case-files-count {
+    flex: none;
+    font-size: var(--ec-text-sm);
+    color: var(--ec-text-muted);
+    white-space: nowrap;
+}
+
+.ec-tree-searchback {
+    display: none;
+}
+
 /* The tree: one row per case, act and file, indented by level. */
 .ec-tree {
     display: flex;
@@ -161,6 +218,7 @@
 }
 
 .ec-tree-row-case,
+.ec-tree-row-file,
 .ec-tree-row-act:has(> button.ec-tree-toggle) {
     cursor: pointer;
 }
@@ -279,6 +337,11 @@
     }
 }
 
+/* A match inside a name keeps the word whole. */
+.ec-tree .ec-hit {
+    padding: 0;
+}
+
 .ec-tree-date {
     font-weight: var(--ec-weight-semibold);
     color: var(--ec-text);
@@ -346,7 +409,7 @@
 
         & .ec-table-cell-primary .ec-cell-text:not(.ec-cell-sub) {
             box-sizing: border-box;
-            padding-right: calc(var(--ec-case-files-tile) + var(--ec-space-4));
+            padding-right: calc(var(--ec-control-sm) + var(--ec-space-4));
         }
 
         & > .ec-cell-case-files {
@@ -361,11 +424,16 @@
         display: none;
     }
 
-    /* The touch area has the full size, the visible tile does not. */
+    /* The tile has the size of the act's main file button; the touch area has the full size. */
+    .ec-case-files .ec-case-files-tile {
+        width: var(--ec-control-sm);
+        height: var(--ec-control-sm);
+    }
+
     .ec-case-files::before {
         content: "";
         position: absolute;
-        inset: calc((var(--ec-case-files-tile) - var(--ec-touch-min)) / 2);
+        inset: calc((var(--ec-control-sm) - var(--ec-touch-min)) / 2);
     }
 
     .ec-case-files-heading-tile,
@@ -399,6 +467,31 @@
 
     .ec-case-files-stage {
         padding: 0;
+    }
+
+    /* The search turns the whole header into a back button and the field. */
+    .ec-modal-header:has(.ec-tree-searchfield) > :not(.ec-tree-searchback, .ec-tree-searchfield) {
+        display: none;
+    }
+
+    .ec-modal-large .ec-modal-header:has(.ec-tree-searchfield) {
+        flex-wrap: nowrap;
+        gap: var(--ec-space-2);
+        padding: var(--ec-space-2);
+    }
+
+    .ec-tree-searchback {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: var(--ec-touch-min);
+        height: var(--ec-touch-min);
+        padding: 0;
+    }
+
+    .ec-tree-searchfield {
+        height: var(--ec-touch-min);
     }
 
     .ec-tree {

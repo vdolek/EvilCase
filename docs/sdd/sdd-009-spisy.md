@@ -72,7 +72,7 @@ kontakt. Zadává se na editaci spisu.
   Spis bez podřízených spisů ukazuje místo lišty a seznamu jednu větu; spis, jehož podřízené
   spisy skryje jen výchozí stav, lištu nechává.
 - Každý seznam spisů nese hned za názvem sloupec Soubory: dlaždice otevírá okno Soubory spisu
-  daného spisu. Pod lg stojí dlaždice vpravo, svisle uprostřed řádku.
+  daného spisu a je stejně velká jako tlačítko hlavního souboru v seznamech úkonů. Pod lg stojí dlaždice vpravo, svisle uprostřed řádku.
 
 ### Soubory spisu
 
@@ -87,11 +87,24 @@ kontakt. Zadává se na editaci spisu.
   směr (příchozí nebo odchozí jen ikonou s popiskem, jako v seznamech úkonů; úkon bez směru ho
   nenese), stav a odkaz na detail. Řádek souboru nese ikonu, název, verzi, velikost, okamžik nahrání,
   hvězdu u hlavního souboru a stažení. Pod lg řádky nenesou štítky, stav ukazují tečkou.
-- Klik na název souboru otevře plný náhled (SDD-012) ve velikosti okna stromu; šipky náhledu
-  listují jen soubory téhož úkonu. Změny z náhledu strom ukáže po jeho zavření.
+- Hlavička nese před Rozbalit vše tlačítko Hledat (také Ctrl+F v okně se stromem). Otevře
+  v hlavičce pole hledání na místě názvu, s tlačítkem na smazání textu, počtem „6 z 26 souborů“
+  (shodné soubory ze všech) a tlačítkem Zrušit; Rozbalit vše a Sbalit vše se během hledání
+  neukazují. Pod lg hlavička při hledání nese jen tlačítko zpět (Zavřít hledání) a pole, bez
+  počtu. Zrušit, tlačítko zpět i Esc v poli hledání zavřou, smažou text a vrátí rozbalení,
+  které strom měl před ním; Esc okno nezavře.
+- Hledá v názvech souborů, úkonů a spisů, bez ohledu na velikost písmen a diakritiku, a shodný
+  text zvýrazní. Strom pak ukáže jen shody a to, co je nese, rozbalené; shodný spis nebo úkon
+  ukáže vše pod sebou. Bez shody ukáže strom „Nic nenalezeno.“
+- Klik na řádek souboru, ne na jeho stažení, otevře plný náhled (SDD-012) v tomtéž okně na místě
+  stromu; šipky náhledu listují jen soubory téhož úkonu. Hlavička náhledu nese tlačítko Strom,
+  které vrátí strom tak, jak byl: s rozbalením, hledáním i posunem, a se změnami z náhledu.
+  Datová zpráva se z náhledu chová jako jinde: příloha se vrací tlačítkem Zpráva, zpráva tlačítkem
+  Strom. Zavření okna zavře strom i náhled.
 - Stáhnout vše stáhne archiv celého stromu, Stáhnout vše včetně verzí i se staršími verzemi
   (SDD-012).
-- Okno jde maximalizovat; pod lg zabírá celou obrazovku.
+- Okno jde maximalizovat; pod lg zabírá celou obrazovku. Velikost je jedna pro strom i náhled
+  a drží se při přechodu mezi nimi.
 - Okno otevírá tlačítko Soubory s počtem souborů v hlavičce detailu spisu, pod lg řádek Soubory
   v údajích spisu s textem „26 souborů v 6 úkonech“, a dlaždice v seznamech spisů. Tlačítko,
   řádek i dlaždice jsou jen u spisu, jehož strom nese aspoň jeden soubor.

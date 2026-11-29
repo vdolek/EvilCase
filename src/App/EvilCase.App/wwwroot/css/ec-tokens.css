@@ -318,9 +318,9 @@
     --ec-drop-overlay: rgba(233, 237, 249, 0.92);
 
     /* Soubory spisu (docs/design/soubory-spisu.html, docs/design/soubory-spisu-mobil.html) */
-    --ec-case-files-tile: 28px;
-    --ec-case-files-tile-glyph: 15px;
-    --ec-case-files-tile-radius: 7px;
+    --ec-case-files-tile: var(--ec-file-icon-compact-size);
+    --ec-case-files-tile-glyph: var(--ec-file-icon-compact-glyph);
+    --ec-case-files-tile-radius: var(--ec-radius-md);
     --ec-tree-row-height: 60px;
     --ec-tree-indent: 28px;
     --ec-tree-indent-mobile: 14px;

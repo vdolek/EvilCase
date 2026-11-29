@@ -198,13 +198,24 @@ public partial class FilePreviewModal
     // under way finishes first.
     private async Task RequestClose()
     {
+        await this.Leave(async () => await this.OpenChanged.InvokeAsync(false));
+    }
+
+    // The back button leaves the same way.
+    private async Task GoBack()
+    {
+        await this.Leave(this.OnBack.InvokeAsync);
+    }
+
+    private async Task Leave(Func<Task> leave)
+    {
         if (this.saving)
             return;
 
         if (this.dirty)
-            this.afterDiscard = async () => await this.OpenChanged.InvokeAsync(false);
+            this.afterDiscard = leave;
         else
-            await this.OpenChanged.InvokeAsync(false);
+            await leave();
     }
 
     // Covers links and the browser's Back and Forward; leaving the site is asked by the browser through

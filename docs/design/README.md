@@ -32,6 +32,9 @@ Otevři je v prohlížeči přímo ze souboru.
 | [`nahled-aktualni-verze.html`](nahled-aktualni-verze.html) | Náhled aktuální verze | detail úkonu |
 | [`verze-souboru-mobil.html`](verze-souboru-mobil.html) | Verze souboru na mobilu | detail úkonu |
 | [`soubory-spisu.html`](soubory-spisu.html) | Soubory spisu, strom podřízených spisů, úkonů a souborů | detail spisu, seznamy spisů |
+| [`soubory-spisu-nahled.html`](soubory-spisu-nahled.html) | Náhled souboru ze stromu v témže okně, tlačítko Strom v hlavičce | detail spisu, seznamy spisů |
+| [`soubory-spisu-hledani.html`](soubory-spisu-hledani.html) | Soubory spisu s otevřeným hledáním v hlavičce | detail spisu, seznamy spisů |
+| [`soubory-spisu-hledani-mobil.html`](soubory-spisu-hledani-mobil.html) | Soubory spisu na mobilu s otevřeným hledáním | detail spisu, seznamy spisů |
 | [`soubory-spisu-max.html`](soubory-spisu-max.html) | Soubory spisu maximalizované, rozbalený strom | detail spisu, seznamy spisů |
 | [`soubory-spisu-mobil.html`](soubory-spisu-mobil.html) | Soubory spisu na mobilu | detail spisu, seznamy spisů |
 | [`soubory-spisu-hluboko-mobil.html`](soubory-spisu-hluboko-mobil.html) | Soubory spisu na mobilu, hlubší úrovně | detail spisu, seznamy spisů |

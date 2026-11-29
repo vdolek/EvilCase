@@ -2,13 +2,51 @@
 @using EvilBrains.EvilCase.Api.Client
 @using EvilBrains.EvilCase.Api.Contract.Cases
 @using EvilBrains.EvilCase.Api.Contract.Files
+@using EvilBrains.EvilCase.App.Models
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JSRuntime
 @inject ICasesClient CasesClient
 @inject IBrowserFiles BrowserFiles
 @inject ILogger<CaseFilesModal> Logger
 
-@* The read-only tree of one case: its sub-cases at any depth, the acts of each and their files (SDD-009). *@
-<EcModal Title="Soubory spisu" Large Maximizable MaximizedChanged="maximized => this.maximized = maximized" Open OpenChanged="this.Close">
+@* The read-only tree of one case: its sub-cases at any depth, the acts of each and their files (SDD-009). A file opens
+   in the place of the tree, in a window of the same size, and its back button returns to the tree. *@
+@if (this.TreeShown)
+{
+<EcModal Title="Soubory spisu" Large Maximizable StartMaximized="this.maximized" MaximizedChanged="this.MaximizedChanged" Open OpenChanged="this.Close">
     <Heading>
+        @if (this.searching && this.tree is not null)
+        {
+            <button type="button" class="ec-button ec-button-ghost ec-button-standard ec-tree-searchback" aria-label="Zavřít hledání" @onclick="this.CancelSearch">
+                <EcIcon Paths="@AppIcons.ArrowLeft" />
+            </button>
+            <span class="ec-case-files-tile ec-case-files-heading-tile" aria-hidden="true"><EcIcon Paths="@AppIcons.Files" /></span>
+            <label class="ec-tree-searchfield" data-ec-keeps-escape>
+                <EcIcon Paths="@AppIcons.Search" Size="EcIconSize.Small" />
+                <input @ref="this.searchInput" type="search" class="ec-search-input" aria-label="Hledat v souborech spisu" id="case-files-search"
+                       placeholder="Hledat v souborech, úkonech a spisech" value="@this.search" @oninput="this.OnSearchInput" @onkeydown="this.OnSearchKey" />
+                @if (this.search.Length > 0)
+                {
+                    <button type="button" class="ec-tree-searchclear" aria-label="Vymazat hledání" @onclick="this.ClearSearch"><EcIcon Paths="@AppIcons.X" Size="EcIconSize.Small" /></button>
+                }
+            </label>
+            <span class="ec-case-files-count">@this.SearchCount</span>
+            <EcButton Variant="EcButtonVariant.Secondary" OnClick="this.CancelSearch">Zrušit</EcButton>
+            <div class="ec-case-files-actions">
+                <span class="ec-case-files-download-narrow">
+                    <EcMenu AriaLabel="Stáhnout vše" Icon="@AppIcons.Download" Title="@this.tree.Case.Title" Items="this.ArchiveActions(withPlain: true)" />
+                </span>
+                <div class="ec-split-button ec-case-files-download-wide">
+                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="Stáhnout vše"
+                              OnClick="() => this.DownloadArchive(this.ArchiveUrl)"><span class="ec-split-button-text">Stáhnout vše</span></EcButton>
+                    <EcMenu AriaLabel="Další možnosti stažení" Icon="@AppIcons.ChevronDown" Items="this.ArchiveActions(withPlain: false)" />
+                </div>
+                <span class="ec-preview-divider" aria-hidden="true"></span>
+            </div>
+        }
+        else
+        {
         <span class="ec-case-files-tile ec-case-files-heading-tile" aria-hidden="true"><EcIcon Paths="@AppIcons.Files" /></span>
         <div class="ec-preview-title">
             <h2 class="ec-preview-name">Soubory spisu</h2>
@@ -23,6 +61,7 @@
         @if (this.tree is not null)
         {
             <div class="ec-case-files-actions">
+                <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Search" AriaLabel="Hledat" data-tooltip="Hledat" OnClick="this.OpenSearch" />
                 <span class="ec-case-files-expand">
                     <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ChevronsExpand" OnClick="this.ExpandAll">Rozbalit vše</EcButton>
                 </span>
@@ -39,9 +78,10 @@
                 <span class="ec-preview-divider" aria-hidden="true"></span>
             </div>
         }
+        }
     </Heading>
     <ChildContent>
-        <div class="ec-case-files-stage">
+        <div class="ec-case-files-stage" @ref="this.stage">
             @if (this.failure is not null)
             {
                 <div class="ec-card-error">
@@ -55,17 +95,26 @@
             }
             else
             {
-                <div class="ec-tree" role="tree" aria-label="Soubory spisu">
-                    @this.Children(this.tree, 1)
-                </div>
+                @if (this.filter is { Any: false })
+                {
+                    <EcEmptyState Icon="@AppIcons.Search" Text="Nic nenalezeno." Hint="Zkuste jiné hledání." />
+                }
+                else
+                {
+                    <div class="ec-tree" role="tree" aria-label="Soubory spisu">
+                        @this.Children(this.tree, 1)
+                    </div>
+                }
             }
         </div>
     </ChildContent>
 </EcModal>
+}
 
 @if (this.previewed is { } previewed)
 {
-    <MainFilePreview @key="previewed" ActId="previewed.ActId" FileId="previewed.FileId" PageActFiles StartMaximized="this.maximized"
+    <MainFilePreview @key="previewed" ActId="previewed.ActId" FileId="previewed.FileId" PageActFiles StartMaximized="this.maximized" MaximizedChanged="this.MaximizedChanged"
+                     BackText="Strom" OnBack="this.ClosePreview" OnDismissed="this.Close" PreviewingChanged="this.PreviewingChanged"
                      OnChanged="() => this.changed = true" OnClosed="this.ClosePreview" />
 }
 
@@ -92,14 +141,165 @@
 
     private string? failure;
 
+    // One state of the window, whether it shows the tree or a file.
     private bool maximized;
 
+    private string search = "";
+
+    // The header shows the search field in place of the title.
+    private bool searching;
+
+    private bool focusSearch;
+
+    private ElementReference searchInput;
+
+    private DotNetObjectReference<CaseFilesModal>? self;
+
+    private IJSObjectReference? find;
+
+    private bool findTried;
+
+    // What the search leaves of the tree; null without a search.
+    private CaseFileTreeSearch? filter;
+
+    // The cases and acts a search shows open; the tree's own expansion waits meanwhile.
+    private HashSet<Guid> searchOpen = [];
+
+    private ElementReference stage;
+
+    private IJSObjectReference? scroll;
+
+    // The tree's scroll position from before a file opened, set again once the tree is back.
+    private double scrollTop;
+
+    private bool restoreScroll;
+
+    private bool disposed;
+
     private (Guid ActId, Guid FileId)? previewed;
+
+    // The file's versions replace its preview, and the tree stands behind them.
+    private bool previewVisible = true;
 
     // The preview changed a file, so the tree loads anew once it closes.
     private bool changed;
 
     private string ArchiveUrl => FileUrl.CaseArchive(this.CaseId);
+
+    private bool TreeShown => this.previewed is null || !this.previewVisible;
+
+    private HashSet<Guid> Opened => this.filter is null ? this.expanded : this.searchOpen;
+
+    private bool Shown(Guid id)
+    {
+        return this.filter is null || this.filter.Shows(id);
+    }
+
+    private string SearchCount
+    {
+        get
+        {
+            var total = CaseFileTreeDisplay.FileCount(this.tree!);
+
+            return $"{this.filter?.FileCount ?? total} z {total} souborů";
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        this.disposed = true;
+
+        if (this.find is not null)
+        {
+            await this.find.InvokeVoidAsync("release");
+            await this.find.DisposeAsync();
+        }
+
+        this.self?.Dispose();
+
+        if (this.scroll is not null)
+            await this.scroll.DisposeAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!this.TreeShown || this.tree is null)
+            return;
+
+        try
+        {
+            if (this.focusSearch)
+            {
+                this.focusSearch = false;
+                await this.searchInput.FocusAsync();
+            }
+
+            if (this.find is null && !this.findTried && !this.disposed)
+            {
+                this.findTried = true;
+                this.scroll ??= await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-scroll.js");
+                this.self ??= DotNetObjectReference.Create(this);
+
+                var registered = await this.scroll.InvokeAsync<IJSObjectReference>("onFind", this.self);
+
+                // Disposed meanwhile: nobody is left to release it.
+                if (this.disposed)
+                {
+                    await registered.InvokeVoidAsync("release");
+                    await registered.DisposeAsync();
+                }
+                else
+                {
+                    this.find = registered;
+                }
+            }
+
+            if (!this.restoreScroll)
+                return;
+
+            this.restoreScroll = false;
+
+            if (!this.disposed)
+                await this.scroll!.InvokeVoidAsync("restore", this.stage, this.scrollTop);
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            this.Logger.LogInformation(exception, "The file tree's scripts did not run");
+        }
+    }
+
+    // Ctrl+F, called from the script, which renders nothing itself.
+    [JSInvokable]
+    public async Task OpenSearch()
+    {
+        if (!this.TreeShown || this.tree is null)
+            return;
+
+        this.searching = true;
+        this.focusSearch = true;
+
+        await this.InvokeAsync(this.StateHasChanged);
+    }
+
+    private void CancelSearch()
+    {
+        this.searching = false;
+        this.ClearSearch();
+    }
+
+    private void ClearSearch()
+    {
+        this.search = "";
+        this.filter = null;
+        this.searchOpen = [];
+        this.focusSearch = this.searching;
+    }
+
+    private void OnSearchKey(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+            this.CancelSearch();
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -122,6 +322,8 @@
             }
 
             this.tree = loaded;
+            this.filter = CaseFileTreeSearch.For(loaded, this.search);
+            this.searchOpen = this.filter is null ? [] : [.. this.filter.Open];
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -137,8 +339,25 @@
 
     private void Toggle(Guid nodeId)
     {
-        if (!this.expanded.Remove(nodeId))
-            this.expanded.Add(nodeId);
+        if (!this.Opened.Remove(nodeId))
+            this.Opened.Add(nodeId);
+    }
+
+    // The star and the download stand in a row that opens its file; a click on them stops here.
+    private void Ignore()
+    {
+    }
+
+    private void MaximizedChanged(bool value)
+    {
+        this.maximized = value;
+    }
+
+    private void OnSearchInput(ChangeEventArgs args)
+    {
+        this.search = args.Value?.ToString() ?? "";
+        this.filter = this.tree is null ? null : CaseFileTreeSearch.For(this.tree, this.search);
+        this.searchOpen = this.filter is null ? [] : [.. this.filter.Open];
     }
 
     private void ExpandAll()
@@ -147,12 +366,12 @@
         {
             foreach (var subCase in node.SubCases)
             {
-                this.expanded.Add(subCase.Case.CaseId);
+                this.Opened.Add(subCase.Case.CaseId);
                 Expand(subCase);
             }
 
             foreach (var act in node.Acts)
-                this.expanded.Add(act.Act.ActId);
+                this.Opened.Add(act.Act.ActId);
         }
 
         Expand(this.tree!);
@@ -160,21 +379,40 @@
 
     private void CollapseAll()
     {
-        this.expanded.Clear();
+        this.Opened.Clear();
     }
 
-    private void OpenFile(Guid actId, Guid fileId)
+    private async Task OpenFile(Guid actId, Guid fileId)
     {
+        try
+        {
+            this.scroll ??= await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-scroll.js");
+            this.scrollTop = await this.scroll.InvokeAsync<double>("top", this.stage);
+        }
+        catch (JSException exception)
+        {
+            this.Logger.LogInformation(exception, "The scroll position of the file tree was not read");
+        }
+
+        // The tree stays until the preview has a file to show.
         this.changed = false;
+        this.previewVisible = false;
         this.previewed = (actId, fileId);
     }
 
     private async Task ClosePreview()
     {
         this.previewed = null;
+        this.restoreScroll = true;
 
         if (this.changed)
             await this.Load();
+    }
+
+    private void PreviewingChanged(bool visible)
+    {
+        this.previewVisible = visible;
+        this.restoreScroll = true;
     }
 
     private async Task Download(FileListItem file)
@@ -218,11 +456,11 @@
     private RenderFragment Children(CaseFileTree node, int level)
     {
         return @<text>
-            @foreach (var subCase in node.SubCases)
+            @foreach (var subCase in node.SubCases.Where(subCase => this.Shown(subCase.Case.CaseId)))
             {
                 @this.CaseRow(subCase, level)
             }
-            @foreach (var act in node.Acts)
+            @foreach (var act in node.Acts.Where(act => this.Shown(act.Act.ActId)))
             {
                 @this.ActRow(act, level)
             }
@@ -233,7 +471,7 @@
     {
         var shown = node.Case;
         var hasChildren = node.SubCases.Count > 0 || node.Acts.Count > 0;
-        var open = hasChildren && this.expanded.Contains(shown.CaseId);
+        var open = hasChildren && this.Opened.Contains(shown.CaseId);
 
         return @<text>
             <div class="@RowClass("case", level)" role="treeitem" aria-level="@level" aria-expanded="@(hasChildren ? open ? "true" : "false" : null)"
@@ -241,7 +479,7 @@
                 @this.Toggler(hasChildren, open, shown.Title)
                 <EcEntityTile Kind="EcEntityKind.Case" />
                 <span class="ec-tree-main">
-                    <span class="ec-tree-name ec-tree-name-case" data-tooltip-overflow>@shown.Title</span>
+                    <span class="ec-tree-name ec-tree-name-case" data-tooltip-overflow><SearchMark Text="@shown.Title" Term="@this.search" /></span>
                     <span class="ec-tree-meta"><strong class="ec-tree-date">@DateDisplay.Text(shown.Date)</strong> <span class="ec-sep" aria-hidden="true">·</span> @CaseFileTreeDisplay.CaseFacts(node)</span>
                 </span>
                 <LabelChips Labels="shown.Labels" />
@@ -260,7 +498,7 @@
     {
         var act = node.Act;
         var hasFiles = node.Files.Count > 0;
-        var open = hasFiles && this.expanded.Contains(act.ActId);
+        var open = hasFiles && this.Opened.Contains(act.ActId);
 
         return @<text>
             <div class="@RowClass("act", level)" role="treeitem" aria-level="@level" aria-expanded="@(hasFiles ? open ? "true" : "false" : null)"
@@ -268,7 +506,7 @@
                 @this.Toggler(hasFiles, open, act.Title)
                 <EcEntityTile Kind="EcEntityKind.Act" />
                 <span class="ec-tree-main">
-                    <span class="ec-tree-name" data-tooltip-overflow>@act.Title</span>
+                    <span class="ec-tree-name" data-tooltip-overflow><SearchMark Text="@act.Title" Term="@this.search" /></span>
                     <span class="ec-tree-meta"><strong class="ec-tree-date">@DateDisplay.Text(act.Date)</strong> <span class="ec-sep" aria-hidden="true">·</span> @CaseFileTreeDisplay.ActFacts(node)</span>
                 </span>
                 <LabelChips Labels="act.Labels" />
@@ -285,7 +523,7 @@
             </div>
             @if (open)
             {
-                @foreach (var file in node.Files)
+                @foreach (var file in node.Files.Where(file => this.Shown(file.FileId)))
                 {
                     @this.FileRow(act.ActId, file, level + 1)
                 }
@@ -295,20 +533,21 @@
 
     private RenderFragment FileRow(Guid actId, FileListItem file, int level)
     {
-        return @<div class="@RowClass("file", level)" role="treeitem" aria-level="@level" @key="file.FileId">
+        return @<div class="@RowClass("file", level)" role="treeitem" aria-level="@level" @key="file.FileId" @onclick="() => this.OpenFile(actId, file.FileId)">
             <span class="ec-tree-toggle" aria-hidden="true"></span>
             <EcFileIcon FileName="@file.FileName" Size="EcFileIconSize.Compact" />
             <span class="ec-tree-main">
-                <button type="button" class="ec-tree-name ec-tree-file-name" data-tooltip="Otevřít náhled"
-                        @onclick="() => this.OpenFile(actId, file.FileId)">@file.FileName</button>
+                <button type="button" class="ec-tree-name ec-tree-file-name" data-tooltip="Otevřít náhled"><SearchMark Text="@file.FileName" Term="@this.search" /></button>
                 <span class="ec-tree-meta">@if (file.VersionCount > 1) { <EcBadge Text="@($"verze {file.Version}")" Tone="EcBadgeTone.FileVersion" /> }@FileSizeDisplay.Text(file.SizeBytes) <span class="ec-sep" aria-hidden="true">·</span> @MomentDisplay.Text(file.Created)</span>
             </span>
             @if (file.IsMain)
             {
-                <span class="ec-tree-main-file" role="img" aria-label="Hlavní soubor" data-tooltip="Hlavní soubor"><EcIcon Paths="@AppIcons.Star" /></span>
+                <span class="ec-tree-main-file" role="img" aria-label="Hlavní soubor" data-tooltip="Hlavní soubor" @onclick="this.Ignore" @onclick:stopPropagation><EcIcon Paths="@AppIcons.Star" /></span>
             }
-            <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Download"
-                      AriaLabel="@($"Stáhnout {file.FileName}")" data-tooltip="Stáhnout" OnClick="() => this.Download(file)" />
+            <span class="ec-tree-detail" @onclick="this.Ignore" @onclick:stopPropagation>
+                <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Download"
+                          AriaLabel="@($"Stáhnout {file.FileName}")" data-tooltip="Stáhnout" OnClick="() => this.Download(file)" />
+            </span>
         </div>;
     }
 
