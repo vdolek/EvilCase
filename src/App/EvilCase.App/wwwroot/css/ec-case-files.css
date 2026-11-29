@@ -346,7 +346,7 @@
 
         & .ec-table-cell-primary .ec-cell-text:not(.ec-cell-sub) {
             box-sizing: border-box;
-            padding-right: calc(var(--ec-case-files-tile) + var(--ec-space-4));
+            padding-right: calc(var(--ec-control-sm) + var(--ec-space-4));
         }
 
         & > .ec-cell-case-files {
@@ -361,11 +361,16 @@
         display: none;
     }
 
-    /* The touch area has the full size, the visible tile does not. */
+    /* The tile has the size of the act's main file button; the touch area has the full size. */
+    .ec-case-files .ec-case-files-tile {
+        width: var(--ec-control-sm);
+        height: var(--ec-control-sm);
+    }
+
     .ec-case-files::before {
         content: "";
         position: absolute;
-        inset: calc((var(--ec-case-files-tile) - var(--ec-touch-min)) / 2);
+        inset: calc((var(--ec-control-sm) - var(--ec-touch-min)) / 2);
     }
 
     .ec-case-files-heading-tile,
