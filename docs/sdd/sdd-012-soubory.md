@@ -80,6 +80,16 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 - Hlavní soubor nastavit i zrušit smí kdokoli z tenantu. Neznámý soubor a soubor jiného tenantu
   jsou 404.
 
+### Soubory při založení úkonu
+
+Formulář nového úkonu nese seznam souborů (SDD-010). Hvězda v něm znamená totéž co v kartě
+souborů: plná u hlavního souboru, prázdná u ostatních; klik na prázdnou soubor nastaví jako
+hlavní, klik na plnou hlavní soubor zruší. Výchozí hlavní je první soubor. Soubory se nahrají
+až po založení úkonu, po souborech v pořadí seznamu, se stejnými limity jako upload v kartě;
+úkon pak nese jako hlavní soubor ten z formuláře, nebo žádný. Karta souborů detailu, který se
+po založení otevře, ukazuje nahrané soubory se štítkem „nový“ a soubory, které se nenahrály,
+jmenuje chybou.
+
 ### UI
 
 Karta souborů leží jen na detailu úkonu, podle toho, zda úkon nese soubor. Bez souborů je

@@ -32,6 +32,36 @@ API stav nikdy neodvozuje. Nese-li kontakt úkon i jeho spis a liší se, formul
 upozorněním, které jmenuje kontakt spisu; uložení to nebrání. Úkon bez kontaktu pod spisem
 s kontaktem upozornění nevyvolá.
 
+### Úkon ze souborů
+
+Jeden úkon jde založit z jednoho či více souborů. Na detailu spisu nese karta úkonů v záhlaví
+před Nový úkon tlačítko Úkon ze souborů, které otevře výběr souborů; prázdná karta ho nese vedle
+Založit úkon. Soubory jde i přetáhnout na kartu úkonů: při tažení se zvýrazní jen ona
+s „Pusťte soubory pro nový úkon“ a „Otevře se formulář nového úkonu s těmito soubory“. Podřízené
+spisy ani komentáře soubory nepřijímají. Na mobilu karta tlačítko nenese a Úkon ze souborů je
+v nabídce akcí spisu hned za Nový úkon. Výběr i přetažení otevřou formulář nového úkonu
+s vybranými soubory.
+
+Formulář nového úkonu nese na konci, za Popisem, sekci Soubory, i bez souborů z detailu spisu:
+počet a celkovou velikost souborů a jejich řádky jako v kartě souborů (ikona typu, název,
+velikost), každý s hvězdou hlavního souboru (SDD-012) a s Odebrat. Poslední řádek nabízí
+přetažení dalších souborů a Přidat soubory, na mobilu jen Přidat soubory přes celou šířku;
+sekce přijímá přetažené soubory.
+
+- Hlavní je první soubor seznamu, i jediný. Hvězda hlavní soubor přesune nebo zruší; odebrání
+  hlavního souboru udělá hlavním nový první soubor. Seznam, který hlavní soubor nemá, ho přidáním
+  souborů nezíská, ledaže byl prázdný.
+- Název úkonu se předvyplní názvem hlavního souboru bez přípony. Změna hlavního souboru název
+  odvodí znovu, jen pokud ho uživatel od předvyplnění neupravil; zrušení hlavního souboru název
+  nechá. Název, který uživatel napsal, se nikdy nepřepíše.
+- Datum je dnešní, směr a stav prázdné.
+- Nad 100 souborů a soubor nad limit uploadu (SDD-012) formulář hlásí u seznamu a založení
+  nedovolí.
+
+Založení vytvoří úkon, nahraje do něj soubory v pořadí seznamu, nastaví hlavní soubor podle
+formuláře a otevře detail úkonu. Soubor, který se nenahraje, úkon nezruší: detail úkonu ho
+v kartě souborů jmenuje chybou, aby šel nahrát znovu.
+
 ### Externí číslo jednací
 
 Úkon nese nejvýše jedno číslo, které mu dal jiný úřad: nepovinný volný text bez vazby na
@@ -46,7 +76,7 @@ kontakt. Zadává se na editaci úkonu.
   ve výchozím stavu zapnutá a vynechá úkony uzavřených spisů. Výchozí řazení je podle data úkonu
   sestupně, 20 úkonů na stránku. Příchod na adresu seznamu nastaví všechny filtry podle adresy;
   co adresa nezmiňuje, má výchozí hodnotu.
-- `/acts/new?case={id}` — založení, včetně štítků. Bez spisu v adrese formulář vyžaduje výběr spisu.
+- `/acts/new?case={id}` — založení, včetně štítků a souborů. Bez spisu v adrese formulář vyžaduje výběr spisu.
 - `/acts/{actId}` — detail: štítky, údaje, komentáře (SDD-013), soubory (SDD-012). Záhlaví
   nese vedle směru stav; úkon bez stavu ho nenese. Nabídka vedle Upravit úkon nese u úkonu, který
   není odeslaný, Označit jako odesláno: nastaví stav Odesláno bez potvrzení a ostatní údaje
@@ -84,6 +114,8 @@ Mazání řídí matice v SDD-007; potvrzení jmenuje, co kaskáda bere.
 - Řazení: datum + pořadové číslo / jen datum. Výchozí viditelné řazení je datum úkonu; shodná
   data řadí deterministicky `Created`.
 - Externí číslo: jeden sloupec / N řádků s kontaktem. Platí jeden sloupec bez kontaktu.
+- Nenahraný soubor při založení úkonu: zrušit úkon / ponechat úkon. Platí ponechat; detail úkonu
+  soubor jmenuje.
 
 ## Dopady
 

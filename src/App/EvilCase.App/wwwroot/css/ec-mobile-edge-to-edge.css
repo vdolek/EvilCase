@@ -750,6 +750,53 @@
         box-shadow: none;
     }
 
+    /* The files of the new act form keep their frame inside the form; each row keeps a quiet remove button. */
+    .ec-act-files .ec-file-list {
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid var(--ec-border);
+        border-radius: var(--ec-radius-xl);
+    }
+
+    .ec-act-files .ec-file-row,
+    .ec-act-files .ec-file-row:first-child {
+        padding: var(--ec-space-3) var(--ec-space-2) var(--ec-space-3) var(--ec-space-4);
+        border-top: 0;
+        border-bottom: 1px solid var(--ec-border-subtle);
+    }
+
+    .ec-act-files .ec-file-actions {
+        gap: 0;
+    }
+
+    .ec-act-files .ec-file-actions > .ec-button:not(.ec-main-star) {
+        display: inline-flex;
+        width: var(--ec-touch-min);
+        height: var(--ec-touch-min);
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        color: var(--ec-text-muted);
+    }
+
+    .ec-act-files-drop {
+        display: none;
+    }
+
+    .ec-act-files-add {
+        padding: 0;
+        border-radius: 0;
+
+        & > .ec-button {
+            flex: 1 1 auto;
+            height: var(--ec-act-files-add-height);
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: var(--ec-accent-text);
+        }
+    }
+
     .ec-file-meta {
         display: block;
         overflow: hidden;

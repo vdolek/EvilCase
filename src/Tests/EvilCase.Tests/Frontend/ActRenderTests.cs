@@ -5,6 +5,7 @@ using EvilBrains.EvilCase.Api.Contract.Comments;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.App.Components;
+using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Pages;
 using EvilBrains.EvilCase.Domain.Acts;
 using EvilBrains.EvilCase.Domain.Cases;
@@ -103,6 +104,32 @@ public class ActRenderTests
             TimeSpan.FromSeconds(2));
 
         Assert.That(component.FindAll(".ec-anchor[href$='#files'] .ec-anchor-count"), Is.Empty, "a list that failed to load has no count");
+    }
+
+    [Test]
+    public async Task TheDetailOfANewActShowsWhatItsFormFailedToUpload()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var actId = Guid.CreateVersion7();
+
+        Serve(ctx, actId, Detail(actId, status: null));
+
+        var filesStates = ctx.Services.GetRequiredService<IFilesStates>();
+        var uploaded = filesStates.ForAct(actId);
+        uploaded.Failures.Add("Obálka.jpg: nahrání se nezdařilo.");
+
+        var handoff = ctx.Services.GetRequiredService<IActFileHandoff>();
+        handoff.HandUploaded(uploaded);
+
+        var component = ctx.Render<Act>(parameters => parameters.Add(static page => page.ActId, actId));
+
+        await component.WaitForAssertionAsync(
+            () => Assert.That(
+                component.FindAll("#files [role=alert]").Select(static alert => alert.TextContent),
+                Is.EqualTo(["Obálka.jpg: nahrání se nezdařilo."]),
+                "the files card of the created act names the file its form failed to upload"),
+            TimeSpan.FromSeconds(2));
     }
 
     private static FileListItem File()

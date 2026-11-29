@@ -13,6 +13,7 @@
 @inject IActLabelsClient ActLabelsClient
 @inject IActCommentsClient ActCommentsClient
 @inject IFilesStates FilesStates
+@inject IActFileHandoff ActFileHandoff
 
 <PageTitle>@(this.Detail is null ? "Úkon" : this.Detail.Title) – EvilCase</PageTitle>
 
@@ -312,7 +313,8 @@
         this.statusError = null;
 
         this.UnwatchFiles();
-        this.Files = this.FilesStates.ForAct(this.ActId);
+        // An act the new act form just created shows what its upload stored and what failed.
+        this.Files = this.ActFileHandoff.TakeUploaded(this.ActId) ?? this.FilesStates.ForAct(this.ActId);
         this.Files.Changed += this.FilesChanged;
     }
 

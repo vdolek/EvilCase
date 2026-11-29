@@ -10,6 +10,9 @@
 @inject IActsClient ActsClient
 @inject ICasesClient CasesClient
 @inject NavigationManager Navigation
+@inject IBrowserFiles BrowserFiles
+@inject IFilesStates FilesStates
+@inject IActFileHandoff ActFileHandoff
 @inject ILogger<NewAct> Logger
 
 <PageTitle>Nový úkon – EvilCase</PageTitle>
@@ -116,6 +119,51 @@
                                 <Error><ValidationMessage For="() => this.model.Description" /></Error>
                             </EcField>
 
+                            <EcField Label="Soubory" Detail="@this.FilesDetail" Hint="@(this.files.Count > 0 ? FilesHint : null)">
+                                <ChildContent>
+                                    @* The list is the drop zone of the act's files (files.js). *@
+                                    <div class="ec-act-files" @ref="this.filesZone">
+                                        <div class="ec-visually-hidden">
+                                            <input type="file" multiple id="act-files-input" tabindex="-1" aria-label="Soubory úkonu"
+                                                   @ref="this.filesInput" @onchange="this.FilesPicked" />
+                                        </div>
+                                        <div class="ec-file-list">
+                                            @foreach (var file in this.files)
+                                            {
+                                                <div class="ec-file-row" @key="file.Id">
+                                                    <EcFileIcon FileName="@file.Name" Size="EcFileIconSize.Standard" />
+                                                    <div class="ec-file-main">
+                                                        <span class="ec-file-name-static">@file.Name</span>
+                                                        <span class="ec-file-meta">@FileSizeDisplay.Text(file.Size)</span>
+                                                    </div>
+                                                    <div class="ec-file-actions">
+                                                        <MainFileStar IsMain="file.Id == this.mainFileId" FileName="@file.Name" OnChange="main => this.SetMainFile(main ? file : null)" />
+                                                        <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.X"
+                                                                  AriaLabel="@($"Odebrat {file.Name}")" data-tooltip="Odebrat"
+                                                                  OnClick="() => this.RemoveFile(file)" />
+                                                    </div>
+                                                </div>
+                                            }
+                                            <div class="ec-act-files-add">
+                                                <span class="ec-act-files-drop">@(this.files.Count == 0 ? "Přetáhněte sem soubory, nebo" : "Přetáhněte sem další soubory, nebo")</span>
+                                                <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Plus"
+                                                          OnClick="this.PickFiles">Přidat soubory</EcButton>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @* Takes the held files at the upload; outside the drop zone, so a drop never goes to it. *@
+                                    <div class="ec-visually-hidden">
+                                        <InputFile @ref="this.uploadInput" multiple tabindex="-1" aria-hidden="true" OnChange="this.UploadLoaded" />
+                                    </div>
+                                </ChildContent>
+                                <Error>
+                                    @foreach (var violation in this.FileViolations)
+                                    {
+                                        <div class="validation-message">@violation</div>
+                                    }
+                                </Error>
+                            </EcField>
+
                             @if (this.error is not null)
                             {
                                 <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.error</div>
@@ -123,9 +171,9 @@
                         </div>
                     </ChildContent>
                     <Footer>
-                        <span class="ec-form-note">Číslo jednací přidělí aplikace při uložení.</span>
+                        <span class="ec-form-note" role="status">@(this.uploadIndex > 0 ? $"Nahrávám soubor {this.uploadIndex} z {this.files.Count}…" : "Číslo jednací přidělí aplikace při uložení.")</span>
                         <div class="ec-form-actions">
-                            <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Form" Icon="@AppIcons.X" OnClick="this.Cancel">Zrušit</EcButton>
+                            <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Form" Icon="@AppIcons.X" Disabled="@this.busy" OnClick="this.Cancel">Zrušit</EcButton>
                             <EcButton Variant="EcButtonVariant.Primary" Size="EcButtonSize.Form" Icon="@AppIcons.Check" Disabled="@this.busy" OnClick="this.SubmitAct">Založit úkon</EcButton>
                         </div>
                     </Footer>
@@ -144,7 +192,9 @@
                     </EcCard>
                 }
                 <EcCard Title="Co přijde po uložení">
-                    <p class="ec-card-text">Úkon se otevře na svém detailu, kde rovnou přidáte jeho dokumenty a komentáře.</p>
+                    <p class="ec-card-text">@(this.files.Count > 0
+                        ? "Úkon se založí, nahrají se k němu vybrané soubory a otevře se jeho detail."
+                        : "Úkon se otevře na svém detailu, kde rovnou přidáte jeho dokumenty a komentáře.")</p>
                 </EcCard>
             </aside>
         </div>
@@ -186,6 +236,9 @@
     protected override void OnInitialized()
     {
         this.editContext = new EditContext(this.model);
+
+        if (this.CaseId is { } caseId)
+            this.AddFiles(this.ActFileHandoff.TakePicked(caseId));
     }
 
     protected override Task OnParametersSetAsync()
@@ -281,11 +334,13 @@
             valid = false;
         }
 
-        if (!valid)
+        if (!valid || this.FileViolations.Count > 0)
             return;
 
         this.busy = true;
         this.error = null;
+
+        Guid actId;
 
         try
         {
@@ -301,25 +356,31 @@
                 LabelIds = [.. this.model.Labels.Select(static label => label.LabelId)],
             };
 
-            var created = await this.ActsClient.CreateAct(request, CancellationToken.None);
-
-            this.Navigation.NavigateTo($"/acts/{created.ActId}");
+            actId = (await this.ActsClient.CreateAct(request, CancellationToken.None)).ActId;
         }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
         {
             this.error = ReferenceConflict.NamesUnknownContactOrLabel(exception)
                 ? "Vybraný kontakt nebo štítek už neexistuje."
                 : "Spis už neexistuje.";
+            this.busy = false;
+
+            return;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
             this.Logger.LogWarning(exception, "Filing a new act failed");
 
             this.error = "Úkon se nepodařilo založit. Zkontrolujte zadané údaje a zkuste to znovu.";
-        }
-        finally
-        {
             this.busy = false;
+
+            return;
         }
+
+        // An act whose files failed to upload stays; its detail shows the failures.
+        if (this.files.Count > 0)
+            await this.UploadFiles(actId);
+
+        this.Navigation.NavigateTo($"/acts/{actId}");
     }
 }

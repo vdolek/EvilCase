@@ -6,9 +6,11 @@ using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Comments;
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.App.Components;
+using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Pages;
 using EvilBrains.EvilCase.Domain.Cases;
 using EvilBrains.EvilCase.Domain.Labels;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +33,33 @@ public class CaseRenderTests
         component.Render();
 
         Assert.That(component.FindComponents<CommentsCard>(), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task FilesPickedOnTheActsCardOpenTheNewActFormWithThem()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var caseId = Guid.CreateVersion7();
+
+        Serve(ctx, caseId, Detail(caseId));
+
+        var browserFiles = ctx.Services.GetRequiredService<StubBrowserFiles>();
+        HeldFile[] picked = [new HeldFile(1, "Rozhodnutí.pdf", 1024)];
+        browserFiles.Picks.Enqueue(picked);
+
+        var component = ctx.Render<Case>(parameters => parameters.Add(static page => page.CaseId, caseId));
+
+        await component.Find("#case-act-files-input").ChangeAsync(new ChangeEventArgs());
+
+        var handoff = ctx.Services.GetRequiredService<IActFileHandoff>();
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(navigation.Uri, Does.EndWith($"/acts/new?case={caseId}"), "the new act form of the case opens");
+            Assert.That(handoff.TakePicked(caseId), Is.EqualTo(picked), "the form of the case gets the picked files");
+        }
     }
 
     [Test]

@@ -971,6 +971,13 @@ html.ec-scroll-locked {
     font-size: var(--ec-text-sm);
 }
 
+.ec-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ec-space-3);
+}
+
 .ec-card-stack {
     display: flex;
     flex-direction: column;
