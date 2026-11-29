@@ -19,7 +19,8 @@ else if (this.File is { } file)
     if (this.previewing)
     {
         <FilePreviewModal Files="@(this.PageActFiles ? this.state.Items : [file])" FileId="file.FileId" FileIdChanged="this.PreviewFile"
-                          Version="this.previewVersion" VersionChanged="this.PreviewVersion" StartMaximized="this.StartMaximized"
+                          Version="this.previewVersion" VersionChanged="this.PreviewVersion" StartMaximized="this.StartMaximized" MaximizedChanged="this.MaximizedChanged"
+                          OnBack="this.OnBack" BackText="@this.BackText"
                           LoadContent="this.state.LoadFileContent" Rename="this.state.RenameFile"
                           LoadVersions="this.state.ListFileVersions" UploadVersion="this.UploadVersion" RestoreVersion="this.RestoreVersion" OnManageVersions="this.ManageVersions"
                           OnDownload="this.Download" OnRenamed="this.Changed" ChangeMain="this.ChangeMain" OnDelete="this.ConfirmDelete"
@@ -65,6 +66,30 @@ else if (this.File is { } file)
     [Parameter]
     public bool StartMaximized { get; set; }
 
+    [Parameter]
+    public EventCallback<bool> MaximizedChanged { get; set; }
+
+    /// <summary>
+    /// The preview's own close, the X: where set, it takes the place of <see cref="OnClosed"/> for it.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnDismissed { get; set; }
+
+    /// <summary>
+    /// Whether the preview is on screen; the versions of the file replace it for a while.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> PreviewingChanged { get; set; }
+
+    /// <summary>
+    /// A back button in the preview's header, for a preview that is a view of a larger window.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    [Parameter]
+    public string BackText { get; set; } = "Zpět";
+
     // The file shown; paging moves it off the one the preview opened with.
     private Guid shownFileId;
 
@@ -89,6 +114,9 @@ else if (this.File is { } file)
         this.state = this.FilesStates.ForAct(this.ActId);
 
         await this.Reload();
+
+        if (this.state.ListFailure is null && this.File is not null)
+            await this.PreviewingChanged.InvokeAsync(true);
     }
 
     private async Task Reload()
@@ -164,15 +192,22 @@ else if (this.File is { } file)
 
     private async Task ClosePreview(bool open)
     {
-        if (!open)
+        if (open)
+            return;
+
+        if (this.OnDismissed.HasDelegate)
+            await this.OnDismissed.InvokeAsync();
+        else
             await this.Close();
     }
 
-    private void ManageVersions(FileListItem file)
+    private async Task ManageVersions(FileListItem file)
     {
         this.previewing = false;
         this.previewVersion = null;
         this.versionsOpen = true;
+
+        await this.PreviewingChanged.InvokeAsync(false);
     }
 
     private async Task CloseVersions(bool open)
@@ -181,18 +216,19 @@ else if (this.File is { } file)
             await this.Close();
     }
 
-    private void ShowVersion(FileListItem file, int number)
+    private async Task ShowVersion(FileListItem file, int number, bool compare = false)
     {
         this.versionsOpen = false;
         this.previewing = true;
-        this.previewCompares = false;
+        this.previewCompares = compare;
         this.previewVersion = number == file.Version ? null : number;
+
+        await this.PreviewingChanged.InvokeAsync(true);
     }
 
-    private void CompareVersion(FileListItem file, int number)
+    private async Task CompareVersion(FileListItem file, int number)
     {
-        this.ShowVersion(file, number);
-        this.previewCompares = true;
+        await this.ShowVersion(file, number, compare: true);
     }
 
     private async Task Download(FileListItem file)

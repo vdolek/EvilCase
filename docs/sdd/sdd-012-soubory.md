@@ -265,6 +265,9 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   Maximalizovat a zavřením. Na mobilu stojí pořadí „soubor 2 z 5“ za okamžikem nahrání
   a listování souborů bez pořadí na konci lišty náhledu se Stáhnout a nabídkou ⋯; náhled bez
   lišty je nese v hlavičce. Listování příloh zůstává v hlavičce.
+- Náhled otevřený ze stromu Soubory spisu (SDD-009) stojí v okně stromu a nese před názvem
+  tlačítko Strom, které se vrací ke stromu; náhled úprav a porovnání ho nese také, s potvrzením
+  neuložených změn. Příloha datové zprávy nese Zpráva, zpráva Strom.
 - Hlavička souboru karty nese jako tlačítka u souboru s více verzemi Verze s počtem verzí, které
   ukáže a schová pruh verzí pod hlavičkou, a Porovnat, pak Stáhnout, které stáhne zobrazenou
   verzi. Za nimi stojí nabídka ⋯ s Upravit, Nahrát novou verzi, Přejmenovat a Smazat. Nahrát

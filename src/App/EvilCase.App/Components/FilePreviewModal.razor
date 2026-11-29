@@ -18,7 +18,7 @@
     var preview = FileTypeDisplay.Preview(stagedName);
     var shownVersion = this.ShownVersionItem;
 
-    <EcModal Title="@shownName" Large Maximizable StartMaximized="this.StartMaximized" Open="this.Open" OpenChanged="this.OpenChanged" OnCloseRequest="this.CloseRequest">
+    <EcModal Title="@shownName" Large Maximizable StartMaximized="this.StartMaximized" MaximizedChanged="this.MaximizedChanged" Open="this.Open" OpenChanged="this.OpenChanged" OnCloseRequest="this.CloseRequest">
         <Heading>
             @if (attachment is not null)
             {
@@ -51,6 +51,7 @@
             {
                 var pair = this.ComparedPair;
 
+                @this.BackButton()
                 <EcFileIcon FileName="@file.FileName" />
                 <div class="ec-preview-title">
                     <h2 class="ec-preview-name" data-tooltip-overflow>@file.FileName</h2>
@@ -67,6 +68,7 @@
             }
             else if (this.editing is not null)
             {
+                @this.BackButton()
                 <EcFileIcon FileName="@file.FileName" />
                 <div class="ec-preview-title">
                     <h2 class="ec-preview-name" data-tooltip-overflow>@file.FileName</h2>
@@ -88,6 +90,7 @@
             }
             else
             {
+                @this.BackButton()
                 <EcFileIcon FileName="@file.FileName" />
                 if (this.renaming)
                 {
@@ -310,6 +313,19 @@
     public bool StartMaximized { get; set; }
 
     [Parameter]
+    public EventCallback<bool> MaximizedChanged { get; set; }
+
+    /// <summary>
+    /// Shows a back button, labelled <see cref="BackText"/>, before the stored file's name: the preview is a view of a
+    /// larger window, which the button returns to.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    [Parameter]
+    public string BackText { get; set; } = "Zpět";
+
+    [Parameter]
     public bool Open { get; set; }
 
     [Parameter]
@@ -498,6 +514,16 @@
             await this.BrowserFiles.DownloadFile(file.FileId, number, file.FileName, CancellationToken.None);
         else
             await this.OnDownload.InvokeAsync(file);
+    }
+
+    private RenderFragment BackButton()
+    {
+        if (!this.OnBack.HasDelegate)
+            return @<text></text>;
+
+        return @<div class="ec-preview-back">
+            <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ArrowLeft" AriaLabel="@($"Zpět na {this.BackText.ToLowerInvariant()}")" OnClick="this.GoBack"><span class="ec-preview-action-label">@this.BackText</span></EcButton>
+        </div>;
     }
 
     // The version shown, or the document a signed file carries; below lg without its label.
