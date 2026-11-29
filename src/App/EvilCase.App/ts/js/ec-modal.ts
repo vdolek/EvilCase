@@ -21,6 +21,8 @@ function toggleSize(event: MouseEvent) {
     const dialog = event.currentTarget as HTMLDialogElement;
     const target = event.target as Element;
     if (!dialog.hasAttribute('data-ec-maximizable') || !desktop.matches) return;
+    // A dialog standing in this one's content is not the window to resize.
+    if (target.closest('dialog') !== dialog) return;
     if (!target.closest('.ec-modal-header')) return;
     if (target.closest('a, button, input, select, textarea, [contenteditable], .ec-file-rename, .ec-menu-anchor, .ec-popover-anchor')) return;
     // The double-click selected a word of the title.
@@ -84,4 +86,9 @@ export function openModal(dialog: HTMLDialogElement, owner: DotNetObject) {
 
 export function closeModal(dialog: HTMLDialogElement) {
     if (dialog.open) dialog.close();
+}
+
+// A frame that replaced another in a dialog taking the focus the old one held.
+export function focusContent(dialog: HTMLDialogElement) {
+    if (dialog.open && !dialog.contains(document.activeElement)) dialog.querySelector<HTMLElement>('input:not([type=file]), select, textarea, button')?.focus();
 }

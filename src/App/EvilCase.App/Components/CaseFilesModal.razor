@@ -11,10 +11,11 @@
 @inject ILogger<CaseFilesModal> Logger
 
 @* The read-only tree of one case: its sub-cases at any depth, the acts of each and their files (SDD-009). A file opens
-   in the place of the tree, in a window of the same size, and its back button returns to the tree. *@
+   in the place of the tree, in the same window, and its back button returns to the tree. *@
+<EcModal Title="Soubory spisu" Large Maximizable Hosting Open OpenChanged="this.Close">
 @if (this.TreeShown)
 {
-<EcModal Title="Soubory spisu" Large Maximizable StartMaximized="this.maximized" MaximizedChanged="this.MaximizedChanged" Open OpenChanged="this.Close">
+<EcModal Title="Soubory spisu" Hosted Maximizable Open OpenChanged="this.Close">
     <Heading>
         @if (this.searching && this.tree is not null)
         {
@@ -113,10 +114,11 @@
 
 @if (this.previewed is { } previewed)
 {
-    <MainFilePreview @key="previewed" ActId="previewed.ActId" FileId="previewed.FileId" PageActFiles StartMaximized="this.maximized" MaximizedChanged="this.MaximizedChanged"
+    <MainFilePreview @key="previewed" ActId="previewed.ActId" FileId="previewed.FileId" PageActFiles Hosted
                      BackText="Strom" OnBack="this.ClosePreview" OnDismissed="this.Close" PreviewingChanged="this.PreviewingChanged"
                      OnChanged="() => this.changed = true" OnClosed="this.ClosePreview" />
 }
+</EcModal>
 
 @code {
     // Deeper levels keep the indent of the last one.
@@ -140,9 +142,6 @@
     private CaseFileTree? tree;
 
     private string? failure;
-
-    // One state of the window, whether it shows the tree or a file.
-    private bool maximized;
 
     private string search = "";
 
@@ -346,11 +345,6 @@
     // The star and the download stand in a row that opens its file; a click on them stops here.
     private void Ignore()
     {
-    }
-
-    private void MaximizedChanged(bool value)
-    {
-        this.maximized = value;
     }
 
     private void OnSearchInput(ChangeEventArgs args)

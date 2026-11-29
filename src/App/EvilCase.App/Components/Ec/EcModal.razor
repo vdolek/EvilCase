@@ -2,38 +2,30 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JSRuntime
 
-<dialog class="@this.CssClass" @ref="this.dialog" aria-label="@this.Title" data-ec-guarded="@this.OnCloseRequest.HasDelegate"
-        data-ec-maximizable="@this.Maximizable" @onpointerdown="this.PressBackdrop" @onclick="this.ClickBackdrop">
-    @* Events from the content stop here, so the dialog only sees presses and clicks on its backdrop. *@
-    <div class="ec-modal-frame" @onpointerdown:stopPropagation @onclick:stopPropagation>
-        <div class="ec-modal-header">
-            @if (this.Heading is null)
+@if (this.IsFrame)
+{
+    @if (this.Open)
+    {
+        @this.Frame()
+    }
+}
+else
+{
+    <dialog class="@this.CssClass" @ref="this.dialog" aria-label="@(this.frame?.Title ?? this.Title)" data-ec-guarded="@(this.OnCloseRequest.HasDelegate || this.Hosting)"
+            data-ec-maximizable="@this.Maximizable" @onpointerdown="this.PressBackdrop" @onclick="this.ClickBackdrop">
+        @* Events from the content stop here, so the dialog only sees presses and clicks on its backdrop. *@
+        <div class="ec-modal-frame" @onpointerdown:stopPropagation @onclick:stopPropagation>
+            @if (this.Hosting)
             {
-                <h2 class="ec-modal-title">@this.Title</h2>
+                <CascadingValue Name="EcModalHost" Value="this" IsFixed>@this.ChildContent</CascadingValue>
             }
             else
             {
-                @this.Heading
+                @this.Frame()
             }
-            @if (this.Maximizable)
-            {
-                var label = this.maximized ? "Obnovit velikost" : "Maximalizovat";
-
-                <span class="ec-modal-maximize">
-                    <EcButton Variant="EcButtonVariant.Ghost" Size="EcButtonSize.Compact" Icon="@(this.maximized ? AppIcons.Restore : AppIcons.Maximize)"
-                              AriaLabel="@label" data-tooltip="@label" aria-pressed="@(this.maximized ? "true" : "false")" OnClick="this.ToggleMaximized" />
-                </span>
-            }
-            <EcButton Variant="EcButtonVariant.Ghost" Size="EcButtonSize.Compact" Icon="@AppIcons.X"
-                      AriaLabel="Zavřít" OnClick="this.Close" />
         </div>
-        <div class="ec-modal-body">@this.ChildContent</div>
-        @if (this.Footer is not null)
-        {
-            <div class="ec-modal-footer">@this.Footer</div>
-        }
-    </div>
-</dialog>
+    </dialog>
+}
 
 @code {
     [Parameter, EditorRequired]
@@ -58,20 +50,27 @@
     public bool Sheet { get; set; }
 
     /// <summary>
-    /// A <see cref="Large"/> dialog offers on desktop to fill the whole window; every opening starts at the normal size,
-    /// unless <see cref="StartMaximized"/>.
+    /// A <see cref="Large"/> dialog offers on desktop to fill the whole window; every opening starts at the normal size.
     /// </summary>
     [Parameter]
     public bool Maximizable { get; set; }
 
     /// <summary>
-    /// Opens a <see cref="Maximizable"/> dialog filling the whole window; read when the dialog opens.
+    /// The dialog is one window for several frames, which its content supplies as modals marked <see cref="Hosted"/>: the
+    /// dialog, its backdrop and its size stay while the frames switch. A close it receives goes to the frame shown.
     /// </summary>
     [Parameter]
-    public bool StartMaximized { get; set; }
+    public bool Hosting { get; set; }
 
+    /// <summary>
+    /// Renders the header, body and footer into the enclosing <see cref="Hosting"/> modal in place of a dialog of its own;
+    /// the size and the Escape and backdrop closes are the host's, the X and <see cref="OnCloseRequest"/> this frame's.
+    /// </summary>
     [Parameter]
-    public EventCallback<bool> MaximizedChanged { get; set; }
+    public bool Hosted { get; set; }
+
+    [CascadingParameter(Name = "EcModalHost")]
+    private EcModal? Host { get; set; }
 
     [Parameter]
     public bool Open { get; set; }
@@ -108,7 +107,14 @@
 
     private bool maximized;
 
-    private bool opened;
+    // The frame a hosting modal shows.
+    private EcModal? frame;
+
+    private string? namedTitle;
+
+    private bool IsFrame => this.Hosted && this.Host is not null;
+
+    private bool Maximized => this.IsFrame ? this.Host!.maximized : this.maximized;
 
     private string CssClass
     {
@@ -124,9 +130,14 @@
     [JSInvokable]
     public async Task ToggleMaximized()
     {
-        this.maximized = !this.maximized;
+        if (this.IsFrame)
+        {
+            await this.Host!.ToggleMaximized();
 
-        await this.MaximizedChanged.InvokeAsync(this.maximized);
+            return;
+        }
+
+        this.maximized = !this.maximized;
 
         // A call from JS renders nothing on its own.
 #pragma warning disable BL0012
@@ -150,9 +161,9 @@
         this.shown = false;
 
         // A guarded dialog the browser closed anyway opens again on the next render and asks its owner.
-        if (this.OnCloseRequest.HasDelegate)
+        if (this.OnCloseRequest.HasDelegate || this.Hosting)
         {
-            await this.OnCloseRequest.InvokeAsync();
+            await this.Close();
             this.StateHasChanged();
 
             return;
@@ -164,6 +175,14 @@
     public async ValueTask DisposeAsync()
     {
         this.disposed = true;
+
+        if (this.IsFrame)
+        {
+            if (this.Host!.frame == this)
+                this.Host.frame = null;
+
+            return;
+        }
 
         if (this.scrollLock is not null)
         {
@@ -177,19 +196,36 @@
         this.self?.Dispose();
     }
 
+    protected override void OnInitialized()
+    {
+        if (this.IsFrame)
+            this.Host!.frame = this;
+    }
+
     protected override void OnParametersSet()
     {
-        if (this.Open && !this.opened)
-            this.maximized = this.StartMaximized;
+        // The dialog is named by the frame it shows.
+        if (this.IsFrame && !string.Equals(this.namedTitle, this.Title, StringComparison.Ordinal))
+        {
+            this.namedTitle = this.Title;
+            this.Host!.Rename();
+        }
 
         if (!this.Open)
             this.maximized = false;
-
-        this.opened = this.Open;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (this.IsFrame)
+        {
+            // The dialog opened with its first frame; a later one takes the focus the one before it held.
+            if (firstRender)
+                await this.Host!.FocusContent();
+
+            return;
+        }
+
         if (this.Open == this.shown)
             return;
 
@@ -223,6 +259,50 @@
         this.shown = this.Open;
     }
 
+    // The shown frame's title names the dialog.
+    private void Rename()
+    {
+        this.StateHasChanged();
+    }
+
+    private async Task FocusContent()
+    {
+        if (this.shown && this.module is not null)
+            await this.module.InvokeVoidAsync("focusContent", this.dialog);
+    }
+
+    private RenderFragment Frame()
+    {
+        return @<text>
+            <div class="ec-modal-header">
+                @if (this.Heading is null)
+                {
+                    <h2 class="ec-modal-title">@this.Title</h2>
+                }
+                else
+                {
+                    @this.Heading
+                }
+                @if (this.Maximizable)
+                {
+                    var label = this.Maximized ? "Obnovit velikost" : "Maximalizovat";
+
+                    <span class="ec-modal-maximize">
+                        <EcButton Variant="EcButtonVariant.Ghost" Size="EcButtonSize.Compact" Icon="@(this.Maximized ? AppIcons.Restore : AppIcons.Maximize)"
+                                  AriaLabel="@label" data-tooltip="@label" aria-pressed="@(this.Maximized ? "true" : "false")" OnClick="this.ToggleMaximized" />
+                    </span>
+                }
+                <EcButton Variant="EcButtonVariant.Ghost" Size="EcButtonSize.Compact" Icon="@AppIcons.X"
+                          AriaLabel="Zavřít" OnClick="this.Close" />
+            </div>
+            <div class="ec-modal-body">@this.ChildContent</div>
+            @if (this.Footer is not null)
+            {
+                <div class="ec-modal-footer">@this.Footer</div>
+            }
+        </text>;
+    }
+
     private void PressBackdrop()
     {
         this.backdropPressed = true;
@@ -240,7 +320,11 @@
 
     private async Task Close()
     {
-        if (this.OnCloseRequest.HasDelegate)
+        if (this.frame is not null)
+        {
+            await this.frame.Close();
+        }
+        else if (this.OnCloseRequest.HasDelegate)
         {
             await this.OnCloseRequest.InvokeAsync();
         }
