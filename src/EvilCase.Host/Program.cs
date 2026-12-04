@@ -54,15 +54,20 @@ if (seqServerUrl is not null)
 Log.Logger = loggerConfiguration.CreateLogger();
 
 builder.Services.Configure<ForwardedHeadersOptions>(
-    static options =>
+    options =>
     {
         options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
-        // The proxy is another container, so its address is neither loopback nor known in advance.
+        // The proxy is another container, so its address is not loopback; where its range is known, only it is trusted.
         options.KnownIPNetworks.Clear();
         options.KnownProxies.Clear();
 
-        // With no known proxy this is the whole defence: only the proxy's own entry is read.
+        var knownProxyNetworks = builder.Configuration.GetSection("EvilBrains:EvilCase:Hosting:KnownProxyNetworks").Get<List<string>>() ?? [];
+
+        foreach (var network in knownProxyNetworks)
+            options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+
+        // With no known proxy network this is the whole defence: only the proxy's own entry is read.
         // The container must not be reachable past it.
         options.ForwardLimit = 1;
     });
