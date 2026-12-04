@@ -15,6 +15,7 @@ using EvilBrains.EvilCase.Host;
 using EvilBrains.Logging.AspNetCore;
 using EvilBrains.Logging.Contract;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Options;
 using Serilog;
 using Serilog.Events;
 
@@ -35,6 +36,9 @@ var loggerConfiguration = new LoggerConfiguration()
     .Enrich.WithProperty(AppSource.PropertyName, AppSource.Server)
     .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName)
 
+    // In Kubernetes the pod name.
+    .Enrich.WithProperty("MachineName", Environment.MachineName)
+
     // Pinned over the configuration: below Warning, hosting logs the query string a file link's secret travels in,
     // and the MCP server the tool results that carry the link.
     .MinimumLevel.Override("Microsoft.AspNetCore.Hosting.Diagnostics", LogEventLevel.Warning)
@@ -51,15 +55,24 @@ if (seqServerUrl is not null)
 Log.Logger = loggerConfiguration.CreateLogger();
 
 builder.Services.Configure<ForwardedHeadersOptions>(
-    static options =>
+    options =>
     {
         options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
-        // The proxy is another container, so its address is neither loopback nor known in advance.
+        // The proxy is another container, so its address is not loopback; where its range is known, only it is trusted.
         options.KnownIPNetworks.Clear();
         options.KnownProxies.Clear();
 
-        // With no known proxy this is the whole defence: only the proxy's own entry is read.
+        var knownProxyNetworks = builder.Configuration.GetSection("EvilBrains:EvilCase:Hosting:KnownProxyNetworks");
+
+        // A single value binds to no list, which would trust every address.
+        if (!string.IsNullOrEmpty(knownProxyNetworks.Value))
+            throw new InvalidOperationException("EvilBrains:EvilCase:Hosting:KnownProxyNetworks is a list: set its entries as KnownProxyNetworks__0, KnownProxyNetworks__1 and so on.");
+
+        foreach (var network in knownProxyNetworks.Get<List<string>>() ?? [])
+            options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+
+        // With no known proxy network this is the whole defence: only the proxy's own entry is read.
         // The container must not be reachable past it.
         options.ForwardLimit = 1;
     });
@@ -122,7 +135,10 @@ builder.Services.AddHealthChecks().AddEvilCaseApiHealthChecks(HealthCheckTags.Re
 
 var app = builder.Build();
 
-// Off where the schema is rolled out separately or several instances start at once.
+// Resolved ahead of the migrations, so a misconfigured KnownProxyNetworks stops the host first.
+_ = app.Services.GetRequiredService<IOptions<ForwardedHeadersOptions>>().Value;
+
+// Off where the schema is rolled out separately.
 if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:MigrateOnStartup", defaultValue: true))
 {
     try

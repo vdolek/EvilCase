@@ -15,6 +15,7 @@ namespace EvilBrains.EvilCase.Tests.Hosting;
 /// </summary>
 internal sealed class EvilCaseHost(
     bool behindReverseProxy = false,
+    IEnumerable<string>? knownProxyNetworks = null,
     bool httpsRedirection = true,
     int? httpsPort = null,
     string? jwtKey = null,
@@ -42,19 +43,23 @@ internal sealed class EvilCaseHost(
 
         // httpsPort: UseHttpsRedirection needs a target port; without one it logs and lets the request through.
         // jwtKey: an empty value maps to a null entry, the same as a deployment that never set it.
-        builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
-            new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
-            {
-                // 127.0.0.1 skips the ::1 attempt and Timeout=1 skips the default 15s wait: the
-                // readiness probe still really reaches for a database that is not there, fast.
-                ["EvilBrains:EvilCase:ConnectionString"] = "Host=127.0.0.1;Database=evilcase-tests;Timeout=1",
-                ["EvilBrains:EvilCase:Database:MigrateOnStartup"] = "false",
-                ["EvilBrains:EvilCase:Auth:Jwt:Key"] = jwtKey switch { null => ValidJwtKey, "" => null, _ => jwtKey },
-                ["EvilBrains:EvilCase:Files:RootPath"] = filesRootPath switch { null => ValidFilesRootPath, "" => null, _ => filesRootPath },
-                ["EvilBrains:EvilCase:Hosting:BehindReverseProxy"] = behindReverseProxy ? "true" : "false",
-                ["EvilBrains:EvilCase:Hosting:HttpsRedirection"] = httpsRedirection ? "true" : "false",
-                ["HTTPS_PORT"] = httpsPort?.ToString(CultureInfo.InvariantCulture),
-            }));
+        var settings = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        {
+            // 127.0.0.1 skips the ::1 attempt and Timeout=1 skips the default 15s wait: the
+            // readiness probe still really reaches for a database that is not there, fast.
+            ["EvilBrains:EvilCase:ConnectionString"] = "Host=127.0.0.1;Database=evilcase-tests;Timeout=1",
+            ["EvilBrains:EvilCase:Database:MigrateOnStartup"] = "false",
+            ["EvilBrains:EvilCase:Auth:Jwt:Key"] = jwtKey switch { null => ValidJwtKey, "" => null, _ => jwtKey },
+            ["EvilBrains:EvilCase:Files:RootPath"] = filesRootPath switch { null => ValidFilesRootPath, "" => null, _ => filesRootPath },
+            ["EvilBrains:EvilCase:Hosting:BehindReverseProxy"] = behindReverseProxy ? "true" : "false",
+            ["EvilBrains:EvilCase:Hosting:HttpsRedirection"] = httpsRedirection ? "true" : "false",
+            ["HTTPS_PORT"] = httpsPort?.ToString(CultureInfo.InvariantCulture),
+        };
+
+        foreach (var (index, network) in (knownProxyNetworks ?? []).Index())
+            settings[string.Create(CultureInfo.InvariantCulture, $"EvilBrains:EvilCase:Hosting:KnownProxyNetworks:{index}")] = network;
+
+        builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(settings));
 
         // Off for a fixture that calls /api/auth more often than a partition allows; RateLimitingTests pins the limits.
         if (!rateLimiter)
