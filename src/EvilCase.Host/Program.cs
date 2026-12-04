@@ -15,6 +15,7 @@ using EvilBrains.EvilCase.Host;
 using EvilBrains.Logging.AspNetCore;
 using EvilBrains.Logging.Contract;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Options;
 using Serilog;
 using Serilog.Events;
 
@@ -62,9 +63,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(
         options.KnownIPNetworks.Clear();
         options.KnownProxies.Clear();
 
-        var knownProxyNetworks = builder.Configuration.GetSection("EvilBrains:EvilCase:Hosting:KnownProxyNetworks").Get<List<string>>() ?? [];
+        var knownProxyNetworks = builder.Configuration.GetSection("EvilBrains:EvilCase:Hosting:KnownProxyNetworks");
 
-        foreach (var network in knownProxyNetworks)
+        // A single value binds to no list, which would trust every address.
+        if (!string.IsNullOrEmpty(knownProxyNetworks.Value))
+            throw new InvalidOperationException("EvilBrains:EvilCase:Hosting:KnownProxyNetworks is a list: set its entries as KnownProxyNetworks__0, KnownProxyNetworks__1 and so on.");
+
+        foreach (var network in knownProxyNetworks.Get<List<string>>() ?? [])
             options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
 
         // With no known proxy network this is the whole defence: only the proxy's own entry is read.
@@ -129,6 +134,9 @@ builder.Services.ConfigureServices();
 builder.Services.AddHealthChecks().AddEvilCaseApiHealthChecks(HealthCheckTags.Ready);
 
 var app = builder.Build();
+
+// Resolved ahead of the migrations, so a misconfigured KnownProxyNetworks stops the host first.
+_ = app.Services.GetRequiredService<IOptions<ForwardedHeadersOptions>>().Value;
 
 // Off where the schema is rolled out separately.
 if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:MigrateOnStartup", defaultValue: true))

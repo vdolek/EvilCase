@@ -27,7 +27,7 @@ public class HostingOptionsTests
         return await client.SendAsync(request);
     }
 
-    private static async Task<HttpContext> SendForwardedFromAsync(EvilCaseHost host, string remoteAddress)
+    private static async Task<HttpContext> SendForwardedFrom(EvilCaseHost host, string remoteAddress)
     {
         return await host.Server.SendAsync(
             context =>
@@ -92,7 +92,7 @@ public class HostingOptionsTests
     {
         await using var host = new EvilCaseHost(behindReverseProxy: true, knownProxyNetworks: [ProxyNetwork], httpsRedirection: false);
 
-        var context = await SendForwardedFromAsync(host, "10.244.3.9");
+        var context = await SendForwardedFrom(host, "10.244.3.9");
 
         using (Assert.EnterMultipleScope())
         {
@@ -106,13 +106,22 @@ public class HostingOptionsTests
     {
         await using var host = new EvilCaseHost(behindReverseProxy: true, knownProxyNetworks: [ProxyNetwork], httpsRedirection: false);
 
-        var context = await SendForwardedFromAsync(host, "192.0.2.4");
+        var context = await SendForwardedFrom(host, "192.0.2.4");
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(context.Connection.RemoteIpAddress, Is.EqualTo(IPAddress.Parse("192.0.2.4")), "a caller outside the proxy's range must not choose the address its rate limit partition is keyed on");
             Assert.That(context.Request.Scheme, Is.EqualTo("http"));
         }
+    }
+
+    [Test]
+    public async Task ASingleValueForKnownProxyNetworksStopsTheHost()
+    {
+        await using var host = new EvilCaseHost(behindReverseProxy: true);
+        await using var misconfigured = host.WithWebHostBuilder(static builder => builder.UseSetting("EvilBrains:EvilCase:Hosting:KnownProxyNetworks", ProxyNetwork));
+
+        Assert.That(() => misconfigured.Server, Throws.InstanceOf<InvalidOperationException>(), "a single value binds to no list, and an empty list trusts every address");
     }
 
     [Test]
