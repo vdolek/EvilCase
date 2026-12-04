@@ -130,7 +130,7 @@ builder.Services.AddHealthChecks().AddEvilCaseApiHealthChecks(HealthCheckTags.Re
 
 var app = builder.Build();
 
-// Off where the schema is rolled out separately or several instances start at once.
+// Off where the schema is rolled out separately.
 if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:MigrateOnStartup", defaultValue: true))
 {
     try

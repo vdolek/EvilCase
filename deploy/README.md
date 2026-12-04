@@ -40,6 +40,15 @@ Three keys under `EvilBrains:EvilCase:Hosting` adapt the pipeline to what sits i
 
 The one-time file links the MCP server hands out are absolute URLs built from the scheme and host of the `/mcp` request. `AllowedHosts` (top-level key) lists the hosts the application answers to; production sets it to the public host plus `localhost`, which the container health check calls. Behind a proxy, `BehindReverseProxy` supplies the scheme from `X-Forwarded-Proto`; the host is the `Host` header, so the proxy forwards the original one.
 
+## Several replicas
+
+- Startup and liveness probes call `/health/live`, readiness `/health/ready`. A probe sends `Host: localhost` or another host in `AllowedHosts`; host filtering answers any other with 400.
+- `/health/live` answers only after the startup migrations finish, so the startup probe allows the slowest migration.
+- EF Core holds a database lock while migrating; replicas starting together wait for each other.
+- The first administrator seed runs against an empty database with one replica.
+- Uploaded files need storage all replicas share, such as a `ReadWriteMany` volume, at `/var/lib/evilcase/files`.
+- Rate limits count per replica.
+
 ## Outbound network
 
 Verifying the seal of an ISDS data message asks PostSignum for the revocation status of its
@@ -51,7 +60,7 @@ certificate: OCSP and CRL over plain HTTP at the URLs the PostSignum certificate
 
 `docker-compose.yml` runs the application; `.env` next to it (gitignored, `.env.example` documents the keys) holds the variables.
 
-The database is not part of the stack — `EVILCASE_CONNECTION_STRING` points at an existing PostgreSQL, version 18 or later. The schema is migrated on startup unless `EvilBrains__EvilCase__Database__MigrateOnStartup=false` is added to the service environment; where more than one instance starts at once, roll it out separately from the idempotent `database.sql` artifact CI publishes. The role in the connection string must be able to `CREATE EXTENSION`, for `unaccent` and `pg_trgm`, and `CREATE SCHEMA`, for the `history` schema.
+The database is not part of the stack — `EVILCASE_CONNECTION_STRING` points at an existing PostgreSQL, version 18 or later. The schema is migrated on startup unless `EvilBrains__EvilCase__Database__MigrateOnStartup=false` is added to the service environment; a separate rollout applies the idempotent `database.sql` artifact CI publishes. The role in the connection string must be able to `CREATE EXTENSION`, for `unaccent` and `pg_trgm`, and `CREATE SCHEMA`, for the `history` schema.
 
 The service is published over plain HTTP for a reverse proxy that terminates TLS, so it sets `BehindReverseProxy=true` and `HttpsRedirection=false`. `EVILCASE_HOST` is the public host name; the stack sets `AllowedHosts` to it and `localhost`. The port is published on `127.0.0.1` only (`EVILCASE_PORT` picks the host port), keeping the service unreachable except through the proxy.
 
