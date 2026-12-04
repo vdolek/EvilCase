@@ -35,6 +35,9 @@ var loggerConfiguration = new LoggerConfiguration()
     .Enrich.WithProperty(AppSource.PropertyName, AppSource.Server)
     .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName)
 
+    // In Kubernetes the pod name.
+    .Enrich.WithProperty("MachineName", Environment.MachineName)
+
     // Pinned over the configuration: below Warning, hosting logs the query string a file link's secret travels in,
     // and the MCP server the tool results that carry the link.
     .MinimumLevel.Override("Microsoft.AspNetCore.Hosting.Diagnostics", LogEventLevel.Warning)
