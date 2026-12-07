@@ -124,6 +124,27 @@ public class HostingOptionsTests
         Assert.That(() => misconfigured.Server, Throws.InstanceOf<InvalidOperationException>(), "a single value binds to no list, and an empty list trusts every address");
     }
 
+    [TestCase("")]
+    [TestCase(" ")]
+    public async Task AnEmptyKnownProxyNetworkEntryConfiguresNone(string entry)
+    {
+        await using var host = new EvilCaseHost(behindReverseProxy: true, knownProxyNetworks: [entry], httpsRedirection: false);
+
+        var context = await SendForwardedFrom(host, "192.0.2.4");
+
+        Assert.That(context.Connection.RemoteIpAddress, Is.EqualTo(IPAddress.Parse(ForwardedClient)), "compose passes an unset variable as an empty entry, which must mean no range is configured");
+    }
+
+    [TestCase("")]
+    [TestCase(" ")]
+    public async Task AnEmptySingleValueForKnownProxyNetworksStartsTheHost(string value)
+    {
+        await using var host = new EvilCaseHost(behindReverseProxy: true);
+        await using var configured = host.WithWebHostBuilder(builder => builder.UseSetting("EvilBrains:EvilCase:Hosting:KnownProxyNetworks", value));
+
+        Assert.That(() => configured.Server, Throws.Nothing, "an empty single value configures no range, the same as an unset one");
+    }
+
     [Test]
     public async Task HealthProbesAreNotRedirected()
     {

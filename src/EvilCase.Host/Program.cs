@@ -66,11 +66,15 @@ builder.Services.Configure<ForwardedHeadersOptions>(
         var knownProxyNetworks = builder.Configuration.GetSection("EvilBrains:EvilCase:Hosting:KnownProxyNetworks");
 
         // A single value binds to no list, which would trust every address.
-        if (!string.IsNullOrEmpty(knownProxyNetworks.Value))
+        if (!string.IsNullOrWhiteSpace(knownProxyNetworks.Value))
             throw new InvalidOperationException("EvilBrains:EvilCase:Hosting:KnownProxyNetworks is a list: set its entries as KnownProxyNetworks__0, KnownProxyNetworks__1 and so on.");
 
         foreach (var network in knownProxyNetworks.Get<List<string>>() ?? [])
-            options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+        {
+            // An empty entry is what compose passes for an unset variable.
+            if (!string.IsNullOrWhiteSpace(network))
+                options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+        }
 
         // With no known proxy network this is the whole defence: only the proxy's own entry is read.
         // The container must not be reachable past it.
