@@ -5,9 +5,9 @@ services:
     image: ghcr.io/vdolek/evilcase:${EVILCASE_TAG:-latest}
     restart: unless-stopped
     ports:
-      # Loopback only: the service trusts the forwarded headers of the proxy in front, so a caller that
-      # reaches it directly would dictate its own address and scheme.
-      - "127.0.0.1:${EVILCASE_PORT:-8080}:8080"
+      # Loopback by default: without a proxy network every caller that reaches the port is trusted
+      # with its forwarded headers, so it would dictate its own address and scheme.
+      - "${EVILCASE_BIND_ADDRESS:-127.0.0.1}:${EVILCASE_PORT:-8080}:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       EvilBrains__EvilCase__ConnectionString: ${EVILCASE_CONNECTION_STRING:?}
@@ -19,6 +19,8 @@ services:
       # The public host, which the file links of the MCP server name, and the one the health check calls.
       AllowedHosts: "${EVILCASE_HOST:?};localhost"
       EvilBrains__EvilCase__Hosting__BehindReverseProxy: "true"
+      # Empty trusts any caller; set where the port is bound beyond loopback.
+      EvilBrains__EvilCase__Hosting__KnownProxyNetworks__0: ${EVILCASE_PROXY_NETWORK:-}
       # The proxy owns the redirect. Kestrel serves plain HTTP here, so the middleware could not
       # resolve a target port anyway and would only log a warning per request.
       EvilBrains__EvilCase__Hosting__HttpsRedirection: "false"
