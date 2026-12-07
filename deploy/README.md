@@ -62,14 +62,14 @@ certificate: OCSP and CRL over plain HTTP at the URLs the PostSignum certificate
 
 The database is not part of the stack — `EVILCASE_CONNECTION_STRING` points at an existing PostgreSQL, version 18 or later. The schema is migrated on startup unless `EvilBrains__EvilCase__Database__MigrateOnStartup=false` is added to the service environment; a separate rollout applies the idempotent `database.sql` artifact CI publishes. The role in the connection string must be able to `CREATE EXTENSION`, for `unaccent` and `pg_trgm`, and `CREATE SCHEMA`, for the `history` schema.
 
-The service is published over plain HTTP for a reverse proxy that terminates TLS, so it sets `BehindReverseProxy=true` and `HttpsRedirection=false`. `EVILCASE_HOST` is the public host name; the stack sets `AllowedHosts` to it and `localhost`. The port is published on `127.0.0.1` only (`EVILCASE_PORT` picks the host port), keeping the service unreachable except through the proxy.
+The service is published over plain HTTP for a reverse proxy that terminates TLS, so it sets `BehindReverseProxy=true` and `HttpsRedirection=false`. `EVILCASE_HOST` is the public host name; the stack sets `AllowedHosts` to it and `localhost`. The port is published on every interface (`EVILCASE_PORT` picks the host port) for a proxy on another machine. `EVILCASE_PROXY_NETWORK` (required) is the single `KnownProxyNetworks` entry: the range the proxy connects from, such as its address with `/32`. Forwarded headers from any other address are ignored. A wrong range makes the application see the proxy as the client. Everything that reaches the port reaches the service over plain HTTP; Docker's published ports bypass `ufw` and `firewalld`, so only a `DOCKER-USER` rule limits them to the proxy.
 
 Seq is driven by `EVILCASE_SEQ_URL` alone — an empty one logs to the console only.
 
 File bytes live on the `files` named volume, mounted at `/var/lib/evilcase/files`; the path is fixed in the image, and nothing in `.env` configures it. Without the mount, the files die with the container. A file's bytes are never deleted, so the volume only grows.
 
 ```
-cp .env.example .env   # then fill in the connection string and the JWT key
+cp .env.example .env   # then fill in the proxy range, the connection string and the JWT key
 docker compose up -d
 ```
 
