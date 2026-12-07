@@ -71,7 +71,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(
 
         foreach (var network in knownProxyNetworks.Get<List<string>>() ?? [])
         {
-            // An empty entry is what compose passes for an unset variable.
             if (!string.IsNullOrWhiteSpace(network))
                 options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
         }
