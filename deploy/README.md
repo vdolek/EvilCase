@@ -32,12 +32,22 @@ The provenance statement is stored on GitHub, not in the registry. Verify with `
 
 ## Hosting keys
 
-Two keys under `EvilBrains:EvilCase:Hosting` adapt the pipeline to what sits in front of it:
+Three keys under `EvilBrains:EvilCase:Hosting` adapt the pipeline to what sits in front of it:
 
-- `BehindReverseProxy` (default `false`) calls `UseForwardedHeaders` first, with `KnownIPNetworks` and `KnownProxies` cleared and `ForwardLimit = 1`. The single trusted hop is the whole defence: a deployment that turns it on must not be reachable except through that proxy.
+- `BehindReverseProxy` (default `false`) calls `UseForwardedHeaders` first, with `KnownProxies` cleared, `KnownIPNetworks` set to `KnownProxyNetworks` and `ForwardLimit = 1`. Without `KnownProxyNetworks` the single trusted hop is the whole defence: a deployment that turns it on must not be reachable except through that proxy.
+- `KnownProxyNetworks` (default empty) lists CIDR ranges, such as `10.244.0.0/16`. With `BehindReverseProxy` on, forwarded headers are honoured only from an address in them. As environment variables its entries are `EvilBrains__EvilCase__Hosting__KnownProxyNetworks__0`, `__1` and so on; a single value without an index stops the host at startup, as does a malformed range. Behind a cluster ingress it is the range the proxy connects from. A wrong range makes the application see the proxy as the client: all users share one sign-in rate-limit partition and every request looks like plain HTTP.
 - `HttpsRedirection` (default `true`) turns `UseHttpsRedirection` off where something in front already redirects. `/health/*` is excluded from redirection either way.
 
 The one-time file links the MCP server hands out are absolute URLs built from the scheme and host of the `/mcp` request. `AllowedHosts` (top-level key) lists the hosts the application answers to; production sets it to the public host plus `localhost`, which the container health check calls. Behind a proxy, `BehindReverseProxy` supplies the scheme from `X-Forwarded-Proto`; the host is the `Host` header, so the proxy forwards the original one.
+
+## Several replicas
+
+- Startup and liveness probes call `/health/live`, readiness `/health/ready`. A probe sends `Host: localhost` or another host in `AllowedHosts`; host filtering answers any other with 400.
+- `/health/live` answers only after the startup migrations finish, so the startup probe allows the slowest migration.
+- EF Core holds a database lock while migrating; replicas starting together wait for each other.
+- The first administrator seed runs against an empty database with one replica.
+- Uploaded files need storage all replicas share, such as a `ReadWriteMany` volume, at `/var/lib/evilcase/files`.
+- Rate limits count per replica.
 
 ## Outbound network
 
@@ -50,7 +60,7 @@ certificate: OCSP and CRL over plain HTTP at the URLs the PostSignum certificate
 
 `docker-compose.yml` runs the application; `.env` next to it (gitignored, `.env.example` documents the keys) holds the variables.
 
-The database is not part of the stack — `EVILCASE_CONNECTION_STRING` points at an existing PostgreSQL, version 18 or later. The schema is migrated on startup unless `EvilBrains__EvilCase__Database__MigrateOnStartup=false` is added to the service environment; where more than one instance starts at once, roll it out separately from the idempotent `database.sql` artifact CI publishes. The role in the connection string must be able to `CREATE EXTENSION`, for `unaccent` and `pg_trgm`, and `CREATE SCHEMA`, for the `history` schema.
+The database is not part of the stack — `EVILCASE_CONNECTION_STRING` points at an existing PostgreSQL, version 18 or later. The schema is migrated on startup unless `EvilBrains__EvilCase__Database__MigrateOnStartup=false` is added to the service environment; a separate rollout applies the idempotent `database.sql` artifact CI publishes. The role in the connection string must be able to `CREATE EXTENSION`, for `unaccent` and `pg_trgm`, and `CREATE SCHEMA`, for the `history` schema.
 
 The service is published over plain HTTP for a reverse proxy that terminates TLS, so it sets `BehindReverseProxy=true` and `HttpsRedirection=false`. `EVILCASE_HOST` is the public host name; the stack sets `AllowedHosts` to it and `localhost`. The port is published on `127.0.0.1` only (`EVILCASE_PORT` picks the host port), keeping the service unreachable except through the proxy.
 
