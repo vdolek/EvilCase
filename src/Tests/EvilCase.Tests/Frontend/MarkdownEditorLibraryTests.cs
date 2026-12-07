@@ -43,7 +43,7 @@ public class MarkdownEditorLibraryTests
         }
         const events = new EventTarget();
         globalThis.document = { body: new Node('body'), documentElement: new Node('html'), activeElement: null, getSelection: () => null, createElement: (name) => new Node(name), createTextNode: (value) => new Node('#text', value), addEventListener() {}, removeEventListener() {} };
-        Object.assign(globalThis, { window: globalThis, innerWidth: 0, innerHeight: 0 });
+        Object.assign(globalThis, { window: globalThis, innerWidth: 0, innerHeight: 0, MutationObserver: class { observe() {} disconnect() {} takeRecords() { return []; } } });
         for (const name of ['addEventListener', 'removeEventListener', 'dispatchEvent']) globalThis[name] = events[name].bind(events);
 
         const { createMarkdown } = await import(process.argv[1]);
