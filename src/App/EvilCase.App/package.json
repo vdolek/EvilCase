@@ -10,7 +10,7 @@
     "typecheck": "tsc -p ts/tsconfig.json && tsc -p ts/worker/tsconfig.json"
   },
   "dependencies": {
-    "@codemirror/commands": "6.11.1",
+    "@codemirror/commands": "6.11.2",
     "@codemirror/lang-html": "6.4.12",
     "@codemirror/lang-json": "6.0.2",
     "@codemirror/lang-markdown": "6.5.2",
