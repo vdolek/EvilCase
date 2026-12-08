@@ -14,7 +14,7 @@
     flex: 0 0 auto;
     width: var(--ec-brand-mark);
     height: var(--ec-brand-mark);
-    border-radius: var(--ec-radius-lg);
+    border-radius: var(--ec-brand-mark-radius);
     background: var(--ec-brand-mark-fill);
     color: var(--ec-on-accent);
 }
@@ -54,7 +54,6 @@ html:has(.ec-gate) {
     & .ec-brand-mark {
         width: var(--ec-gate-brand-mark);
         height: var(--ec-gate-brand-mark);
-        border-radius: var(--ec-radius-xl);
     }
 
     & .ec-brand-mark .ec-icon,
@@ -203,7 +202,6 @@ html:has(.ec-gate) {
 .ec-topbar-mark {
     width: var(--ec-topbar-mark);
     height: var(--ec-topbar-mark);
-    border-radius: var(--ec-radius-md);
 }
 
 .ec-topbar-mark .ec-icon {

@@ -223,7 +223,7 @@
     --ec-topbar-gap: 36px;
     --ec-topbar-mark: 32px;
     --ec-topbar-brand-size: 17px;
-    --ec-topbar-icon: 19px;
+    --ec-topbar-icon: 23px;
     --ec-nav-pad: 14px;
     --ec-control-bar: 38px;
     --ec-search-width: 300px;
@@ -430,8 +430,9 @@
     /* Brand and gate: the sign-in and the loading (docs/design/prihlaseni.html, nacitani.html) */
     --ec-brand-size: 19px;
     --ec-brand-mark: 36px;
-    --ec-brand-mark-fill: linear-gradient(135deg, #274FD9, #183084);
-    --ec-brand-icon: 21px;
+    --ec-brand-mark-fill: linear-gradient(135deg, #4470f2, #1d37a3);
+    --ec-brand-mark-radius: 22%;
+    --ec-brand-icon: 26px;
     --ec-login-form-width: 380px;
     --ec-gate-card-pad: 40px;
     --ec-gate-card-width: calc(var(--ec-login-form-width) + 2 * var(--ec-gate-card-pad) + 2px);
@@ -443,7 +444,7 @@
     --ec-gate-card-height: 362px;
     --ec-gate-brand-size: 28px;
     --ec-gate-brand-mark: 60px;
-    --ec-gate-brand-icon: 32px;
+    --ec-gate-brand-icon: 43px;
     --ec-login-title-size: 26px;
     --ec-login-panel-bg: var(--ec-text);
     --ec-login-panel-text: var(--ec-surface);
