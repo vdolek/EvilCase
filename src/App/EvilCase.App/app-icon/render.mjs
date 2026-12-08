@@ -1,11 +1,11 @@
 // Renders the app icons of the web app manifest and iOS into wwwroot/icons: the PNGs of
-// wwwroot/favicon.svg (purpose any) and of its full-bleed variants without the rounded corners
-// (apple-touch-icon; maskable, its scales shrunk to 42 % of the field for Android's crop).
+// wwwroot/favicon.svg (purpose any), and its full-bleed variants without the rounded corners
+// (apple-touch-icon; maskable 192, 256, 333 with the gradient; maskable 512 with a flat tile).
 //
 // Usage: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node render.mjs   (no parameters, any working directory)
 // PLAYWRIGHT_MODULE names Playwright's index.mjs; the default is the global install under /opt/node22.
 // Overwrites the PNGs; exits 1 when Playwright or its Chromium is missing, a source is unreadable
-// or favicon.svg has no transformed group of scales.
+// or favicon.svg lacks the rounded tile or its gradient fill.
 
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,17 +24,20 @@ try {
     process.exit(1);
 }
 const fullBleed = rounded.replace(/ rx="[^"]*"/, '');
-// Scales the favicon's group of scales about the field's centre from 62 % to 42 %.
-const maskable = fullBleed.replace('<g transform="', `<g transform="translate(16 16) scale(${42 / 62}) translate(-16 -16) `);
-if (maskable === fullBleed) {
-    console.error('render: favicon.svg has no <g transform="..."> with the scales');
+// The 512 px maskable icon is the splash icon, drawn on background_color (#3053ca); its tile is flat.
+const flat = fullBleed.replace('fill="url(#tile)"', 'fill="#3053ca"');
+if (fullBleed === rounded || flat === fullBleed) {
+    console.error('render: favicon.svg has no <rect rx="..." fill="url(#tile)" />');
     process.exit(1);
 }
 const icons = [
     { source: rounded, size: 192, file: 'icon-192.png' },
     { source: rounded, size: 512, file: 'icon-512.png' },
-    { source: maskable, size: 512, file: 'icon-maskable-512.png' },
     { source: fullBleed, size: 180, file: 'apple-touch-icon.png' },
+    { source: fullBleed, size: 192, file: 'icon-maskable-192.png' },
+    { source: fullBleed, size: 256, file: 'icon-maskable-256.png' },
+    { source: fullBleed, size: 333, file: 'icon-maskable-333.png' },
+    { source: flat, size: 512, file: 'icon-maskable-512.png' },
 ];
 
 let chromium;
