@@ -1,11 +1,12 @@
 // Renders the app icons of the web app manifest and iOS into wwwroot/icons: the PNGs of
-// wwwroot/favicon.svg (purpose any), and its full-bleed variants without the rounded corners
-// (apple-touch-icon; maskable 192, 256, 333 with the gradient; maskable 512 with a flat tile).
+// wwwroot/favicon.svg (purpose any), and its full-bleed variants without the rounded corners:
+// apple-touch-icon at the favicon's glyph scale; maskable 192, 256, 333 with the gradient and
+// maskable 512 with a flat tile, the glyph at the smaller scale that fits the maskable safe zone.
 //
 // Usage: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node render.mjs   (no parameters, any working directory)
 // PLAYWRIGHT_MODULE names Playwright's index.mjs; the default is the global install under /opt/node22.
 // Overwrites the PNGs; exits 1 when Playwright or its Chromium is missing, a source is unreadable
-// or favicon.svg lacks the rounded tile or its gradient fill, or the manifest lacks background_color.
+// or favicon.svg lacks the rounded tile, its gradient fill or the glyph group scale(15.4), or the manifest lacks background_color.
 
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -36,18 +37,24 @@ if (!splash) {
     console.error('render: manifest.webmanifest has no background_color');
     process.exit(1);
 }
-const flat = fullBleed.replace('fill="url(#tile)"', `fill="${splash}"`);
-if (fullBleed === rounded || flat === fullBleed) {
+const maskableScale = 'scale(12.6)';
+const maskable = fullBleed.replace('scale(15.4)', maskableScale);
+const flat = maskable.replace('fill="url(#tile)"', `fill="${splash}"`);
+if (fullBleed === rounded || flat === maskable) {
     console.error('render: favicon.svg has no <rect rx="..." fill="url(#tile)" />');
+    process.exit(1);
+}
+if (maskable === fullBleed) {
+    console.error('render: favicon.svg has no glyph group with scale(15.4)');
     process.exit(1);
 }
 const icons = [
     { source: rounded, size: 192, file: 'icon-192.png' },
     { source: rounded, size: 512, file: 'icon-512.png' },
     { source: fullBleed, size: 180, file: 'apple-touch-icon.png' },
-    { source: fullBleed, size: 192, file: 'icon-maskable-192.png' },
-    { source: fullBleed, size: 256, file: 'icon-maskable-256.png' },
-    { source: fullBleed, size: 333, file: 'icon-maskable-333.png' },
+    { source: maskable, size: 192, file: 'icon-maskable-192.png' },
+    { source: maskable, size: 256, file: 'icon-maskable-256.png' },
+    { source: maskable, size: 333, file: 'icon-maskable-333.png' },
     { source: flat, size: 512, file: 'icon-maskable-512.png' },
 ];
 
