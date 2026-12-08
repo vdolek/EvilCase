@@ -430,6 +430,7 @@
     /* Brand and gate: the sign-in and the loading (docs/design/prihlaseni.html, nacitani.html) */
     --ec-brand-size: 19px;
     --ec-brand-mark: 36px;
+    --ec-brand-mark-fill: linear-gradient(135deg, #274FD9, #183084);
     --ec-brand-icon: 21px;
     --ec-login-form-width: 380px;
     --ec-gate-card-pad: 40px;

@@ -15,7 +15,7 @@
     width: var(--ec-brand-mark);
     height: var(--ec-brand-mark);
     border-radius: var(--ec-radius-lg);
-    background: var(--ec-accent);
+    background: var(--ec-brand-mark-fill);
     color: var(--ec-on-accent);
 }
 
