@@ -3,10 +3,12 @@
 // maskable 512 with a flat tile in the manifest's background_color, the glyph at the smaller scale that fits the
 // maskable safe zone.
 //
+// The look and the decisions: docs/app-icons.md.
+//
 // Usage: node build-icons.mjs        (after `npm ci`; no parameters, any working directory)
 // Replaces the PNGs of wwwroot/icons; the folder is gitignored.
 // Exits 1 when @resvg/resvg-js is not installed, favicon.svg or manifest.webmanifest is unreadable, favicon.svg lacks
-// the rounded tile with its gradient fill or the glyph group scale(15.4), or the manifest lacks background_color.
+// the rounded tile with its gradient fill or the glyph group scale(15.4), the manifest lacks background_color, or rendering fails.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -39,7 +41,7 @@ if (!splash) {
 
 const fullBleed = rounded.replace(/ rx="[^"]*"/, '');
 if (fullBleed === rounded) {
-    fail('favicon.svg has no <rect rx="..." fill="url(#tile)" />');
+    fail('favicon.svg has no rounded tile (rx="...")');
 }
 const maskable = fullBleed.replace('scale(15.4)', 'scale(12.6)');
 if (maskable === fullBleed) {
@@ -48,7 +50,7 @@ if (maskable === fullBleed) {
 // The 512 px maskable icon is the splash icon, drawn on the manifest's background_color; its tile is flat.
 const flat = maskable.replace('fill="url(#tile)"', `fill="${splash}"`);
 if (flat === maskable) {
-    fail('favicon.svg has no <rect rx="..." fill="url(#tile)" />');
+    fail('favicon.svg has no tile fill="url(#tile)"');
 }
 
 const icons = [
@@ -61,9 +63,13 @@ const icons = [
     { source: flat, size: 512, file: 'icon-maskable-512.png' },
 ];
 
-const { Resvg } = await import('@resvg/resvg-js');
-mkdirSync(out, { recursive: true });
-for (const { source, size, file } of icons) {
-    writeFileSync(join(out, file), new Resvg(source, { fitTo: { mode: 'width', value: size } }).render().asPng());
+try {
+    const { Resvg } = await import('@resvg/resvg-js');
+    mkdirSync(out, { recursive: true });
+    for (const { source, size, file } of icons) {
+        writeFileSync(join(out, file), new Resvg(source, { fitTo: { mode: 'width', value: size } }).render().asPng());
+    }
+} catch (error) {
+    fail(error.message);
 }
 console.log(`build-icons: ${icons.length} icons in wwwroot/icons`);

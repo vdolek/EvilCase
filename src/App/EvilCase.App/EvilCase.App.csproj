@@ -53,7 +53,7 @@
     <FrontendStylesInput Include="build-styles.mjs;wwwroot\css\**\*.css" />
     <FrontendStylesOutput Include="wwwroot\lib\ec.min.css" />
     <FrontendIconsInput Include="build-icons.mjs;wwwroot\favicon.svg;wwwroot\manifest.webmanifest" />
-    <FrontendIconsOutput Include="wwwroot\icons\icon-512.png;wwwroot\icons\icon-maskable-512.png;wwwroot\icons\apple-touch-icon.png" />
+    <FrontendIconsOutput Include="wwwroot\icons\icon-192.png;wwwroot\icons\icon-512.png;wwwroot\icons\apple-touch-icon.png;wwwroot\icons\icon-maskable-192.png;wwwroot\icons\icon-maskable-256.png;wwwroot\icons\icon-maskable-333.png;wwwroot\icons\icon-maskable-512.png" />
   </ItemGroup>
 
   <Target Name="InstallFrontendLibs" Condition="'$(SkipFrontendLibs)' != 'true'" Inputs="@(FrontendLibsInput)" Outputs="@(FrontendLibsOutput)">

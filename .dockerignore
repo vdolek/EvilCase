@@ -11,6 +11,7 @@
 src/App/EvilCase.App/wwwroot/lib
 src/App/EvilCase.App/wwwroot/fonts
 src/App/EvilCase.App/wwwroot/js
+src/App/EvilCase.App/wwwroot/icons
 **/.env*
 **/.vs
 **/.idea
