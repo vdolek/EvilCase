@@ -8,10 +8,20 @@
 }
 
 .ec-brand-mark {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
     width: var(--ec-brand-mark);
     height: var(--ec-brand-mark);
+    border-radius: var(--ec-brand-mark-radius);
+    background: var(--ec-brand-mark-fill);
+    color: var(--ec-on-accent);
+}
+
+.ec-brand-mark .ec-icon {
+    width: var(--ec-brand-icon);
+    height: var(--ec-brand-icon);
 }
 
 /* The gate: the sign-in and the app loading share one frame (docs/design/prihlaseni.html, nacitani.html). */
@@ -44,6 +54,12 @@ html:has(.ec-gate) {
     & .ec-brand-mark {
         width: var(--ec-gate-brand-mark);
         height: var(--ec-gate-brand-mark);
+    }
+
+    & .ec-brand-mark .ec-icon,
+    & .ec-brand-mark svg {
+        width: var(--ec-gate-brand-icon);
+        height: var(--ec-gate-brand-icon);
     }
 }
 
@@ -186,6 +202,11 @@ html:has(.ec-gate) {
 .ec-topbar-mark {
     width: var(--ec-topbar-mark);
     height: var(--ec-topbar-mark);
+}
+
+.ec-topbar-mark .ec-icon {
+    width: var(--ec-topbar-icon);
+    height: var(--ec-topbar-icon);
 }
 
 .ec-topbar-nav {

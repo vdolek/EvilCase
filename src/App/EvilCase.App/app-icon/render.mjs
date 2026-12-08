@@ -5,7 +5,7 @@
 // Usage: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node render.mjs   (no parameters, any working directory)
 // PLAYWRIGHT_MODULE names Playwright's index.mjs; the default is the global install under /opt/node22.
 // Overwrites the PNGs; exits 1 when Playwright or its Chromium is missing, a source is unreadable
-// or favicon.svg lacks the rounded tile or its gradient fill.
+// or favicon.svg lacks the rounded tile or its gradient fill, or the manifest lacks background_color.
 
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,8 +24,19 @@ try {
     process.exit(1);
 }
 const fullBleed = rounded.replace(/ rx="[^"]*"/, '');
-// The 512 px maskable icon is the splash icon, drawn on background_color (#3053ca); its tile is flat.
-const flat = fullBleed.replace('fill="url(#tile)"', 'fill="#3053ca"');
+// The 512 px maskable icon is the splash icon, drawn on the manifest's background_color; its tile is flat.
+let splash;
+try {
+    splash = JSON.parse(readFileSync(join(wwwroot, 'manifest.webmanifest'), 'utf8')).background_color;
+} catch (error) {
+    console.error(`render: ${error.message}`);
+    process.exit(1);
+}
+if (!splash) {
+    console.error('render: manifest.webmanifest has no background_color');
+    process.exit(1);
+}
+const flat = fullBleed.replace('fill="url(#tile)"', `fill="${splash}"`);
 if (fullBleed === rounded || flat === fullBleed) {
     console.error('render: favicon.svg has no <rect rx="..." fill="url(#tile)" />');
     process.exit(1);
