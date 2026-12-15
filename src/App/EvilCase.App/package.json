@@ -29,7 +29,7 @@
     "@prettier/plugin-xml": "3.4.2",
     "docx-preview": "0.4.1",
     "jszip": "3.10.2",
-    "libheif-js": "1.23.5",
+    "libheif-js": "1.23.7",
     "pdfjs-dist": "6.5.438",
     "prettier": "3.10.2",
     "remark-frontmatter": "5.0.0",
