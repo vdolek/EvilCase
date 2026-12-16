@@ -13,11 +13,12 @@ export const meta = {
 const slices = typeof args === 'string' ? JSON.parse(args) : args
 
 const META =
-  '\n\nNever edit .claude/** and never create .claude/allow-meta-edits. One exception: where ' +
-  'the plan or issue body carries an applied owner decision changing a governing SDD or the ' +
-  'vision, run `touch .claude/allow-meta-edits` in your worktree, make that edit, delete the ' +
-  'flag. Any other code that falsifies an instruction or an SDD, and anything unclear, is a ' +
-  'question for the owner: return it in `question` (.claude/rules/agents.md).'
+  '\n\nA governing SDD under docs/sdd/ changes in the commit of the behaviour change it ' +
+  'describes. Never edit .claude/** and never create .claude/allow-meta-edits. One exception: ' +
+  'where the plan or issue body carries an applied owner decision changing the vision, run ' +
+  '`touch .claude/allow-meta-edits` in your worktree, make that edit, delete the flag. Any other ' +
+  'code that falsifies an instruction, the vision or an SDD beyond that change, and anything ' +
+  'unclear, is a question for the owner: return it in `question` (.claude/rules/agents.md).'
 
 const QUESTION = { type: 'string', description: 'Only where a question stops the work: the question for the owner' }
 
