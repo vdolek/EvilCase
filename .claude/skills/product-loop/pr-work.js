@@ -64,10 +64,12 @@ async function landed(run) {
 }
 
 const META =
-  '\n\nA hook blocks edits under .claude/** and docs/sdd/**. Only where an owner comment on ' +
-  'this pull request explicitly asks for such a change: run `touch .claude/allow-meta-edits`, ' +
-  'edit, then delete the flag. Otherwise, and for anything unclear, return the question for the ' +
-  'owner in `question` (.claude/rules/agents.md).'
+  '\n\nA governing SDD under docs/sdd/ changes in the commit of the behaviour change it ' +
+  'describes. A hook blocks edits under .claude/** and to docs/product/vision.md. Only where an ' +
+  'owner comment on this pull request explicitly asks for such a change: run `touch ' +
+  '.claude/allow-meta-edits`, edit, then delete the flag. Otherwise, for code that falsifies an ' +
+  'SDD beyond that change, and for anything unclear, return the question for the owner in ' +
+  '`question` (.claude/rules/agents.md).'
 
 const PLAN_SCHEMA = {
   type: 'object',

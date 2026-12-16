@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
     PreToolUse hook: within a git checkout, denies Edit, MultiEdit, Write and NotebookEdit into
-    .claude/**, docs/sdd/**, docs/product/vision.md and any CLAUDE.md unless that checkout holds
+    .claude/**, docs/product/vision.md and any CLAUDE.md unless that checkout holds
     the flag file .claude/allow-meta-edits. A path outside any checkout is allowed.
     Reads the hook JSON on stdin. Exit 2 denies the call with the reason on stderr; exit 0
     allows it. Fails open: unparsable input or a tool call with no file path allows the call.
@@ -27,7 +27,7 @@ try {
         $prefix = $Matches['pre']
         $path = $Matches['rest']
     }
-    $protected = '(\.claude/|docs/sdd/|docs/product/vision\.md$|CLAUDE\.md$)'
+    $protected = '(\.claude/|docs/product/vision\.md$|CLAUDE\.md$)'
     if ($path -notmatch "^(?<mid>.*?/)?$protected") { exit 0 }
     $mid = if ($Matches.ContainsKey('mid')) { $Matches['mid'] } else { '' }
 
@@ -37,7 +37,7 @@ try {
     if (Test-Path -LiteralPath (Join-Path $checkout '.claude/allow-meta-edits')) { exit 0 }
 
     [Console]::Error.WriteLine(
-        'CLAUDE.md, .claude/**, docs/sdd/** and docs/product/vision.md are owner-only. If the owner ' +
+        'CLAUDE.md, .claude/** and docs/product/vision.md are owner-only. If the owner ' +
         'explicitly requested this change, run `touch .claude/allow-meta-edits`, retry the edit, and ' +
         'delete the flag afterwards. Otherwise ask the owner instead of editing (.claude/rules/agents.md).')
     exit 2
