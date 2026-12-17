@@ -11,4 +11,8 @@
     <ProjectReference Include="..\EvilCase.Data\EvilCase.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="EvilBrains.EvilCase.Tests" />
+  </ItemGroup>
+
 </Project>

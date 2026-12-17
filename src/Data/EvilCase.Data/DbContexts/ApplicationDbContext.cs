@@ -126,22 +126,18 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         }
     }
 
+    // MapEnum alone sorts the labels by name; declared here, they keep the C# order and so does ORDER BY.
     private static void ConfigureEnums(ModelBuilder modelBuilder)
     {
-        var properties = modelBuilder.Model
+        var enumTypes = modelBuilder.Model
             .GetEntityTypes()
-            .SelectMany(static entityType => entityType.GetDeclaredProperties());
+            .SelectMany(static entityType => entityType.GetDeclaredProperties())
+            .Select(static property => Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType)
+            .Where(static type => type.IsEnum)
+            .Distinct();
 
-        foreach (var property in properties)
-        {
-            var enumType = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
-
-            if (!enumType.IsEnum)
-                continue;
-
-            property.SetProviderClrType(typeof(string));
-            property.SetMaxLength(Enum.GetNames(enumType).Max(static name => name.Length));
-        }
+        foreach (var enumType in enumTypes)
+            modelBuilder.HasPostgresEnum(enumType.Name, Enum.GetNames(enumType));
     }
 
     private void ConfigureTenancy(ModelBuilder modelBuilder)
