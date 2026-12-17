@@ -35,12 +35,13 @@ public class ModelConventionTests : ModelFixture
     }
 
     [Test]
-    public void EveryEnumIsStoredAsAName()
+    public void EveryEnumIsStoredAsAPostgresEnumOfItsNames()
     {
-        var enumProperties = Model.GetEntityTypes()
+        var enumProperties = DesignTimeModel.GetEntityTypes()
             .SelectMany(static entityType => entityType.GetProperties())
             .Where(static property => (Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType).IsEnum)
             .ToList();
+        var postgresEnums = DesignTimeModel.GetPostgresEnums().ToDictionary(static postgresEnum => postgresEnum.Name, StringComparer.Ordinal);
 
         Assert.That(enumProperties, Is.Not.Empty, "the model has enums at all, or this test passes vacuously");
 
@@ -49,11 +50,10 @@ public class ModelConventionTests : ModelFixture
             foreach (var property in enumProperties)
             {
                 var name = $"{property.DeclaringType.ShortName()}.{property.Name}";
-                var longest = Enum.GetNames(Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType).Max(static value => value.Length);
+                var enumType = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
 
-                Assert.That(property.GetProviderClrType(), Is.EqualTo(typeof(string)), $"{name} is stored by number, so renumbering the enum would silently rewrite every row");
-                Assert.That(property.GetColumnType(), Does.StartWith("character varying"), $"{name} is stored as unbounded text rather than a bounded column");
-                Assert.That(property.GetMaxLength(), Is.EqualTo(longest), $"{name} is not as wide as its longest value and no wider");
+                Assert.That(property.GetColumnType(), Is.EqualTo($"\"{enumType.Name}\""), $"{name} is not stored in the PostgreSQL enum named after its C# enum");
+                Assert.That(postgresEnums.GetValueOrDefault(enumType.Name)?.Labels, Is.EqualTo(Enum.GetNames(enumType)), $"{name}: the PostgreSQL enum's labels are not the C# member names in declared order");
             }
         }
     }

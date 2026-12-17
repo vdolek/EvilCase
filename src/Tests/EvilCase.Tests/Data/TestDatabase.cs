@@ -30,12 +30,7 @@ internal static class TestDatabase
 
     public static ApplicationDbContext CreateMigrated()
     {
-        var context = new ApplicationDbContextFactory().CreateDbContext([]);
-        context.Database.SetConnectionString(ConnectionString.Value);
-
-        Migrate(context);
-
-        return context;
+        return CreateMigrated(new DesignTimeUserContext());
     }
 
     public static ApplicationDbContext CreateMigrated(IUserContext userContext)

@@ -1,4 +1,12 @@
+using EvilBrains.EvilCase.Domain.Acts;
+using EvilBrains.EvilCase.Domain.ApiTokens;
+using EvilBrains.EvilCase.Domain.Cases;
+using EvilBrains.EvilCase.Domain.Contacts;
+using EvilBrains.EvilCase.Domain.Files;
+using EvilBrains.EvilCase.Domain.Labels;
+using EvilBrains.EvilCase.Domain.Users;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
+using Npgsql.NameTranslation;
 
 namespace EvilBrains.EvilCase.Data;
 
@@ -10,15 +18,34 @@ public static class NpgsqlDbContextOptionsBuilderExtensions
 
     private const string MigrationsHistoryTableName = "_MigrationsHistory";
 
+    // One instance: EF compares the enum mappings when it picks its internal service provider.
+    private static readonly NpgsqlNullNameTranslator EnumNameTranslator = new();
+
     /// <summary>
     /// Runtime and design time must configure this identically: a mismatched history table would send
-    /// EF to the default __EFMigrationsHistory, where it would find nothing and re-apply every migration.
+    /// EF to the default __EFMigrationsHistory, where it would find nothing and re-apply every migration,
+    /// and a missing enum mapping would leave Npgsql unable to read or write the enum's column.
     /// </summary>
     public static NpgsqlDbContextOptionsBuilder UseEvilCaseMigrations(this NpgsqlDbContextOptionsBuilder builder)
     {
         builder.MigrationsAssembly(MigrationsAssemblyName);
         builder.MigrationsHistoryTable(MigrationsHistoryTableName);
 
+        MapEnums(builder);
+
         return builder;
+    }
+
+    // The type and its labels carry the C# names unchanged.
+    private static void MapEnums(NpgsqlDbContextOptionsBuilder builder)
+    {
+        builder.MapEnum<ActDirection>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<ActStatus>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<ApiTokenScope>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<CaseStatus>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<ContactKind>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<FileLinkKind>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<LabelColor>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<UserRole>(nameTranslator: EnumNameTranslator);
     }
 }
