@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -42,15 +42,6 @@ public class FileVersionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> DeleteFileVersion([FromServices] IFileWriter writer, [FromRoute] Guid fileId, [FromRoute] int number, CancellationToken token)
     {
-        var outcome = await writer.DeleteFileVersion(fileId, number, token);
-
-        return outcome switch
-        {
-            FileVersionDeleteOutcome.Deleted => this.NoContent(),
-            FileVersionDeleteOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.VersionNotFound),
-            FileVersionDeleteOutcome.LastVersion => this.Problem(
-                detail: FileProblems.LastVersionDetail, statusCode: StatusCodes.Status409Conflict, title: FileProblems.LastVersion),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(await writer.DeleteFileVersion(fileId, number, token)));
     }
 }
