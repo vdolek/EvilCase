@@ -13,7 +13,12 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Files\Signatures\Trust\**\*.cer" />
+    <EmbeddedResource Include="..\..\..\docs\export\v1\*.schema.json" LogicalName="schemas/v1/%(Filename)%(Extension)" />
   </ItemGroup>
+
+  <Target Name="RequireExportSchemas" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('..\..\..\docs\export\v1\export.schema.json')" Text="The export schemas in docs/export/v1 are missing; the build embeds them." />
+  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Api\EvilCase.Api.Contract\EvilCase.Api.Contract.csproj" />

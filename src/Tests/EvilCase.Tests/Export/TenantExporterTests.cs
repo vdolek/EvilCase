@@ -20,7 +20,19 @@ public class TenantExporterTests : TenantFixture
 
     private static readonly DateOnly Day = new(2026, 8, 21);
 
-    private static readonly string[] EmptyTenantEntries = ["export.json", "cases/", "contacts/", "labels/"];
+    private static readonly string[] EmptyTenantEntries =
+    [
+        "export.json",
+        "schemas/v1/act.schema.json",
+        "schemas/v1/case.schema.json",
+        "schemas/v1/common.schema.json",
+        "schemas/v1/contact.schema.json",
+        "schemas/v1/export.schema.json",
+        "schemas/v1/labels.schema.json",
+        "cases/",
+        "contacts/",
+        "labels/",
+    ];
 
     private FakeFileBlobStore blobs = null!;
 
@@ -93,7 +105,10 @@ public class TenantExporterTests : TenantFixture
         await this.SeedTree();
 
         var entries = await this.Export();
-        var documents = entries.Where(static entry => entry.Key.EndsWith(".json", StringComparison.Ordinal)).ToList();
+        var documents = entries
+            .Where(static entry => entry.Key.EndsWith(".json", StringComparison.Ordinal))
+            .Where(static entry => !entry.Key.StartsWith("schemas/", StringComparison.Ordinal))
+            .ToList();
         var schemas = new Dictionary<string, JsonSchema>(StringComparer.Ordinal);
 
         foreach (var type in new[] { "export", "case", "act", "contact", "labels" })
@@ -109,6 +124,21 @@ public class TenantExporterTests : TenantFixture
 
                 Assert.That(errors.Select(static error => error.ToString()), Is.Empty, $"{path} follows the schema of its type");
             }
+        }
+    }
+
+    [Test]
+    public async Task TheArchiveCarriesTheSchemasOfItsFormatVersionAsInTheDocs()
+    {
+        var entries = await this.Export();
+        var docs = Directory.GetFiles(Path.Combine(TestContext.CurrentContext.TestDirectory, "ExportSchemas", "v1"));
+
+        Assert.That(entries.Keys.Where(static name => name.StartsWith("schemas/", StringComparison.Ordinal)), Is.EquivalentTo(docs.Select(static path => $"schemas/v1/{Path.GetFileName(path)}")), "every schema in docs/export/v1 and nothing else");
+
+        using (Assert.EnterMultipleScope())
+        {
+            foreach (var path in docs)
+                Assert.That(entries[$"schemas/v1/{Path.GetFileName(path)}"], Is.EqualTo(await File.ReadAllTextAsync(path)), $"{Path.GetFileName(path)} is the docs file unchanged");
         }
     }
 
