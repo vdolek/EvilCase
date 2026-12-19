@@ -118,21 +118,7 @@ internal static class CaseListQuery
                     Color = assignment.Label!.Color,
                 })
                 .ToList(),
+            HasFiles = DatabaseFunctions.CaseTree(@case.Id).Any(static tree => tree.Acts.Any(static act => act.Files.Count > 0)),
         });
-    }
-
-    /// <summary>
-    /// Sets HasFiles on each item of a page: one query tells which of the cases hold a file in their tree.
-    /// </summary>
-    public static async Task<List<CaseListItem>> WithFileFlags(this ApplicationDbContext context, List<CaseListItem> items, CancellationToken token)
-    {
-        var caseIds = items.ConvertAll(static item => item.CaseId).ToArray();
-
-        var withFiles = (await context.Database
-            .SqlQuery<Guid>($"""SELECT case_id AS "Value" FROM cases_with_files({caseIds})""")
-            .ToListAsync(token))
-            .ToHashSet();
-
-        return items.ConvertAll(item => item with { HasFiles = withFiles.Contains(item.CaseId) });
     }
 }
