@@ -21,7 +21,7 @@ internal static class CaseFileTreeDisplay
     }
 
     /// <summary>
-    /// The facts after a case row's date: "2 úkony · 1 podspis · 5 souborů"; no acts or sub-cases leave out their part.
+    /// The facts after a case row's date: "2 úkony · 1 podřízený spis · 5 souborů"; no acts or sub-cases leave out their part.
     /// </summary>
     public static string CaseFacts(CaseFileTree tree)
     {
@@ -31,7 +31,7 @@ internal static class CaseFileTreeDisplay
             parts.Add(Plural.Text(tree.Acts.Count, "úkon", "úkony", "úkonů"));
 
         if (tree.SubCases.Count > 0)
-            parts.Add(Plural.Text(tree.SubCases.Count, "podspis", "podspisy", "podspisů"));
+            parts.Add(Plural.Text(tree.SubCases.Count, "podřízený spis", "podřízené spisy", "podřízených spisů"));
 
         parts.Add(FilesText(FileCount(tree)));
 
