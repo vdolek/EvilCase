@@ -11,6 +11,10 @@
 
 ## Popis
 
+Hlavička dashboardu nese hlavní akci Nový spis a vedle ní sekundární Nový úkon; ten otevře
+formulář nového úkonu bez spisu a spis se vybere ve formuláři (SDD-010). Na mobilu se sekundární
+akce jmenuje Úkon a obě akce stojí v řádku názvu.
+
 Dashboard stojí nad reálnými daty tenantu:
 
 - dlaždice počtů spisů podle stavu, za celý tenant; dlaždice vede na seznam spisů zúžený na svůj
