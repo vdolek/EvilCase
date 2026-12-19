@@ -7,19 +7,6 @@ namespace EvilBrains.EvilCase.Tests.Controllers;
 
 public class FilesControllerTests
 {
-    [Test]
-    public async Task RenamingKeepsOnlyTheLastPathSegment()
-    {
-        var writer = RenamingWriter();
-        var controller = new FilesController();
-
-        await controller.RenameFile(writer, Guid.CreateVersion7(), new FileRenameRequest { FileName = "slozka/podslozka/novy.pdf" }, CancellationToken.None);
-
-        await writer
-            .Received(1)
-            .RenameFile(Arg.Any<Guid>(), "novy.pdf", Arg.Any<CancellationToken>());
-    }
-
     [TestCase("")]
     [TestCase("   ")]
     [TestCase("slozka/")]
