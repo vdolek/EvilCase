@@ -113,9 +113,11 @@
         color: var(--ec-text-muted);
     }
 
-    & .ec-copy:hover {
-        background: var(--ec-bg);
-        color: var(--ec-text);
+    @media (hover: hover) {
+        & .ec-copy:hover {
+            background: var(--ec-bg);
+            color: var(--ec-text);
+        }
     }
 }
 
@@ -199,9 +201,11 @@
     color: var(--ec-text-muted);
     cursor: pointer;
 
-    &:hover {
-        background: var(--ec-surface-sunken);
-        color: var(--ec-text);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+            color: var(--ec-text);
+        }
     }
 
     &:focus-visible {
@@ -326,9 +330,14 @@
     cursor: pointer;
 }
 
-.ec-label-option:hover,
 .ec-label-option-active {
     background: var(--ec-accent-soft);
+}
+
+@media (hover: hover) {
+    .ec-label-option:hover {
+        background: var(--ec-accent-soft);
+    }
 }
 
 .ec-label-empty {
@@ -561,8 +570,10 @@
     color: var(--ec-text);
     text-decoration: none;
 
-    &:hover {
-        background: var(--ec-border-subtle);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-border-subtle);
+        }
     }
 
     & + .ec-card-text {
@@ -641,8 +652,10 @@
     border-radius: var(--ec-timeline-radius);
     text-decoration: none;
 
-    &:hover .ec-timeline-title {
-        color: var(--ec-accent-text);
+    @media (hover: hover) {
+        &:hover .ec-timeline-title {
+            color: var(--ec-accent-text);
+        }
     }
 
     &:focus-visible {

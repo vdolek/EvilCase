@@ -673,14 +673,14 @@
     .ec-preview-compact .ec-button-secondary,
     .ec-preview-toolbar-search-toggle .ec-button-secondary {
         border-color: transparent;
-        color: var(--ec-text-soft);
-    }
-
-    /* A hovered one keeps the hover of a secondary button. */
-    .ec-preview-toolbar-actions .ec-button-secondary:where(:not(:hover:enabled)),
-    .ec-preview-compact .ec-button-secondary:where(:not(:hover:enabled)),
-    .ec-preview-toolbar-search-toggle .ec-button-secondary:where(:not(:hover:enabled)) {
         background: transparent;
+        color: var(--ec-text-soft);
+
+        @media (hover: hover) {
+            &:hover:enabled {
+                background: var(--ec-surface-sunken);
+            }
+        }
     }
 
     .ec-preview-toolbar-search {

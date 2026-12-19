@@ -115,8 +115,10 @@
     color: var(--ec-text-soft);
     text-decoration: none;
 
-    &:hover {
-        background: var(--ec-surface-header);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-header);
+        }
     }
 
     &[aria-current="page"] {
@@ -220,8 +222,10 @@
     border-bottom: 1px solid var(--ec-border-subtle);
 }
 
-.ec-settings-row:hover {
-    background: var(--ec-surface-header);
+@media (hover: hover) {
+    .ec-settings-row:hover {
+        background: var(--ec-surface-header);
+    }
 }
 
 .ec-settings-row-label {
@@ -445,8 +449,10 @@
     color: var(--ec-text-soft);
 }
 
-.ec-button-quiet:hover:enabled {
-    background: var(--ec-surface-sunken);
+@media (hover: hover) {
+    .ec-button-quiet:hover:enabled {
+        background: var(--ec-surface-sunken);
+    }
 }
 
 .ec-button-quiet-danger {
@@ -454,8 +460,10 @@
     color: var(--ec-danger-text);
 }
 
-.ec-button-quiet-danger:hover:enabled {
-    background: var(--ec-danger-bg);
+@media (hover: hover) {
+    .ec-button-quiet-danger:hover:enabled {
+        background: var(--ec-danger-bg);
+    }
 }
 
 .ec-label-preview {

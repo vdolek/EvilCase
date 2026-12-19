@@ -93,8 +93,10 @@
     color: var(--ec-text);
     text-decoration: none;
 
-    &:hover {
-        background: var(--ec-bg);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-bg);
+        }
     }
 
     &:focus-visible {
@@ -231,9 +233,11 @@
         border: var(--ec-hairline) solid currentColor;
     }
 
-    &:hover .ec-file-icon {
-        background-image: linear-gradient(var(--ec-main-file-hover-shade), var(--ec-main-file-hover-shade));
-        box-shadow: inset 0 0 0 var(--ec-hairline) currentColor;
+    @media (hover: hover) {
+        &:hover .ec-file-icon {
+            background-image: linear-gradient(var(--ec-main-file-hover-shade), var(--ec-main-file-hover-shade));
+            box-shadow: inset 0 0 0 var(--ec-hairline) currentColor;
+        }
     }
 }
 
@@ -454,8 +458,10 @@
     color: var(--ec-text);
     text-decoration: none;
 
-    &:hover {
-        border-color: var(--ec-border-dashed);
+    @media (hover: hover) {
+        &:hover {
+            border-color: var(--ec-border-dashed);
+        }
     }
 
     &:focus-visible {
@@ -525,8 +531,10 @@
     color: var(--ec-text-muted);
 }
 
-.ec-stat:hover .ec-stat-more {
-    color: var(--ec-accent-text);
+@media (hover: hover) {
+    .ec-stat:hover .ec-stat-more {
+        color: var(--ec-accent-text);
+    }
 }
 
 @media (min-width: 992px) {
@@ -560,8 +568,10 @@
             border-left: 1px solid var(--ec-border-subtle);
         }
 
-        &:hover {
-            background: var(--ec-surface-sunken);
+        @media (hover: hover) {
+            &:hover {
+                background: var(--ec-surface-sunken);
+            }
         }
 
         &:focus-visible {
@@ -779,8 +789,10 @@
     color: var(--ec-text-muted);
     cursor: pointer;
 
-    &:hover {
-        color: var(--ec-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--ec-text);
+        }
     }
 
     &:focus-visible {

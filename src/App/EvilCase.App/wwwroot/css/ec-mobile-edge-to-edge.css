@@ -109,8 +109,10 @@
         background: none;
     }
 
-    .ec-case-link:hover {
-        background: var(--ec-bg);
+    @media (hover: hover) {
+        .ec-case-link:hover {
+            background: var(--ec-bg);
+        }
     }
 
     .ec-settings-nav {

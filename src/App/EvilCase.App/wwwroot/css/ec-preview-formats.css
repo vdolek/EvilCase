@@ -168,9 +168,11 @@
     font-size: var(--ec-text-sm);
     cursor: pointer;
 
-    &:hover {
-        background: var(--ec-surface-sunken);
-        color: var(--ec-text);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+            color: var(--ec-text);
+        }
     }
 
     &[aria-selected="true"] {
@@ -301,8 +303,10 @@
         border-bottom: 0;
     }
 
-    &:has(.ec-preview-data-message-attachment-open):hover {
-        background: var(--ec-surface-sunken);
+    @media (hover: hover) {
+        &:has(.ec-preview-data-message-attachment-open):hover {
+            background: var(--ec-surface-sunken);
+        }
     }
 }
 
@@ -336,8 +340,10 @@
     inset: 0;
 }
 
-.ec-preview-data-message-attachment:hover .ec-preview-data-message-attachment-open {
-    color: var(--ec-accent-text);
+@media (hover: hover) {
+    .ec-preview-data-message-attachment:hover .ec-preview-data-message-attachment-open {
+        color: var(--ec-accent-text);
+    }
 }
 
 .ec-preview-data-message-attachment-open:focus-visible {

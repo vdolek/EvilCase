@@ -151,8 +151,10 @@
     color: var(--ec-accent-text);
 }
 
-.ec-sr-all:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .ec-sr-all:hover {
+        text-decoration: underline;
+    }
 }
 
 .ec-sr-option {
@@ -565,8 +567,10 @@
     text-align: left;
     cursor: pointer;
 
-    &:hover {
-        background: var(--ec-surface-sunken);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+        }
     }
 
     &:focus-visible {
@@ -597,8 +601,10 @@
     display: none;
 }
 
-.ec-menu .ec-menu-item-danger:hover {
-    background: var(--ec-danger-bg);
+@media (hover: hover) {
+    .ec-menu .ec-menu-item-danger:hover {
+        background: var(--ec-danger-bg);
+    }
 }
 
 .ec-popover-anchor {
