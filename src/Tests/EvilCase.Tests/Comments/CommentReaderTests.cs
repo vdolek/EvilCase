@@ -105,8 +105,8 @@ public class CommentReaderTests : TenantFixture
 
         var sql = context.Comments
             .OnCase(Guid.CreateVersion7())
-            .AsCommentItems(context.Users, this.Tenant.UserId)
             .InDiaryOrder()
+            .AsCommentItems(context.Users, this.Tenant.UserId)
             .ToQueryString();
 
         var orderBy = sql.LastIndexOf("ORDER BY", StringComparison.Ordinal);
