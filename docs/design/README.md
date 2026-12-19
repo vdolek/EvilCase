@@ -22,6 +22,7 @@ Otevři je v prohlížeči přímo ze souboru.
 | [`novy-spis.html`](novy-spis.html) | Založení spisu, předloha i pro editaci | `/cases/new`, `/cases/{id}/edit` |
 | [`detail-spisu.html`](detail-spisu.html) | Detail spisu | `/cases/{id}` |
 | [`detail-spisu-mobil.html`](detail-spisu-mobil.html) | Detail spisu na mobilu | `/cases/{id}` |
+| [`ukony.html`](ukony.html) | Seznam úkonů | `/acts` |
 | [`detail-ukonu.html`](detail-ukonu.html) | Detail úkonu | `/acts/{actId}` |
 | [`novy-ukon.html`](novy-ukon.html) | Založení úkonu, předloha i pro editaci | `/acts/new?case={id}`, `/acts/{actId}/edit` |
 | [`nahled-dokumentu.html`](nahled-dokumentu.html) | Náhled dokumentu Word v modalu souborů | detail úkonu |
@@ -46,9 +47,10 @@ Otevři je v prohlížeči přímo ze souboru.
 | [`detail-kontaktu.html`](detail-kontaktu.html) | Detail kontaktu | `/contacts/{id}` |
 | [`nastaveni.html`](nastaveni.html) | Nastavení, sekce štítků | `/settings/labels` |
 | [`nastaveni-api-tokeny.html`](nastaveni-api-tokeny.html) | Nastavení, sekce API tokenů | `/settings/api-tokens` |
+| [`nastaveni-export.html`](nastaveni-export.html) | Nastavení, sekce exportu | `/settings/export` |
 
 Text v hranatých závorkách je zástupný: vzorová data pro něj hodnotu nemají. Implementace na
 jeho místě ukazuje skutečnou hodnotu, nebo prázdný stav podle SDD dané agendy.
 
-Zdrojem předloh je návrhové plátno v Claude; tyhle soubory jsou jeho vyexportovaná podoba.
+Zdrojem předloh je návrhové plátno v Claude, nebo aplikace v šířce 1440 px; tyhle soubory jsou jejich vyexportovaná podoba.
 Změna vzhledu se dělá tak, že se předloha vymění celá a SDD-020 se upraví ve stejném pull requestu.
