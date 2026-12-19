@@ -80,9 +80,10 @@ nepovinný volný text bez vazby na kontakt. Zadává se na editaci úkonu.
   co adresa nezmiňuje, má výchozí hodnotu.
 - `/acts/new?case={id}` — založení, včetně štítků a souborů. Bez spisu v adrese formulář vyžaduje výběr spisu.
 - `/acts/{actId}` — detail: štítky, údaje, komentáře (SDD-013), soubory (SDD-012). Záhlaví
-  nese vedle směru stav; úkon bez stavu ho nenese. Nabídka vedle Upravit úkon nese u úkonu, který
-  není odeslaný, Označit jako odesláno: nastaví stav Odesláno bez potvrzení a ostatní údaje
-  nechá být.
+  nese vedle směru stav; úkon bez stavu ho nenese. Nabídka vedle Upravit úkon nese
+  Označit jako odesláno (jen u neodeslaného úkonu), Nový úkon ve spisu, Zkopírovat odkaz na úkon
+  a Smazat úkon. Označit jako odesláno nastaví stav Odesláno bez potvrzení a ostatní údaje nechá
+  být.
   Nese pořadí úkonu ve spisu s přechodem na předchozí a další úkon a průběh spisu: nejvýše dva
   úkony před ním a dva po něm v pořadí výchozího řazení. Upozornění na odlišný kontakt spisu
   stojí v záhlaví kontaktu úkonu jako „Jiný než ve spisu“; kontakt spisu jmenuje po najetí myší.
@@ -99,9 +100,9 @@ nepovinný volný text bez vazby na kontakt. Zadává se na editaci úkonu.
   hlavního souboru se všemi jeho akcemi, bez listování ostatními soubory úkonu, a do detailu
   úkonu nevede. Změna v náhledu (přejmenování, nová verze, zrušení hlavního souboru, smazání) se
   v seznamu hned projeví. Úkon bez hlavního souboru má buňku prázdnou. Na mobilu stojí ikona
-  vpravo vedle názvu. Výchozí řazení je
-  podle data úkonu vzestupně; záhlaví sloupce řadí podle sebe a druhý klik otočí směr. Seznam je
-  stránkovaný podle SDD-005 a nese celkový počet.
+  vpravo vedle názvu. V detailu spisu je výchozí
+  řazení podle data úkonu vzestupně, jinde sestupně; záhlaví sloupce řadí podle sebe a druhý klik
+  otočí směr. Seznam je stránkovaný podle SDD-005 a nese celkový počet.
 
 ### Mazání
 
