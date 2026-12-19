@@ -14,20 +14,20 @@ internal static class SearchQuery
 {
     public static IQueryable<Case> MatchingTerm(this IQueryable<Case> cases, string pattern)
     {
-        return cases.Where(@case =>
-            EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
-                || EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.CaseNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
-                || (@case.ExternalCaseNumber != null
-                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.ExternalCaseNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)));
+        return cases.WhereOrMarkLike(
+            @case => EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
+                || EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.CaseNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape),
+            static @case => @case.ExternalCaseNumber,
+            pattern);
     }
 
     public static IQueryable<Act> MatchingTerm(this IQueryable<Act> acts, string pattern)
     {
-        return acts.Where(act =>
-            EF.Functions.ILike(DatabaseFunctions.Unaccent(act.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
-                || EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ActNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
-                || (act.ExternalActNumber != null
-                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ExternalActNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)));
+        return acts.WhereOrMarkLike(
+            act => EF.Functions.ILike(DatabaseFunctions.Unaccent(act.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
+                || EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ActNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape),
+            static act => act.ExternalActNumber,
+            pattern);
     }
 
     public static IQueryable<FileAsset> MatchingTerm(this IQueryable<FileAsset> files, string pattern)
