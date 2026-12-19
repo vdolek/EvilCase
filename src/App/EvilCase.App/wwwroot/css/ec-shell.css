@@ -234,17 +234,21 @@ html:has(.ec-gate) {
     white-space: nowrap;
 }
 
-.ec-nav-link:hover {
-    color: var(--ec-text);
+@media (hover: hover) {
+    .ec-nav-link:hover {
+        color: var(--ec-text);
+    }
 }
 
 .ec-topbar-nav .ec-nav-link {
     color: var(--ec-topbar-nav-text);
 }
 
-.ec-topbar-nav .ec-nav-link:hover {
-    color: var(--ec-topbar-text);
-    background: var(--ec-topbar-nav-hover-bg);
+@media (hover: hover) {
+    .ec-topbar-nav .ec-nav-link:hover {
+        color: var(--ec-topbar-text);
+        background: var(--ec-topbar-nav-hover-bg);
+    }
 }
 
 .ec-nav-link:focus-visible {

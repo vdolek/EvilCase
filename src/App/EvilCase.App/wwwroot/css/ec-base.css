@@ -124,9 +124,11 @@ html {
     font-weight: var(--ec-weight-semibold);
 }
 
-.ec-button-primary:hover:enabled {
-    background: var(--ec-accent-hover);
-    border-color: var(--ec-accent-hover);
+@media (hover: hover) {
+    .ec-button-primary:hover:enabled {
+        background: var(--ec-accent-hover);
+        border-color: var(--ec-accent-hover);
+    }
 }
 
 .ec-button-secondary {
@@ -135,8 +137,10 @@ html {
     color: var(--ec-text);
 }
 
-.ec-button-secondary:hover:enabled {
-    background: var(--ec-surface-sunken);
+@media (hover: hover) {
+    .ec-button-secondary:hover:enabled {
+        background: var(--ec-surface-sunken);
+    }
 }
 
 .ec-button-ghost {
@@ -144,8 +148,10 @@ html {
     color: var(--ec-accent-text);
 }
 
-.ec-button-ghost:hover:enabled {
-    background: var(--ec-accent-soft);
+@media (hover: hover) {
+    .ec-button-ghost:hover:enabled {
+        background: var(--ec-accent-soft);
+    }
 }
 
 .ec-button-danger {
@@ -155,9 +161,11 @@ html {
     font-weight: var(--ec-weight-semibold);
 }
 
-.ec-button-danger:hover:enabled {
-    background: var(--ec-danger-solid-hover);
-    border-color: var(--ec-danger-solid-hover);
+@media (hover: hover) {
+    .ec-button-danger:hover:enabled {
+        background: var(--ec-danger-solid-hover);
+        border-color: var(--ec-danger-solid-hover);
+    }
 }
 
 .ec-card {
@@ -233,8 +241,10 @@ html {
         flex: none;
     }
 
-    &:hover {
-        color: var(--ec-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--ec-text);
+        }
     }
 
     &[aria-current="page"] {
@@ -684,11 +694,16 @@ html {
     border-top: 1px solid var(--ec-border-subtle);
 }
 
-.ec-combobox-option:hover,
 .ec-combobox-option:focus-visible,
-.ec-combobox-create:hover,
 .ec-combobox-create:focus-visible {
     background: var(--ec-surface-sunken);
+}
+
+@media (hover: hover) {
+    .ec-combobox-option:hover,
+    .ec-combobox-create:hover {
+        background: var(--ec-surface-sunken);
+    }
 }
 
 /* Only below lg, where the open field is a sheet. */
@@ -732,8 +747,10 @@ html {
     cursor: pointer;
 }
 
-.ec-chip-remove:hover {
-    opacity: 1;
+@media (hover: hover) {
+    .ec-chip-remove:hover {
+        opacity: 1;
+    }
 }
 
 .ec-chip-blue {
@@ -855,9 +872,11 @@ html.ec-scroll-locked {
     color: var(--ec-text-soft);
 }
 
-.ec-modal-header .ec-button-ghost:hover:enabled {
-    background: var(--ec-surface-sunken);
-    color: var(--ec-text);
+@media (hover: hover) {
+    .ec-modal-header .ec-button-ghost:hover:enabled {
+        background: var(--ec-surface-sunken);
+        color: var(--ec-text);
+    }
 }
 
 .ec-modal-body {

@@ -32,9 +32,14 @@
     padding: var(--ec-space-4) var(--ec-space-6);
     border-bottom: 1px solid var(--ec-border-subtle);
 
-    &:has(.ec-versions-main:hover),
     &:has(.ec-versions-main:focus-visible) {
         background: var(--ec-surface-sunken);
+    }
+
+    @media (hover: hover) {
+        &:has(.ec-versions-main:hover) {
+            background: var(--ec-surface-sunken);
+        }
     }
 
     &:last-child {
@@ -261,9 +266,11 @@
     justify-content: center;
 }
 
-.ec-preview-versions-option:hover,
-.ec-preview-versions-manage:hover {
-    background: var(--ec-surface-sunken);
+@media (hover: hover) {
+    .ec-preview-versions-option:hover,
+    .ec-preview-versions-manage:hover {
+        background: var(--ec-surface-sunken);
+    }
 }
 
 /* A version the other side of a compare rules out. */
@@ -445,8 +452,10 @@
     text-align: left;
     cursor: pointer;
 
-    &:hover {
-        background: var(--ec-surface-sunken);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+        }
     }
 
     &:focus-visible {

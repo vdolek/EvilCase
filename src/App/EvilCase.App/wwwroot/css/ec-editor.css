@@ -471,8 +471,10 @@
         text-align: left;
         cursor: pointer;
 
-        &:hover {
-            background: var(--ec-compare-run-hover);
+        @media (hover: hover) {
+            &:hover {
+                background: var(--ec-compare-run-hover);
+            }
         }
 
         &:focus-visible {
