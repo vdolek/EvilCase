@@ -23,9 +23,9 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 
 ### Nástroje
 
-- Nástroje pokrývají každý zdroj REST API kromě API tokenů a archivu souborů (SDD-005): spisy,
-  úkony, kontakty, štítky a jejich přidělení, komentáře, soubory s hlavním souborem a verze,
-  podpisy a hledání.
+- Nástroje pokrývají každý zdroj REST API kromě API tokenů, archivu souborů a stromu souborů spisu
+  (SDD-005): spisy, úkony, kontakty, štítky a jejich přidělení, komentáře, soubory s hlavním
+  souborem a verze, podpisy a hledání. Soubory spisu vypíše `list_act_files` po úkonech.
   Upload a download obsahu jdou jen jednorázovým odkazem.
 - Názvy nástrojů jsou snake_case (`list_cases`, `delete_label`), každý nástroj i parametr nese
   anglický popis.
