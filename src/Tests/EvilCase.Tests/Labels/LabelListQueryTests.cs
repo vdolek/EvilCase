@@ -23,7 +23,7 @@ public class LabelListQueryTests : TenantFixture
         await this.Tenant.AddLabel("Hlídat lhůtu", LabelColor.Orange);
         await this.Tenant.AddLabel("Priorita", LabelColor.Red);
 
-        var items = await this.reader.ListLabels(CancellationToken.None);
+        var items = (await this.reader.ListLabels(CancellationToken.None)).Items;
 
         string[] expected = ["Hlídat lhůtu", "Priorita", "Soud"];
 
@@ -40,7 +40,7 @@ public class LabelListQueryTests : TenantFixture
         foreach (var name in new[] { "Zuzana", "Řehoř", "zeman", "Čížek", "Adam", "čeněk" })
             await this.Tenant.AddLabel(name);
 
-        var items = await this.reader.ListLabels(CancellationToken.None);
+        var items = (await this.reader.ListLabels(CancellationToken.None)).Items;
 
         string[] expected = ["Adam", "čeněk", "Čížek", "Řehoř", "zeman", "Zuzana"];
 
@@ -61,7 +61,7 @@ public class LabelListQueryTests : TenantFixture
         await this.Tenant.AddCaseLabel(second, used);
         await this.Tenant.AddActLabel(act, used);
 
-        var items = await this.reader.ListLabels(CancellationToken.None);
+        var items = (await this.reader.ListLabels(CancellationToken.None)).Items;
 
         Assert.That(items.Select(static item => (item.Name, item.CaseCount, item.ActCount)), Is.EqualTo([("Priorita", 0, 0), ("Soud", 2, 1)]));
     }

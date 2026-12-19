@@ -4,5 +4,5 @@ namespace EvilBrains.EvilCase.Business.Labels;
 
 public interface ILabelReader
 {
-    public Task<IReadOnlyList<LabelListItem>> ListLabels(CancellationToken token);
+    public Task<LabelListResponse> ListLabels(CancellationToken token);
 }
