@@ -19,10 +19,10 @@ public class FilesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> RenameFile([FromServices] IFileWriter writer, [FromRoute] Guid fileId, [FromBody] FileRenameRequest request, CancellationToken token)
     {
-        var fileName = FileNameRules.StoredName(request.FileName);
+        var (fileName, problem) = FileNameProblem.Check(request.FileName);
 
-        if (this.FileNameProblem(fileName) is { } problem)
-            return problem;
+        if (problem is not null)
+            return this.Problem(problem);
 
         return this.Answer(OutcomeProblems.Of(await writer.RenameFile(fileId, fileName, token)));
     }
