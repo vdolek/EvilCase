@@ -19,11 +19,11 @@ public class CaseCommentsController : ControllerBase
     public async Task<ActionResult<CommentListResponse>> ListCaseComments(
         [FromServices] ICommentReader comments, [FromRoute] Guid caseId, CancellationToken token)
     {
-        var items = await comments.ListCaseComments(caseId, token);
+        var list = await comments.ListCaseComments(caseId, token);
 
-        return items is null
+        return list is null
             ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: CaseProblems.NotFound)
-            : this.Ok(new CommentListResponse { Items = items });
+            : this.Ok(list);
     }
 
     [HttpPost("")]

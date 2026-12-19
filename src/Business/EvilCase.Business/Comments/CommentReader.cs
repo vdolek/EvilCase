@@ -8,7 +8,7 @@ namespace EvilBrains.EvilCase.Business.Comments;
 
 internal sealed class CommentReader(IDbSession dbSession, IUserContext userContext) : ICommentReader
 {
-    public async Task<IReadOnlyList<CommentItem>?> ListCaseComments(Guid caseId, CancellationToken token)
+    public async Task<CommentListResponse?> ListCaseComments(Guid caseId, CancellationToken token)
     {
         var context = dbSession.Current;
 
@@ -16,14 +16,16 @@ internal sealed class CommentReader(IDbSession dbSession, IUserContext userConte
         if (!caseExists)
             return null;
 
-        return await context.Comments
+        var items = await context.Comments
             .OnCase(caseId)
             .AsCommentItems(context.Users, userContext.UserId)
             .InDiaryOrder()
             .ToListAsync(token);
+
+        return new CommentListResponse { Items = items };
     }
 
-    public async Task<IReadOnlyList<CommentItem>?> ListActComments(Guid actId, CancellationToken token)
+    public async Task<CommentListResponse?> ListActComments(Guid actId, CancellationToken token)
     {
         var context = dbSession.Current;
 
@@ -31,10 +33,12 @@ internal sealed class CommentReader(IDbSession dbSession, IUserContext userConte
         if (!actExists)
             return null;
 
-        return await context.Comments
+        var items = await context.Comments
             .OnAct(actId)
             .AsCommentItems(context.Users, userContext.UserId)
             .InDiaryOrder()
             .ToListAsync(token);
+
+        return new CommentListResponse { Items = items };
     }
 }
