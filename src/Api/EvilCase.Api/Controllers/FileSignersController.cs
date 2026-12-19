@@ -29,9 +29,9 @@ public class FileSignersController : ControllerBase
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<FileSignersResponse>> VerifyFileSigners([FromServices] IFileSignerVerifier verifier, [FromRoute] Guid fileId, [FromQuery] int? version, CancellationToken token)
+    public async Task<ActionResult<FileSignersResponse>> VerifyFileSigners([FromServices] IFileSignerReader signers, [FromRoute] Guid fileId, [FromQuery] int? version, CancellationToken token)
     {
-        var response = await verifier.VerifyFileSigners(fileId, version, token);
+        var response = await signers.VerifyFileSigners(fileId, version, token);
 
         return response is null
             ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
