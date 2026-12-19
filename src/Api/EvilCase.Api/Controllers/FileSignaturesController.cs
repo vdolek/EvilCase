@@ -1,5 +1,6 @@
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files.Signatures;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,7 @@ public class FileSignaturesController : ControllerBase
         var signature = await signatures.ReadFileSignature(fileId, version, token);
 
         return signature is null
-            ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound)
+            ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
             : this.Ok(signature);
     }
 }

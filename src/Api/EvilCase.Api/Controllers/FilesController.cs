@@ -1,7 +1,6 @@
-using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Files;
-using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +24,7 @@ public class FilesController : ControllerBase
         if (this.FileNameProblem(fileName) is { } problem)
             return problem;
 
-        return this.RenameAnswer(await writer.RenameFile(fileId, fileName, token));
+        return this.Answer(OutcomeProblems.Of(await writer.RenameFile(fileId, fileName, token)));
     }
 
     [HttpDelete("")]
@@ -33,13 +32,6 @@ public class FilesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteFile([FromServices] IFileWriter writer, [FromRoute] Guid fileId, CancellationToken token)
     {
-        var outcome = await writer.DeleteFile(fileId, token);
-
-        return outcome switch
-        {
-            DeleteOutcome.Deleted => this.NoContent(),
-            DeleteOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(await writer.DeleteFile(fileId, token), FileProblems.NotFound));
     }
 }

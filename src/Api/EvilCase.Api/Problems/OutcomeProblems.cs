@@ -162,6 +162,15 @@ internal static class OutcomeProblems
         };
     }
 
+    public static ApiProblem Of(UploadFileFailure failure)
+    {
+        return failure switch
+        {
+            UploadFileFailure.ActNotFound => ApiProblem.NotFound(ActProblems.NotFound),
+            _ => throw new UnreachableException(),
+        };
+    }
+
     public static ApiProblem? Of(FileRenameOutcome outcome)
     {
         return outcome switch
