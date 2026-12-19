@@ -57,7 +57,7 @@ internal sealed class FileSignatureReader(
     private async Task<FileSignatureResponse?> ReadAndVerify(string storagePath, long sizeBytes, CancellationToken token)
     {
         if (sizeBytes > FileLimits.MaxReadBytes)
-            return new FileSignatureResponse { State = FileSignatureState.Invalid, Problem = FileSignatureProblem.TooLarge };
+            return new FileSignatureResponse { State = FileSignatureState.Unverifiable, Problem = FileSignatureProblem.TooLarge };
 
         var content = await blobStore.ReadFileBlobBytes(storagePath, sizeBytes, token);
 

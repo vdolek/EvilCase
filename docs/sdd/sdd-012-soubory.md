@@ -493,7 +493,7 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   načtení výsledku se ukáže jako Podpis nelze ověřit.
 - Vnořená datová zpráva z přílohy štítek podpisu nemá.
 - Výsledek ověření vydává samostatná adresa, jen výsledek bez obsahu souboru. Soubor nad 30 MB
-  je neplatný bez čtení.
+  nelze ověřit bez čtení.
 
 ### Podepsaný soubor
 
