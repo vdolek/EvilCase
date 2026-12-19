@@ -1,6 +1,5 @@
 using System.Net;
 using EvilBrains.ApiClient;
-using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.App.Clipboard;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -8,7 +7,7 @@ using Microsoft.JSInterop;
 namespace EvilBrains.EvilCase.App.Components;
 
 /// <summary>
-/// The load, label save and link copy that the case and the act detail share.
+/// The load and link copy that the detail pages share.
 /// </summary>
 public abstract class DetailPage<TDetail> : ComponentBase
     where TDetail : class
@@ -22,21 +21,15 @@ public abstract class DetailPage<TDetail> : ComponentBase
     [Inject]
     private IClipboardWriter Clipboard { get; set; } = null!;
 
-    private Task labelsWrite = Task.CompletedTask;
-
     protected TDetail? Detail { get; set; }
 
     protected bool NotFound { get; private set; }
 
     protected string? Failure { get; private set; }
 
-    protected string? LabelsError { get; private set; }
-
     protected string? Announcement { get; private set; }
 
     protected abstract string LoadFailedText { get; }
-
-    protected abstract string GoneText { get; }
 
     protected abstract string LinkCopiedText { get; }
 
@@ -44,21 +37,16 @@ public abstract class DetailPage<TDetail> : ComponentBase
 
     protected abstract Task<TDetail> Fetch();
 
-    protected abstract Task StoreLabels(TDetail detail, LabelAssignmentRequest request);
-
-    protected abstract TDetail WithLabels(TDetail detail, IReadOnlyList<LabelItem> labels);
-
     protected override async Task OnParametersSetAsync()
     {
         await this.Load();
     }
 
-    protected async Task Load()
+    protected virtual async Task Load()
     {
         this.Announcement = null;
         this.NotFound = false;
         this.Failure = null;
-        this.LabelsError = null;
         this.Detail = null;
 
         try
@@ -74,40 +62,6 @@ public abstract class DetailPage<TDetail> : ComponentBase
             this.Logger.LogWarning(exception, "Loading the detail failed");
 
             this.Failure = this.LoadFailedText;
-        }
-    }
-
-    protected async Task SaveLabels(IReadOnlyList<LabelItem> labels)
-    {
-        // The page shows the change at once; the writes follow one after another, each to the detail it was made on.
-        var detail = this.Detail!;
-        var previous = this.labelsWrite;
-        var written = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        this.labelsWrite = written.Task;
-        this.LabelsError = null;
-        this.Detail = this.WithLabels(detail, labels);
-
-        try
-        {
-            await previous;
-            await this.StoreLabels(detail, new LabelAssignmentRequest { LabelIds = [.. labels.Select(static label => label.LabelId)] });
-        }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
-        {
-            this.LabelsError = this.GoneText;
-        }
-        catch (Exception exception) when (exception is ApiException or HttpRequestException)
-        {
-            this.Logger.LogWarning(exception, "Saving the labels failed");
-
-            await this.Load();
-
-            this.LabelsError = "Štítky se nepodařilo uložit. Zkuste to za chvíli znovu.";
-        }
-        finally
-        {
-            written.SetResult();
         }
     }
 
