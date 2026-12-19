@@ -37,6 +37,7 @@ public class SampleDataSeedDatabaseTests
             NullLogger<SampleDataSeeder>.Instance);
 
         await seeder.SeedSampleData(tenantId, userId, CancellationToken.None);
+        await seeder.SeedSampleData(tenantId, userId, CancellationToken.None);
 
         using (userContext.Enter(tenantId, userId))
         {
@@ -51,7 +52,7 @@ public class SampleDataSeedDatabaseTests
 
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(cases, Has.Count.EqualTo(17), "the seed writes the main case and its sixteen sub-cases into a real database");
+                Assert.That(cases, Has.Count.EqualTo(17), "the seed writes the main case and its sixteen sub-cases once, a second run skips the seeded tenant");
                 Assert.That(cases.Count(static @case => @case.ParentCaseId is null), Is.EqualTo(1), "exactly one case has no parent");
                 Assert.That(cases.Select(static @case => @case.CaseNumber).Distinct().Count(), Is.EqualTo(17), "the issuer gives every seeded case its own number");
                 Assert.That(cases.TrueForAll(@case => @case.TenantId == tenantId), Is.True, "the write stamps the seeded tenant, which the seed itself never names");
