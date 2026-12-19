@@ -69,6 +69,7 @@ internal static class SearchQuery
                 .First(),
             ActId = file.ActId,
             ActTitle = file.Act!.Title,
+            CaseTitle = file.Act!.Case!.Title,
         });
     }
 
