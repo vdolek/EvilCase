@@ -86,8 +86,8 @@
     {
         <div class="ec-card-footer">
             <span class="ec-table-range">@(this.Skip + 1)–@Math.Min(this.Skip + this.Take, this.Total) z @this.Total</span>
-            <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.ChevronLeft"
-                      Disabled="@(this.Skip == 0)" OnClick="this.Previous">Předchozí</EcButton>
+            <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.ChevronLeft" AriaLabel="Předchozí stránka"
+                      Disabled="@(this.Skip == 0)" OnClick="this.Previous"><span class="ec-text-wide">Předchozí</span></EcButton>
             <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" IconEnd="@AppIcons.ChevronRight"
                       Disabled="@(this.Skip + this.Take >= this.Total)" OnClick="this.Next">Další</EcButton>
         </div>
