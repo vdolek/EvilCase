@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -7,6 +8,19 @@ namespace EvilBrains.EvilCase.Business.Labels;
 
 internal static class LabelQuery
 {
+    /// <summary>
+    /// The order of a case's or an act's labels, for <c>OrderBy</c> on its <c>Labels</c> inside a projection.
+    /// </summary>
+    public static Expression<Func<LabelAssignment, string>> AssignedNameOrder { get; } =
+        static assignment => EF.Functions.Collate(assignment.Label!.Name, DatabaseFunctions.CzechCollation);
+
+    public static Expression<Func<LabelAssignment, LabelItem>> AsAssignedItem { get; } = static assignment => new LabelItem
+    {
+        LabelId = assignment.LabelId,
+        Name = assignment.Label!.Name,
+        Color = assignment.Label!.Color,
+    };
+
     public static IQueryable<Label> InListOrder(this IQueryable<Label> labels)
     {
         return labels

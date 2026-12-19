@@ -1,7 +1,7 @@
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
-using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -51,13 +51,9 @@ internal static class CaseDetailQuery
                     .Select(static ancestor => new CaseCrumb { CaseId = ancestor.CaseId, Title = ancestor.Title })
                     .ToList(),
                 Labels = @case.Labels
-                    .OrderBy(static assignment => EF.Functions.Collate(assignment.Label!.Name, DatabaseFunctions.CzechCollation))
-                    .Select(static assignment => new LabelItem
-                    {
-                        LabelId = assignment.LabelId,
-                        Name = assignment.Label!.Name,
-                        Color = assignment.Label!.Color,
-                    })
+                    .AsQueryable()
+                    .OrderBy(LabelQuery.AssignedNameOrder)
+                    .Select(LabelQuery.AsAssignedItem)
                     .ToList(),
                 FileCount = DatabaseFunctions.CaseTree(@case.Id)
                     .SelectMany(static tree => tree.Acts)
