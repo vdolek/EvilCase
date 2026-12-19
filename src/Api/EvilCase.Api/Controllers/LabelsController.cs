@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Labels;
-using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Labels;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +32,7 @@ public class LabelsController : ControllerBase
         return result switch
         {
             LabelItem created => this.StatusCode(StatusCodes.Status201Created, created),
-            LabelCreateFailure.NameTaken => this.NameTakenProblem(),
+            LabelCreateFailure failure => this.Problem(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }
@@ -45,15 +45,7 @@ public class LabelsController : ControllerBase
     public async Task<ActionResult> EditLabel(
         [FromServices] ILabelWriter writer, [FromRoute] Guid labelId, [FromBody] LabelEditRequest request, CancellationToken token)
     {
-        var outcome = await writer.UpdateLabel(labelId, request, token);
-
-        return outcome switch
-        {
-            LabelUpdateOutcome.Updated => this.NoContent(),
-            LabelUpdateOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: LabelProblems.NotFound),
-            LabelUpdateOutcome.NameTaken => this.NameTakenProblem(),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(await writer.UpdateLabel(labelId, request, token)));
     }
 
     [HttpDelete("{labelId:guid}")]
@@ -61,18 +53,6 @@ public class LabelsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteLabel([FromServices] ILabelWriter writer, [FromRoute] Guid labelId, CancellationToken token)
     {
-        var outcome = await writer.DeleteLabel(labelId, token);
-
-        return outcome switch
-        {
-            DeleteOutcome.Deleted => this.NoContent(),
-            DeleteOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: LabelProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
-    }
-
-    private ActionResult NameTakenProblem()
-    {
-        return this.Problem(detail: LabelProblems.NameTakenDetail, statusCode: StatusCodes.Status409Conflict, title: LabelProblems.NameTaken);
+        return this.Answer(OutcomeProblems.Of(await writer.DeleteLabel(labelId, token), LabelProblems.NotFound));
     }
 }

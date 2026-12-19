@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Links;
 using EvilBrains.EvilCase.Domain.Files;
@@ -38,7 +39,7 @@ public class FileLinksController : ControllerBase
         var download = await files.OpenFileContent(link.TargetId, link.Version, token);
 
         return download is null
-            ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound)
+            ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
             : this.FileContent(download);
     }
 
@@ -84,6 +85,6 @@ public class FileLinksController : ControllerBase
 
     private ActionResult LinkNotFoundProblem()
     {
-        return this.Problem(detail: "The link is unknown, used or expired.", statusCode: StatusCodes.Status404NotFound, title: FileProblems.LinkNotFound);
+        return this.Problem(new ApiProblem(StatusCodes.Status404NotFound, FileProblems.LinkNotFound, "The link is unknown, used or expired."));
     }
 }

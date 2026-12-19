@@ -1,6 +1,5 @@
-using System.Diagnostics;
 using EvilBrains.ApiClient;
-using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +16,7 @@ public class MainFileController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetMainFile([FromServices] IFileWriter writer, [FromRoute] Guid fileId, CancellationToken token)
     {
-        return this.Answer(await writer.SetMainFile(fileId, token));
+        return this.Answer(OutcomeProblems.Of(await writer.SetMainFile(fileId, token)));
     }
 
     [HttpDelete("")]
@@ -25,16 +24,6 @@ public class MainFileController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> UnsetMainFile([FromServices] IFileWriter writer, [FromRoute] Guid fileId, CancellationToken token)
     {
-        return this.Answer(await writer.UnsetMainFile(fileId, token));
-    }
-
-    private ActionResult Answer(MainFileOutcome outcome)
-    {
-        return outcome switch
-        {
-            MainFileOutcome.Changed => this.NoContent(),
-            MainFileOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(await writer.UnsetMainFile(fileId, token)));
     }
 }

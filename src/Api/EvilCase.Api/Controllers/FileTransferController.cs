@@ -1,6 +1,7 @@
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Export;
 using EvilBrains.EvilCase.Business.Files;
 using Microsoft.AspNetCore.Http;
@@ -65,7 +66,7 @@ public class FileTransferController : ControllerBase
         var download = await files.OpenFileContent(fileId, version, token);
 
         return download is null
-            ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound)
+            ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
             : this.FileContent(download);
     }
 
@@ -83,7 +84,7 @@ public class FileTransferController : ControllerBase
         var archive = await archives.ReadActFileArchive(actId, includeVersions, token);
 
         if (archive is null)
-            return this.Problem(statusCode: StatusCodes.Status404NotFound, title: ActProblems.NotFound);
+            return this.Problem(ApiProblem.NotFound(ActProblems.NotFound));
 
         await this.SendZip(
             archive.FileName,
@@ -111,7 +112,7 @@ public class FileTransferController : ControllerBase
         var archive = await archives.ReadCaseFileArchive(caseId, includeVersions, token);
 
         if (archive is null)
-            return this.Problem(statusCode: StatusCodes.Status404NotFound, title: CaseProblems.NotFound);
+            return this.Problem(ApiProblem.NotFound(CaseProblems.NotFound));
 
         await this.SendZip(
             archive.FileName,
