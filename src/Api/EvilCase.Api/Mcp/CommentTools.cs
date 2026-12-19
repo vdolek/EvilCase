@@ -1,8 +1,8 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Comments;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Comments;
 using ModelContextProtocol.Server;
 
@@ -40,13 +40,7 @@ internal static class CommentTools
 
         var outcome = await writer.AddCaseComment(caseId, request, token);
 
-        return outcome switch
-        {
-            CommentWriteOutcome.Written => Written,
-            CommentWriteOutcome.NotFound => throw McpProblem.Of(CaseProblems.NotFound),
-            CommentWriteOutcome.NotAuthor => throw new UnreachableException(),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(outcome, CaseProblems.NotFound), Written);
     }
 
     [McpServerTool(Name = "add_act_comment", Destructive = false, OpenWorld = false)]
@@ -58,13 +52,7 @@ internal static class CommentTools
 
         var outcome = await writer.AddActComment(actId, request, token);
 
-        return outcome switch
-        {
-            CommentWriteOutcome.Written => Written,
-            CommentWriteOutcome.NotFound => throw McpProblem.Of(ActProblems.NotFound),
-            CommentWriteOutcome.NotAuthor => throw new UnreachableException(),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(outcome, ActProblems.NotFound), Written);
     }
 
     [McpServerTool(Name = "update_case_comment", Destructive = false, OpenWorld = false)]
@@ -78,7 +66,7 @@ internal static class CommentTools
     {
         McpProblem.Validate(request);
 
-        return Answer(await writer.UpdateCaseComment(caseId, commentId, request, token));
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.UpdateCaseComment(caseId, commentId, request, token)), Written);
     }
 
     [McpServerTool(Name = "update_act_comment", Destructive = false, OpenWorld = false)]
@@ -92,7 +80,7 @@ internal static class CommentTools
     {
         McpProblem.Validate(request);
 
-        return Answer(await writer.UpdateActComment(actId, commentId, request, token));
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.UpdateActComment(actId, commentId, request, token)), Written);
     }
 
     [McpServerTool(Name = "delete_case_comment", Destructive = true, OpenWorld = false)]
@@ -100,7 +88,7 @@ internal static class CommentTools
     public static async Task<string> DeleteCaseComment(
         ICommentWriter writer, [Description("The case.")] Guid caseId, [Description("The comment.")] Guid commentId, CancellationToken token)
     {
-        return Answer(await writer.DeleteCaseComment(caseId, commentId, token));
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteCaseComment(caseId, commentId, token)), Written);
     }
 
     [McpServerTool(Name = "delete_act_comment", Destructive = true, OpenWorld = false)]
@@ -108,17 +96,6 @@ internal static class CommentTools
     public static async Task<string> DeleteActComment(
         ICommentWriter writer, [Description("The act.")] Guid actId, [Description("The comment.")] Guid commentId, CancellationToken token)
     {
-        return Answer(await writer.DeleteActComment(actId, commentId, token));
-    }
-
-    private static string Answer(CommentWriteOutcome outcome)
-    {
-        return outcome switch
-        {
-            CommentWriteOutcome.Written => Written,
-            CommentWriteOutcome.NotFound => throw McpProblem.Of(CommentProblems.NotFound),
-            CommentWriteOutcome.NotAuthor => throw McpProblem.Of(CommentProblems.NotAuthor, CommentProblems.NotAuthorDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteActComment(actId, commentId, token)), Written);
     }
 }
