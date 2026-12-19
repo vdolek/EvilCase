@@ -5,6 +5,7 @@
 
 <EcModal Title="Verze souboru" Sheet Open="this.Open" OpenChanged="this.OpenChanged">
     <Heading>
+        <EcFileIcon FileName="@this.File.FileName" />
         <div class="ec-versions-heading">
             <h2 class="ec-modal-title">Verze souboru</h2>
             <span class="ec-versions-subtitle">@this.File.FileName · @Plural.Text(this.File.VersionCount, "verze", "verze", "verzí")</span>
