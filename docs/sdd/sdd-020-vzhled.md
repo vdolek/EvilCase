@@ -154,7 +154,8 @@ panel i lepivá patička formuláře leží nad ní, okno, náhled a hledání j
 tlačítka zůstávají u spodního okraje okna. Věta o čísle, které přidělí aplikace, stojí pod
 posledním polem, karta s ovládáním (nadřízený spis, spis) nad tlačítky a informační karta se
 na mobilu nekreslí. Výběr kontaktu a spisu je spodní panel s nadpisem, hledáním a Hotovo. Pole i celá lišta seznamu mají na mobilu písmo
-16 px. Seznam se nikdy neposouvá vodorovně: řádek nese název na nejvýše dva řádky, pod ním
+16 px. Select v liště ukazuje vybranou hodnotu celou; co se do řádku nevejde, zalomí se na další.
+Seznam se nikdy neposouvá vodorovně: řádek nese název na nejvýše dva řádky, pod ním
 spis, do něhož patří, jednu řádku údajů (datum, stav nebo směr, zkrácený kontakt, změněno) a štítky
 pod ní; úkon nese vpravo vedle názvu ikonu hlavního souboru. Řazení přebírá select v liště. Odkaz na celý seznam v záhlaví sekce je jen šipka.
 
