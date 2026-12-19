@@ -66,7 +66,9 @@ v patičce zobrazený rozsah, celkový počet a předchozí/další; seznam na j
 Hledání v horní liště prochází všechny entity ([SDD-021](sdd-021-vyhledavani.md)). Seznam spisů,
 úkonů a kontaktů bere hledaný text v `?q=`.
 
-Každý seznam má prázdný stav; kde jde záznam založit, nese výzvu k založení.
+Každý seznam má prázdný stav; kde jde záznam založit, nese výzvu k založení. Seznam prázdný kvůli
+hledání nebo filtru to říká („Filtru neodpovídá žádný úkon.") a místo výzvy k založení nabízí
+„Zrušit filtry", které vrátí hledání, přepínače i filtry do výchozího stavu.
 
 ### Přihlášení
 

@@ -225,7 +225,18 @@
         }
     </Toolbar>
     <Empty>
-        <EcEmptyState Icon="@AppIcons.FileText" Text="@(this.IsFiltered ? FilteredEmptyText : this.EmptyText)" Action="this.EmptyAction" />
+        @if (this.IsFiltered)
+        {
+            <EcEmptyState Icon="@AppIcons.FileText" Text="@FilteredEmptyText">
+                <Action>
+                    <EcButton Variant="EcButtonVariant.Quiet" OnClick="this.ResetFilters">Zrušit filtry</EcButton>
+                </Action>
+            </EcEmptyState>
+        }
+        else
+        {
+            <EcEmptyState Icon="@AppIcons.FileText" Text="@this.EmptyText" Action="this.EmptyAction" />
+        }
     </Empty>
 </EcTable>
 
@@ -262,7 +273,7 @@
     public RenderFragment? Actions { get; set; }
 
     [Parameter]
-    public string EmptyText { get; set; } = FilteredEmptyText;
+    public string EmptyText { get; set; } = "Zatím tu není žádný úkon.";
 
     [Parameter]
     public RenderFragment? EmptyAction { get; set; }
@@ -420,6 +431,17 @@
         this.status = Enum.Parse<ActStatusFilter>(args.Value as string ?? "");
 
         return this.ReloadFirstPage();
+    }
+
+    // Also the search and the switches, back to what the host filter set.
+    private Task ResetFilters()
+    {
+        this.ClearSearch();
+        this.direction = this.Filter.Direction;
+        this.status = this.Filter.Status;
+        this.caseStatus = this.Filter.CaseStatus;
+
+        return this.ClearFilters();
     }
 
     private Task OnCaseStatusChanged(ChangeEventArgs args)
