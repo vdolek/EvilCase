@@ -30,6 +30,8 @@ Shoda ignoruje velikost písmen i diakritiku a hledá podřetězec. Prohledává
 - soubor: název souboru;
 - komentář: text.
 
+Číslo u úřadu spisu i úkonu se porovnává bez mezer: „10A 1/2025“ najde „10 A 1/2025“.
+
 Spisy a úkony jdou od nejnovějšího data, ostatní skupiny od nejnovějšího založení.
 
 ### Nabídka v liště

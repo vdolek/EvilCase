@@ -68,6 +68,22 @@ public class CaseListQueryTests : TenantFixture
     }
 
     [Test]
+    public async Task TheExternalCaseNumberMatchesWithoutSpacesAndTheTitleWithThem()
+    {
+        await this.Tenant.AddCase(Day, "Žaloba", externalCaseNumber: "10 A 1/2025");
+        await this.Tenant.AddCase(Day, "Podání 10A1");
+
+        var byOtherSpacing = await this.Titles("10A 1/2025");
+        var bySpacedTitleTerm = await this.Titles("10 A1");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(byOtherSpacing, Is.EqualTo(["Žaloba"]), "the external case number matches a term spaced differently");
+            Assert.That(bySpacedTitleTerm, Is.EqualTo(["Žaloba"]), "only the external case number drops its spaces, the title keeps them");
+        }
+    }
+
+    [Test]
     public async Task AWildcardInTheTermMatchesOnlyItself()
     {
         await this.Tenant.AddCase(Day, @"Sleva 50%_a\b");
