@@ -483,6 +483,11 @@
         padding-right: var(--ec-touch-min);
     }
 
+    .ec-label-none {
+        display: inline;
+        line-height: calc(var(--ec-space-7) + var(--ec-space-1));
+    }
+
     .ec-label-field-inline .ec-label-edit {
         position: absolute;
         top: calc((var(--ec-space-7) + var(--ec-space-1) - var(--ec-touch-min)) / 2);

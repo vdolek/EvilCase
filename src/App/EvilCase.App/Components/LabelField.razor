@@ -25,6 +25,11 @@
         </span>
     }
 
+    @if (this.Inline && this.Selected.Count == 0)
+    {
+        <span class="ec-label-none ec-cell-empty">—</span>
+    }
+
     @if (!this.open)
     {
         @* Below lg the chips are read-only and this opens the sheet that toggles labels. *@

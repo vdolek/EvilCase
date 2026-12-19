@@ -741,8 +741,9 @@
     color: var(--ec-accent-text);
 }
 
-/* Only below lg: the section anchors and the label edit button. */
+/* Only below lg: the section anchors, the label edit button and the dash for no labels. */
 .ec-anchors,
-.ec-label-edit {
+.ec-label-edit,
+.ec-label-none {
     display: none;
 }
