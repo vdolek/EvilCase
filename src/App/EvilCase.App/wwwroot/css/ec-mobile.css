@@ -606,7 +606,8 @@
         display: none;
     }
 
-    .ec-preview-stage {
+    /* A text, its compare and the editor stand edge to edge (ec-editor.css). */
+    .ec-preview-stage:not(.ec-text-editor-stage, .ec-text-compare-stage, :has(> .ec-preview-markdown)) {
         padding: var(--ec-space-4);
     }
 
