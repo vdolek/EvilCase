@@ -110,6 +110,8 @@ internal sealed class CaseWriter(
         if (taken)
             return CaseUpdateOutcome.CaseNumberTaken;
 
+        await using var transaction = await dbSession.BeginTransaction(token);
+
         if (edit.ParentCaseId is { } parentCaseId && !await this.ParentAllowed(caseId, parentCaseId, token))
             return CaseUpdateOutcome.InvalidParent;
 
@@ -118,8 +120,6 @@ internal sealed class CaseWriter(
 
         if (await context.Labels.ReadLabels(edit.LabelIds, token) is not { } labels)
             return CaseUpdateOutcome.LabelNotFound;
-
-        await using var transaction = await dbSession.BeginTransaction(token);
 
         var rows = await context.Cases
             .WithId(caseId)
@@ -148,11 +148,18 @@ internal sealed class CaseWriter(
     }
 
     /// <summary>
-    /// The parent must exist and must close no cycle (SDD-009).
+    /// The parent must exist and must close no cycle (SDD-009). Runs inside the edit's transaction.
     /// </summary>
     private async Task<bool> ParentAllowed(Guid caseId, Guid parentCaseId, CancellationToken token)
     {
         var context = dbSession.Current;
+
+        // The tenant row's lock settles two parent changes at once: the second checks after the first has written.
+        // A case deleted meanwhile locks nothing and ends as not found at the update.
+        await context.Tenants
+            .FromSql($"""SELECT * FROM "Tenants" WHERE "Id" = (SELECT "TenantId" FROM "Cases" WHERE "Id" = {caseId}) FOR NO KEY UPDATE""")
+            .Select(static tenant => tenant.Id)
+            .SingleOrDefaultAsync(token);
 
         return parentCaseId != caseId
             && await context.Cases.Exists(parentCaseId, token)

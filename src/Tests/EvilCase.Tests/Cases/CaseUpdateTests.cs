@@ -1,5 +1,6 @@
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Business.Cases;
+using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Cases;
 using EvilBrains.EvilCase.Tests.Data;
@@ -274,6 +275,36 @@ public class CaseUpdateTests : TenantFixture
         {
             Assert.That(outcome, Is.EqualTo(CaseUpdateOutcome.InvalidParent), "a cycle in the hierarchy is refused by the business layer");
             Assert.That(reloaded.ParentCaseId, Is.Null);
+        }
+    }
+
+    [Test]
+    public async Task ConcurrentEditsHangingTwoCasesUnderEachOtherCloseNoCycle()
+    {
+        var first = await this.Tenant.AddCase(Day, "První");
+        var second = await this.Tenant.AddCase(Day, "Druhý");
+
+        await using var firstContext = TestDatabase.CreateMigrated(this.Tenant.UserContext);
+        await using var secondContext = TestDatabase.CreateMigrated(this.Tenant.UserContext);
+
+        var outcomes = await Task.WhenAll(
+            Writer(firstContext).UpdateCase(first.Id, Edit(first.CaseNumber, Day, first.Title, description: null, CaseStatus.Active, parentCaseId: second.Id), CancellationToken.None),
+            Writer(secondContext).UpdateCase(second.Id, Edit(second.CaseNumber, Day, second.Title, description: null, CaseStatus.Active, parentCaseId: first.Id), CancellationToken.None));
+
+        var parents = await this.Tenant.Context.Cases
+            .AsNoTracking()
+            .Where(@case => @case.Id == first.Id || @case.Id == second.Id)
+            .CountAsync(static @case => @case.ParentCaseId != null);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(outcomes, Is.EquivalentTo([CaseUpdateOutcome.Updated, CaseUpdateOutcome.InvalidParent]), "the second edit checks for a cycle after the first has written");
+            Assert.That(parents, Is.EqualTo(1));
+        }
+
+        static CaseWriter Writer(ApplicationDbContext context)
+        {
+            return new CaseWriter(new TransactionalDbSession(context), new FakeCaseNumberIssuer(), NullLogger<CaseWriter>.Instance);
         }
     }
 
