@@ -50,16 +50,16 @@ s `Retry-After`.
 
 | Zdroj | Routy |
 | --- | --- |
-| Spisy | `/api/cases`, `/api/cases/{id}`; počty podle stavu `/api/cases/counts` |
-| Úkony | výpis a založení `/api/acts` (spis v těle), detail `/api/acts/{actId}` |
+| Spisy | `/api/cases`, `/api/cases/{id}`; počty podle stavu `/api/cases/counts`, strom souborů spisu `/api/cases/{id}/file-tree` |
+| Úkony | výpis a založení `/api/acts` (spis v těle), detail `/api/acts/{actId}`, stav `/api/acts/{actId}/status` (PUT, prázdný stav ho zruší) |
 | Kontakty | `/api/contacts`, `/api/contacts/{id}` |
-| Soubory | výpis a upload `/api/acts/{actId}/files`, archiv souborů úkonu `/api/acts/{actId}/files/archive` s volitelným `?includeVersions=true`, přejmenování a smazání `/api/files/{id}`, download `/api/files/{id}/content`, verze `/api/files/{id}/versions` (výpis, upload nové verze) a `/api/files/{id}/versions/{number}` (smazání), vrácení verze `/api/files/{id}/versions/{number}/restore`, hlavní soubor `/api/files/{id}/main` (PUT nastaví, DELETE zruší), ověření podpisu datové zprávy `/api/files/{id}/signature` a podepisující podepsaného souboru `/api/files/{id}/signers` a jejich ověření `/api/files/{id}/signers/verification`; obsah, podpis i podepisující a jejich ověření berou volitelné `?version=` |
+| Soubory | výpis a upload `/api/acts/{actId}/files`, archiv souborů úkonu `/api/acts/{actId}/files/archive` a spisu s podřízenými spisy `/api/cases/{id}/files/archive`, oba s volitelným `?includeVersions=true`, přejmenování a smazání `/api/files/{id}`, download `/api/files/{id}/content`, verze `/api/files/{id}/versions` (výpis, upload nové verze) a `/api/files/{id}/versions/{number}` (smazání), vrácení verze `/api/files/{id}/versions/{number}/restore`, hlavní soubor `/api/files/{id}/main` (PUT nastaví, DELETE zruší), ověření podpisu datové zprávy `/api/files/{id}/signature` a podepisující podepsaného souboru `/api/files/{id}/signers` a jejich ověření `/api/files/{id}/signers/verification`; obsah, podpis i podepisující a jejich ověření berou volitelné `?version=` |
 | Komentáře | na vlastníku, `…/comments`, `…/comments/{id}` |
 | Hledání | `/api/search?q=`, viz [SDD-021](sdd-021-vyhledavani.md) |
 | Štítky | `/api/labels`, `/api/labels/{id}`; přidělení na vlastníku `…/labels` |
 | API tokeny | `/api/api-tokens`, zrušení `/api/api-tokens/{id}`; jen přihlášení v prohlížeči (SDD-006) |
 | Jednorázové odkazy | `/api/file-links?secret=`: GET stáhne obsah, PUT s `&fileName=` nahraje surové bajty; bez přihlášení (SDD-023) |
-| MCP | `/mcp`, nástroje nad všemi zdroji výše kromě API tokenů a archivu souborů; jen API token (SDD-023) |
+| MCP | `/mcp`, nástroje nad všemi zdroji výše kromě API tokenů, archivu souborů a stromu souborů spisu; jen API token (SDD-023) |
 
 - Id v routách je `Guid`.
 - Tenanta i uživatele dodává kontext požadavku; endpoint ani dotaz nikdy neberou id tenanta
