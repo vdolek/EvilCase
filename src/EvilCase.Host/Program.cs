@@ -134,9 +134,7 @@ builder.Services.AddEvilCaseFiles();
 // The logger is passed explicitly: the parameterless overload does not register Serilog.ILogger.
 builder.Host.UseSerilog(Log.Logger);
 
-builder.Services.ConfigureServices();
-
-builder.Services.AddHealthChecks().AddEvilCaseApiHealthChecks(HealthCheckTags.Ready);
+builder.Services.AddEvilCaseApi();
 
 var app = builder.Build();
 
