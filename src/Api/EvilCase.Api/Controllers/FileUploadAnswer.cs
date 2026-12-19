@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EvilBrains.EvilCase.Api.Controllers;
 
 /// <summary>
-/// The answers the file uploads, through the API and through a file link, the version restore and the file renames share.
+/// The answers the file uploads, through the API and through a file link, and the version restore share.
 /// </summary>
 internal static class FileUploadAnswer
 {
@@ -36,21 +37,7 @@ internal static class FileUploadAnswer
                 FileTransferController,
                 new { fileId = added.File.FileId, version = added.File.Version },
                 added.File),
-            FileVersionUploadFailure.FileNotFound => controller.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound),
-            FileVersionUploadFailure.ExtensionMismatch => ExtensionMismatchProblem(controller),
-            FileVersionUploadFailure.VersionNotFound => controller.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.VersionNotFound),
-            _ => throw new UnreachableException(),
-        };
-    }
-
-    public static ActionResult RenameAnswer(this ControllerBase controller, FileRenameOutcome outcome)
-    {
-        return outcome switch
-        {
-            FileRenameOutcome.Renamed => controller.NoContent(),
-            FileRenameOutcome.NotFound => controller.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound),
-            FileRenameOutcome.NameTaken => controller.Problem(
-                detail: FileProblems.NameTakenDetail, statusCode: StatusCodes.Status409Conflict, title: FileProblems.NameTaken),
+            FileVersionUploadFailure failure => controller.Problem(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }
@@ -82,12 +69,5 @@ internal static class FileUploadAnswer
         }
 
         return null;
-    }
-
-    private static ActionResult ExtensionMismatchProblem(ControllerBase controller)
-    {
-        controller.ModelState.AddModelError("fileName", "The new version must keep the extension of the file.");
-
-        return controller.ValidationProblem(statusCode: StatusCodes.Status400BadRequest);
     }
 }
