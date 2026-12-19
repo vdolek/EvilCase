@@ -123,10 +123,10 @@ Nahrát novou verzi, Verze (3), Přejmenovat a oddělené, červené Smazat. Sou
 nese štítek „verze 3“, nově nahraný soubor nebo verze světle modrý řádek se štítkem „nový“ nebo
 „nová verze“. Při tažení souborů přes kartu ji přikryje přerušovaný akcentový rámeček s textem
 „Pusťte soubory a nahrají se k úkonu" a limity. Náhled souboru je velký
-modal; hlavička nese ikonu, název s hvězdou hlavního souboru, velikost a okamžik nahrání, Upravit,
-u souboru s více verzemi přepínač Verze s počtem a Porovnat, nabídku ⋯ se Stáhnout, Nahrát novou
-verzi, Přejmenovat a odděleným, červeným Smazat, u víc souborů karty přechod mezi nimi s pořadím
-„Soubor 2 z 5" a zavření; pruh verzí leží pod hlavičkou a u starší verze má barvu
+modal; hlavička nese ikonu, název s hvězdou hlavního souboru, velikost a okamžik nahrání,
+u souboru s více verzemi přepínač Verze s počtem a Porovnat, Stáhnout, nabídku ⋯ s Upravit,
+Nahrát novou verzi, Přejmenovat a odděleným, červeným Smazat, u víc souborů karty přechod mezi nimi
+s pořadím „Soubor 2 z 5" a zavření; pruh verzí leží pod hlavičkou a u starší verze má barvu
 upozornění, hlavička starší verze nese vedle názvu štítek „verze 2“ a neaktivní Verze. Náhled přílohy datové zprávy nese v hlavičce návrat „← Zpráva", ikonu, název
 a velikost přílohy, u víc příloh přechod mezi nimi s pořadím „příloha 2 z 5", Stáhnout přílohu
 a zavření; Přejmenovat nenese.
