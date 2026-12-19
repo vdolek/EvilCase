@@ -17,7 +17,7 @@ public class CaseDeleteTests : TenantFixture
     public void SetUpWriter()
     {
         this.writer = new CaseWriter(
-            this.Tenant.Session, new FakeCaseNumberIssuer(), NullLogger<CaseWriter>.Instance);
+            this.Tenant.Session, new FakeCaseNumberIssuer(), this.Tenant.UserContext, NullLogger<CaseWriter>.Instance);
     }
 
     [Test]

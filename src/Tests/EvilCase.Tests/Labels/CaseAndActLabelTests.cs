@@ -28,7 +28,7 @@ public class CaseAndActLabelTests : TenantFixture
         var dbSession = this.Tenant.Session;
 
         this.caseReader = new CaseReader(dbSession);
-        this.caseWriter = new CaseWriter(dbSession, new FakeCaseNumberIssuer(), NullLogger<CaseWriter>.Instance);
+        this.caseWriter = new CaseWriter(dbSession, new FakeCaseNumberIssuer(), this.Tenant.UserContext, NullLogger<CaseWriter>.Instance);
         this.actReader = new ActReader(dbSession);
         this.actWriter = new ActWriter(dbSession, new FakeActNumberIssuer(), NullLogger<ActWriter>.Instance);
     }

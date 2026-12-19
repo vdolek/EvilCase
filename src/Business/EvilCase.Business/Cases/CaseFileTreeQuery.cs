@@ -41,7 +41,7 @@ internal static class CaseFileTreeQuery
         var caseActs = acts.ToLookup(static act => act.CaseId);
         var actFiles = files.ToLookup(static file => file.ActId, static file => file.File);
 
-        // A parent cycle, which two concurrent edits can store, leads back only to the case asked for.
+        // A parent cycle already stored leads back only to the case asked for.
         CaseFileTree Node(CaseListItem @case)
         {
             var children = subCases[@case.CaseId]
