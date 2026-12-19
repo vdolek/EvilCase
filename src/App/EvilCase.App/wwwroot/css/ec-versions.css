@@ -508,3 +508,49 @@
     margin: 0;
     font-weight: var(--ec-weight-semibold);
 }
+
+.ec-signature-loading .ec-icon {
+    animation: ec-spin 1s linear infinite;
+}
+
+.ec-signature-details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--ec-space-2) var(--ec-space-4);
+    margin: 0;
+
+    & dt {
+        color: var(--ec-text-muted);
+    }
+
+    & dd {
+        margin: 0;
+    }
+}
+
+.ec-signature-note {
+    display: block;
+    font-size: var(--ec-text-sm);
+    color: var(--ec-text-muted);
+}
+
+.ec-signature-reason {
+    margin: 0;
+    font-weight: var(--ec-weight-semibold);
+    color: var(--ec-danger-text);
+}
+
+.ec-signature-unverifiable {
+    display: flex;
+    align-items: center;
+    gap: var(--ec-space-4);
+}
+
+.ec-signature-text {
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.ec-signature-unverifiable .ec-button {
+    flex: 0 0 auto;
+}

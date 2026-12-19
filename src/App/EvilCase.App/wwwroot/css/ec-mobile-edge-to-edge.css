@@ -351,7 +351,7 @@
         }
     }
 
-    /* The contact is truncated to no less than 5em; without that room it goes to the next line
+    /* The contact is truncated to no less than its minimum width; without that room it goes to the next line
        together with the changed stamp beside it. */
     .ec-table-row > .ec-cell-contact,
     .ec-table-cell-primary > .ec-cell-act-contact {
@@ -362,7 +362,7 @@
 
         & > .ec-cell-text {
             flex: 1 0 auto;
-            width: 5em;
+            width: var(--ec-cell-contact-min);
             font-size: inherit;
         }
     }

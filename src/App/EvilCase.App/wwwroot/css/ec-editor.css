@@ -720,7 +720,7 @@
     }
 }
 
-/* Below lg a text, its compare, the editor, an e-mail and a data message fill the preview edge to edge (ec-mobile.css). */
+/* Below lg a text, its compare, the editor, an e-mail and a data message fill the preview edge to edge. */
 @media (max-width: 991.98px) {
     .ec-text-editor-stage,
     .ec-text-compare-stage,
@@ -728,7 +728,7 @@
         padding: 0;
         background: var(--ec-surface);
         /* The stage scrolls and clips: focus outlines draw inside. */
-        --ec-text-editor-focus-offset: calc(-1 * var(--ec-text-editor-focus-width));
+        --ec-text-editor-focus-offset: calc(-1 * var(--ec-ring-width));
     }
 
     .ec-preview-markdown:focus-visible,
@@ -749,5 +749,9 @@
     .ec-preview-markdown,
     .ec-preview-email {
         padding: var(--ec-space-5);
+    }
+
+    .ec-text-editor .cm-editor .cm-content {
+        font-size: calc(var(--ec-text-lg) * var(--ec-preview-zoom, 1));
     }
 }
