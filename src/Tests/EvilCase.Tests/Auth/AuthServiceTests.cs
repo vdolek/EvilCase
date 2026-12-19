@@ -115,6 +115,24 @@ public class AuthServiceTests
     }
 
     [Test]
+    public async Task AMissThatReadTheCounterBeforeOthersRaisedItStillReportsTheLockItSets()
+    {
+        var beforeTheMisses = this.harness.Users.GetUser(this.harness.User.Id);
+
+        for (var attempt = 1; attempt < AuthTestHarness.MaxFailedAttempts; attempt++)
+            await this.harness.Login(WrongPassword);
+
+        this.harness.Users.StaleRead = beforeTheMisses;
+
+        var result = await this.harness.Login(WrongPassword);
+
+        Assert.That(
+            result.Value,
+            Is.EqualTo(LoginFailure.LockedOut),
+            "the lockout follows the counter the write returns, not the one read before it");
+    }
+
+    [Test]
     public async Task TheLockoutElapsesOnItsOwn()
     {
         for (var attempt = 0; attempt < AuthTestHarness.MaxFailedAttempts; attempt++)

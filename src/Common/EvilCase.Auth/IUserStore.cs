@@ -10,9 +10,9 @@ internal interface IUserStore
 
     /// <summary>
     /// Counts a sign-in attempt in one statement unless the account is locked at now; reaching maxAttempts
-    /// sets the lockout and resets the counter. False where the account is locked or the row is gone.
+    /// sets the lockout and resets the counter.
     /// </summary>
-    public Task<bool> CountLoginAttempt(Guid userId, int maxAttempts, DateTime now, DateTime lockoutEnd, CancellationToken token);
+    public Task<LoginAttempt> CountLoginAttempt(Guid userId, int maxAttempts, DateTime now, DateTime lockoutEnd, CancellationToken token);
 
     public Task RecordSuccessfulLogin(Guid userId, CancellationToken token);
 

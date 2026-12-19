@@ -34,17 +34,19 @@ internal sealed class AuthService(
 
         var lockout = options.Value.Lockout;
 
-        if (!await userStore.CountLoginAttempt(user.Id, lockout.MaxFailedAttempts, now, now.Add(lockout.Duration), token))
+        var attempt = await userStore.CountLoginAttempt(user.Id, lockout.MaxFailedAttempts, now, now.Add(lockout.Duration), token);
+
+        if (attempt == LoginAttempt.Refused)
             return LoginFailure.LockedOut;
 
         if (!PasswordHasher.Verify(password, user.PasswordHash))
         {
-            var lockedOut = user.FailedLoginAttempts + 1 >= lockout.MaxFailedAttempts;
+            if (attempt != LoginAttempt.LockedOut)
+                return LoginFailure.InvalidCredentials;
 
-            if (lockedOut)
-                logger.LogWarning("User {UserId} was locked out after {Attempts} failed sign-in attempts", user.Id, lockout.MaxFailedAttempts);
+            logger.LogWarning("User {UserId} was locked out after {Attempts} failed sign-in attempts", user.Id, lockout.MaxFailedAttempts);
 
-            return lockedOut ? LoginFailure.LockedOut : LoginFailure.InvalidCredentials;
+            return LoginFailure.LockedOut;
         }
 
         await userStore.RecordSuccessfulLogin(user.Id, token);
