@@ -86,7 +86,7 @@ internal static class FileUploadAnswer
 
     private static ActionResult ExtensionMismatchProblem(ControllerBase controller)
     {
-        controller.ModelState.AddModelError("fileName", "The new version must keep the extension of the file.");
+        controller.ModelState.AddModelError("fileName", FileProblems.ExtensionMismatchDetail);
 
         return controller.ValidationProblem(statusCode: StatusCodes.Status400BadRequest);
     }
