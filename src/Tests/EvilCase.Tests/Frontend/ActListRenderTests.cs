@@ -125,8 +125,8 @@ public class ActListRenderTests
         await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-table-row"), Has.Count.EqualTo(3)));
 
         var rows = component.FindAll(".ec-table-row");
-        var counterparty = rows[0].QuerySelector(".ec-cell-act-contact")!;
-        var other = rows[1].QuerySelector(".ec-cell-act-contact")!;
+        var counterparty = rows[0].QuerySelector(".ec-cell-act-contact > .ec-cell-text")!;
+        var other = rows[1].QuerySelector(".ec-cell-act-contact > .ec-cell-text")!;
 
         using (Assert.EnterMultipleScope())
         {

@@ -51,7 +51,10 @@
                     </span>
                     @if (!string.IsNullOrEmpty(item.ContactName))
                     {
-                        <span class="@($"{this.ContactClass(item)} ec-cell-sub ec-cell-act-contact")" data-tooltip-overflow>@item.ContactName</span>
+                        <span class="ec-cell-act-contact">
+                            <span class="@($"{this.ContactClass(item)} ec-cell-sub")" data-tooltip-overflow>@item.ContactName</span>
+                            @this.ChangedBesideContact(item)
+                        </span>
                     }
                 </text>,
             },
@@ -116,6 +119,7 @@
                     else
                     {
                         <span class="@this.ContactClass(item)">@item.ContactName</span>
+                        @this.ChangedBesideContact(item)
                     }
                 </text>,
             },
@@ -448,6 +452,15 @@
     private void CloseMainFile()
     {
         this.previewed = null;
+    }
+
+    // Below lg the changed stamp goes with the contact, so the two wrap onto the next line together.
+    private RenderFragment? ChangedBesideContact(ActListItem item)
+    {
+        if (!this.Columns.Contains(ActColumn.Changed))
+            return null;
+
+        return @<span class="ec-cell-num ec-cell-changed-beside"><ChangedMoment Moment="item.Changed" /></span>;
     }
 
     private string ContactClass(ActListItem item)

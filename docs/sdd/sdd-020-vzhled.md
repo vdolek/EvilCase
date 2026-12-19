@@ -158,7 +158,7 @@ na mobilu nekreslí. Výběr kontaktu a spisu je spodní panel s nadpisem, hled�
 16 px. Select v liště ukazuje vybranou hodnotu celou; co se do řádku nevejde, zalomí se na další.
 Předchozí stránku v patičce seznamu nese na mobilu jen ikona, Další má text. Seznam se nikdy neposouvá vodorovně: řádek nese název na nejvýše dva řádky, pod ním
 spis, do něhož patří, jednu řádku údajů (datum, stav nebo směr, zkrácený kontakt, změněno) a štítky
-pod ní; úkon nese vpravo vedle názvu ikonu hlavního souboru. Řazení přebírá select v liště. Odkaz na celý seznam v záhlaví sekce je jen šipka.
+pod ní; kontakt se nezkrátí pod pět znaků, jinak jde se změněno na další řádek; úkon nese vpravo vedle názvu ikonu hlavního souboru. Řazení přebírá select v liště. Odkaz na celý seznam v záhlaví sekce je jen šipka.
 
 Na mobilu stránka karty nemá: sekce jsou bílé bloky přes celou šířku oddělené jednou linkou,
 bez šedého podkladu mezi nimi, a odsazení 16 px nese jen text. Řádek seznamu, údaj detailu,
