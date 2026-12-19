@@ -264,11 +264,11 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   je větší než 30 MB, nabídne jen stažení.
 - Klik na přílohu ukáže v tomtéž náhledu její náhled podle přípony, stejně jako u souboru karty,
   vnořenou datovou zprávu nevyjímaje. Hlavička pak nese návrat na zprávu, ikonu, jméno a velikost
-  přílohy s textem „příloha zprávy" a jménem zprávy, Stáhnout přílohu, u víc příloh přechod mezi
-  nimi s pořadím „příloha 2 z 5" a zavření; příloha se nepřejmenovává. Příloha bez náhledu
+  přílohy s textem „příloha zprávy“ a jménem zprávy, Stáhnout přílohu, u víc příloh přechod mezi
+  nimi s pořadím „příloha 2 z 5“ a zavření; příloha se nepřejmenovává. Příloha bez náhledu
   nabídne jen své stažení.
 - Příloha se stáhne pod svým jménem bez
-  cesty a bez znaků, které jméno souboru nesmí obsahovat; prázdné jméno nahradí „příloha".
+  cesty a bez znaků, které jméno souboru nesmí obsahovat; prázdné jméno nahradí „příloha“.
 - HEIC a HEIF se ukážou jako obrázek.
 - Náhled listuje mezi soubory karty, ze které se otevřel, vždy v jejich aktuální verzi; hlavička
   ukáže pořadí „Soubor 2 z 5“. Náhled hlavního souboru otevřený ze seznamu úkonů (SDD-010) ukáže
