@@ -188,18 +188,18 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
         {
             await using var transaction = await dbSession.BeginTransaction(token);
 
-            var file = await files
-                .AsNoTracking()
+            var actId = await files
                 .WithId(fileId)
+                .Select(static file => (Guid?)file.ActId)
                 .SingleOrDefaultAsync(token);
 
-            if (file is null)
+            if (actId is null)
                 return MainFileOutcome.NotFound;
 
             try
             {
                 await files
-                    .OfAct(file.ActId)
+                    .OfAct(actId.Value)
                     .Where(static other => other.IsMain)
                     .Where(other => other.Id != fileId)
                     .ExecuteUpdateAsync(static setters => setters.SetProperty(static other => other.IsMain, valueExpression: false), token);
