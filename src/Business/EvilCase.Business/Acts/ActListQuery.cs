@@ -2,9 +2,9 @@ using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Files;
-using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Api.Contract.Lists;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -126,15 +126,7 @@ internal static class ActListQuery
             Changed = act.Updated ?? act.Created,
             ContactId = act.ContactId,
             ContactName = act.Contact!.Name,
-            Labels = act.Labels
-                .OrderBy(static assignment => EF.Functions.Collate(assignment.Label!.Name, DatabaseFunctions.CzechCollation))
-                .Select(static assignment => new LabelItem
-                {
-                    LabelId = assignment.LabelId,
-                    Name = assignment.Label!.Name,
-                    Color = assignment.Label!.Color,
-                })
-                .ToList(),
+            Labels = act.Labels.AsQueryable().OrderBy(LabelQuery.AssignedNameOrder).Select(LabelQuery.AsAssignedItem).ToList(),
             MainFile = act.Files
                 .Where(static file => file.IsMain)
                 .Select(static file => new MainFile { FileId = file.Id, FileName = file.FileName })
