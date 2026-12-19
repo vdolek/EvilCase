@@ -533,11 +533,16 @@ function changedLineMarks(state: EditorState) {
     return { gutters: gutters.finish(), lines: lines.finish() };
 }
 
+// A text of a compare, its last line ended by a line break: a line the other text goes on after is otherwise changed.
+function ended(text: string) {
+    return text === '' || /[\r\n]$/.test(text) ? text : text + '\n';
+}
+
 // Counts the changed lines of newer against older as a compare shows them: { added, removed, changes }. A difference in
 // line breaks alone is none.
 export function compareSummary(older: string, newer: string) {
-    const a = Text.of(older.split(/\r\n?|\n/));
-    const b = Text.of(newer.split(/\r\n?|\n/));
+    const a = Text.of(ended(older).split(/\r\n?|\n/));
+    const b = Text.of(ended(newer).split(/\r\n?|\n/));
 
     return chunkSummary(a, b, Chunk.build(a, b, diffConfig));
 }
@@ -559,6 +564,7 @@ function chunkSummary(a: Text, b: Text, chunks: readonly Chunk[]): Summary {
 // compare scrolls in; onFind runs on Ctrl+F or Cmd+F.
 export function createCompare(parent: HTMLElement, scroller: HTMLElement, older: string, newer: string, language: Language | null, unified: boolean, labels: string[],
     onFind: () => void) {
+    [older, newer] = [ended(older), ended(newer)];
     const views: EditorView[] = [];
     const expand = (run: number) => {
         for (const view of views) view.dispatch({ effects: expandRun.of(run) });
