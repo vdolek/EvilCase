@@ -1,0 +1,107 @@
+using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.App.Components.Ec;
+using EvilBrains.EvilCase.App.Icons;
+using EvilBrains.EvilCase.App.Models;
+using Microsoft.AspNetCore.Components;
+
+namespace EvilBrains.EvilCase.App.Components;
+
+public partial class FilePreviewModal
+{
+    private bool renaming;
+
+    private async Task DownloadShown(FileListItem file)
+    {
+        if (this.ShownAttachment is { } attachment)
+            await this.DownloadAttachment(attachment);
+        else if (this.contentPreview?.SignedContentName is not null)
+            await this.contentPreview.DownloadSignedContent();
+        else
+            await this.DownloadStored(file);
+    }
+
+    // An older version is saved under the file's name by the same request the preview makes.
+    private async Task DownloadStored(FileListItem file)
+    {
+        if (this.OlderVersion is { } number)
+            await this.BrowserFiles.DownloadFile(file.FileId, number, file.FileName, CancellationToken.None);
+        else
+            await this.OnDownload.InvokeAsync(file);
+    }
+
+    // The file's menu: in the toolbar below lg with Verze and Porovnat, which the header carries as buttons above lg.
+    private List<EcMenuItem> MoreActions(FileListItem file, bool compact)
+    {
+        var actions = new List<EcMenuItem>();
+
+        if (this.CanEdit)
+            actions.Add(new EcMenuItem { Text = "Upravit", Icon = AppIcons.Edit, OnSelect = EventCallback.Factory.Create(this, this.StartEdit) });
+
+        if (!this.uploadingVersion)
+            actions.Add(new EcMenuItem { Text = "Nahrát novou verzi", Icon = AppIcons.Upload, OnSelect = EventCallback.Factory.Create(this, this.PickVersion) });
+
+        if (compact && file.VersionCount > 1 && this.OlderVersion is null)
+            actions.Add(new EcMenuItem { Text = string.Create(CultureInfo.CurrentCulture, $"Verze ({file.VersionCount})"), Icon = AppIcons.Clock, OnSelect = EventCallback.Factory.Create(this, this.ToggleVersions) });
+
+        if (compact && file.VersionCount > 1 && FileTypeDisplay.ComparesByContent(file.FileName))
+            actions.Add(new EcMenuItem { Text = "Porovnat", Icon = AppIcons.Compare, OnSelect = EventCallback.Factory.Create(this, () => this.StartCompare(file)) });
+
+        actions.Add(new EcMenuItem { Text = "Přejmenovat", Icon = AppIcons.Pencil, OnSelect = EventCallback.Factory.Create(this, this.StartRename) });
+
+        if (this.contentPreview?.SignedContentName is not null)
+        {
+            var extension = Path.GetExtension(file.FileName);
+
+            actions.Add(new EcMenuItem { Text = $"Stáhnout {extension}", Icon = AppIcons.Download, OnSelect = EventCallback.Factory.Create(this, async () => await this.DownloadStored(file)) });
+        }
+
+        if (this.OnDelete.HasDelegate)
+        {
+            actions.Add(new EcMenuItem
+            {
+                Text = "Smazat",
+                Icon = AppIcons.Trash,
+                OnSelect = EventCallback.Factory.Create(this, async () => await this.OnDelete.InvokeAsync(file)),
+                Danger = true,
+                DividerBefore = true,
+            });
+        }
+
+        return actions;
+    }
+
+    private async Task MarkMain(FileListItem file, bool main)
+    {
+        this.versionFailure = await this.ChangeMain!(file, main);
+    }
+
+    private async Task Step(int direction)
+    {
+        var count = this.Files.Count;
+        var next = this.Files[(((this.Position + direction) % count) + count) % count];
+
+        await this.FileIdChanged.InvokeAsync(next.FileId);
+    }
+
+    private async Task OpenFile(Guid fileId)
+    {
+        await this.FileIdChanged.InvokeAsync(fileId);
+    }
+
+    private void StartRename()
+    {
+        this.renaming = true;
+    }
+
+    private void CancelRename()
+    {
+        this.renaming = false;
+    }
+
+    private async Task Renamed()
+    {
+        this.renaming = false;
+
+        await this.OnRenamed.InvokeAsync();
+    }
+}
