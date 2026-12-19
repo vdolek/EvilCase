@@ -8,6 +8,7 @@ using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Cases;
 using EvilBrains.EvilCase.Domain.Numbering;
+using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -16,6 +17,7 @@ namespace EvilBrains.EvilCase.Business.Cases;
 internal sealed class CaseWriter(
     IDbSession dbSession,
     ICaseNumberIssuer numbers,
+    IUserContext userContext,
     ILogger<CaseWriter> logger) : ICaseWriter
 {
     /// <summary>
@@ -110,6 +112,8 @@ internal sealed class CaseWriter(
         if (taken)
             return CaseUpdateOutcome.CaseNumberTaken;
 
+        await using var transaction = await dbSession.BeginTransaction(token);
+
         if (edit.ParentCaseId is { } parentCaseId && !await this.ParentAllowed(caseId, parentCaseId, token))
             return CaseUpdateOutcome.InvalidParent;
 
@@ -118,8 +122,6 @@ internal sealed class CaseWriter(
 
         if (await context.Labels.ReadLabels(edit.LabelIds, token) is not { } labels)
             return CaseUpdateOutcome.LabelNotFound;
-
-        await using var transaction = await dbSession.BeginTransaction(token);
 
         var rows = await context.Cases
             .WithId(caseId)
@@ -148,11 +150,17 @@ internal sealed class CaseWriter(
     }
 
     /// <summary>
-    /// The parent must exist and must close no cycle (SDD-009).
+    /// The parent must exist and must close no cycle (SDD-009). Runs inside the edit's transaction.
     /// </summary>
     private async Task<bool> ParentAllowed(Guid caseId, Guid parentCaseId, CancellationToken token)
     {
         var context = dbSession.Current;
+
+        // The tenant row's lock settles two parent changes at once: the second checks after the first has written.
+        await context.Tenants
+            .FromSql($"""SELECT * FROM "Tenants" WHERE "Id" = {userContext.TenantId} FOR NO KEY UPDATE""")
+            .Select(static tenant => tenant.Id)
+            .SingleAsync(token);
 
         return parentCaseId != caseId
             && await context.Cases.Exists(parentCaseId, token)

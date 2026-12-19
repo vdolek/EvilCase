@@ -66,7 +66,7 @@ public class CaseFileTreeTests : TenantFixture
 
         var tree = await new CaseReader(this.Tenant.Session).GetCaseFileTree(root.Id, CancellationToken.None);
 
-        Assert.That(tree!.SubCases.Single().SubCases, Is.Empty, "a cycle stored by concurrent edits never leads back into the tree");
+        Assert.That(tree!.SubCases.Single().SubCases, Is.Empty, "a stored cycle never leads back into the tree");
     }
 
     [Test]
