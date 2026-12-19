@@ -29,8 +29,11 @@ internal sealed class FileBlobStore(IOptions<FileSettings> settings, ILogger<Fil
             // The temp file sits in the target directory, so the rename below stays on one filesystem.
             await using (var target = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None, BufferSize, FileOptions.Asynchronous))
             {
-                await using var crypto = new CryptoStream(target, hasher, CryptoStreamMode.Write);
-                await content.CopyToAsync(crypto, token);
+                await using (var crypto = new CryptoStream(target, hasher, CryptoStreamMode.Write, leaveOpen: true))
+                    await content.CopyToAsync(crypto, token);
+
+                // On disk before the rename, so a power cut never leaves the renamed blob empty or truncated.
+                target.Flush(flushToDisk: true);
             }
 
             File.Move(temporaryPath, fullPath, overwrite: true);
