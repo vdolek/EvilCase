@@ -38,12 +38,23 @@ public class TextEditorLibraryTests
         using var library = new ServedLibrary("/lib/codemirror/codemirror.min.js");
 
         int[] changed = [3, 2, 2];
+        int[] added = [1, 0, 1];
+        int[] addedAfterBreak = [2, 0, 1];
+        int[] one = [1, 1, 1];
         int[] none = [0, 0, 0];
+        var lines = Enumerable.Range(1, 201).Select(static number => "line " + number.ToString(CultureInfo.InvariantCulture)).ToArray();
+        var older = string.Join('\n', lines);
+        lines[100] = "changed";
+        var newer = string.Join('\n', lines);
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(await Compare(library, "a\nb\nc\nd\n", "a\nB\nc\nx\ny\n"), Is.EqualTo(changed), "a changed line counts on both sides");
             Assert.That(await Compare(library, "a\nb\n", "a\r\nb\r\n"), Is.EqualTo(none), "a difference in line breaks alone is none");
+            Assert.That(await Compare(library, "a\nb", "a\nb\n"), Is.EqualTo(none), "a line break ending the text alone is none");
+            Assert.That(await Compare(library, "a\nb", "a\nb\nc"), Is.EqualTo(added), "a last line the newer text goes on after is unchanged");
+            Assert.That(await Compare(library, "a\nb", "a\nb\n\nc"), Is.EqualTo(addedAfterBreak), "a last line the newer text goes on after is unchanged");
+            Assert.That(await Compare(library, older, newer), Is.EqualTo(one), "texts without a final line break count only their changed line");
         }
     }
 
