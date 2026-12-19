@@ -15,17 +15,9 @@
 <div class="ec-page">
     <EcPageHeader Title="Upravit spis" Breadcrumbs="this.Crumbs" />
 
-    @if (this.notFound)
+    @if (this.caseDetail is null)
     {
-        <NotFoundCard Text="Spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" />
-    }
-    else if (this.failure is not null)
-    {
-        <EcCard><p class="ec-state">@this.failure</p></EcCard>
-    }
-    else if (this.caseDetail is null)
-    {
-        <EcCard><p class="ec-state">Načítám…</p></EcCard>
+        <DetailStatus NotFound="this.notFound" NotFoundText="Spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" Failure="@this.failure" Retry="this.LoadCase" />
     }
     else
     {
@@ -223,21 +215,9 @@
 
             this.Navigation.NavigateTo($"/cases/{this.CaseId}");
         }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        catch (ApiException exception) when (SaveError(ProblemReply.Of(exception)) is { } message)
         {
-            this.error = exception.ResponseBody?.Contains(CaseProblems.InvalidParent, StringComparison.Ordinal) == true
-                ? "Nadřízeným spisem nemůže být tento spis ani spis, který je mu podřízený."
-                : ReferenceConflict.NamesUnknownContactOrLabel(exception)
-                    ? "Vybraný kontakt nebo štítek už neexistuje."
-                    : "Spisovou značku už nese jiný spis. Zvolte jinou.";
-        }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.BadRequest)
-        {
-            this.error = "Spisová značka musí mít tvar EC/RRRRMMDD-NNN, například EC/20260807-001.";
-        }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
-        {
-            this.error = "Spis už neexistuje.";
+            this.error = message;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -249,5 +229,18 @@
         {
             this.busy = false;
         }
+    }
+
+    private static string? SaveError(ProblemReply problem)
+    {
+        return problem.Title switch
+        {
+            CaseProblems.NumberTaken => "Spisovou značku už nese jiný spis. Zvolte jinou.",
+            CaseProblems.InvalidParent => "Nadřízeným spisem nemůže být tento spis ani spis, který je mu podřízený.",
+            ContactProblems.UnknownContact or LabelProblems.UnknownLabel => "Vybraný kontakt nebo štítek už neexistuje.",
+            CaseProblems.NotFound => "Spis už neexistuje.",
+            _ when problem.HasError(CaseProblems.InvalidNumberDetail) => "Spisová značka musí mít tvar EC/RRRRMMDD-NNN, například EC/20260807-001.",
+            _ => null,
+        };
     }
 }

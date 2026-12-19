@@ -20,17 +20,9 @@
 <div class="ec-page">
     <EcPageHeader Title="Nový úkon" Breadcrumbs="this.Crumbs" />
 
-    @if (this.notFound)
+    @if (this.Loading)
     {
-        <NotFoundCard Text="Spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" />
-    }
-    else if (this.failure is not null)
-    {
-        <EcCard><p class="ec-state">@this.failure</p></EcCard>
-    }
-    else if (this.Loading)
-    {
-        <EcCard><p class="ec-state">Načítám…</p></EcCard>
+        <DetailStatus NotFound="this.notFound" NotFoundText="Spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" Failure="@this.failure" Retry="this.LoadCase" />
     }
     else
     {
@@ -356,11 +348,9 @@
 
             actId = (await this.ActsClient.CreateAct(request, CancellationToken.None)).ActId;
         }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        catch (ApiException exception) when (CreateError(ProblemReply.Of(exception)) is { } message)
         {
-            this.error = ReferenceConflict.NamesUnknownContactOrLabel(exception)
-                ? "Vybraný kontakt nebo štítek už neexistuje."
-                : "Spis už neexistuje.";
+            this.error = message;
             this.busy = false;
 
             return;
@@ -380,5 +370,15 @@
             await this.UploadFiles(actId);
 
         this.Navigation.NavigateTo($"/acts/{actId}");
+    }
+
+    private static string? CreateError(ProblemReply problem)
+    {
+        return problem.Title switch
+        {
+            CaseProblems.UnknownCase => "Spis už neexistuje.",
+            ContactProblems.UnknownContact or LabelProblems.UnknownLabel => "Vybraný kontakt nebo štítek už neexistuje.",
+            _ => null,
+        };
     }
 }
