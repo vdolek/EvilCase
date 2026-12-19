@@ -24,11 +24,6 @@ internal sealed class FakeUserStore : IUserStore
         return this.users.Single(user => user.Id == userId);
     }
 
-    public User Single()
-    {
-        return this.users.Single();
-    }
-
     public async Task<User?> FindByEmail(string email, CancellationToken token)
     {
         if (this.StaleRead is { } stale)
