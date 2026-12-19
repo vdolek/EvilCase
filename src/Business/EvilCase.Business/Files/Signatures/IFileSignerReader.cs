@@ -8,4 +8,9 @@ public interface IFileSignerReader
     /// The signers of a stored signed file; the current version where none is named; null where the file or the version is unknown or its blob is gone.
     /// </summary>
     public Task<FileSignersResponse?> ListFileSigners(Guid fileId, int? version, CancellationToken token);
+
+    /// <summary>
+    /// The signers of a stored signed file with their verdicts; the current version where none is named; null where the file or the version is unknown or its blob is gone.
+    /// </summary>
+    public Task<FileSignersResponse?> VerifyFileSigners(Guid fileId, int? version, CancellationToken token);
 }
