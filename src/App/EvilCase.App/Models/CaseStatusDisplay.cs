@@ -12,7 +12,7 @@ public static class CaseStatusDisplay
         return status switch
         {
             CaseStatus.Active => "Aktivní",
-            CaseStatus.WaitingOnAuthority => "Čeká na úřad",
+            CaseStatus.WaitingOnAuthority => "Čeká na úřad / soud",
             CaseStatus.Closed => "Uzavřený",
             _ => throw new UnreachableException(),
         };
@@ -42,7 +42,7 @@ public static class CaseStatusDisplay
         return status switch
         {
             CaseStatus.Active => "Aktivní",
-            CaseStatus.WaitingOnAuthority => "Čeká na úřad",
+            CaseStatus.WaitingOnAuthority => "Čeká na úřad / soud",
             CaseStatus.Closed => "Uzavřené",
             _ => throw new UnreachableException(),
         };

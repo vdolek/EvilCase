@@ -23,7 +23,7 @@
         {
             Header = "Typ",
             Width = "var(--ec-list-col-kind)",
-            Cell = item =>@<EcBadge Tone="ContactKindDisplay.Tone(item.Kind)" Text="@ContactKindDisplay.Text(item.Kind)" />,
+            Cell = item =>@<EcBadge Tone="ContactKindDisplay.Tone(item.Kind)" Text="@ContactKindDisplay.ShortText(item.Kind)" />,
         },
         new()
         {
@@ -172,7 +172,7 @@
 
     private static string KindText(ContactKind? value)
     {
-        return value is null ? "Vše" : ContactKindDisplay.Text(value.Value);
+        return value is null ? "Vše" : ContactKindDisplay.ShortText(value.Value);
     }
 
     private static string RowHref(ContactListItem item)

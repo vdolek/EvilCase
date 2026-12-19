@@ -38,8 +38,8 @@ název, datum a stav, v editaci i spisová značka; ostatní pole jsou nepovinn�
 
 ### Externí spisová značka
 
-Spis nese nejvýše jednu značku, kterou mu dal jiný úřad: nepovinný volný text bez vazby na
-kontakt. Zadává se na editaci spisu.
+Spis nese nejvýše jednu spisovou značku, kterou mu dal úřad nebo soud: nepovinný volný text bez
+vazby na kontakt. Zadává se na editaci spisu.
 
 ### Stránky
 
@@ -48,7 +48,7 @@ kontakt. Zadává se na editaci spisu.
   data spisu sestupně; záhlaví sloupce řadí podle sebe a druhý klik otočí směr. Seznam je
   stránkovaný podle SDD-005 a nese celkový počet. Lišta je na jednom řádku: hledání, přepínač
   stavu, tlačítko Filtry a Jen rodičovské spisy. Hledací pole hledá v názvu, popisu, spisové značce a
-  externí značce bez ohledu na diakritiku; externí značku porovnává bez mezer. Přepínač stavu nabízí Otevřené (vše kromě uzavřených), Aktivní, Čeká na úřad,
+  externí značce bez ohledu na diakritiku; externí značku porovnává bez mezer. Přepínač stavu nabízí Otevřené (vše kromě uzavřených), Aktivní, Čeká na úřad / soud,
   Uzavřené a Vše; výchozí je Otevřené. Rozsah dat a štítky jsou pod tlačítkem Filtry, které je ve
   výchozím stavu sbalené a nese počet aktivních filtrů. Jen rodičovské spisy je ve výchozím stavu
   zapnuté a po vypnutí seznam ukazuje i podřízené spisy. Stav i rozsah jde předat odkazem, jako to

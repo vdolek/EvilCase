@@ -10,11 +10,19 @@ public static class ContactKindDisplay
     {
         return kind switch
         {
-            ContactKind.Authority => "Úřad",
+            ContactKind.Authority => "Úřad nebo soud",
             ContactKind.Official => "Úřední osoba",
             ContactKind.Person => "Člověk",
             _ => throw new UnreachableException(),
         };
+    }
+
+    /// <summary>
+    /// The kind in a badge and in the contact list's filter.
+    /// </summary>
+    public static string ShortText(ContactKind kind)
+    {
+        return kind == ContactKind.Authority ? "Úřad / soud" : Text(kind);
     }
 
     public static EcBadgeTone Tone(ContactKind kind)
