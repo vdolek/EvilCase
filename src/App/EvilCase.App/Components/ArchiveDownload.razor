@@ -1,0 +1,60 @@
+@inject IBrowserFiles BrowserFiles
+
+@* The download of a ZIP archive: current versions only, or with every version. *@
+@if (this.Menu)
+{
+    <EcMenu AriaLabel="Stáhnout vše" Icon="@AppIcons.Download" Title="@this.Title" Items="this.Actions(withPlain: true)" />
+}
+else
+{
+    <div class="@(this.Class is null ? "ec-split-button" : $"ec-split-button {this.Class}")">
+        <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="Stáhnout vše"
+                  OnClick="() => this.Download(this.Url)"><span class="ec-split-button-text">Stáhnout vše</span></EcButton>
+        <EcMenu AriaLabel="Další možnosti stažení" Icon="@AppIcons.ChevronDown" Items="this.Actions(withPlain: false)" />
+    </div>
+}
+
+@code {
+    /// <summary>The archive of the current versions.</summary>
+    [Parameter, EditorRequired]
+    public required string Url { get; set; }
+
+    /// <summary>Renders one menu with both archives in place of the split button.</summary>
+    [Parameter]
+    public bool Menu { get; set; }
+
+    /// <summary>The heading of the menu.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>Classes added to the split button.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    private IReadOnlyList<EcMenuItem> Actions(bool withPlain)
+    {
+        var withVersions = new EcMenuItem
+        {
+            Text = "Stáhnout vše včetně verzí",
+            Icon = AppIcons.Download,
+            OnSelect = EventCallback.Factory.Create(this, () => this.Download(FileUrl.WithAllVersions(this.Url))),
+        };
+
+        if (!withPlain)
+            return [withVersions];
+
+        var plain = new EcMenuItem
+        {
+            Text = "Stáhnout vše",
+            Icon = AppIcons.Download,
+            OnSelect = EventCallback.Factory.Create(this, () => this.Download(this.Url)),
+        };
+
+        return [plain, withVersions];
+    }
+
+    private async Task Download(string archiveUrl)
+    {
+        await this.BrowserFiles.DownloadArchive(archiveUrl, CancellationToken.None);
+    }
+}

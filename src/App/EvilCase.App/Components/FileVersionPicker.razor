@@ -1,8 +1,8 @@
 @* A label around a hidden input, so a click opens the browser's picker with no script; the input carries the name. *@
-<label class="@(this.Disabled ? "ec-button ec-button-secondary ec-button-standard ec-file-pick ec-file-pick-disabled" : "ec-button ec-button-secondary ec-button-standard ec-file-pick")">
-    <EcIcon Paths="@AppIcons.Upload" /><span class="ec-file-pick-label">@this.Text</span>
+<EcButton Variant="EcButtonVariant.Secondary" AsLabel Class="@(this.Disabled ? "ec-file-pick ec-file-pick-disabled" : "ec-file-pick")" Icon="@AppIcons.Upload">
+    <span class="ec-file-pick-label">@this.Text</span>
     <InputFile class="ec-visually-hidden" aria-label="@this.Text" disabled="@this.Disabled" OnChange="this.Picked" />
-</label>
+</EcButton>
 
 @code {
     [Parameter, EditorRequired]
