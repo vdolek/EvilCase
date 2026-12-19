@@ -1,10 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Cases;
-using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.Api.Contract.Labels;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Cases;
-using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Labels;
 using ModelContextProtocol.Server;
 
@@ -53,9 +52,7 @@ internal static class CaseTools
         return result switch
         {
             CaseListItem created => created,
-            CaseCreateFailure.InvalidParent => throw McpProblem.Of(CaseProblems.InvalidParent, CaseProblems.ParentNotFoundDetail),
-            CaseCreateFailure.ContactNotFound => throw McpProblem.Of(ContactProblems.UnknownContact, ContactProblems.UnknownContactDetail),
-            CaseCreateFailure.LabelNotFound => throw McpProblem.Of(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail),
+            CaseCreateFailure failure => throw McpProblem.Of(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }
@@ -70,34 +67,14 @@ internal static class CaseTools
     {
         McpProblem.Validate(request);
 
-        var outcome = await writer.UpdateCase(caseId, request, token);
-
-        return outcome switch
-        {
-            CaseUpdateOutcome.Updated => "The case was updated.",
-            CaseUpdateOutcome.NotFound => throw McpProblem.Of(CaseProblems.NotFound),
-            CaseUpdateOutcome.CaseNumberTaken => throw McpProblem.Of(CaseProblems.NumberTaken, CaseProblems.NumberTakenDetail),
-            CaseUpdateOutcome.InvalidCaseNumber => throw McpProblem.Of(McpProblem.ValidationTitle, $"{nameof(CaseEditRequest.CaseNumber)}: {CaseProblems.InvalidNumberDetail}"),
-            CaseUpdateOutcome.InvalidParent => throw McpProblem.Of(
-                CaseProblems.InvalidParent, CaseProblems.InvalidParentDetail),
-            CaseUpdateOutcome.ContactNotFound => throw McpProblem.Of(ContactProblems.UnknownContact, ContactProblems.UnknownContactDetail),
-            CaseUpdateOutcome.LabelNotFound => throw McpProblem.Of(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.UpdateCase(caseId, request, token)), "The case was updated.");
     }
 
     [McpServerTool(Name = "delete_case", Destructive = true, OpenWorld = false)]
     [Description("Deletes a case with its subcases, acts, files and comments. Cannot be undone.")]
     public static async Task<string> DeleteCase(ICaseWriter writer, [Description("The case.")] Guid caseId, CancellationToken token)
     {
-        var outcome = await writer.DeleteCase(caseId, token);
-
-        return outcome switch
-        {
-            DeleteOutcome.Deleted => "The case was deleted.",
-            DeleteOutcome.NotFound => throw McpProblem.Of(CaseProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteCase(caseId, token), CaseProblems.NotFound), "The case was deleted.");
     }
 
     [McpServerTool(Name = "set_case_labels", Destructive = false, OpenWorld = false)]
@@ -107,12 +84,6 @@ internal static class CaseTools
     {
         var outcome = await writer.SetCaseLabels(caseId, request, token);
 
-        return outcome switch
-        {
-            LabelAssignmentOutcome.Assigned => "The labels of the case were set.",
-            LabelAssignmentOutcome.OwnerNotFound => throw McpProblem.Of(CaseProblems.NotFound),
-            LabelAssignmentOutcome.LabelNotFound => throw McpProblem.Of(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(outcome, CaseProblems.NotFound), "The labels of the case were set.");
     }
 }
