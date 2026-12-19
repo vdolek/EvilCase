@@ -236,6 +236,11 @@
 
     .ec-export {
         grid-template-columns: minmax(0, 1fr);
+        padding-inline: var(--ec-space-5);
+    }
+
+    .ec-settings-layout .ec-card-error {
+        padding-inline: var(--ec-space-5);
     }
 
     .ec-export-action {
@@ -301,7 +306,7 @@
 
     .ec-settings-row {
         grid-template-columns: minmax(0, 1fr) auto;
-        padding: var(--ec-space-3) var(--ec-space-3) var(--ec-space-3) var(--ec-space-6);
+        padding: var(--ec-space-3) var(--ec-space-3) var(--ec-space-3) var(--ec-space-5);
     }
 
     .ec-settings-row-usage {

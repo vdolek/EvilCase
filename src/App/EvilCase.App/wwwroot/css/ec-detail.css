@@ -454,6 +454,15 @@
         flex: 0 1 auto;
         min-height: 0;
         max-height: none;
+        padding-inline: 0;
+    }
+
+    .ec-label-empty,
+    .ec-label-create,
+    .ec-label-menu-foot,
+    .ec-label-create + .ec-field-error,
+    .ec-label-menu > .ec-field-error {
+        padding-inline: var(--ec-space-5);
     }
 
     .ec-label-option {
