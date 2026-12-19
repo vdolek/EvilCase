@@ -398,16 +398,6 @@
         display: none;
     }
 
-    /* Beside them the file name gets two lines. */
-    .ec-modal-header:has(> .ec-preview-edit-actions) .ec-preview-name {
-        display: -webkit-box;
-        overflow-wrap: anywhere;
-        white-space: normal;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-    }
-
     .ec-modal-large .ec-modal-header > :is(.ec-preview-title, .ec-file-rename) {
         flex: 1 1 0;
     }
