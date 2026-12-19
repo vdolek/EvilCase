@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Cases;
-using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Api.Contract.Lists;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -109,15 +109,7 @@ internal static class CaseListQuery
             Date = @case.Date,
             Status = @case.Status,
             Changed = @case.Updated ?? @case.Created,
-            Labels = @case.Labels
-                .OrderBy(static assignment => EF.Functions.Collate(assignment.Label!.Name, DatabaseFunctions.CzechCollation))
-                .Select(static assignment => new LabelItem
-                {
-                    LabelId = assignment.LabelId,
-                    Name = assignment.Label!.Name,
-                    Color = assignment.Label!.Color,
-                })
-                .ToList(),
+            Labels = @case.Labels.AsQueryable().OrderBy(LabelQuery.AssignedNameOrder).Select(LabelQuery.AsAssignedItem).ToList(),
             HasFiles = DatabaseFunctions.CaseTree(@case.Id).Any(static tree => tree.Acts.Any(static act => act.Files.Count > 0)),
         });
     }

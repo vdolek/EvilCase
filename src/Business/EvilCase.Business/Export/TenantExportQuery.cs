@@ -1,5 +1,5 @@
 using EvilBrains.EvilCase.Business.Entities;
-using EvilBrains.EvilCase.Data.DbContexts;
+using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,7 +48,8 @@ internal static class TenantExportQuery
                 ParentCaseId = @case.ParentCaseId,
                 Contact = @case.Contact == null ? null : new ExportedContactReference { ContactId = @case.Contact.Id, Name = @case.Contact.Name },
                 Labels = @case.Labels
-                    .OrderBy(static assignment => EF.Functions.Collate(assignment.Label!.Name, DatabaseFunctions.CzechCollation))
+                    .AsQueryable()
+                    .OrderBy(LabelQuery.AssignedNameOrder)
                     .Select(static assignment => new ExportedLabelReference { LabelId = assignment.LabelId, Name = assignment.Label!.Name })
                     .ToList(),
                 Created = @case.Created,
@@ -77,7 +78,8 @@ internal static class TenantExportQuery
                 CaseId = act.CaseId,
                 Contact = act.Contact == null ? null : new ExportedContactReference { ContactId = act.Contact.Id, Name = act.Contact.Name },
                 Labels = act.Labels
-                    .OrderBy(static assignment => EF.Functions.Collate(assignment.Label!.Name, DatabaseFunctions.CzechCollation))
+                    .AsQueryable()
+                    .OrderBy(LabelQuery.AssignedNameOrder)
                     .Select(static assignment => new ExportedLabelReference { LabelId = assignment.LabelId, Name = assignment.Label!.Name })
                     .ToList(),
                 Created = act.Created,
