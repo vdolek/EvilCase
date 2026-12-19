@@ -274,38 +274,3 @@ html:has(.ec-gate) {
         }
     }
 }
-
-.ec-search {
-    display: flex;
-    align-items: center;
-    gap: var(--ec-space-3);
-    box-sizing: border-box;
-    width: var(--ec-search-width);
-    height: var(--ec-control-bar);
-    margin-left: auto;
-    padding: 0 var(--ec-space-4);
-    border: 1px solid var(--ec-border-strong);
-    border-radius: var(--ec-radius-lg);
-    background: var(--ec-surface-sunken);
-    color: var(--ec-text-muted);
-}
-
-.ec-search:focus-within {
-    box-shadow: var(--ec-focus-ring);
-}
-
-.ec-search-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    border: 0;
-    outline: none;
-    background: transparent;
-    font-family: var(--ec-font);
-    font-size: var(--ec-text-md);
-    color: var(--ec-text);
-    text-overflow: ellipsis;
-}
-
-.ec-search-input::placeholder {
-    color: var(--ec-text-subtle);
-}

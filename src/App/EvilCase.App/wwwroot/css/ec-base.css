@@ -168,6 +168,28 @@ html {
     }
 }
 
+.ec-button-quiet {
+    background: transparent;
+    color: var(--ec-text-soft);
+}
+
+@media (hover: hover) {
+    .ec-button-quiet:hover:enabled {
+        background: var(--ec-surface-sunken);
+    }
+}
+
+.ec-button-quiet-danger {
+    background: transparent;
+    color: var(--ec-danger-text);
+}
+
+@media (hover: hover) {
+    .ec-button-quiet-danger:hover:enabled {
+        background: var(--ec-danger-bg);
+    }
+}
+
 .ec-card {
     display: flex;
     flex-direction: column;
@@ -449,6 +471,40 @@ html {
     font-size: var(--ec-text-sm);
     line-height: var(--ec-leading-body);
     color: var(--ec-text-muted);
+}
+
+.ec-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ec-space-3);
+    padding: var(--ec-space-5);
+    border-radius: var(--ec-radius-xl);
+    background: var(--ec-surface-sunken);
+}
+
+.ec-form-group-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--ec-space-3);
+}
+
+.ec-form-group-title {
+    margin: 0;
+    font-size: var(--ec-text-md);
+    font-weight: var(--ec-weight-semibold);
+}
+
+.ec-form-group-hint {
+    font-size: var(--ec-text-xs);
+    color: var(--ec-text-muted);
+}
+
+.ec-form-group-row {
+    display: grid;
+    grid-template-columns: var(--ec-form-group-col) minmax(0, 1fr);
+    gap: var(--ec-space-5);
+    align-items: start;
 }
 
 .ec-field {
@@ -817,6 +873,594 @@ html {
     --ec-chip-color: var(--ec-label-gray);
     --ec-chip-soft: var(--ec-label-gray-soft);
     --ec-chip-strong: var(--ec-label-gray-strong);
+}
+
+.ec-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ec-space-3);
+    min-height: var(--ec-control-form);
+}
+
+.ec-swatch {
+    width: calc(var(--ec-space-7) + var(--ec-space-1));
+    height: calc(var(--ec-space-7) + var(--ec-space-1));
+    padding: 0;
+    border: 1px solid var(--ec-border-strong);
+    border-radius: var(--ec-radius-pill);
+    background: var(--ec-chip-color);
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ec-focus-ring);
+    }
+
+    &[aria-pressed="true"] {
+        border-color: var(--ec-text);
+        border-width: 2px;
+    }
+}
+
+.ec-label-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ec-space-2);
+}
+
+.ec-label-field-open {
+    position: relative;
+    z-index: 21;
+}
+
+.ec-label-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+}
+
+.ec-label-add {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ec-space-2);
+    height: calc(var(--ec-space-7) + var(--ec-space-1));
+    padding: 0 var(--ec-space-3);
+    border: 1px dashed var(--ec-border-dashed);
+    border-radius: var(--ec-radius-sm);
+    background: transparent;
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-sm);
+    color: var(--ec-text-muted);
+    cursor: pointer;
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+            color: var(--ec-text);
+        }
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ec-focus-ring);
+    }
+}
+
+.ec-label-search {
+    display: inline-flex;
+}
+
+.ec-label-input {
+    box-sizing: border-box;
+    height: calc(var(--ec-space-7) + var(--ec-space-1));
+    width: var(--ec-label-search-width);
+    min-width: 0;
+    padding: 0 var(--ec-space-3);
+    border: 1px solid var(--ec-accent);
+    border-radius: var(--ec-radius-sm);
+    outline: none;
+    box-shadow: var(--ec-focus-ring);
+    background: var(--ec-surface);
+    color: var(--ec-text);
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-sm);
+}
+
+.ec-label-input::placeholder {
+    color: var(--ec-text-subtle);
+}
+
+.ec-label-field-inline .ec-label-search {
+    position: relative;
+}
+
+/* The form field: the chips and the input share one box. */
+.ec-label-field-box {
+    position: relative;
+    min-height: var(--ec-control-form);
+    box-sizing: border-box;
+    padding: var(--ec-space-2) var(--ec-space-4);
+    border: 1px solid var(--ec-border-strong);
+    border-radius: var(--ec-radius-lg);
+    background: var(--ec-surface);
+
+    &:focus-within {
+        border-color: var(--ec-accent);
+        box-shadow: var(--ec-focus-ring);
+    }
+
+    & .ec-label-search {
+        flex: 1 1 var(--ec-label-search-width);
+    }
+
+    & .ec-label-input {
+        flex: 1 1 auto;
+        width: auto;
+        height: auto;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+        font-size: var(--ec-text-md);
+    }
+}
+
+.ec-label-menu {
+    position: absolute;
+    top: calc(100% + var(--ec-space-2));
+    left: 0;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    width: var(--ec-popover-width);
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-xl);
+    background: var(--ec-surface);
+    box-shadow: var(--ec-shadow-overlay);
+}
+
+/* The detail row's field sits in the last fact, so its menu opens towards the left. */
+.ec-label-field-inline .ec-label-menu {
+    right: 0;
+    left: auto;
+}
+
+.ec-label-field-box .ec-label-menu {
+    width: auto;
+    right: calc(var(--ec-space-3) * -1);
+    left: calc(var(--ec-space-3) * -1);
+    top: calc(100% + var(--ec-space-4));
+}
+
+.ec-label-sheet-head,
+.ec-label-sheet-search {
+    display: none;
+}
+
+.ec-label-options {
+    display: flex;
+    flex-direction: column;
+    max-height: var(--ec-popover-width);
+    overflow-y: auto;
+    padding: var(--ec-space-2);
+}
+
+.ec-label-options:empty {
+    display: none;
+}
+
+.ec-label-option {
+    display: flex;
+    align-items: center;
+    min-height: var(--ec-control-md);
+    padding: 0 var(--ec-space-3);
+    border: 0;
+    border-radius: var(--ec-radius-md);
+    background: transparent;
+    cursor: pointer;
+}
+
+.ec-label-option-active {
+    background: var(--ec-accent-soft);
+}
+
+@media (hover: hover) {
+    .ec-label-option:hover {
+        background: var(--ec-accent-soft);
+    }
+}
+
+.ec-label-empty {
+    padding: var(--ec-space-4);
+    font-size: var(--ec-text-sm);
+    color: var(--ec-text-muted);
+}
+
+.ec-label-create {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ec-space-4);
+    padding: var(--ec-space-4);
+    border-top: 1px solid var(--ec-border-subtle);
+    background: var(--ec-surface-sunken);
+}
+
+.ec-label-create-button {
+    display: flex;
+    align-items: center;
+    gap: var(--ec-space-3);
+    min-height: var(--ec-control-sm);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-md);
+    color: var(--ec-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ec-label-swatches {
+    min-height: 0;
+    gap: var(--ec-space-2);
+}
+
+.ec-label-create + .ec-field-error,
+.ec-label-menu > .ec-field-error {
+    padding: var(--ec-space-3) var(--ec-space-4) 0;
+}
+
+.ec-label-menu-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ec-space-4);
+    min-height: var(--ec-control-md);
+    padding: 0 var(--ec-space-4);
+    border-top: 1px solid var(--ec-border-subtle);
+    font-size: var(--ec-text-xs);
+    color: var(--ec-text-muted);
+}
+
+.ec-label-manage {
+    font-weight: var(--ec-weight-medium);
+    color: var(--ec-accent-text);
+}
+
+@media (max-width: 991.98px) {
+    .ec-label-backdrop {
+        z-index: 50;
+        background: var(--ec-overlay);
+    }
+
+    .ec-label-field-open {
+        z-index: 51;
+    }
+
+    /* The sheet carries its own search; the field's input steps aside while it is open. */
+    .ec-label-field-open .ec-label-input {
+        display: none;
+    }
+
+    .ec-label-menu,
+    .ec-label-field-inline .ec-label-menu,
+    .ec-label-field-box .ec-label-menu {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: calc(var(--ec-tabbar-height) + env(safe-area-inset-bottom));
+        left: 0;
+        z-index: 52;
+        width: auto;
+        max-height: calc(var(--ec-viewport-height) * 0.85 - var(--ec-tabbar-height) - env(safe-area-inset-bottom));
+        border-width: 1px 0 0;
+        border-radius: var(--ec-radius-card) var(--ec-radius-card) 0 0;
+    }
+
+    .ec-label-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--ec-space-4) var(--ec-space-5) 0;
+    }
+
+    .ec-label-sheet-title {
+        font-size: var(--ec-text-xl);
+        font-weight: var(--ec-weight-semibold);
+    }
+
+    .ec-label-sheet-done {
+        min-height: var(--ec-touch-min);
+        padding: 0 var(--ec-space-4);
+        border: 0;
+        background: transparent;
+        font-family: var(--ec-font);
+        font-size: var(--ec-text-md);
+        font-weight: var(--ec-weight-semibold);
+        color: var(--ec-accent-text);
+        cursor: pointer;
+    }
+
+    .ec-label-sheet-search {
+        display: block;
+        flex: 0 0 auto;
+        height: var(--ec-touch-min);
+        margin: var(--ec-space-3) var(--ec-space-5);
+        font-size: var(--ec-text-lg);
+    }
+
+    .ec-label-options {
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: none;
+        padding-inline: 0;
+    }
+
+    .ec-label-empty,
+    .ec-label-create,
+    .ec-label-menu-foot,
+    .ec-label-create + .ec-field-error,
+    .ec-label-menu > .ec-field-error {
+        padding-inline: var(--ec-space-5);
+    }
+
+    .ec-label-option {
+        min-height: var(--ec-touch-row);
+    }
+
+    .ec-label-add,
+    .ec-label-create-button,
+    .ec-label-menu-foot {
+        min-height: var(--ec-touch-min);
+    }
+
+    .ec-label-manage {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--ec-touch-min);
+    }
+
+    /* The cross stays small inside the chip; its hit area grows to the touch minimum. */
+    .ec-chip-remove {
+        position: relative;
+    }
+
+    .ec-chip-remove::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--ec-touch-min);
+        height: var(--ec-touch-min);
+        transform: translate(-50%, -50%);
+    }
+
+    .ec-label-hint {
+        display: none;
+    }
+}
+
+.ec-menu-trigger {
+    display: flex;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ec-radius-pill);
+    background: none;
+    font-family: var(--ec-font);
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.ec-menu {
+    position: absolute;
+    top: calc(100% + var(--ec-space-2));
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    padding: var(--ec-space-1);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-xl);
+    background: var(--ec-surface);
+    box-shadow: var(--ec-shadow-overlay);
+}
+
+.ec-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ec-space-3);
+    height: var(--ec-control-md);
+    padding: 0 var(--ec-space-4);
+    border: 0;
+    border-radius: var(--ec-radius-md);
+    background: transparent;
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-md);
+    color: var(--ec-text);
+    text-align: left;
+    cursor: pointer;
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+        }
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ec-focus-ring);
+    }
+}
+
+.ec-menu-anchor {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.ec-menu.ec-menu-popup {
+    min-width: var(--ec-menu-width);
+}
+
+.ec-menu-popup .ec-menu-item {
+    white-space: nowrap;
+}
+
+.ec-menu .ec-menu-item-danger {
+    color: var(--ec-danger-text);
+}
+
+/* Only below lg: the line naming what the items act on. */
+.ec-menu-title {
+    display: none;
+}
+
+@media (hover: hover) {
+    .ec-menu .ec-menu-item-danger:hover {
+        background: var(--ec-danger-bg);
+    }
+}
+
+.ec-popover-anchor {
+    position: relative;
+    display: inline-flex;
+}
+
+.ec-popover-trigger {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ec-radius-pill);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.ec-popover-trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--ec-focus-ring);
+}
+
+.ec-popover {
+    position: absolute;
+    top: calc(100% + var(--ec-space-2));
+    left: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    width: var(--ec-popover-width);
+    max-width: calc(100vw - 2 * var(--ec-space-5));
+    padding: var(--ec-space-4);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-xl);
+    background: var(--ec-surface);
+    box-shadow: var(--ec-shadow-overlay);
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-md);
+    color: var(--ec-text);
+}
+
+.ec-popover:focus-visible {
+    outline: none;
+}
+
+.ec-popover-danger {
+    border-color: var(--ec-danger-border);
+}
+
+.ec-popover-waiting {
+    border-color: var(--ec-waiting-border);
+}
+
+.ec-menu-divider {
+    margin: var(--ec-space-1) 0;
+    border-top: 1px solid var(--ec-border-subtle);
+}
+
+@media (max-width: 991.98px) {
+    .ec-menu-item {
+        min-width: var(--ec-touch-min);
+        height: var(--ec-touch-min);
+    }
+
+    .ec-menu.ec-menu-popup {
+        position: fixed;
+        top: auto;
+        min-width: 0;
+    }
+
+    .ec-popover {
+        position: fixed;
+        top: auto;
+        width: auto;
+        max-width: none;
+    }
+
+    .ec-popover-trigger {
+        min-height: var(--ec-touch-min);
+        align-items: center;
+    }
+}
+
+/* The one tooltip bubble, which ec-tooltip.js places beside its host and points its arrow at; data-side names the
+   host's side the bubble stands on. */
+.ec-tooltip {
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: var(--ec-tooltip-max-width);
+    min-height: var(--ec-tooltip-height);
+    margin: 0;
+    padding: var(--ec-space-1) var(--ec-space-4);
+    overflow: visible;
+    border: 0;
+    border-radius: var(--ec-radius-sm);
+    background: var(--ec-tooltip-bg);
+    box-shadow: var(--ec-shadow-overlay);
+    color: var(--ec-on-accent);
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-xs);
+    font-style: normal;
+    font-weight: var(--ec-weight-medium);
+    text-align: start;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+.ec-tooltip:popover-open {
+    display: flex;
+    align-items: center;
+}
+
+.ec-tooltip-arrow {
+    position: absolute;
+    width: var(--ec-tooltip-arrow);
+    height: var(--ec-tooltip-arrow);
+    background: var(--ec-tooltip-bg);
+    transform: rotate(45deg);
+}
+
+.ec-tooltip {
+    &[data-side="bottom"] .ec-tooltip-arrow {
+        top: calc(var(--ec-tooltip-arrow) / -2);
+    }
+
+    &[data-side="top"] .ec-tooltip-arrow {
+        bottom: calc(var(--ec-tooltip-arrow) / -2);
+    }
+
+    &[data-side="left"] .ec-tooltip-arrow {
+        right: calc(var(--ec-tooltip-arrow) / -2);
+    }
+
+    &[data-side="right"] .ec-tooltip-arrow {
+        left: calc(var(--ec-tooltip-arrow) / -2);
+    }
 }
 
 .ec-modal {

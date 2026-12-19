@@ -1,37 +1,3 @@
-.ec-form-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ec-space-3);
-    padding: var(--ec-space-5);
-    border-radius: var(--ec-radius-xl);
-    background: var(--ec-surface-sunken);
-}
-
-.ec-form-group-head {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--ec-space-3);
-}
-
-.ec-form-group-title {
-    margin: 0;
-    font-size: var(--ec-text-md);
-    font-weight: var(--ec-weight-semibold);
-}
-
-.ec-form-group-hint {
-    font-size: var(--ec-text-xs);
-    color: var(--ec-text-muted);
-}
-
-.ec-form-group-row {
-    display: grid;
-    grid-template-columns: var(--ec-form-group-col) minmax(0, 1fr);
-    gap: var(--ec-space-5);
-    align-items: start;
-}
-
 .ec-segmented {
     display: flex;
     gap: var(--ec-space-1);
@@ -444,28 +410,6 @@
     display: none;
 }
 
-.ec-button-quiet {
-    background: transparent;
-    color: var(--ec-text-soft);
-}
-
-@media (hover: hover) {
-    .ec-button-quiet:hover:enabled {
-        background: var(--ec-surface-sunken);
-    }
-}
-
-.ec-button-quiet-danger {
-    background: transparent;
-    color: var(--ec-danger-text);
-}
-
-@media (hover: hover) {
-    .ec-button-quiet-danger:hover:enabled {
-        background: var(--ec-danger-bg);
-    }
-}
-
 .ec-label-preview {
     display: flex;
     align-items: center;
@@ -478,34 +422,6 @@
 .ec-label-preview-caption {
     font-size: var(--ec-text-sm);
     color: var(--ec-text-muted);
-}
-
-.ec-swatches {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ec-space-3);
-    min-height: var(--ec-control-form);
-}
-
-.ec-swatch {
-    width: calc(var(--ec-space-7) + var(--ec-space-1));
-    height: calc(var(--ec-space-7) + var(--ec-space-1));
-    padding: 0;
-    border: 1px solid var(--ec-border-strong);
-    border-radius: var(--ec-radius-pill);
-    background: var(--ec-chip-color);
-    cursor: pointer;
-
-    &:focus-visible {
-        outline: none;
-        box-shadow: var(--ec-focus-ring);
-    }
-
-    &[aria-pressed="true"] {
-        border-color: var(--ec-text);
-        border-width: 2px;
-    }
 }
 
 .ec-confirm-text {
