@@ -701,18 +701,25 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    flex: 0 1 auto;
+    flex: 1 1 0;
     gap: var(--ec-space-2) var(--ec-space-4);
     min-width: 0;
-}
-
-.ec-contact-header .ec-page-title {
-    overflow-wrap: anywhere;
 }
 
 .ec-contact-facts {
     align-self: flex-start;
     max-width: 100%;
+}
+
+/* A name that wraps keeps the monogram and the actions on its first line. */
+@media (min-width: 992px) {
+    .ec-contact-header .ec-contact-monogram-lg {
+        align-self: flex-start;
+    }
+
+    .ec-contact-header .ec-page-actions {
+        margin-top: calc((var(--ec-monogram-lg) - var(--ec-control-lg)) / 2);
+    }
 }
 
 @media (max-width: 991.98px) {

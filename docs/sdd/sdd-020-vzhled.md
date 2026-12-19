@@ -87,7 +87,7 @@ vodorovného posuvu: v úzkém okně se zúží hledání a zmizí nápověda Ct
 šedém podkladu v bílých kartách; karta nikdy neleží v jiné kartě. Obsah stránky je nejvýše
 1680 px široký a zbytek okna zůstane prázdný; roste přitom hlavní sloupec, boční zůstává 380 px.
 Drobečky drží jeden řádek; dlouhá položka se zkrátí a celý název ukáže po najetí
-myší.
+myší. Dlouhý název stránky se na desktopu zalomí; stav zůstane v jeho prvním řádku a akce vpravo v něm.
 
 Řádek seznamu má na desktopu ve všech seznamech stejnou výšku 48 px, ať nese jeden, nebo dva
 řádky textu. Výjimkou jsou soubory, jejichž řádek nese dlaždici typu, a výsledky hledání.
@@ -105,7 +105,7 @@ jako detail kontaktu: vlevo úkony, vpravo podřízené spisy; pod nimi přes ce
 spisu v plné podobě. Na detailu úkonu je obsah, který patří spisu, v pravém sloupci. Karta
 souborů je jen v detailu úkonu a se soubory leží v hlavním sloupci (SDD-012); obsah, který patří
 úkonu, je uvnitř úkonu. Dvakrát proto existují jen komentáře a název to vždycky říká: „Komentáře
-spisu" a „Komentáře úkonu".
+spisu" a „Komentáře úkonu“.
 
 Další akce detailu jsou v nabídce `EcMenu` vedle hlavní akce; smazání je v ní poslední
 a oddělené. Spisovou značku, číslo jednací i externí značky v řádku údajů jde zkopírovat
@@ -122,13 +122,13 @@ u ostatních prázdná a šedá. Stažení a nabídka ⋯ jsou ohraničená tla�
 Nahrát novou verzi, Verze (3), Přejmenovat a oddělené, červené Smazat. Soubor s více verzemi
 nese štítek „verze 3“, nově nahraný soubor nebo verze světle modrý řádek se štítkem „nový“ nebo
 „nová verze“. Při tažení souborů přes kartu ji přikryje přerušovaný akcentový rámeček s textem
-„Pusťte soubory a nahrají se k úkonu" a limity. Náhled souboru je velký
+„Pusťte soubory a nahrají se k úkonu“ a limity. Náhled souboru je velký
 modal; hlavička nese ikonu, název s hvězdou hlavního souboru, velikost a okamžik nahrání,
 u souboru s více verzemi přepínač Verze s počtem a Porovnat, Stáhnout, nabídku ⋯ s Upravit,
 Nahrát novou verzi, Přejmenovat a odděleným, červeným Smazat, u víc souborů karty přechod mezi nimi
-s pořadím „Soubor 2 z 5" a zavření; pruh verzí leží pod hlavičkou a u starší verze má barvu
-upozornění, hlavička starší verze nese vedle názvu štítek „verze 2“ a neaktivní Verze. Náhled přílohy datové zprávy nese v hlavičce návrat „← Zpráva", ikonu, název
-a velikost přílohy, u víc příloh přechod mezi nimi s pořadím „příloha 2 z 5", Stáhnout přílohu
+s pořadím „Soubor 2 z 5“ a zavření; pruh verzí leží pod hlavičkou a u starší verze má barvu
+upozornění, hlavička starší verze nese vedle názvu štítek „verze 2“ a neaktivní Verze. Náhled přílohy datové zprávy nese v hlavičce návrat „← Zpráva“, ikonu, název
+a velikost přílohy, u víc příloh přechod mezi nimi s pořadím „příloha 2 z 5“, Stáhnout přílohu
 a zavření; Přejmenovat nenese.
 
 Načítání aplikace a přihlášení sdílejí jeden rám: tmavá stránka, uprostřed nahoře značka
@@ -167,8 +167,8 @@ soubor i položka spodního panelu jsou řádky přes celou šířku s linkou od
 Zaoblení zůstává jen tam, kde nese význam: tlačítko, pole, chip, badge, přepínač, okno s okraji
 a horní rohy spodního panelu.
 
-Místo drobečků nese hlavička na mobilu jeden návrat na rodiče („‹ Spisy", u úkonu „‹ název
-spisu", u editace „‹ název záznamu") na jeden řádek se zkrácením. Hlavní akce seznamu zůstává
+Místo drobečků nese hlavička na mobilu jeden návrat na rodiče („‹ Spisy“, u úkonu „‹ název
+spisu", u editace „‹ název záznamu“) na jeden řádek se zkrácením. Hlavní akce seznamu zůstává
 v řádku názvu vpravo. Na detailu má název celý řádek, pod ním stav vlevo a Upravit s nabídkou
 ⋯ vpravo; detail kontaktu nese monogram vedle jména na nejvýše dva řádky.
 Údaj detailu je na mobilu řádek: jméno vlevo ve sloupci 120 px, hodnota vedle, kopírování

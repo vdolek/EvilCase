@@ -297,21 +297,22 @@ html {
 .ec-page-header-row {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: var(--ec-space-5);
 }
 
-/* From lg up the status items sit in the header row itself. */
+/* The status items sit in the header row itself. */
 .ec-page-status {
     display: contents;
 }
 
 .ec-page-title {
+    min-width: 0;
     margin: 0;
     font-size: var(--ec-title-sm);
     font-weight: var(--ec-weight-semibold);
     letter-spacing: var(--ec-tracking-tight);
     text-wrap: pretty;
+    overflow-wrap: anywhere;
 }
 
 .ec-detail .ec-page-title,
@@ -328,6 +329,26 @@ html {
     align-items: center;
     gap: var(--ec-space-3);
     margin-left: auto;
+}
+
+.ec-page-actions {
+    flex: none;
+}
+
+/* From lg a title that wraps keeps the status and the actions on its first line. */
+@media (min-width: 992px) {
+    .ec-page-status {
+        display: flex;
+        flex: none;
+        align-self: flex-start;
+        align-items: center;
+        gap: var(--ec-space-5);
+        height: var(--ec-control-lg);
+    }
+
+    .ec-page-actions {
+        align-self: flex-start;
+    }
 }
 
 .ec-page-note {
