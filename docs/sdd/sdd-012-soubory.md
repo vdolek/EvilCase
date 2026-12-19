@@ -34,8 +34,9 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 - Limit velikosti souboru je 100 MB; větší upload vrací 413 a prohlížeč ho odmítne dřív, než
   ho odešle.
 - Název souboru je povinný, nejvýše 256 znaků; ukládá se jen jeho poslední část, cesta se
-  zahazuje. `MediaType` se bere z uploadu, nejvýše 128 znaků; příponě se nevěří. Delší hodnota
-  nebo chybějící název je 400.
+  zahazuje. Rozložený a složený zápis diakritiky (z macOS, ze zipu) dává tentýž název.
+  `MediaType` se bere z uploadu, nejvýše 128 znaků; příponě se nevěří. Delší hodnota nebo
+  chybějící název je 400.
 - Soubor jde přejmenovat. Platí pro nové jméno stejná pravidla jako při uploadu; jméno, které
   bez ohledu na velikost písmen nese jiný soubor téhož úkonu, je 409, změna jen velikosti písmen
   vlastního jména projde. Verze, jejich bajty, hash a `MediaType` zůstávají. Soubor jiného úkonu

@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace EvilBrains.EvilCase.Api.Contract.Files;
 
 /// <summary>
@@ -10,6 +12,14 @@ public static class FileNameRules
     public static string LastSegment(string fileName)
     {
         return fileName[(fileName.LastIndexOfAny(['/', '\\']) + 1)..];
+    }
+
+    /// <summary>
+    /// The name an upload or a rename stores: the last path segment, in Unicode NFC (SDD-012).
+    /// </summary>
+    public static string StoredName(string fileName)
+    {
+        return LastSegment(fileName).Normalize(NormalizationForm.FormC);
     }
 
     public static string? Violation(string fileName)
