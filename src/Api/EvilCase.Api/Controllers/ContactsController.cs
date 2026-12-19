@@ -31,9 +31,9 @@ public class ContactsController : ControllerBase
     [HttpGet("{contactId:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ContactDetail>> GetContact([FromServices] IContactReader contacts, [FromRoute] Guid contactId, CancellationToken token)
+    public async Task<ActionResult<ContactListItem>> GetContact([FromServices] IContactReader contacts, [FromRoute] Guid contactId, CancellationToken token)
     {
-        var contact = await contacts.GetContactDetail(contactId, token);
+        var contact = await contacts.GetContact(contactId, token);
 
         return contact is null
             ? this.Problem(ApiProblem.NotFound(ContactProblems.NotFound))

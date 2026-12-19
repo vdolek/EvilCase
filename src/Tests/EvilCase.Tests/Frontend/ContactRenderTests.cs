@@ -24,7 +24,7 @@ public class ContactRenderTests
         var contactsClient = Substitute.For<IContactsClient>();
         contactsClient
             .GetContact(contactId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult(new ContactDetail { ContactId = contactId, Name = "Městský úřad", Kind = ContactKind.Authority }));
+            .Returns(Task.FromResult(new ContactListItem { ContactId = contactId, Name = "Městský úřad", Kind = ContactKind.Authority }));
 
         var casesClient = Substitute.For<ICasesClient>();
         casesClient
