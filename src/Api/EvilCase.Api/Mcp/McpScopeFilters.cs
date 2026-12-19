@@ -1,6 +1,4 @@
-using System.Security.Claims;
-using EvilBrains.EvilCase.Api.Contract.User;
-using EvilBrains.EvilCase.Domain.ApiTokens;
+using EvilBrains.EvilCase.Auth;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
@@ -17,7 +15,7 @@ internal static class McpScopeFilters
         {
             var result = await next(context, token);
 
-            if (!CanWrite(context.User))
+            if (!ApiTokenPolicy.CanWrite(context.User))
                 result.Tools = [.. result.Tools.Where(static tool => tool.Annotations?.ReadOnlyHint == true)];
 
             return result;
@@ -30,7 +28,7 @@ internal static class McpScopeFilters
         {
             var tools = context.Server.ServerOptions.ToolCollection;
 
-            if (!CanWrite(context.User)
+            if (!ApiTokenPolicy.CanWrite(context.User)
                 && tools is not null
                 && tools.TryGetPrimitive(context.Params.Name, out var tool)
                 && tool.ProtocolTool.Annotations?.ReadOnlyHint != true)
@@ -44,10 +42,5 @@ internal static class McpScopeFilters
 
             return await next(context, token);
         };
-    }
-
-    private static bool CanWrite(ClaimsPrincipal? user)
-    {
-        return string.Equals(user?.FindFirstValue(AuthClaims.ApiTokenScope), nameof(ApiTokenScope.ReadWrite), StringComparison.Ordinal);
     }
 }

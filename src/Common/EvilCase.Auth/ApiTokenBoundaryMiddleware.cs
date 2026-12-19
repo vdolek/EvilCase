@@ -2,7 +2,6 @@ using System.Security.Claims;
 using EvilBrains.EvilCase.Api.Contract.ApiTokens;
 using EvilBrains.EvilCase.Api.Contract.Mcp;
 using EvilBrains.EvilCase.Api.Contract.User;
-using EvilBrains.EvilCase.Domain.ApiTokens;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Serilog;
@@ -67,7 +66,7 @@ internal sealed class ApiTokenBoundaryMiddleware(RequestDelegate next, ILogger<A
 
         var write = !HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method) && !HttpMethods.IsOptions(request.Method);
 
-        if (write && !string.Equals(user.FindFirstValue(AuthClaims.ApiTokenScope), nameof(ApiTokenScope.ReadWrite), StringComparison.Ordinal))
+        if (write && !ApiTokenPolicy.CanWrite(user))
             return "A read-only API token cannot write.";
 
         return null;
