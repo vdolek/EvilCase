@@ -105,7 +105,7 @@
                                     <div class="ec-file-main">
                                         <button type="button" class="ec-file-name" @ref="this.nameButtons[file.FileId]"
                                                 data-tooltip="@(this.Compact ? null : "Otevřít náhled")" data-tooltip-overflow="@this.Compact"
-                                                @onclick="() => this.Open(file)">@file.FileName</button>
+                                                @onclick="() => this.modals!.Open(file)">@file.FileName</button>
                                         <span class="ec-file-meta">@if (stored is { } freshOutcome && this.Compact) { <EcBadge Text="@FreshText(freshOutcome)" Tone="EcBadgeTone.Fresh" /> }@if (file.VersionCount > 1 && this.Compact) { <span class="ec-file-version">verze @file.Version</span>@(" ")<span class="ec-sep" aria-hidden="true">·</span>@(" ") }@if (file.VersionCount > 1 && !this.Compact) { <EcBadge Text="@($"verze {file.Version}")" Tone="EcBadgeTone.FileVersion" /> }@if (stored is { } wideOutcome && !this.Compact) { <EcBadge Text="@FreshText(wideOutcome)" Tone="EcBadgeTone.Fresh" /> }@FileSizeDisplay.Text(file.SizeBytes) <span class="ec-sep" aria-hidden="true">·</span> <span class="ec-file-moment">@MomentDisplay.Text(file.Created)</span></span>
                                     </div>
                                     <div class="ec-file-actions">
@@ -136,28 +136,8 @@
 @* Outside the drop zone, so a drop never goes to it. *@
 <div class="ec-visually-hidden"><InputFile @ref="this.versionInput" id="files-version-input" tabindex="-1" aria-label="Nová verze souboru" OnChange="this.OnVersionSelected" /></div>
 
-@if (this.previewFileId is { } previewId)
-{
-    <FilePreviewModal Files="this.State.Items" FileId="previewId" FileIdChanged="this.PreviewFile"
-                      Version="this.previewVersion" VersionChanged="this.PreviewVersion"
-                      LoadContent="this.State.LoadFileContent" Rename="this.State.RenameFile"
-                      LoadVersions="this.State.ListFileVersions" UploadVersion="this.UploadVersion" RestoreVersion="this.RestoreVersion"
-                      OnManageVersions="this.ManageVersions" OnDownload="this.Download" OnRenamed="this.FileRenamed" ChangeMain="this.ChangeMain"
-                      OnDelete="this.ConfirmDelete" EditOnOpen="this.previewEdits" CompareOnOpen="this.previewCompares" Open OpenChanged="this.ClosePreview" />
-}
-
-@if (this.versionsFileId is { } versionsId && this.State.Items.FirstOrDefault(item => item.FileId == versionsId) is { } versionsFile)
-{
-    <FileVersionsModal File="versionsFile" LoadVersions="this.State.ListFileVersions" DeleteVersion="this.State.DeleteFileVersion" UploadVersion="this.UploadVersion"
-                       OnPreview="number => this.ShowVersion(versionsFile, number)" OnDownload="number => this.DownloadVersion(versionsFile, number)"
-                       OnCompare="number => this.CompareVersion(versionsFile, number)"
-                       OnDeleteFile="() => this.DeleteFromVersions(versionsFile)" OnChanged="this.ReloadFiles" Open OpenChanged="this.CloseVersions" />
-}
-
-@if (this.deleting is { } file)
-{
-    <FileDeleteConfirm File="file" Delete="this.State.DeleteFile" OpenChanged="this.CloseDelete" OnDone="this.FileDeleted" />
-}
+<FileModals @ref="this.modals" State="this.State" PageFiles OnChanged="this.ReloadFiles" OnReload="this.ReloadFiles"
+            OnDeleted="this.FileDeleted" OnUploading="this.VersionUploading" />
 
 @code {
     /// <summary>
@@ -178,25 +158,13 @@
 
     private readonly Dictionary<Guid, ElementReference> nameButtons = [];
 
-    private Guid? previewFileId;
+    private FileModals? modals;
 
     private Guid? renamingFileId;
 
     private Guid? focusFileId;
 
-    private FileListItem? deleting;
-
     private ElementReference card;
-
-    private int? previewVersion;
-
-    // The preview opened by Upravit: it opens the editor once the file loads.
-    private bool previewEdits;
-
-    // The preview opened by Porovnat s předchozí: it opens comparing.
-    private bool previewCompares;
-
-    private Guid? versionsFileId;
 
     private string UploadLabel => this.Compact ? "Nahrát" : "Nahrát soubory";
 
@@ -232,7 +200,7 @@
             actions.Add(new EcMenuItem { Text = "Stáhnout", Icon = AppIcons.Download, OnSelect = EventCallback.Factory.Create(this, () => this.Download(file)) });
 
         if (FileTypeDisplay.Editable(file.FileName, file.SizeBytes))
-            actions.Add(new EcMenuItem { Text = "Upravit", Icon = AppIcons.Edit, OnSelect = EventCallback.Factory.Create(this, () => this.Edit(file)) });
+            actions.Add(new EcMenuItem { Text = "Upravit", Icon = AppIcons.Edit, OnSelect = EventCallback.Factory.Create(this, () => this.modals!.Open(file, edit: true)) });
 
         if (!this.Uploading)
             actions.Add(new EcMenuItem { Text = "Nahrát novou verzi", Icon = AppIcons.Upload, OnSelect = EventCallback.Factory.Create(this, () => this.PickVersion(file)) });
@@ -240,9 +208,9 @@
         return
         [
             .. actions,
-            new EcMenuItem { Text = $"Verze ({file.VersionCount})", Icon = AppIcons.Clock, OnSelect = EventCallback.Factory.Create(this, () => this.OpenVersions(file)) },
+            new EcMenuItem { Text = $"Verze ({file.VersionCount})", Icon = AppIcons.Clock, OnSelect = EventCallback.Factory.Create(this, () => this.modals!.OpenVersions(file)) },
             new EcMenuItem { Text = "Přejmenovat", Icon = AppIcons.Pencil, OnSelect = EventCallback.Factory.Create(this, () => this.StartRename(file)) },
-            new EcMenuItem { Text = "Smazat", Icon = AppIcons.Trash, OnSelect = EventCallback.Factory.Create(this, () => this.ConfirmDelete(file)), Danger = true, DividerBefore = true },
+            new EcMenuItem { Text = "Smazat", Icon = AppIcons.Trash, OnSelect = EventCallback.Factory.Create(this, () => this.modals!.ConfirmDelete(file)), Danger = true, DividerBefore = true },
         ];
     }
 
@@ -268,103 +236,16 @@
     {
         await this.State.Reload(this.Logger);
 
-        // A file removed elsewhere takes its open preview or rename with it.
-        if (this.previewFileId is { } previewId && this.State.Items.All(file => file.FileId != previewId))
-        {
-            this.previewFileId = null;
-            this.previewVersion = null;
-        }
+        // A file removed elsewhere takes its open modal and rename with it.
+        this.modals?.CloseGone();
 
         if (this.renamingFileId is { } renamingId && this.State.Items.All(file => file.FileId != renamingId))
             this.renamingFileId = null;
-
-        if (this.versionsFileId is { } versionsId && this.State.Items.All(file => file.FileId != versionsId))
-            this.versionsFileId = null;
     }
 
     private static string FreshText(FileUploadOutcome outcome)
     {
         return outcome == FileUploadOutcome.NewFile ? "nový" : "nová verze";
-    }
-
-    private void Open(FileListItem file)
-    {
-        this.previewFileId = file.FileId;
-        this.previewVersion = null;
-        this.previewEdits = false;
-        this.previewCompares = false;
-    }
-
-    private void Edit(FileListItem file)
-    {
-        this.previewFileId = file.FileId;
-        this.previewVersion = null;
-        this.previewEdits = true;
-        this.previewCompares = false;
-    }
-
-    private void PreviewFile(Guid fileId)
-    {
-        this.previewFileId = fileId;
-        this.previewVersion = null;
-    }
-
-    private void PreviewVersion(int? version)
-    {
-        this.previewVersion = version;
-    }
-
-    private void ClosePreview(bool open)
-    {
-        if (open)
-            return;
-
-        this.previewFileId = null;
-        this.previewVersion = null;
-    }
-
-    private void OpenVersions(FileListItem file)
-    {
-        this.versionsFileId = file.FileId;
-    }
-
-    private void CloseVersions(bool open)
-    {
-        if (!open)
-            this.versionsFileId = null;
-    }
-
-    private void ShowVersion(FileListItem file, int number)
-    {
-        this.versionsFileId = null;
-        this.previewFileId = file.FileId;
-        this.previewEdits = false;
-        this.previewCompares = false;
-        this.previewVersion = number == file.Version ? null : number;
-    }
-
-    private void CompareVersion(FileListItem file, int number)
-    {
-        this.ShowVersion(file, number);
-        this.previewCompares = true;
-    }
-
-    private async Task DownloadVersion(FileListItem file, int number)
-    {
-        await this.BrowserFiles.DownloadFile(file.FileId, number == file.Version ? null : number, file.FileName, CancellationToken.None);
-    }
-
-    private void DeleteFromVersions(FileListItem file)
-    {
-        this.versionsFileId = null;
-        this.deleting = file;
-    }
-
-    private void ManageVersions(FileListItem file)
-    {
-        this.previewFileId = null;
-        this.previewVersion = null;
-        this.versionsFileId = file.FileId;
     }
 
     private async Task Download(FileListItem file)
@@ -392,58 +273,22 @@
         await this.ReloadFiles();
     }
 
-    private void ConfirmDelete(FileListItem file)
-    {
-        this.deleting = file;
-    }
-
     private async Task ChangeMainFromRow(FileListItem file, bool main)
-    {
-        if (await this.ChangeMain(file, main) is { } failure && !this.State.Failures.Contains(failure))
-            this.State.Failures.Add(failure);
-    }
-
-    // Called from the preview through a plain delegate, so it redraws the card itself.
-    private async Task RestoreVersion(FileListItem file, int number, CancellationToken token)
-    {
-        await this.State.RestoreFileVersion(file, number, token);
-        await this.ReloadFiles();
-
-        this.StateHasChanged();
-    }
-
-    // Called from the preview through a plain delegate, so it redraws the card itself.
-    private async Task<string?> ChangeMain(FileListItem file, bool main)
     {
         var failure = await this.State.ChangeMainFile(file, main, this.Logger);
 
         await this.ReloadFiles();
 
-        this.StateHasChanged();
-
-        return failure;
-    }
-
-    // A delete that found the file gone leaves the list stale; the reload drops the file and its preview.
-    private async Task CloseDelete(bool open)
-    {
-        if (open)
-            return;
-
-        this.deleting = null;
-
-        await this.ReloadFiles();
+        if (failure is not null && !this.State.Failures.Contains(failure))
+            this.State.Failures.Add(failure);
     }
 
     // The focus goes to the row that took the deleted one's place, or to the last row.
-    private async Task FileDeleted()
+    private async Task FileDeleted(FileListItem deleted)
     {
-        var deletedId = this.deleting!.FileId;
         var position = this.State.Items
-            .TakeWhile(file => file.FileId != deletedId)
+            .TakeWhile(file => file.FileId != deleted.FileId)
             .Count();
-
-        this.deleting = null;
 
         await this.ReloadFiles();
 

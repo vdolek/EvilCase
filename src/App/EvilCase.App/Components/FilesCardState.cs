@@ -14,6 +14,8 @@ namespace EvilBrains.EvilCase.App.Components;
 /// </summary>
 public sealed class FilesCardState
 {
+    internal const string WaitForUpload = "Počkejte, až se dokončí nahrávání.";
+
     private readonly IActFilesClient actFiles;
 
     private readonly IFilesClient files;
