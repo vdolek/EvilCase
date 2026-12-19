@@ -130,12 +130,12 @@ internal static class FileTools
 
     private static string ValidFileName(string fileName)
     {
-        var lastSegment = FileNameRules.LastSegment(fileName);
+        var storedName = FileNameRules.StoredName(fileName);
 
-        if (FileNameRules.Violation(lastSegment) is { } violation)
+        if (FileNameRules.Violation(storedName) is { } violation)
             throw McpProblem.Of(McpProblem.ValidationTitle, $"fileName: {violation}");
 
-        return lastSegment;
+        return storedName;
     }
 
     private static string Answer(FileRenameOutcome outcome)
