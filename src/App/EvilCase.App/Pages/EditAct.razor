@@ -245,19 +245,9 @@
 
             this.Navigation.NavigateTo($"/acts/{this.ActId}");
         }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        catch (ApiException exception) when (SaveError(ProblemReply.Of(exception)) is { } message)
         {
-            this.error = ReferenceConflict.NamesUnknownContactOrLabel(exception)
-                ? "Vybraný kontakt nebo štítek už neexistuje."
-                : "Číslo jednací už nese jiný úkon. Zvolte jiné.";
-        }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.BadRequest)
-        {
-            this.error = "Číslo jednací musí mít tvar SPISOVÁ-ZNAČKA/RRRRMMDD-NNN, například EC/20260807-001/20260812-001.";
-        }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
-        {
-            this.error = "Úkon už neexistuje.";
+            this.error = message;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -269,5 +259,17 @@
         {
             this.busy = false;
         }
+    }
+
+    private static string? SaveError(ProblemReply problem)
+    {
+        return problem.Title switch
+        {
+            ActProblems.NumberTaken => "Číslo jednací už nese jiný úkon. Zvolte jiné.",
+            ContactProblems.UnknownContact or LabelProblems.UnknownLabel => "Vybraný kontakt nebo štítek už neexistuje.",
+            ActProblems.NotFound => "Úkon už neexistuje.",
+            _ when problem.HasError(ActProblems.InvalidNumberDetail) => "Číslo jednací musí mít tvar SPISOVÁ-ZNAČKA/RRRRMMDD-NNN, například EC/20260807-001/20260812-001.",
+            _ => null,
+        };
     }
 }

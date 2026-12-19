@@ -200,9 +200,9 @@
 
             this.Navigation.NavigateTo($"/cases/{created.CaseId}");
         }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        catch (ApiException exception) when (CreateError(ProblemReply.Of(exception)) is { } message)
         {
-            this.error = "Nadřízený spis, kontakt nebo štítek už neexistuje.";
+            this.error = message;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -214,5 +214,15 @@
         {
             this.busy = false;
         }
+    }
+
+    private static string? CreateError(ProblemReply problem)
+    {
+        return problem.Title switch
+        {
+            CaseProblems.InvalidParent => "Nadřízený spis už neexistuje.",
+            ContactProblems.UnknownContact or LabelProblems.UnknownLabel => "Vybraný kontakt nebo štítek už neexistuje.",
+            _ => null,
+        };
     }
 }
