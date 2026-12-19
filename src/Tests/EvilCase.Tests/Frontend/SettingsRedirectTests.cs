@@ -1,4 +1,3 @@
-using Bunit;
 using EvilBrains.EvilCase.App.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +9,7 @@ public class SettingsRedirectTests
     [Test]
     public void TheSettingsRootOpensTheLabels()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         ctx.Render<Settings>();
 

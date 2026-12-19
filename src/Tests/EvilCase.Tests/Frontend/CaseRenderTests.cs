@@ -240,7 +240,8 @@ public class CaseRenderTests
         caseCommentsClient
             .ListCaseComments(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new CommentListResponse { Items = [Comment(), Comment()] }));
-        ctx.Services.GetRequiredService<IActsClient>()
+        var actsClient = ctx.Services.GetRequiredService<IActsClient>();
+        actsClient
             .ListActs(Arg.Any<ActListRequest>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ActListResponse { Items = [], TotalCount = 25 }));
 

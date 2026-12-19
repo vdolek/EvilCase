@@ -86,10 +86,7 @@ public class FileSignerVerdictRenderTests
 
     private static BunitContext NewContext()
     {
-        var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-
-        return ctx;
+        return FrontendContext.Create();
     }
 
     private static IRenderedComponent<FileSignerVerdict> Render(BunitContext ctx, FileSigner signer, Action? onRetry = null)

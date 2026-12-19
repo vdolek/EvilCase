@@ -1,7 +1,6 @@
 using Bunit;
 using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.ApiTokens;
-using EvilBrains.EvilCase.App.Clipboard;
 using EvilBrains.EvilCase.App.Pages;
 using EvilBrains.EvilCase.Domain.ApiTokens;
 using Microsoft.AspNetCore.Components;
@@ -89,8 +88,7 @@ public class ApiTokenSettingsRenderTests
 
     private static BunitContext Context(out IApiTokensClient client)
     {
-        var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var ctx = FrontendContext.Create();
 
         client = Substitute.For<IApiTokensClient>();
         client
@@ -98,7 +96,6 @@ public class ApiTokenSettingsRenderTests
             .Returns(new ApiTokenListResponse { Items = [Live, Expired] });
 
         ctx.Services.AddSingleton(client);
-        ctx.Services.AddSingleton<IClipboardWriter>(new StubClipboardWriter());
 
         return ctx;
     }

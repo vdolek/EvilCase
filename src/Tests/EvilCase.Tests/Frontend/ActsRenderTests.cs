@@ -13,12 +13,13 @@ public class ActsRenderTests
     [Test]
     public void TheListRenders()
     {
-        using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        using var ctx = FrontendContext.Create();
 
         Serve(ctx);
 
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("/acts?q=odpor&direction=Incoming&open=false");
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+
+        navigation.NavigateTo("/acts?q=odpor&direction=Incoming&open=false");
 
         var component = ctx.Render<App.Pages.Acts>();
 
@@ -30,12 +31,13 @@ public class ActsRenderTests
     [TestCase("unknown", ActStatusFilter.All)]
     public async Task TheStatusInTheAddressNarrowsTheList(string query, ActStatusFilter expected)
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var actsClient = Serve(ctx);
 
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo($"/acts?status={query}");
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+
+        navigation.NavigateTo($"/acts?status={query}");
 
         ctx.Render<App.Pages.Acts>();
 

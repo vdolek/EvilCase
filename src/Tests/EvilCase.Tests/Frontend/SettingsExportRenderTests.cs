@@ -1,5 +1,4 @@
 using Bunit;
-using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Layout;
 using EvilBrains.EvilCase.App.Pages;
 using Microsoft.AspNetCore.Components;
@@ -12,10 +11,9 @@ public class SettingsExportRenderTests
     [Test]
     public void TheExportSectionRendersAsTheCurrentSection()
     {
-        using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-        ctx.Services.AddSingleton<IBrowserFiles>(new StubBrowserFiles());
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("/settings/export");
+        using var ctx = FrontendContext.Create();
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/settings/export");
 
         var component = ctx.Render<SettingsLayout>(static parameters => parameters.Add(
             static layout => layout.Body,

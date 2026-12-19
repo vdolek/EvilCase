@@ -3,7 +3,6 @@ using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
-using EvilBrains.EvilCase.App.Clipboard;
 using EvilBrains.EvilCase.App.Components.Lists;
 using EvilBrains.EvilCase.App.Pages;
 using EvilBrains.EvilCase.Domain.Contacts;
@@ -16,8 +15,7 @@ public class ContactRenderTests
     [Test]
     public void TheContactRenders()
     {
-        using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        using var ctx = FrontendContext.Create();
 
         var contactId = Guid.CreateVersion7();
 
@@ -36,7 +34,6 @@ public class ContactRenderTests
             .ListActs(Arg.Any<ActListRequest>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ActListResponse { Items = [], TotalCount = 0 }));
 
-        ctx.Services.AddSingleton<IClipboardWriter>(new StubClipboardWriter());
         ctx.Services.AddSingleton(contactsClient);
         ctx.Services.AddSingleton(casesClient);
         ctx.Services.AddSingleton(actsClient);

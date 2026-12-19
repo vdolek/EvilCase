@@ -11,8 +11,7 @@ public class EcMenuRenderTests
     [Test]
     public async Task ArrowsMoveTheFocusAndWrapAround()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var component = Render(ctx, []);
 
@@ -38,8 +37,7 @@ public class EcMenuRenderTests
     [Test]
     public async Task EnterRunsTheItemTheArrowsReached()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         List<string> chosen = [];
         var component = Render(ctx, chosen);
@@ -58,8 +56,7 @@ public class EcMenuRenderTests
     [Test]
     public async Task AnOpenMenuTakesAnItemAddedToIt()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var component = Render(ctx, []);
 

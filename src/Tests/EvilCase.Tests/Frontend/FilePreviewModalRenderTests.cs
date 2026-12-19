@@ -61,7 +61,8 @@ public class FilePreviewModalRenderTests
         var file = File(fileName);
         Render(ctx, [file], file.FileId);
 
-        Assert.That(ctx.Services.GetRequiredService<StubAuthSession>().FreshnessChecks, Is.EqualTo(checks), "a plain browser request carries no renewal of its own");
+        var session = ctx.Services.GetRequiredService<StubAuthSession>();
+        Assert.That(session.FreshnessChecks, Is.EqualTo(checks), "a plain browser request carries no renewal of its own");
     }
 
     [TestCase("a.pdf")]
@@ -334,9 +335,10 @@ public class FilePreviewModalRenderTests
 
         await component.Find("button[aria-label='Stáhnout']").ClickAsync(new MouseEventArgs());
 
+        var files = ctx.Services.GetRequiredService<StubBrowserFiles>();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(ctx.Services.GetRequiredService<StubBrowserFiles>().Downloaded.Single(), Is.EqualTo((file.FileId, (int?)2, "a.txt")));
+            Assert.That(files.Downloaded.Single(), Is.EqualTo((file.FileId, (int?)2, "a.txt")));
             Assert.That(downloaded, Is.Empty);
         }
     }

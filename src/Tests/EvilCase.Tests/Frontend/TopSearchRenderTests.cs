@@ -29,7 +29,7 @@ public class TopSearchRenderTests
     [Test]
     public async Task OneCharacterSearchesNothing()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         var client = Arrange(ctx, Everything());
 
         var component = ctx.Render<TopSearch>();
@@ -43,7 +43,7 @@ public class TopSearchRenderTests
     [Test]
     public async Task AnActiveRowIsTheFirstAndTheArrowsMoveAcrossGroupsAndWrap()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Arrange(ctx, Everything());
 
         var component = ctx.Render<TopSearch>();
@@ -70,7 +70,7 @@ public class TopSearchRenderTests
     [Test]
     public async Task EnterOpensTheActiveRowAndClosesTheList()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Arrange(ctx, Everything());
 
         var navigation = ctx.Services.GetRequiredService<NavigationManager>();
@@ -92,7 +92,7 @@ public class TopSearchRenderTests
     [Test]
     public async Task AFailedSearchAfterAFoundOneLeavesNoRowForEnterToOpen()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         var client = Arrange(ctx, Nothing());
         var found = Everything();
         client
@@ -124,7 +124,6 @@ public class TopSearchRenderTests
             .Search(Arg.Any<SearchRequest>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(response));
 
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         ctx.JSInterop.SetupModule("./js/ec-top-search.js").Mode = JSRuntimeMode.Loose;
         ctx.Services.AddSingleton(client);
 

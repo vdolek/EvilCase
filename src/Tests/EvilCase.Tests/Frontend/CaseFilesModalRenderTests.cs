@@ -305,10 +305,11 @@ public class CaseFilesModalRenderTests
         await component.Find(".ec-tree-main-file").ClickAsync(new MouseEventArgs());
         await component.Find(".ec-tree-row-file button[aria-label^='Stáhnout']").ClickAsync(new MouseEventArgs());
 
+        var files = ctx.Services.GetRequiredService<StubBrowserFiles>();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(component.FindAll(".ec-tree"), Has.Count.EqualTo(1), "the star and the download leave the tree");
-            Assert.That(ctx.Services.GetRequiredService<StubBrowserFiles>().Downloaded, Has.Count.EqualTo(1));
+            Assert.That(files.Downloaded, Has.Count.EqualTo(1));
         }
     }
 

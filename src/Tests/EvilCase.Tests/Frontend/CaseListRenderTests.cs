@@ -16,7 +16,7 @@ public class CaseListRenderTests
     [Test]
     public async Task ClickingTheSortedHeaderFlipsTheDirectionAndAsksForTheFirstPageAgain()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Serve(ctx, out var requests, total: 3);
 
         var component = Render(ctx, [CaseColumn.Date], take: 2, paging: true);
@@ -38,7 +38,7 @@ public class CaseListRenderTests
     [Test]
     public async Task ChangingTheSearchResetsTheListToItsFirstPage()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Serve(ctx, out var requests, total: 3);
 
         var component = Render(ctx, [CaseColumn.Date], take: 2, paging: true, search: true);
@@ -60,7 +60,7 @@ public class CaseListRenderTests
     [Test]
     public async Task TheFilterTheHostGaveSurvivesEveryReloadTheToolbarTriggers()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Serve(ctx, out var requests);
 
         var contactId = Guid.CreateVersion7();
@@ -78,7 +78,7 @@ public class CaseListRenderTests
     [Test]
     public async Task AnEqualFilterHandedAgainLoadsNothingAgain()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Serve(ctx, out var requests);
 
         var component = Render(ctx, [CaseColumn.Date]);
@@ -95,7 +95,7 @@ public class CaseListRenderTests
     [Test]
     public async Task AHostFilterWithAnotherStatusResetsTheSwitch()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Serve(ctx, out var requests);
 
         var component = Render(ctx, [CaseColumn.Date], statusSwitch: true);
@@ -118,7 +118,7 @@ public class CaseListRenderTests
     [Test]
     public async Task ClearingTheFiltersIsOfferedOnlyWhileAFilterIsSet()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         Serve(ctx, out _);
 
         var component = Render(ctx, [CaseColumn.Date], dates: true);
@@ -145,7 +145,7 @@ public class CaseListRenderTests
     [Test]
     public async Task AFilterThatHidesEveryCaseOffersClearingItInsteadOfANewCase()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         var casesClient = Substitute.For<ICasesClient>();
         casesClient
             .ListCases(Arg.Any<CaseListRequest>(), Arg.Any<CancellationToken>())
@@ -182,7 +182,7 @@ public class CaseListRenderTests
     [Test]
     public async Task AListOnlyItsDefaultStatusEmptiesKeepsItsToolbar()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         ServeByStatus(ctx, openCount: 0, allCount: 2);
 
         var component = RenderChildren(ctx);
@@ -199,7 +199,7 @@ public class CaseListRenderTests
     [Test]
     public async Task AListWithNoCaseInAnyStatusHidesItsToolbar()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         ServeByStatus(ctx, openCount: 0, allCount: 0);
 
         var component = RenderChildren(ctx);
