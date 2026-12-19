@@ -182,7 +182,7 @@ internal sealed class TenantExporter(
 
         foreach (var @case in cases)
         {
-            var name = FileArchiveLayout.ClaimFolderName(names, TenantExportLayout.FolderName(@case.Date, @case.Title, TenantExportLayout.CaseFallback));
+            var name = FileArchiveLayout.ClaimFolderName(names, FileArchiveLayout.FolderName(@case.Date, @case.Title, FileArchiveLayout.CaseFolderFallback));
 
             missing += await this.WriteCaseFolder(zip, subCases, caseActs, @case, $"{path}/{name}", token);
         }
@@ -224,7 +224,7 @@ internal sealed class TenantExporter(
 
         foreach (var act in caseActs[@case.CaseId])
         {
-            var name = FileArchiveLayout.ClaimFolderName(names, TenantExportLayout.FolderName(act.Date, act.Title, TenantExportLayout.ActFallback));
+            var name = FileArchiveLayout.ClaimFolderName(names, FileArchiveLayout.FolderName(act.Date, act.Title, FileArchiveLayout.ActFolderFallback));
 
             missing += await this.WriteActFolder(zip, act, $"{path}/{TenantExportLayout.ActsFolder}/{name}", token);
         }

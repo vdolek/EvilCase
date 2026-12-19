@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Files;
-using EvilBrains.EvilCase.Business.Export;
 
 namespace EvilBrains.EvilCase.Business.Files;
 
@@ -15,7 +14,13 @@ internal static partial class FileArchiveLayout
 
     public const string CaseArchiveFallback = "case files";
 
+    public const string CaseFolderFallback = "case";
+
+    public const string ActFolderFallback = "act";
+
     private const string EntryFallback = "file";
+
+    private const int MaxFolderTitleLength = 40;
 
     private const int MaxFileNameLength = 100;
 
@@ -37,6 +42,14 @@ internal static partial class FileArchiveLayout
         var name = FileNameRules.SafeFileName(title, fallback);
 
         return includeVersions ? $"{name} (with versions).zip" : $"{name}.zip";
+    }
+
+    /// <summary>
+    /// "yyyy-MM-dd Title" of a case or an act, before any collision suffix; the tenant export names its folders so too.
+    /// </summary>
+    public static string FolderName(DateOnly date, string title, string fallback)
+    {
+        return $"{date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} {Shortened(SafeEntryName(title, fallback), MaxFolderTitleLength)}";
     }
 
     /// <summary>
@@ -75,9 +88,9 @@ internal static partial class FileArchiveLayout
     }
 
     /// <summary>
-    /// The files of a case tree in folders that follow the tree: a folder per sub-case and per act, named as in the
-    /// tenant export, the act's files in its folder as <see cref="Entries"/> names them. The case's own sub-cases and
-    /// acts stand at the archive's root; a folder without a file is left out and claims no name.
+    /// The files of a case tree in folders that follow the tree: a folder per sub-case and per act, named by
+    /// <see cref="FolderName"/>, the act's files in its folder as <see cref="Entries"/> names them. The case's own
+    /// sub-cases and acts stand at the archive's root; a folder without a file is left out and claims no name.
     /// </summary>
     public static List<FileArchiveEntry> CaseEntries(CaseFileTree tree, IReadOnlyList<ArchivedVersion> versions, bool includeVersions)
     {
@@ -99,7 +112,7 @@ internal static partial class FileArchiveLayout
             }
 
             foreach (var subCase in node.SubCases)
-                AddFolder(TenantExportLayout.FolderName(subCase.Case.Date, subCase.Case.Title, TenantExportLayout.CaseFallback), CaseFolder(subCase));
+                AddFolder(FolderName(subCase.Case.Date, subCase.Case.Title, CaseFolderFallback), CaseFolder(subCase));
 
             foreach (var act in node.Acts)
             {
@@ -107,7 +120,7 @@ internal static partial class FileArchiveLayout
                     .SelectMany(file => fileVersions[file.FileId])
                     .ToList();
 
-                AddFolder(TenantExportLayout.FolderName(act.Act.Date, act.Act.Title, TenantExportLayout.ActFallback), Entries(actVersions, includeVersions));
+                AddFolder(FolderName(act.Act.Date, act.Act.Title, ActFolderFallback), Entries(actVersions, includeVersions));
             }
 
             return entries;
