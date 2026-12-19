@@ -1,4 +1,3 @@
-using EvilBrains.Collections;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
@@ -13,7 +12,7 @@ internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter>
     public async Task<ContactListItem> CreateContact(ContactEditRequest request, CancellationToken token)
     {
         var context = dbSession.Current;
-        var normalized = Normalize(request);
+        var normalized = ContactNormalizer.Normalize(request);
 
         var contact = new Contact
         {
@@ -41,7 +40,7 @@ internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter>
 
     public async Task<ContactUpdateOutcome> UpdateContact(Guid contactId, ContactEditRequest request, CancellationToken token)
     {
-        var normalized = Normalize(request);
+        var normalized = ContactNormalizer.Normalize(request);
 
         var rows = await dbSession.Current.Contacts
             .WithId(contactId)
@@ -77,15 +76,5 @@ internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter>
         logger.LogInformation("Contact {ContactId} was deleted", contactId);
 
         return ContactDeleteOutcome.Deleted;
-    }
-
-    internal static ContactEditRequest Normalize(ContactEditRequest request)
-    {
-        return request with
-        {
-            Name = request.Name.Trim(),
-            DataBoxId = request.DataBoxId?.TrimEmptyToNull(),
-            Address = request.Address?.TrimEmptyToNull(),
-        };
     }
 }
