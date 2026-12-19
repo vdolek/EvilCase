@@ -59,7 +59,7 @@ internal static class CaseFileTreeQuery
 
             return new CaseFileTree
             {
-                Case = @case with { HasFiles = children.Exists(static child => child.Case.HasFiles) || ownActs.Exists(static act => act.Files.Count > 0) },
+                Case = @case,
                 SubCases = children,
                 Acts = ownActs,
             };
