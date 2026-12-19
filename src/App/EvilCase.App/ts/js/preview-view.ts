@@ -123,7 +123,7 @@ function setZoom(state: ViewState, zoom: number, fit: string | null, x = 0, y = 
     const preset = fit === 'opening' ? (zoom < 1 ? state.opening : '') : fit ?? '';
 
     if (views.get(state.element) === state) {
-        state.view.invokeMethodAsync('ZoomChanged', Math.round(zoom * 100), preset).catch(() => {});
+        state.view.invokeMethodAsync('NotifyZoom', Math.round(zoom * 100), preset).catch(() => {});
     }
 }
 
@@ -233,7 +233,7 @@ export function reportPage(state: ViewState) {
 
     if (number !== state.current && views.get(state.element) === state) {
         state.current = number;
-        state.view.invokeMethodAsync('PageChanged', number).catch(() => {});
+        state.view.invokeMethodAsync('NotifyPage', number).catch(() => {});
     }
 }
 
@@ -464,5 +464,5 @@ function search(state: ViewState) {
 function reportMatches(state: ViewState) {
     const { ranges, current } = state.search!;
 
-    state.view.invokeMethodAsync('MatchesChanged', ranges.length > 0 ? current + 1 : 0, ranges.length, false).catch(() => {});
+    state.view.invokeMethodAsync('NotifyMatches', ranges.length > 0 ? current + 1 : 0, ranges.length, false).catch(() => {});
 }

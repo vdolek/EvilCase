@@ -186,6 +186,11 @@
 
     private IJSObjectReference? module;
 
+    // The inline field's L shortcut; a form or filter field has none.
+    private IJSObjectReference? shortcut;
+
+    private bool disposed;
+
     private string search = "";
 
     private string? failure;
@@ -268,7 +273,18 @@
 
             var labels = await this.Script();
 
-            await labels.InvokeVoidAsync("listen", this.self);
+            var listening = await labels.InvokeAsync<IJSObjectReference>("listen", this.self);
+
+            // Disposed meanwhile: nobody is left to release it.
+            if (this.disposed)
+            {
+                await listening.InvokeVoidAsync("release");
+                await listening.DisposeAsync();
+            }
+            else
+            {
+                this.shortcut = listening;
+            }
         }
 
         if (this.open && this.focusPending)
@@ -306,7 +322,7 @@
     }
 
     [JSInvokable]
-    public async Task OpenFromShortcut()
+    public async Task NotifyShortcut()
     {
         await this.InvokeAsync(async () =>
         {
@@ -322,14 +338,16 @@
 
     public async ValueTask DisposeAsync()
     {
-        if (this.module is not null)
-        {
-            // The listener belongs to the inline field; a form or filter field leaves it alone.
-            if (this.Inline)
-                await this.module.InvokeVoidAsync("stop");
+        this.disposed = true;
 
-            await this.module.DisposeAsync();
+        if (this.shortcut is not null)
+        {
+            await this.shortcut.InvokeVoidAsync("release");
+            await this.shortcut.DisposeAsync();
         }
+
+        if (this.module is not null)
+            await this.module.DisposeAsync();
 
         this.self?.Dispose();
     }

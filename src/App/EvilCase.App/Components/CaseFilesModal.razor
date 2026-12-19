@@ -158,6 +158,8 @@
 
     private IJSObjectReference? scroll;
 
+    private IJSObjectReference? shortcut;
+
     // The tree's scroll position from before a file opened, set again once the tree is back.
     private double scrollTop;
 
@@ -198,13 +200,12 @@
     {
         this.disposed = true;
 
-        if (this.find is not null)
-        {
-            await this.find.InvokeVoidAsync("release");
-            await this.find.DisposeAsync();
-        }
+        await this.ReleaseFind();
 
         this.self?.Dispose();
+
+        if (this.shortcut is not null)
+            await this.shortcut.DisposeAsync();
 
         if (this.scroll is not null)
             await this.scroll.DisposeAsync();
@@ -212,11 +213,16 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!this.TreeShown || this.tree is null)
-            return;
-
         try
         {
+            // Ctrl+F belongs to the tree as rendered; it leaves with the tree.
+            if (!this.TreeShown || this.tree is null)
+            {
+                this.findTried = false;
+                await this.ReleaseFind();
+                return;
+            }
+
             if (this.focusSearch)
             {
                 this.focusSearch = false;
@@ -226,13 +232,13 @@
             if (this.find is null && !this.findTried && !this.disposed)
             {
                 this.findTried = true;
-                this.scroll ??= await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-scroll.js");
+                this.shortcut ??= await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-shortcut.js");
                 this.self ??= DotNetObjectReference.Create(this);
 
-                var registered = await this.scroll.InvokeAsync<IJSObjectReference>("onFind", this.self);
+                var registered = await this.shortcut.InvokeAsync<IJSObjectReference>("onFind", this.stage, this.self);
 
-                // Disposed meanwhile: nobody is left to release it.
-                if (this.disposed)
+                // Disposed or hidden meanwhile: nobody is left to release it.
+                if (this.disposed || !this.TreeShown)
                 {
                     await registered.InvokeVoidAsync("release");
                     await registered.DisposeAsync();
@@ -249,7 +255,10 @@
             this.restoreScroll = false;
 
             if (!this.disposed)
-                await this.scroll!.InvokeVoidAsync("restore", this.stage, this.scrollTop);
+            {
+                this.scroll ??= await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-scroll.js");
+                await this.scroll.InvokeVoidAsync("restore", this.stage, this.scrollTop);
+            }
         }
         catch (JSException exception)
         {
@@ -257,9 +266,26 @@
         }
     }
 
+    private async Task ReleaseFind()
+    {
+        if (this.find is null)
+            return;
+
+        var find = this.find;
+
+        this.find = null;
+        await find.InvokeVoidAsync("release");
+        await find.DisposeAsync();
+    }
+
     // Ctrl+F, called from the script, which renders nothing itself.
     [JSInvokable]
-    public async Task OpenSearch()
+    public async Task NotifyFind()
+    {
+        await this.OpenSearch();
+    }
+
+    private async Task OpenSearch()
     {
         if (!this.TreeShown || this.tree is null)
             return;

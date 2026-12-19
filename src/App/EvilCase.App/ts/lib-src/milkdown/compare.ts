@@ -3,6 +3,7 @@ import { editorViewCtx, parserCtx } from '@milkdown/kit/core';
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { DOMSerializer, Fragment } from '@milkdown/kit/prose/model';
+import { onShortcut } from '../../js/ec-shortcut.js';
 import { markdownEditor, matchesIn, reveal } from './shared.js';
 import { propertiesEnd, showProperties } from './properties.js';
 import type { Editor } from '@milkdown/kit/core';
@@ -352,12 +353,7 @@ export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLE
         if (!unified && holder.isConnected) level();
     });
 
-    holder.addEventListener('keydown', (event) => {
-        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f') {
-            event.preventDefault();
-            onFind();
-        }
-    });
+    onShortcut(holder, { key: 'f', command: true }, onFind);
 
     let hits: Match[][] = views.map(() => []);
     const paint = (shown: { index: number; from: number } | null) => views.forEach((view, index) => setMarks(view, hitsKey, hits[index].map(([from, to]) => Decoration.inline(from, to, {

@@ -1,5 +1,6 @@
 // The editor and the read-only view of a text file. CodeMirror is loaded from ../lib the first time either opens; the
 // text leaves the browser only as what a save reads.
+import { onSave } from './ec-shortcut.js';
 import { stepZoom, touchZoom, wheelZoom } from './preview-shared.js';
 import { debouncedFind, findMatches, foldText } from './text-search.js';
 import type { FindEntry, FoldedText, Match } from './text-search.js';
@@ -88,19 +89,14 @@ export async function openEditor(host: HTMLElement, text: string, language: Lang
             release();
         }
     }, { signal });
-    host.closest('dialog')?.addEventListener('keydown', (event) => {
-        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's') {
-            event.preventDefault();
-            owner.invokeMethodAsync('NotifySave');
-        }
-    }, { signal });
+    onSave(host, owner, signal);
 
     editors.set(host, { editor, stop });
     editor.focus();
 }
 
 // Opens a read-only view of the text in host, formatted by the worker first with format; answers { formatted, invalid }.
-// view, the preview toolbar's .NET reference, hears ZoomChanged, MatchesChanged and FocusSearch.
+// view, the preview toolbar's .NET reference, hears NotifyZoom, NotifyMatches and NotifyFind.
 export async function openViewer(host: HTMLElement, text: string, language: Language | null, format: boolean, label: string, view: DotNetObject) {
     const { createViewer } = await loadLibrary();
 
@@ -121,7 +117,7 @@ export async function openViewer(host: HTMLElement, text: string, language: Lang
 
     entry.formatted = answer.formatted ?? null;
     entry.viewer = createViewer(host, host.parentElement ?? host, entry.formatted ?? text, language, label,
-        () => view.invokeMethodAsync('FocusSearch').catch(() => {}));
+        () => view.invokeMethodAsync('NotifyFind').catch(() => {}));
 
     wheelZoom(host.parentElement ?? host, stop.signal, () => entry.zoom, (zoom) => setZoom(host, entry, zoom));
     touchZoom(host.parentElement ?? host, stop.signal, () => entry.zoom, (zoom) => setZoom(host, entry, zoom));
@@ -187,7 +183,7 @@ function setZoom(host: HTMLElement, entry: ViewerEntry, zoom: number) {
     entry.zoom = zoom;
     host.style.setProperty('--ec-preview-zoom', String(zoom));
     entry.viewer!.remeasure(anchor);
-    entry.view.invokeMethodAsync('ZoomChanged', Math.round(zoom * 100), '').catch(() => {});
+    entry.view.invokeMethodAsync('NotifyZoom', Math.round(zoom * 100), '').catch(() => {});
 }
 
 // The search counts the matches in all of the text and wraps around.
@@ -232,7 +228,7 @@ function show(entry: ViewerEntry, number: number) {
 function report(entry: ViewerEntry) {
     const count = entry.matches.length;
 
-    entry.view.invokeMethodAsync('MatchesChanged', count > 0 ? entry.current + 1 : 0, count, false).catch(() => {});
+    entry.view.invokeMethodAsync('NotifyMatches', count > 0 ? entry.current + 1 : 0, count, false).catch(() => {});
 }
 
 // A new query selects its first match from the cursor on; again steps to the next or, with previous, the previous match.
