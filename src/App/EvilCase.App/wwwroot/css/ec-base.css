@@ -479,8 +479,7 @@ html {
     margin: 0;
 }
 
-.ec-visually-hidden,
-.ec-select-labeled-name {
+.ec-visually-hidden {
     position: absolute;
     width: calc(var(--ec-space-1) / 4);
     height: calc(var(--ec-space-1) / 4);
@@ -492,9 +491,44 @@ html {
     border: 0;
 }
 
-/* A select with its name inside the frame (Stav, Řazení); from lg up the name is for screen readers only. */
+/* A select with its name inside the frame (Stav, Řazení). */
 .ec-select-labeled {
-    display: contents;
+    display: flex;
+    align-items: center;
+    gap: var(--ec-space-2);
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--ec-control-md);
+    padding-left: var(--ec-space-4);
+    border: 1px solid var(--ec-border-strong);
+    border-radius: var(--ec-radius-md);
+    background: var(--ec-surface);
+}
+
+.ec-select-labeled:focus-within {
+    border-color: var(--ec-accent);
+    box-shadow: var(--ec-focus-ring);
+}
+
+.ec-select-labeled-name {
+    flex: none;
+    font-size: var(--ec-text-xs);
+    color: var(--ec-text-muted);
+}
+
+.ec-select-labeled .ec-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding-left: 0;
+    border: 0;
+    background-color: transparent;
+    font-size: var(--ec-text-sm);
+    font-weight: var(--ec-weight-medium);
+}
+
+.ec-select-labeled .ec-select:focus-visible {
+    box-shadow: none;
 }
 
 /* Only below lg, where it replaces the switch. */

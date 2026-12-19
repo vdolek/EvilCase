@@ -196,46 +196,12 @@
     .ec-select-labeled {
         display: flex;
         flex: 1 1 auto;
-        align-items: center;
-        gap: var(--ec-space-2);
-        box-sizing: border-box;
-        min-width: 0;
         height: var(--ec-touch-min);
-        padding-left: var(--ec-space-4);
-        border: 1px solid var(--ec-border-strong);
         border-radius: var(--ec-radius-lg);
-        background: var(--ec-surface);
-    }
-
-    .ec-select-labeled:focus-within {
-        border-color: var(--ec-accent);
-        box-shadow: var(--ec-focus-ring);
-    }
-
-    .ec-select-labeled-name {
-        position: static;
-        flex: none;
-        width: auto;
-        height: auto;
-        margin: 0;
-        overflow: visible;
-        clip: auto;
-        font-size: var(--ec-text-xs);
-        color: var(--ec-text-muted);
     }
 
     .ec-table-bar .ec-select-labeled .ec-select {
-        flex: 1 1 auto;
-        min-width: 0;
         height: 100%;
-        padding-left: 0;
-        border: 0;
-        background-color: transparent;
-        font-weight: var(--ec-weight-medium);
-    }
-
-    .ec-select-labeled .ec-select:focus-visible {
-        box-shadow: none;
     }
 
     /* A select replaces each switch; the checkboxes are in the filter sheet. */

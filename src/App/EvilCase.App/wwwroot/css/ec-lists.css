@@ -685,10 +685,6 @@
             width: auto;
             height: var(--ec-control-md);
         }
-
-        & .ec-select {
-            height: var(--ec-control-md);
-        }
     }
 }
 

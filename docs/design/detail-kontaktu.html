@@ -87,14 +87,14 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg>
             <input id="k-case-search" placeholder="Hledat v názvu a popisu" style="border: 0; outline: none; font: inherit; font-size: 13px; width: 100%; background: transparent;">
           </label>
-          <label for="k-status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">Stav</label>
-          <select id="k-status" style="height: 36px; padding: 0 34px 0 12px; font: inherit; font-size: 13px; color: #14161B; appearance: none; background: #FFFFFF url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6270' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E&quot;) no-repeat right 12px center / 16px; border: 1px solid #D5D9E1; border-radius: 9px;">
-            <option selected="selected">Všechny stavy</option>
+          <label for="k-status" style="display: flex; align-items: center; gap: 6px; height: 36px; box-sizing: border-box; padding-left: 12px; border: 1px solid #D5D9E1; border-radius: 9px; background: #FFFFFF;"><span style="font-size: 12px; color: #5B6270;">Stav</span>
+          <select id="k-status" style="height: 100%; padding: 0 34px 0 0; font: inherit; font-size: 13px; font-weight: 500; color: #14161B; appearance: none; background: transparent url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6270' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E&quot;) no-repeat right 12px center / 16px; border: 0; outline: none;">
             <option>Otevřené</option>
             <option>Aktivní</option>
             <option>Čeká na úřad</option>
-            <option>Uzavřený</option>
-          </select>
+            <option>Uzavřené</option>
+            <option selected="selected">Vše</option>
+          </select></label>
         </div>
         <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 28px 80px; column-gap: 12px; align-items: center; height: 34px; padding: 0 20px; font-size: 12px; color: #5B6270; background: #F8F9FB; border-top: 1px solid #EDEFF3; border-bottom: 1px solid #EDEFF3;">
           <span>Datum ↓</span><span>Spis</span><span>Stav</span><span>Změněno</span>

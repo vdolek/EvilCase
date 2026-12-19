@@ -117,7 +117,7 @@ public class ActRenderTests
 
         var filesStates = ctx.Services.GetRequiredService<IFilesStates>();
         var uploaded = filesStates.ForAct(actId);
-        uploaded.Failures.Add("Obálka.jpg: nahrání se nezdařilo.");
+        uploaded.Failures.Add("Obálka.jpg: nahrání se nepodařilo.");
 
         var handoff = ctx.Services.GetRequiredService<IActFileHandoff>();
         handoff.HandUploaded(uploaded);
@@ -127,7 +127,7 @@ public class ActRenderTests
         await component.WaitForAssertionAsync(
             () => Assert.That(
                 component.FindAll("#files [role=alert]").Select(static alert => alert.TextContent),
-                Is.EqualTo(["Obálka.jpg: nahrání se nezdařilo."]),
+                Is.EqualTo(["Obálka.jpg: nahrání se nepodařilo."]),
                 "the files card of the created act names the file its form failed to upload"),
             TimeSpan.FromSeconds(2));
     }
