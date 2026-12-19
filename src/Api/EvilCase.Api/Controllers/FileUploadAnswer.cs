@@ -47,27 +47,10 @@ internal static class FileUploadAnswer
         return controller.Problem(detail: "The file exceeds the 100 MB upload limit.", statusCode: StatusCodes.Status413PayloadTooLarge, title: "File too large");
     }
 
-    public static ActionResult? FileNameProblem(this ControllerBase controller, string fileName)
+    public static ApiProblem? MediaTypeProblem(string? mediaType)
     {
-        if (FileNameRules.Violation(fileName) is not { } violation)
-            return null;
-
-        controller.ModelState.AddModelError("fileName", violation);
-
-        return controller.ValidationProblem(statusCode: StatusCodes.Status400BadRequest);
-    }
-
-    public static ActionResult? InvalidUploadMetadataProblem(this ControllerBase controller, string fileName, string? mediaType)
-    {
-        if (controller.FileNameProblem(fileName) is { } problem)
-            return problem;
-
-        if (mediaType is { Length: > FileLimits.MaxMediaTypeLength })
-        {
-            controller.ModelState.AddModelError("mediaType", $"The media type must not exceed {FileLimits.MaxMediaTypeLength} characters.");
-            return controller.ValidationProblem(statusCode: StatusCodes.Status400BadRequest);
-        }
-
-        return null;
+        return mediaType is { Length: > FileLimits.MaxMediaTypeLength }
+            ? ApiProblem.Invalid("mediaType", $"The media type must not exceed {FileLimits.MaxMediaTypeLength} characters.")
+            : null;
     }
 }

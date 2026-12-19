@@ -42,10 +42,7 @@ internal static class FileLinkTools
             _ => throw McpProblem.Of(ApiProblem.ValidationTitle, "Name exactly one of actId and fileId."),
         };
 
-        var storedName = FileNameRules.StoredName(fileName);
-
-        if (FileNameRules.Violation(storedName) is { } violation)
-            throw McpProblem.Of(ApiProblem.ValidationTitle, $"fileName: {violation}");
+        var storedName = FileTools.ValidFileName(fileName);
 
         var (link, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, targetId, version: null, token);
         var url = $"{link}&{FileLinkRoute.FileNameParameter}={Uri.EscapeDataString(storedName)}";
