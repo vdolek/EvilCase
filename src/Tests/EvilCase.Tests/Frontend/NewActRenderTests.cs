@@ -235,7 +235,7 @@ public class NewActRenderTests
 
         var uploaded = ctx.Services.GetRequiredService<IActFileHandoff>().TakeUploaded(actId);
 
-        Assert.That(uploaded?.Failures, Is.EqualTo(["Obálka.jpg: nahrání se nezdařilo."]), "the act stays and its files card names the file that failed");
+        Assert.That(uploaded?.Failures, Is.EqualTo(["Obálka.jpg: nahrání se nepodařilo."]), "the act stays and its files card names the file that failed");
     }
 
     private static async Task<(IRenderedComponent<NewAct> Component, ServerTransfer Transfer, IMainFileClient MainFiles, Guid ActId)> SubmitWithFiles(

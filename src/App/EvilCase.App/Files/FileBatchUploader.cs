@@ -63,7 +63,7 @@ internal static class FileBatchUploader
             {
                 logger.LogWarning(exception, "Uploading a file failed");
 
-                failures.Add($"{file.Name}: nahrání se nezdařilo.");
+                failures.Add($"{file.Name}: nahrání se nepodařilo.");
             }
         }
     }
