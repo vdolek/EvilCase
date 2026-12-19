@@ -149,7 +149,7 @@ public class FileTransferController : ControllerBase
             return null;
         }
 
-        var fileName = FileNameRules.LastSegment(file.FileName);
+        var fileName = FileNameRules.StoredName(file.FileName);
 
         // IFormFile.ContentType is never null, only empty, when a multipart part carries no Content-Type header.
         var mediaType = string.IsNullOrEmpty(file.ContentType) ? null : file.ContentType;
