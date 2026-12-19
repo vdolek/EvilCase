@@ -126,7 +126,7 @@ public class FileSignatureReaderTests : TenantFixture
     }
 
     [Test]
-    public async Task AFileOverTheLimitIsTooLargeWithoutReadingItsBlob()
+    public async Task AFileOverTheLimitIsUnverifiableWithoutReadingItsBlob()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
         var file = await this.Tenant.AddActFile(act, "zprava.zfo", sizeBytes: FileLimits.MaxReadBytes + 1);
@@ -135,7 +135,7 @@ public class FileSignatureReaderTests : TenantFixture
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(signature?.State, Is.EqualTo(FileSignatureState.Invalid));
+            Assert.That(signature?.State, Is.EqualTo(FileSignatureState.Unverifiable), "a message that was never read is not invalid");
             Assert.That(signature?.Problem, Is.EqualTo(FileSignatureProblem.TooLarge));
             this.blobs.DidNotReceiveWithAnyArgs().ReadFileBlob(default!);
         }
