@@ -82,7 +82,8 @@ v tlačítku, 18 px v menu. Ikona vždy doprovází text; samostatná stojí jen
 
 Nad obsahem je tmavá vodorovná lišta s logem, menu, hledáním napříč entitami ([SDD-021](sdd-021-vyhledavani.md), předloha
 [`hledani.html`](../design/hledani.html)) a uživatelským menu; aktivní
-položka menu je zvýrazněná po celé výšce lišty. Obsah leží na
+položka menu je zvýrazněná po celé výšce lišty. Lišta se vejde do každé desktopové šířky bez
+vodorovného posuvu: v úzkém okně se zúží hledání a zmizí nápověda Ctrl K. Obsah leží na
 šedém podkladu v bílých kartách; karta nikdy neleží v jiné kartě. Obsah stránky je nejvýše
 1680 px široký a zbytek okna zůstane prázdný; roste přitom hlavní sloupec, boční zůstává 380 px.
 Drobečky drží jeden řádek; dlouhá položka se zkrátí a celý název ukáže po najetí
