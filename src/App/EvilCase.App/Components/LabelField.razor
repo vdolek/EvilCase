@@ -229,8 +229,7 @@
     private IReadOnlyList<LabelItem> SheetRows =>
     [
         .. this.available
-            .Where(label => SearchText.Matches(label.Name, this.search))
-            .OrderBy(static label => label.Name, LabelOrder),
+            .Where(label => SearchText.Matches(label.Name, this.search)),
     ];
 
     private bool CanCreate
@@ -367,16 +366,13 @@
         return this.module ??= await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-label-field.js");
     }
 
-    private static readonly StringComparer LabelOrder = StringComparer.Create(CultureInfo.GetCultureInfo("cs-CZ"), ignoreCase: true);
-
     private void Refilter()
     {
         this.rows =
         [
             .. this.available
                 .Where(label => !this.Selected.Any(selected => selected.LabelId == label.LabelId))
-                .Where(label => SearchText.Matches(label.Name, this.search))
-                .OrderBy(static label => label.Name, LabelOrder),
+                .Where(label => SearchText.Matches(label.Name, this.search)),
         ];
 
         this.active = Math.Clamp(this.active, 0, Math.Max(this.rows.Count - 1, 0));
@@ -430,6 +426,7 @@
         {
             var response = await this.LabelsClient.ListLabels(CancellationToken.None);
 
+            this.available.Clear();
             this.available.AddRange(response.Items.Select(static item => new LabelItem { LabelId = item.LabelId, Name = item.Name, Color = item.Color }));
             this.loaded = true;
             this.failure = null;
@@ -521,8 +518,10 @@
         {
             var created = await this.LabelsClient.CreateLabel(request, CancellationToken.None);
 
+            // The server orders the labels; the reload places the new one, a failed reload keeps it last.
             this.available.Add(created);
-
+            this.loaded = false;
+            await this.LoadLabels();
             await this.Add(created);
         }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
