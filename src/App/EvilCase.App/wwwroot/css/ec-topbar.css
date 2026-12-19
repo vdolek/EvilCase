@@ -422,10 +422,6 @@
         height: var(--ec-touch-min);
     }
 
-    .ec-topsearch-input {
-        font-size: var(--ec-text-lg);
-    }
-
     .ec-topsearch-clear {
         width: var(--ec-control-sm);
         height: var(--ec-control-sm);
@@ -504,6 +500,30 @@
 
     .ec-sr-footer {
         padding-bottom: calc(var(--ec-space-4) + env(safe-area-inset-bottom));
+    }
+
+    .ec-topsearch-clear {
+        position: relative;
+    }
+
+    .ec-topsearch-clear::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--ec-touch-min);
+        height: var(--ec-touch-min);
+        transform: translate(-50%, -50%);
+    }
+
+    /* A search result's labels take a line of their own below its details. */
+    .ec-sr-line {
+        display: contents;
+    }
+
+    .ec-sr-body > .ec-chips {
+        order: 1;
+        max-width: none;
     }
 }
 

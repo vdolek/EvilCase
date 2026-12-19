@@ -428,3 +428,19 @@
 .ec-label-none {
     display: none;
 }
+
+@media (max-width: 991.98px) {
+    .ec-kbd {
+        display: none;
+    }
+
+    .ec-detail-fact-link {
+        display: inline-block;
+        padding-block: var(--ec-space-4);
+        margin-block: calc(-1 * var(--ec-space-4));
+    }
+
+    .ec-timeline-item {
+        min-height: var(--ec-touch-min);
+    }
+}

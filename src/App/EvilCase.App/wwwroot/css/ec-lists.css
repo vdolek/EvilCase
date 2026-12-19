@@ -397,6 +397,12 @@
         line-clamp: 2;
     }
 
+    /* A contact's name takes the width beside the monogram. */
+    .ec-table-cell-primary .ec-contact-name-text {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
     .ec-table-cell-primary .ec-chips {
         row-gap: var(--ec-space-1);
         max-width: none;
@@ -948,71 +954,11 @@
         min-height: var(--ec-touch-min);
     }
 
-    .ec-kbd {
-        display: none;
-    }
-
     /* Fields have 16 px text below lg, in the preview and the editor too. */
     .ec :is(.ec-input, .ec-select, .ec-textarea, .ec-search-input, .ec-label-input, .ec-topsearch-input,
         .ec-preview-toolbar-page-input, .ec-preview-toolbar-search-input),
     .ec-preview-markdown[contenteditable="true"],
     .ec-preview-markdown [contenteditable="true"] {
         font-size: var(--ec-text-lg);
-    }
-
-    .ec-text-editor .cm-editor .cm-content {
-        font-size: calc(var(--ec-text-lg) * var(--ec-preview-zoom, 1));
-    }
-
-    /* A quiet action has a 44 px touch area without growing its line. */
-    .ec-comment-action {
-        min-height: var(--ec-touch-min);
-        margin-block: calc((var(--ec-comment-action-height) - var(--ec-touch-min)) / 2);
-    }
-
-    .ec-detail-fact-link {
-        display: inline-block;
-        padding-block: var(--ec-space-4);
-        margin-block: calc(-1 * var(--ec-space-4));
-    }
-
-    .ec-timeline-item,
-    .ec-segment {
-        min-height: var(--ec-touch-min);
-    }
-
-    .ec-combobox-option,
-    .ec-combobox-create {
-        min-height: var(--ec-touch-row);
-    }
-
-    .ec-topsearch-clear {
-        position: relative;
-    }
-
-    .ec-topsearch-clear::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: var(--ec-touch-min);
-        height: var(--ec-touch-min);
-        transform: translate(-50%, -50%);
-    }
-
-    /* A contact's name in a list row takes the width beside the monogram and is clamped. */
-    .ec-table-cell-primary .ec-contact-name-text {
-        flex: 1 1 0;
-        min-width: 0;
-    }
-
-    /* A search result's labels take a line of their own below its details. */
-    .ec-sr-line {
-        display: contents;
-    }
-
-    .ec-sr-body > .ec-chips {
-        order: 1;
-        max-width: none;
     }
 }

@@ -115,10 +115,6 @@
         background: var(--ec-surface);
     }
 
-    .ec-detail-fact-mono {
-        overflow-wrap: break-word;
-    }
-
     .ec-detail-fact-labels {
         & .ec-label-field > .ec-chip {
             height: calc(var(--ec-space-7) + var(--ec-space-1));
@@ -313,8 +309,7 @@
         display: block;
     }
 
-    .ec-timeline-all,
-    .ec-comment-action {
+    .ec-timeline-all {
         min-height: var(--ec-touch-min);
     }
 

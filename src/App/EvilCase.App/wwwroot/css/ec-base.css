@@ -1405,6 +1405,11 @@ html {
         min-height: var(--ec-touch-min);
         align-items: center;
     }
+
+    .ec-combobox-option,
+    .ec-combobox-create {
+        min-height: var(--ec-touch-row);
+    }
 }
 
 /* The one tooltip bubble, which ec-tooltip.js places beside its host and points its arrow at; data-side names the

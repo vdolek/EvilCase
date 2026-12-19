@@ -437,3 +437,9 @@
     color: var(--ec-text-muted);
     white-space: pre-line;
 }
+
+@media (max-width: 991.98px) {
+    .ec-segment {
+        min-height: var(--ec-touch-min);
+    }
+}
