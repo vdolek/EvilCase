@@ -94,15 +94,31 @@
         </div>
     </Toolbar>
     <Empty>
-        <EcEmptyState Icon="@AppIcons.Users" Text="Zkuste jiné hledání." Action="this.EmptyAction" />
+        @if (this.IsFiltered)
+        {
+            <EcEmptyState Icon="@AppIcons.Users" Text="@FilteredEmptyText">
+                <Action>
+                    <EcButton Variant="EcButtonVariant.Quiet" OnClick="this.ResetFilters">Zrušit filtry</EcButton>
+                </Action>
+            </EcEmptyState>
+        }
+        else
+        {
+            <EcEmptyState Icon="@AppIcons.Users" Text="@this.EmptyText" Action="this.EmptyAction" />
+        }
     </Empty>
 </EcTable>
 
 @code {
+    private const string FilteredEmptyText = "Filtru neodpovídá žádný kontakt.";
+
     private static readonly ContactKind?[] KindFilters = [null, ContactKind.Authority, ContactKind.Official, ContactKind.Person];
 
     [Parameter, EditorRequired]
     public required ContactListRequest Filter { get; set; }
+
+    [Parameter]
+    public string EmptyText { get; set; } = "Zatím tu není žádný kontakt.";
 
     [Parameter]
     public RenderFragment? EmptyAction { get; set; }
@@ -119,6 +135,8 @@
     protected override int PageSize => this.Filter.Take;
 
     protected override string FailureText => "Seznam kontaktů se nepodařilo načíst. Zkuste to za chvíli znovu.";
+
+    private bool IsFiltered => this.Search is not null || this.kind != this.Filter.Kind;
 
     protected override void OnInitialized()
     {
@@ -177,6 +195,14 @@
     private Task OnKindSelected(ChangeEventArgs args)
     {
         return this.SetKind(Enum.TryParse<ContactKind>(args.Value as string, out var value) ? value : null);
+    }
+
+    private Task ResetFilters()
+    {
+        this.ClearSearch();
+        this.kind = this.Filter.Kind;
+
+        return this.ReloadFirstPage();
     }
 
     private Task SortBy(ContactSortKey key)

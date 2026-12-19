@@ -81,6 +81,11 @@ public abstract class ListComponent<TSortRequest> : ComponentBase, IDisposable
         await this.Load(debounce: false);
     }
 
+    protected void ClearSearch()
+    {
+        this.SearchText = "";
+    }
+
     protected void TurnDirection()
     {
         this.Direction = this.Direction == ListSortDirection.Descending ? ListSortDirection.Ascending : ListSortDirection.Descending;
