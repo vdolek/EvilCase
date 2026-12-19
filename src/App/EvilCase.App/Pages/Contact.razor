@@ -1,25 +1,21 @@
 @page "/contacts/{ContactId:guid}"
 @using System.Net
-@using EvilBrains.ApiClient
 @using EvilBrains.EvilCase.Api.Client
 @using EvilBrains.EvilCase.Api.Contract.Acts
 @using EvilBrains.EvilCase.Api.Contract.Cases
 @using EvilBrains.EvilCase.Api.Contract.Contacts
 @using EvilBrains.EvilCase.Api.Contract.Lists
-@using Microsoft.JSInterop
+@inherits DetailPage<ContactListItem>
 @inject IContactsClient ContactsClient
-@inject IClipboardWriter Clipboard
-@inject NavigationManager Navigation
-@inject ILogger<Contact> Logger
 
-<PageTitle>@(this.contact is null ? "Kontakt" : this.contact.Name) – EvilCase</PageTitle>
+<PageTitle>@(this.Detail is null ? "Kontakt" : this.Detail.Name) – EvilCase</PageTitle>
 
 <div class="ec-page">
-    <span class="ec-visually-hidden" role="status">@this.announcement</span>
+    <span class="ec-visually-hidden" role="status">@this.Announcement</span>
 
-    @if (this.contact is null)
+    @if (this.Detail is null)
     {
-        <DetailStatus NotFound="this.notFound" NotFoundText="Kontakt nenalezen." BackHref="/contacts" BackText="Zpět na kontakty" Failure="@this.failure" Retry="this.LoadContact" />
+        <DetailStatus NotFound="this.NotFound" NotFoundText="Kontakt nenalezen." BackHref="/contacts" BackText="Zpět na kontakty" Failure="@this.Failure" Retry="this.Load" />
     }
     else
     {
@@ -29,49 +25,49 @@
                 <nav class="ec-crumbs" aria-label="Drobečková navigace">
                     <a class="ec-crumb" href="/contacts">Kontakty</a>
                     <span class="ec-crumb-separator" aria-hidden="true">/</span>
-                    <span class="ec-crumb" aria-current="page" data-tooltip-overflow>@this.contact.Name</span>
+                    <span class="ec-crumb" aria-current="page" data-tooltip-overflow>@this.Detail.Name</span>
                 </nav>
 
                 <div class="ec-contact-header">
-                    <span class="@($"ec-contact-monogram ec-contact-monogram-lg ec-contact-monogram-{ContactKindDisplay.Css(this.contact.Kind)}")">
-                        @ContactMonogram.Text(this.contact.Name)
+                    <span class="@($"ec-contact-monogram ec-contact-monogram-lg ec-contact-monogram-{ContactKindDisplay.Css(this.Detail.Kind)}")">
+                        @ContactMonogram.Text(this.Detail.Name)
                     </span>
                     <div class="ec-contact-header-name">
-                        <h1 class="ec-page-title">@this.contact.Name</h1>
-                        <EcBadge Tone="ContactKindDisplay.Tone(this.contact.Kind)" Text="@ContactKindDisplay.Text(this.contact.Kind)" />
+                        <h1 class="ec-page-title">@this.Detail.Name</h1>
+                        <EcBadge Tone="ContactKindDisplay.Tone(this.Detail.Kind)" Text="@ContactKindDisplay.Text(this.Detail.Kind)" />
                     </div>
                     <div class="ec-page-actions">
                         <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Pencil" id="contact-edit" OnClick="this.StartEditing">Upravit<span class="ec-text-wide"> kontakt</span></EcButton>
-                        <EcMenu AriaLabel="Další akce s kontaktem" Title="@this.contact.Name" Items="this.ContactActions" />
+                        <EcMenu AriaLabel="Další akce s kontaktem" Title="@this.Detail.Name" Items="this.ContactActions" />
                     </div>
                 </div>
 
                 <div class="ec-detail-facts ec-contact-facts">
-                    <div class="@FactClass(this.contact.DataBoxId)">
+                    <div class="@FactClass(this.Detail.DataBoxId)">
                         <span class="ec-detail-fact-name">ID datové schránky</span>
-                        @if (string.IsNullOrWhiteSpace(this.contact.DataBoxId))
+                        @if (string.IsNullOrWhiteSpace(this.Detail.DataBoxId))
                         {
                             <span class="ec-detail-fact-value ec-cell-empty">—</span>
                         }
                         else
                         {
                             <span class="ec-detail-fact-copy">
-                                <span class="ec-detail-fact-mono">@this.contact.DataBoxId</span>
-                                <CopyButton Value="@this.contact.DataBoxId" AriaLabel="Zkopírovat ID datové schránky" />
+                                <span class="ec-detail-fact-mono">@this.Detail.DataBoxId</span>
+                                <CopyButton Value="@this.Detail.DataBoxId" AriaLabel="Zkopírovat ID datové schránky" />
                             </span>
                         }
                     </div>
-                    <div class="@FactClass(this.contact.Address)">
+                    <div class="@FactClass(this.Detail.Address)">
                         <span class="ec-detail-fact-name">Adresa</span>
-                        @if (string.IsNullOrWhiteSpace(this.contact.Address))
+                        @if (string.IsNullOrWhiteSpace(this.Detail.Address))
                         {
                             <span class="ec-detail-fact-value ec-cell-empty">—</span>
                         }
                         else
                         {
                             <span class="ec-detail-fact-copy">
-                                <span class="ec-detail-fact-value">@this.contact.Address</span>
-                                <CopyButton Value="@this.contact.Address" AriaLabel="Zkopírovat adresu" />
+                                <span class="ec-detail-fact-value">@this.Detail.Address</span>
+                                <CopyButton Value="@this.Detail.Address" AriaLabel="Zkopírovat adresu" />
                             </span>
                         }
                     </div>
@@ -106,12 +102,12 @@
     }
 </div>
 
-@if (this.editing && this.contact is not null)
+@if (this.editing && this.Detail is not null)
 {
-    <ContactFormModal Contact="this.contact" Open OpenChanged="this.CloseEdit" OnSaved="this.ContactSaved" />
+    <ContactFormModal Contact="this.Detail" Open OpenChanged="this.CloseEdit" OnSaved="this.ContactSaved" />
 }
 
-@if (this.deleting && this.contact is { } deleted)
+@if (this.deleting && this.Detail is { } deleted)
 {
     <ConfirmModal Title="Smazat kontakt" ConfirmText="Smazat kontakt" Action="token => this.ContactsClient.DeleteContact(deleted.ContactId, token)"
                   NotFoundText="Kontakt už neexistuje." FailureText="Kontakt se nepodařilo smazat. Zkuste to za chvíli znovu."
@@ -147,17 +143,9 @@
     [Parameter]
     public Guid ContactId { get; set; }
 
-    private ContactListItem? contact;
-
-    private bool notFound;
-
-    private string? failure;
-
     private bool editing;
 
     private bool deleting;
-
-    private string? announcement;
 
     private CaseListRequest CaseFilter => new()
     {
@@ -177,7 +165,7 @@
 
     private IReadOnlyList<EcMenuItem> ContactActions =>
     [
-        new EcMenuItem { Text = "Zkopírovat odkaz na kontakt", Icon = AppIcons.Link, OnSelect = EventCallback.Factory.Create(this, this.CopyContactLink) },
+        new EcMenuItem { Text = "Zkopírovat odkaz na kontakt", Icon = AppIcons.Link, OnSelect = EventCallback.Factory.Create(this, this.CopyLink) },
         new EcMenuItem { Text = "Smazat kontakt", Icon = AppIcons.Trash, OnSelect = EventCallback.Factory.Create(this, this.StartDeleting), Danger = true, DividerBefore = true },
     ];
 
@@ -186,32 +174,15 @@
         return string.IsNullOrWhiteSpace(value) ? "ec-detail-fact" : "ec-detail-fact ec-detail-fact-copyable";
     }
 
-    protected override Task OnParametersSetAsync()
+    protected override string LoadFailedText => "Kontakt se nepodařilo načíst. Zkuste to za chvíli znovu.";
+
+    protected override string LinkCopiedText => "Odkaz na kontakt zkopírován.";
+
+    protected override string LinkPath => $"/contacts/{this.ContactId}";
+
+    protected override Task<ContactListItem> Fetch()
     {
-        return this.LoadContact();
-    }
-
-    private async Task LoadContact()
-    {
-        this.announcement = null;
-        this.contact = null;
-        this.notFound = false;
-        this.failure = null;
-
-        try
-        {
-            this.contact = await this.ContactsClient.GetContact(this.ContactId, CancellationToken.None);
-        }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
-        {
-            this.notFound = true;
-        }
-        catch (Exception exception) when (exception is ApiException or HttpRequestException)
-        {
-            this.Logger.LogWarning(exception, "Loading the contact detail failed");
-
-            this.failure = "Kontakt se nepodařilo načíst. Zkuste to za chvíli znovu.";
-        }
+        return this.ContactsClient.GetContact(this.ContactId, CancellationToken.None);
     }
 
     private void StartEditing()
@@ -229,23 +200,7 @@
     {
         this.editing = false;
 
-        await this.LoadContact();
-    }
-
-    private async Task CopyContactLink()
-    {
-        var link = this.Navigation.ToAbsoluteUri($"/contacts/{this.ContactId}").AbsoluteUri;
-
-        try
-        {
-            await this.Clipboard.WriteText(link, CancellationToken.None);
-
-            this.announcement = "Odkaz na kontakt zkopírován.";
-        }
-        catch (JSException exception)
-        {
-            this.Logger.LogWarning(exception, "Copying the contact link failed");
-        }
+        await this.Load();
     }
 
     private void StartDeleting()
