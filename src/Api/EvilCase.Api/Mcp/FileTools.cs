@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Text;
@@ -133,7 +134,7 @@ internal static class FileTools
         var storedName = FileNameRules.StoredName(fileName);
 
         if (FileNameRules.Violation(storedName) is { } violation)
-            throw McpProblem.Of(McpProblem.ValidationTitle, $"fileName: {violation}");
+            throw McpProblem.Of(ApiProblem.ValidationTitle, $"fileName: {violation}");
 
         return storedName;
     }
