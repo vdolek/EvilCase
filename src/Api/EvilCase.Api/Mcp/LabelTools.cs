@@ -14,7 +14,7 @@ internal static class LabelTools
     [Description("Lists every label of the tenant with how many cases and acts carry it. set_case_labels and set_act_labels assign them.")]
     public static async Task<LabelListResponse> ListLabels(ILabelReader labels, CancellationToken token)
     {
-        return new LabelListResponse { Items = await labels.ListLabels(token) };
+        return await labels.ListLabels(token);
     }
 
     [McpServerTool(Name = "create_label", Destructive = false, OpenWorld = false)]
