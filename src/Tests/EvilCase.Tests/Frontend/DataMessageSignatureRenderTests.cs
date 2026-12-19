@@ -61,6 +61,25 @@ public class DataMessageSignatureRenderTests
         await client.Received(2).ReadFileSignature(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>());
     }
 
+    [Test]
+    public async Task ATooLargeMessageSaysSoAndOffersNoRetry()
+    {
+        await using var ctx = NewContext(out var client);
+        client.ReadFileSignature(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
+            .Returns(new FileSignatureResponse { State = FileSignatureState.Unverifiable, Problem = FileSignatureProblem.TooLarge });
+
+        var component = Render(ctx);
+        await component.WaitForAssertionAsync(() => Assert.That(Chip(component), Is.EqualTo("Podpis nelze ověřit")));
+
+        await component.Find(".ec-popover-trigger").ClickAsync(new());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(component.Find("[role=dialog] .ec-signature-reason").TextContent, Does.Contain("30 MB"), "a too large message names its size limit, not the revocation check");
+            Assert.That(component.FindAll("[role=dialog] button"), Is.Empty, "a retry cannot change a size limit");
+        }
+    }
+
     private static string Chip(IRenderedComponent<DataMessageSignature> component)
     {
         return component.Find(".ec-badge").TextContent.Trim();

@@ -51,7 +51,7 @@
                 <dd>neodvolán, ověřeno @MomentDisplay.Text(valid.RevocationChecked)</dd>
             </dl>
         }
-        else if (this.signature is { State: FileSignatureState.Invalid, Problem: { } problem })
+        else if (this.signature is { Problem: { } problem })
         {
             <p class="ec-signature-reason">@FileSignatureDisplay.Reason(problem)</p>
         }
