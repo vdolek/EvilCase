@@ -9,7 +9,12 @@
 
 <div class="ec-page">
     <EcPageHeader Title="Úkony">
-        <Status><span class="ec-page-note">@Plural.Text(this.total, "záznam", "záznamy", "záznamů")</span></Status>
+        <Status>
+            @if (this.total is { } count)
+            {
+                <span class="ec-page-note">@Plural.Text(count, "záznam", "záznamy", "záznamů")</span>
+            }
+        </Status>
         <Actions>
             <EcButton Variant="EcButtonVariant.Primary" Icon="@AppIcons.Plus" Href="/acts/new">Nový úkon</EcButton>
         </Actions>
@@ -55,7 +60,8 @@
     [SupplyParameterFromQuery(Name = "open")]
     public string? OpenQuery { get; set; }
 
-    private int total;
+    // Null until the first answer, so no count stands beside the loading list.
+    private int? total;
 
     // A record, so a render that hands over the same values reloads nothing.
     private ActListRequest Filter => new()
