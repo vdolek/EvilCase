@@ -29,21 +29,26 @@ if (string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), 
 
 var builder = WebApplication.CreateBuilder(args);
 
-#pragma warning disable RCS0054 // Fix formatting of a call chain
 var loggerConfiguration = new LoggerConfiguration()
-    .ReadFrom.Configuration(builder.Configuration)
-    .Enrich.FromLogContext()
-    .Enrich.WithProperty(AppSource.PropertyName, AppSource.Server)
-    .Enrich.WithProperty("Environment", builder.Environment.EnvironmentName)
+    .ReadFrom
+    .Configuration(builder.Configuration)
+    .Enrich
+    .FromLogContext()
+    .Enrich
+    .WithProperty(AppSource.PropertyName, AppSource.Server)
+    .Enrich
+    .WithProperty("Environment", builder.Environment.EnvironmentName)
 
     // In Kubernetes the pod name.
-    .Enrich.WithProperty("MachineName", Environment.MachineName)
+    .Enrich
+    .WithProperty("MachineName", Environment.MachineName)
 
     // Pinned over the configuration: below Warning, hosting logs the query string a file link's secret travels in,
     // and the MCP server the tool results that carry the link.
-    .MinimumLevel.Override("Microsoft.AspNetCore.Hosting.Diagnostics", LogEventLevel.Warning)
-    .MinimumLevel.Override("ModelContextProtocol", LogEventLevel.Warning);
-#pragma warning restore RCS0054
+    .MinimumLevel
+    .Override("Microsoft.AspNetCore.Hosting.Diagnostics", LogEventLevel.Warning)
+    .MinimumLevel
+    .Override("ModelContextProtocol", LogEventLevel.Warning);
 
 // In code: the Serilog section cannot leave a sink out when no ServerUrl is set.
 var seq = builder.Configuration.GetSection("EvilBrains:EvilCase:Logging:Seq");
