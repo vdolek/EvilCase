@@ -1,6 +1,6 @@
 # EvilCase
 
-A case-file system for administrative and legal proceedings: a case accumulates acts, contacts, file marks and comments, an act its files and comments, and a case hangs under an optional parent case. Built so far — the domain model in PostgreSQL, authentication, and a Blazor WebAssembly frontend for cases, acts, contacts, files, comments and a dashboard over them.
+A case-file system for administrative and legal proceedings: a case holds acts, sub-cases, one contact, an external file mark, labels and comments; an act holds its files with versions, a contact, labels and comments. Built so far — the domain model in PostgreSQL, authentication, a Blazor WebAssembly frontend for cases, acts, contacts, files, comments and a dashboard over them, labels, search across the app, tenant export and an MCP server for AI agents.
 
 > **Proprietary — all rights reserved.** This repository is public to read, not to use. No right to run, copy, modify or distribute the software is granted; see [LICENSE.txt](LICENSE.txt) and ask before you use anything.
 
