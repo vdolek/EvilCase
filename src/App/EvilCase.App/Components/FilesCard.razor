@@ -14,7 +14,7 @@
             <div class="ec-card-header-actions">
                 @if (!this.Compact)
                 {
-                    <span class="ec-file-drop-hint"><EcIcon Paths="@AppIcons.Hand" />Přetáhněte soubory sem nebo</span>
+                    <span class="ec-file-drop-hint"><EcIcon Paths="@AppIcons.Hand" />Přetáhněte sem soubory, nebo</span>
                 }
                 <EcButton Variant="EcButtonVariant.Secondary" Size="@(this.Compact ? EcButtonSize.Compact : EcButtonSize.Standard)" AsLabel Class="ec-file-upload"
                           Icon="@AppIcons.Upload" for="files-upload-input"><span class="ec-file-upload-text">@this.UploadLabel</span></EcButton>
