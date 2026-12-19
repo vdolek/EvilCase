@@ -494,11 +494,11 @@
         justify-content: space-between;
 
         & .ec-icon {
-            color: var(--ec-border-strong);
+            color: var(--ec-accent);
         }
 
-        &[aria-selected="true"] .ec-icon {
-            color: var(--ec-accent);
+        &[aria-selected="false"] .ec-icon {
+            visibility: hidden;
         }
     }
 
