@@ -340,7 +340,7 @@
     width: var(--ec-timeline-dot);
     height: var(--ec-timeline-dot);
     margin-top: var(--ec-space-1);
-    border: 2px solid var(--ec-closed-dot);
+    border: var(--ec-border-thick) solid var(--ec-closed-dot);
     border-radius: var(--ec-radius-pill);
     background: var(--ec-surface);
 }

@@ -92,7 +92,7 @@
     & .column-resize-handle {
         position: absolute;
         top: 0;
-        right: -2px;
+        right: calc(var(--ec-space-1) / -2);
         bottom: 0;
         width: var(--ec-space-1);
         background: var(--ec-accent);
@@ -100,7 +100,7 @@
     }
 
     & .ProseMirror-selectednode {
-        outline: 2px solid var(--ec-accent-ring);
+        outline: var(--ec-ring-width) solid var(--ec-accent-ring);
     }
 
     /* The matches of the formatted editor's search; the selected match is drawn apart. */

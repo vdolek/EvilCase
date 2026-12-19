@@ -552,7 +552,7 @@
 .ec-stat-value {
     font-size: var(--ec-title);
     font-weight: var(--ec-weight-semibold);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ec-tracking-tight);
     line-height: 1;
     color: var(--ec-text);
     font-variant-numeric: tabular-nums;

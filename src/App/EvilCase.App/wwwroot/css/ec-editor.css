@@ -728,7 +728,7 @@
         padding: 0;
         background: var(--ec-surface);
         /* The stage scrolls and clips: focus outlines draw inside. */
-        --ec-text-editor-focus-offset: calc(-1 * var(--ec-text-editor-focus-width));
+        --ec-text-editor-focus-offset: calc(-1 * var(--ec-ring-width));
     }
 
     .ec-preview-markdown:focus-visible,

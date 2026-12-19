@@ -310,7 +310,7 @@ html {
     margin: 0;
     font-size: var(--ec-title-sm);
     font-weight: var(--ec-weight-semibold);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ec-tracking-tight);
     text-wrap: pretty;
 }
 
@@ -900,7 +900,7 @@ html {
 
     &[aria-pressed="true"] {
         border-color: var(--ec-text);
-        border-width: 2px;
+        border-width: var(--ec-border-thick);
     }
 }
 
