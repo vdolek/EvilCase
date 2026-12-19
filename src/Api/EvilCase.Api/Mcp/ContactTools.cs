@@ -1,6 +1,6 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Contacts;
 using ModelContextProtocol.Server;
 
@@ -48,28 +48,13 @@ internal static class ContactTools
     {
         McpProblem.Validate(request);
 
-        var outcome = await writer.UpdateContact(contactId, request, token);
-
-        return outcome switch
-        {
-            ContactUpdateOutcome.Updated => "The contact was updated.",
-            ContactUpdateOutcome.NotFound => throw McpProblem.Of(ContactProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.UpdateContact(contactId, request, token)), "The contact was updated.");
     }
 
     [McpServerTool(Name = "delete_contact", Destructive = true, OpenWorld = false)]
     [Description("Deletes a contact no case or act names; a named one is refused. Cannot be undone.")]
     public static async Task<string> DeleteContact(IContactWriter writer, [Description("The contact.")] Guid contactId, CancellationToken token)
     {
-        var outcome = await writer.DeleteContact(contactId, token);
-
-        return outcome switch
-        {
-            ContactDeleteOutcome.Deleted => "The contact was deleted.",
-            ContactDeleteOutcome.NotFound => throw McpProblem.Of(ContactProblems.NotFound),
-            ContactDeleteOutcome.Referenced => throw McpProblem.Of(ContactProblems.InUse, ContactProblems.InUseDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteContact(contactId, token)), "The contact was deleted.");
     }
 }
