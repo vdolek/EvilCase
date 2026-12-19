@@ -6,173 +6,359 @@
 <title>spisy – EvilCase</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
   <style>
-    body { margin: 0; font-family: 'Instrument Sans', 'Segoe UI', sans-serif; background: #ECEEF2; color: #14161B; }
-    a { color: #1C3A9F; text-decoration: none; } a:hover { color: #1F3AA8; }
-    .navlink:hover { color: #FFFFFF; background: rgba(255,255,255,0.06); }
-    .dark-input::placeholder { color: #A0A6B1; }
-    .iconbtn:hover { background: #F2F3F6; }
-    .row:hover { background: #F2F3F6; }
+    body { margin: 0; background: #ECEEF2; }
+    a { text-decoration: none; }
+    .h1:hover { color: #FFFFFF !important; background: rgba(255, 255, 255, .06) !important; }
+    .h2:hover { background: #F2F3F6 !important; }
   </style>
 </head>
 <body>
-<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #F2F3F6; display: flex; flex-direction: column;">
-
-  <header style="height: 60px; flex-shrink: 0; box-sizing: border-box; padding: 0 32px; display: flex; align-items: center; gap: 36px; background: #14161B;">
-    <a href="prehled.html" style="display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;">
-      <span style="width: 32px; height: 32px; border-radius: 7px; background: linear-gradient(135deg, #4470f2, #1d37a3); display: flex; align-items: center; justify-content: center;">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M6 6l6-1 6 1"/><path d="M12 3v17"/><path d="M9 12L6 6l-3 6a3 3 0 0 0 6 0"/><path d="M21 12l-3-6-3 6a3 3 0 0 0 6 0"/></svg>
+<div style="width: 1440px; min-height: 1060px; box-sizing: border-box; background: #F2F3F6; font-family: 'Instrument Sans', 'Segoe UI', sans-serif; color: #14161B;">
+<div style="display: flex; flex-direction: column; min-height: 100dvh; background-color: #F2F3F6; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; color: #14161B">
+  <header style="position: relative; z-index: 12; display: flex; align-items: center; box-sizing: border-box; height: 60px; background-color: #14161B; color: #FFFFFF; padding: 0px 32px; gap: 36px; flex: 0 0 auto">
+    <a href="prehled.html" aria-label="EvilCase" style="text-decoration-line: none; color: #FFFFFF; display: flex; align-items: center; font-size: 17px; font-weight: 700; letter-spacing: -0.17px; gap: 12px; white-space: nowrap">
+      <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background-image: linear-gradient(135deg, #4470F2, #1D37A3); background-position-x: 0%; background-position-y: 0%; background-size: auto; background-repeat: repeat; background-attachment: scroll; background-origin: padding-box; background-clip: border-box; background-color: rgba(0, 0, 0, 0); color: #FFFFFF; border-radius: 22%; flex: 0 0 auto">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #FFFFFF; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 23px; height: 23px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M7 20l10 0"></path><path d="M6 6l6 -1l6 1"></path><path d="M12 3l0 17"></path><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0"></path><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0"></path></svg>
       </span>
-      EvilCase
+      <span>EvilCase</span>
     </a>
-    <nav aria-label="Hlavní menu" style="display: flex; align-items: stretch; align-self: stretch; gap: 0;">
-      <a href="prehled.html" class="navlink" style="display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 500; color: #B4BAC4;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="8" rx="1"/><rect x="4" y="16" width="6" height="4" rx="1"/><rect x="14" y="12" width="6" height="8" rx="1"/><rect x="14" y="4" width="6" height="4" rx="1"/></svg>Přehled
+    <nav aria-label="Hlavní menu" style="display: flex; align-items: stretch; height: 60px">
+      <a href="prehled.html" class="h1" style="text-decoration-line: none; color: #B4BAC4; display: flex; align-items: center; font-size: 14px; font-weight: 500; padding: 0px 14px; gap: 8px; white-space: nowrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #B4BAC4; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"></path><path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"></path><path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1"></path><path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1"></path></svg>
+        <span>Přehled</span>
       </a>
-      <a href="spisy.html" aria-current="page" style="display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 600; color: #FFFFFF; background: rgba(255,255,255,0.10); box-shadow: inset 0 -3px 0 #9DB0F2;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h3l2 2h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/><path d="M17 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/></svg>Spisy
+      <a href="spisy.html" aria-current="page" class="h1" style="text-decoration-line: none; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 600; background-color: rgba(255, 255, 255, 0.1); box-shadow: #9DB0F2 0px -3px 0px 0px inset; padding: 0px 14px; gap: 8px; white-space: nowrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #FFFFFF; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M9 4h3l2 2h5a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"></path><path d="M17 17v2a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h2"></path></svg>
+        <span>Spisy</span>
       </a>
-      <a href="ukony.html" class="navlink" style="display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 500; color: #B4BAC4;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>Úkony
+      <a href="ukony.html" class="h1" style="text-decoration-line: none; color: #B4BAC4; display: flex; align-items: center; font-size: 14px; font-weight: 500; padding: 0px 14px; gap: 8px; white-space: nowrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #B4BAC4; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"></path><path d="M9 9l1 0"></path><path d="M9 13l6 0"></path><path d="M9 17l6 0"></path></svg>
+        <span>Úkony</span>
       </a>
-      <a href="kontakty.html" class="navlink" style="display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 500; color: #B4BAC4;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>Kontakty
+      <a href="kontakty.html" class="h1" style="text-decoration-line: none; color: #B4BAC4; display: flex; align-items: center; font-size: 14px; font-weight: 500; padding: 0px 14px; gap: 8px; white-space: nowrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #B4BAC4; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path></svg>
+        <span>Kontakty</span>
       </a>
-      <a href="nastaveni.html" class="navlink" style="display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 500; color: #B4BAC4;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Nastavení
+      <a href="nastaveni.html" class="h1" style="text-decoration-line: none; color: #B4BAC4; display: flex; align-items: center; font-size: 14px; font-weight: 500; padding: 0px 14px; gap: 8px; white-space: nowrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #B4BAC4; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"></path><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path></svg>
+        <span>Nastavení</span>
       </a>
     </nav>
-    <div style="flex-grow: 1;"></div>
-    <label for="s-global" style="display: flex; align-items: center; gap: 8px; width: 300px; height: 38px; box-sizing: border-box; padding: 0 8px 0 12px; border: 1px solid #2E323B; border-radius: 10px; background: #1F2229; color: #A0A6B1;">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg>
-      <input id="s-global" placeholder="Hledat spisy, úkony, kontakty…" class="dark-input" style="border: 0; outline: none; font: inherit; font-size: 14px; flex-grow: 1; min-width: 0; background: transparent; color: #FFFFFF;">
-      <kbd style="flex-shrink: 0; padding: 0 6px; border: 1px solid #3A3F49; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B4BAC4;">Ctrl K</kbd>
-    </label>
-    <button type="button" aria-label="Uživatelské menu – Martin Volek" style="width: 38px; height: 38px; border-radius: 50%; border: 0; background: #1F3FAE; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 0 0 2px #14161B, 0 0 0 3px #9DB0F2;">MV</button>
-  </header>
-
-  <div style="flex-grow: 1; box-sizing: border-box; padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 20px; min-height: 0;">
-    <div style="display: flex; align-items: center; gap: 16px;">
-      <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em;">Spisy</h1>
-      <span style="font-size: 14px; color: #5B6270;">7 záznamů</span>
-      <div style="flex-grow: 1;"></div>
-      <a href="novy-spis.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; color: #FFFFFF; background: #1F3FAE; border-radius: 10px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Nový spis
-      </a>
+    <div style="position: relative; z-index: 11; min-width: 0px; margin-left: auto; flex: 0 1 auto">
+      <label style="display: flex; align-items: center; box-sizing: border-box; width: 300px; max-width: 100%; height: 38px; background-color: #1F2229; color: #A0A6B1; padding: 0px 8px 0px 12px; border-radius: 10px; border: 1px solid #2E323B; gap: 8px">
+        <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #A0A6B1; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 14px; height: 14px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg>
+        <input role="combobox" aria-label="Hledat" aria-expanded="false" type="text" placeholder="Hledat spisy, úkony, kontakty…" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 14px; color: #FFFFFF; min-width: 0px; background-color: rgba(0, 0, 0, 0); text-overflow: ellipsis; border: none; flex: 1 1 auto">
+        <kbd style="font-family: &quot;JetBrains Mono&quot;, ui-monospace, &quot;Cascadia Mono&quot;, monospace; font-size: 11px; color: #B4BAC4; padding: 0px 6px; border-radius: 6px; border: 1px solid #3A3F49; flex: 0 0 auto">Ctrl K</kbd>
+      </label>
     </div>
-
-    <section aria-label="Seznam spisů" style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;">
-      <div style="display: flex; align-items: center; gap: 10px; padding: 16px 20px 14px;">
-        <label for="s-search" style="display: flex; align-items: center; gap: 8px; width: 340px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #D5D9E1; border-radius: 9px; color: #5B6270;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg>
-          <input id="s-search" placeholder="Hledat v názvu a popisu" style="border: 0; outline: none; font: inherit; font-size: 13px; width: 100%; background: transparent;">
-        </label>
-        <div role="group" aria-label="Stav" style="display: flex; padding: 3px; gap: 2px; background: #F0F2F5; border-radius: 9px;">
-          <button type="button" aria-pressed="true" style="height: 30px; padding: 0 12px; font: inherit; font-size: 13px; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap; background: #FFFFFF; color: #14161B; box-shadow: 0 1px 2px rgba(20,22,27,0.08);">Otevřené</button>
-          <button type="button" aria-pressed="false" style="height: 30px; padding: 0 12px; font: inherit; font-size: 13px; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap; background: transparent; color: #454B57;">Aktivní</button>
-          <button type="button" aria-pressed="false" style="height: 30px; padding: 0 12px; font: inherit; font-size: 13px; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap; background: transparent; color: #454B57;">Čeká na úřad / soud</button>
-          <button type="button" aria-pressed="false" style="height: 30px; padding: 0 12px; font: inherit; font-size: 13px; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap; background: transparent; color: #454B57;">Uzavřené</button>
-          <button type="button" aria-pressed="false" style="height: 30px; padding: 0 12px; font: inherit; font-size: 13px; border: 0; border-radius: 7px; cursor: pointer; white-space: nowrap; background: transparent; color: #454B57;">Vše</button>
-        </div>
-        <button type="button" aria-expanded="true" class="iconbtn" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; font: inherit; font-size: 13px; color: #14161B; background: #FFFFFF; border: 1px solid #D5D9E1; border-radius: 9px; cursor: pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>Filtry</button>
-        <div style="flex-grow: 1;"></div>
-        <label for="s-roots" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #14161B;">
-          <input id="s-roots" type="checkbox" checked style="width: 16px; height: 16px; margin: 0; accent-color: #1F3FAE;">
-          Jen rodičovské spisy
-        </label>
-      </div>
-      <div style="display: flex; align-items: flex-end; gap: 12px; margin: 0 20px 14px; padding: 12px 14px; background: #F8F9FB; border: 1px solid #EDEFF3; border-radius: 10px;">
-        <div style="display: flex; flex-direction: column; gap: 4px;">
-          <label for="s-from" style="font-size: 12px; color: #5B6270;">Datum spisu od</label>
-          <input id="s-from" placeholder="d. m. rrrr" style="width: 130px; height: 34px; box-sizing: border-box; padding: 0 10px; font: inherit; font-size: 13px; border: 1px solid #D5D9E1; border-radius: 8px; background: #FFFFFF;">
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 4px;">
-          <label for="s-to" style="font-size: 12px; color: #5B6270;">do</label>
-          <input id="s-to" placeholder="d. m. rrrr" style="width: 130px; height: 34px; box-sizing: border-box; padding: 0 10px; font: inherit; font-size: 13px; border: 1px solid #D5D9E1; border-radius: 8px; background: #FFFFFF;">
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 4px; width: 360px;">
-          <label for="s-label" style="font-size: 12px; color: #5B6270;">Štítek</label>
-          <div style="display: flex; align-items: center; gap: 6px; height: 34px; box-sizing: border-box; padding: 0 6px; border: 1px solid #D5D9E1; border-radius: 8px; background: #FFFFFF;">
-            <input id="s-label" placeholder="Hledat štítek" style="border: 0; outline: none; font: inherit; font-size: 13px; flex-grow: 1; background: transparent;">
+    <div style="position: relative; flex: 0 0 auto">
+      <button aria-label="Uživatelské menu – admin@evilcase.local" aria-expanded="false" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 14px; color: #FFFFFF; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 999px; border: none">
+        <span style="display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; background-color: #1F3FAE; box-shadow: #14161B 0px 0px 0px 2px, #9DB0F2 0px 0px 0px 3px; font-size: 13px; font-weight: 600; border-radius: 999px">A</span>
+      </button>
+    </div>
+  </header>
+  <main style="min-width: 0px; padding-left: 0px; padding-right: 0px; flex: 1 1 auto">
+    <div style="display: flex; flex-direction: column; box-sizing: border-box; max-width: 1680px; background-color: #F2F3F6; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; color: #14161B; padding: 24px 32px 32px; margin: 0px auto; gap: 20px">
+      <header style="display: flex; flex-direction: column; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; color: #14161B; gap: 8px">
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 16px">
+          <h1 style="font-size: 28px; font-weight: 600; letter-spacing: -0.56px; text-wrap-mode: wrap; text-wrap-style: pretty; margin: 0px">Spisy</h1>
+          <div style="display: contents"><span style="font-size: 14px; color: #5B6270">7 záznamů</span></div>
+          <div style="display: flex; align-items: center; margin-left: auto; gap: 8px">
+            <a href="novy-spis.html" style="text-decoration-line: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 14px; font-weight: 600; line-height: 16.8px; height: 40px; background-color: #1F3FAE; color: #FFFFFF; padding: 0px 16px; border-radius: 10px; border: 1px solid #1F3FAE; gap: 8px; white-space: nowrap">
+              <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #FFFFFF; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 16px; height: 16px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 5l0 14"></path><path d="M5 12l14 0"></path></svg>Nový spis</a>
           </div>
         </div>
+      </header>
+      <div style="display: flex; flex-direction: column; background-color: #FFFFFF; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 14px; color: #14161B; border-radius: 16px; border: 1px solid #E1E4EA; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; padding: 16px 20px; gap: 8px">
+          <label for="cases-search" style="display: flex; align-items: center; box-sizing: border-box; width: 340px; height: 36px; margin-left: 0px; background-color: #F6F7FA; color: #5B6270; padding: 0px 12px; border-radius: 9px; border: 1px solid #D5D9E1; gap: 8px">
+            <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #5B6270; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 14px; height: 14px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg>
+            <input aria-label="Hledat ve spisech" type="search" placeholder="Hledat v názvu, popisu a značce" id="cases-search" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #14161B; min-width: 0px; background-color: rgba(0, 0, 0, 0); text-overflow: ellipsis; border: none; flex: 1 1 auto">
+          </label>
+          <div role="group" aria-label="Stav spisu" style="display: flex; background-color: #E9ECF1; padding: 4px; border-radius: 10px; gap: 4px">
+            <button aria-pressed="true" type="button" id="cases-status-Open" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #14161B; display: flex; align-items: center; justify-content: center; height: 28px; background-color: #FFFFFF; font-weight: 400; box-shadow: rgba(20, 22, 27, 0.08) 0px 1px 2px 0px; padding: 0px 12px; border-radius: 6px; border: none; gap: 6px; flex: 0 0 auto; white-space: nowrap">Otevřené</button>
+            <button aria-pressed="false" type="button" id="cases-status-Active" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; display: flex; align-items: center; justify-content: center; height: 28px; background-color: rgba(0, 0, 0, 0); padding: 0px 12px; border-radius: 6px; border: none; gap: 6px; flex: 0 0 auto; white-space: nowrap">Aktivní</button>
+            <button aria-pressed="false" type="button" id="cases-status-WaitingOnAuthority" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; display: flex; align-items: center; justify-content: center; height: 28px; background-color: rgba(0, 0, 0, 0); padding: 0px 12px; border-radius: 6px; border: none; gap: 6px; flex: 0 0 auto; white-space: nowrap">Čeká na úřad / soud</button>
+            <button aria-pressed="false" type="button" id="cases-status-Closed" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; display: flex; align-items: center; justify-content: center; height: 28px; background-color: rgba(0, 0, 0, 0); padding: 0px 12px; border-radius: 6px; border: none; gap: 6px; flex: 0 0 auto; white-space: nowrap">Uzavřené</button>
+            <button aria-pressed="false" type="button" id="cases-status-All" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; display: flex; align-items: center; justify-content: center; height: 28px; background-color: rgba(0, 0, 0, 0); padding: 0px 12px; border-radius: 6px; border: none; gap: 6px; flex: 0 0 auto; white-space: nowrap">Vše</button>
+          </div>
+          <button aria-label="Filtry" aria-expanded="true" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-weight: 500; line-height: 15.6px; height: 36px; background-color: #FFFFFF; color: #14161B; padding: 0px 12px; border-radius: 10px; border: 1px solid #D5D9E1; gap: 8px; white-space: nowrap">
+            <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #14161B; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 16px; height: 16px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M4 6h16"></path><path d="M6 12h12"></path><path d="M9 18h6"></path></svg>
+            <span style="display: contents">Filtry</span>
+          </button>
+          <div id="cases-filters" style="display: flex; order: 1; align-items: flex-end; background-color: #F8F9FB; padding: 12px; border-radius: 10px; border: 1px solid #EDEFF3; gap: 12px; flex: 1 1 100%">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <label for="cases-from" style="font-size: 12px; color: #5B6270">Datum spisu od</label>
+              <input type="date" id="cases-from" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #14161B; box-sizing: border-box; background-color: #FFFFFF; height: 36px; text-overflow: ellipsis; width: 140px; padding: 0px 12px; border-radius: 10px; border: 1px solid #D5D9E1">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <label for="cases-to" style="font-size: 12px; color: #5B6270">do</label>
+              <input type="date" id="cases-to" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #14161B; box-sizing: border-box; background-color: #FFFFFF; height: 36px; text-overflow: ellipsis; width: 140px; padding: 0px 12px; border-radius: 10px; border: 1px solid #D5D9E1">
+            </div>
+            <div style="display: flex; flex-direction: column; position: relative; min-width: 0px; gap: 4px; flex: 0 1 360px">
+              <label for="cases-labels" style="font-size: 12px; color: #5B6270">Štítek</label>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; position: relative; min-height: 44px; box-sizing: border-box; background-color: #FFFFFF; padding: 6px 12px; border-radius: 10px; border: 1px solid #D5D9E1; gap: 6px">
+                <span style="display: flex; flex: 1 1 160px">
+                  <input role="combobox" aria-label="Hledat nebo založit štítek" aria-expanded="false" type="text" placeholder="Přidat štítek" id="cases-labels" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 14px; color: #14161B; box-sizing: border-box; height: auto; width: auto; min-width: 0px; box-shadow: none; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 6px; border: none; flex: 1 1 auto">
+                </span>
+              </div>
+            </div>
+          </div>
+          <label for="cases-scope" style="margin-left: auto; font-size: 13px; display: flex; align-items: center; color: #14161B; gap: 8px">
+            <input type="checkbox" id="cases-scope" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #14161B; width: 18px; height: 18px; accent-color: #1F3FAE">
+                Jen rodičovské spisy
+            </label>
+        </div>
+        <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 36px; background-color: #F8F9FB; font-size: 12px; color: #5B6270; padding: 0px 20px; border-top: 1px solid #EDEFF3; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px">
+            <button type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; color: #14161B; font-style: normal; font-weight: 600; line-height: normal; background-color: rgba(0, 0, 0, 0); text-align: left; padding: 0px; border: none">Datum spisu ↓</button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px">
+            <button type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; color: #5B6270; font-style: normal; font-weight: 400; line-height: normal; background-color: rgba(0, 0, 0, 0); text-align: left; padding: 0px; border: none">Spis </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px">Soubory</span>
+          <span style="display: flex; align-items: center; min-width: 0px">Stav</span>
+          <span style="display: flex; align-items: center; min-width: 0px">
+            <button type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; color: #5B6270; font-style: normal; font-weight: 400; line-height: normal; background-color: rgba(0, 0, 0, 0); text-align: left; padding: 0px; border: none">Změněno </button>
+          </span>
+        </div>
+        <a href="detail-spisu.html" class="h2" style="text-decoration-line: none; color: #14161B; display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 48px; padding: 0px 20px; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600; gap: 8px">2. 10. 2025</span>
+          <span style="display: flex; align-items: stretch; min-width: 0px; font-size: 14px; color: #14161B; flex-direction: column; justify-content: center; font-weight: 500; gap: 2px">
+            <span style="display: flex; align-items: center; min-width: 0px; gap: 8px">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">Uplatnění pojištění právní ochrany</span>
+            </span>
+            <span style="text-overflow: ellipsis; font-size: 12px; font-weight: 400; color: #5B6270; overflow: hidden; white-space: nowrap">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; justify-content: center; gap: 8px">
+            <button aria-label="Soubory spisu Uplatnění pojištění právní ochrany" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; position: relative; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 9px; border: none">
+              <span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; background-color: #E9EDF9; color: #1F3FAE; border-radius: 9px; border: 1px solid rgba(31, 63, 174, 0.33); flex: 0 0 auto">
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #1F3FAE; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M15 3v4a1 1 0 0 0 1 1h4"></path><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2z"></path><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"></path></svg>
+              </span>
+            </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; gap: 8px">
+            <span style="display: flex; align-items: center; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 14.4px; background-color: #E3F4E8; color: #1D6B36; box-sizing: border-box; height: 24px; justify-content: center; width: 24px; padding: 0px; border-radius: 999px; gap: 6px; white-space: nowrap">
+              <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #3B9C5A; border-radius: 999px; flex: 0 0 auto"></span>
+              <span style="position: absolute; width: 1px; height: 1px; clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">Aktivní</span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums; gap: 8px">
+            <span>
+              <span aria-hidden="true" style="display: flex; flex-direction: column; line-height: 15.6px; white-space: nowrap">
+                <span>dnes</span>
+                <span>14:36</span>
+              </span>
+              <span style="position: absolute; width: calc(4px / 4); height: calc(4px / 4); clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">19. 12. 2026 14:36</span>
+            </span>
+          </span>
+        </a>
+        <a href="detail-spisu.html" class="h2" style="text-decoration-line: none; color: #14161B; display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 48px; padding: 0px 20px; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600; gap: 8px">25. 9. 2025</span>
+          <span style="display: flex; align-items: stretch; min-width: 0px; font-size: 14px; color: #14161B; flex-direction: column; justify-content: center; font-weight: 500; gap: 2px">
+            <span style="display: flex; align-items: center; min-width: 0px; gap: 8px">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">Stížnost k České advokátní komoře</span>
+            </span>
+            <span style="text-overflow: ellipsis; font-size: 12px; font-weight: 400; color: #5B6270; overflow: hidden; white-space: nowrap">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; justify-content: center; gap: 8px">
+            <button aria-label="Soubory spisu Stížnost k České advokátní komoře" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; position: relative; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 9px; border: none">
+              <span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; background-color: #E9EDF9; color: #1F3FAE; border-radius: 9px; border: 1px solid rgba(31, 63, 174, 0.33); flex: 0 0 auto">
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #1F3FAE; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M15 3v4a1 1 0 0 0 1 1h4"></path><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2z"></path><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"></path></svg>
+              </span>
+            </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; gap: 8px">
+            <span style="display: flex; align-items: center; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 14.4px; background-color: #E3F4E8; color: #1D6B36; box-sizing: border-box; height: 24px; justify-content: center; width: 24px; padding: 0px; border-radius: 999px; gap: 6px; white-space: nowrap">
+              <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #3B9C5A; border-radius: 999px; flex: 0 0 auto"></span>
+              <span style="position: absolute; width: 1px; height: 1px; clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">Aktivní</span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums; gap: 8px">
+            <span>
+              <span aria-hidden="true" style="display: flex; flex-direction: column; line-height: 15.6px; white-space: nowrap">
+                <span>dnes</span>
+                <span>14:36</span>
+              </span>
+              <span style="position: absolute; width: calc(4px / 4); height: calc(4px / 4); clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">19. 12. 2026 14:36</span>
+            </span>
+          </span>
+        </a>
+        <a href="detail-spisu.html" class="h2" style="text-decoration-line: none; color: #14161B; display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 48px; padding: 0px 20px; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600; gap: 8px">20. 9. 2025</span>
+          <span style="display: flex; align-items: stretch; min-width: 0px; font-size: 14px; color: #14161B; flex-direction: column; justify-content: center; font-weight: 500; gap: 2px">
+            <span style="display: flex; align-items: center; min-width: 0px; gap: 8px">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">Oznámení přestupku starosty</span>
+            </span>
+            <span style="text-overflow: ellipsis; font-size: 12px; font-weight: 400; color: #5B6270; overflow: hidden; white-space: nowrap">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; justify-content: center; gap: 8px">
+            <button aria-label="Soubory spisu Oznámení přestupku starosty" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; position: relative; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 9px; border: none">
+              <span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; background-color: #E9EDF9; color: #1F3FAE; border-radius: 9px; border: 1px solid rgba(31, 63, 174, 0.33); flex: 0 0 auto">
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #1F3FAE; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M15 3v4a1 1 0 0 0 1 1h4"></path><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2z"></path><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"></path></svg>
+              </span>
+            </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; gap: 8px">
+            <span style="display: flex; align-items: center; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 14.4px; background-color: #FDEFD8; color: #8A5307; box-sizing: border-box; height: 24px; justify-content: center; width: 24px; padding: 0px; border-radius: 999px; gap: 6px; white-space: nowrap">
+              <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #D98A1B; border-radius: 999px; flex: 0 0 auto"></span>
+              <span style="position: absolute; width: 1px; height: 1px; clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">Čeká na úřad / soud</span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums; gap: 8px">
+            <span>
+              <span aria-hidden="true" style="display: flex; flex-direction: column; line-height: 15.6px; white-space: nowrap">
+                <span>dnes</span>
+                <span>14:36</span>
+              </span>
+              <span style="position: absolute; width: calc(4px / 4); height: calc(4px / 4); clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">19. 12. 2026 14:36</span>
+            </span>
+          </span>
+        </a>
+        <a href="detail-spisu.html" class="h2" style="text-decoration-line: none; color: #14161B; display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 48px; padding: 0px 20px; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600; gap: 8px">10. 9. 2025</span>
+          <span style="display: flex; align-items: stretch; min-width: 0px; font-size: 14px; color: #14161B; flex-direction: column; justify-content: center; font-weight: 500; gap: 2px">
+            <span style="display: flex; align-items: center; min-width: 0px; gap: 8px">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">Náhrada nemajetkové újmy – Ministerstvo vnitra</span>
+            </span>
+            <span style="text-overflow: ellipsis; font-size: 12px; font-weight: 400; color: #5B6270; overflow: hidden; white-space: nowrap">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; justify-content: center; gap: 8px">
+            <button aria-label="Soubory spisu Náhrada nemajetkové újmy – Ministerstvo vnitra" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; position: relative; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 9px; border: none">
+              <span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; background-color: #E9EDF9; color: #1F3FAE; border-radius: 9px; border: 1px solid rgba(31, 63, 174, 0.33); flex: 0 0 auto">
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #1F3FAE; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M15 3v4a1 1 0 0 0 1 1h4"></path><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2z"></path><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"></path></svg>
+              </span>
+            </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; gap: 8px">
+            <span style="display: flex; align-items: center; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 14.4px; background-color: #FDEFD8; color: #8A5307; box-sizing: border-box; height: 24px; justify-content: center; width: 24px; padding: 0px; border-radius: 999px; gap: 6px; white-space: nowrap">
+              <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #D98A1B; border-radius: 999px; flex: 0 0 auto"></span>
+              <span style="position: absolute; width: 1px; height: 1px; clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">Čeká na úřad / soud</span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums; gap: 8px">
+            <span>
+              <span aria-hidden="true" style="display: flex; flex-direction: column; line-height: 15.6px; white-space: nowrap">
+                <span>dnes</span>
+                <span>14:36</span>
+              </span>
+              <span style="position: absolute; width: calc(4px / 4); height: calc(4px / 4); clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">19. 12. 2026 14:36</span>
+            </span>
+          </span>
+        </a>
+        <a href="detail-spisu.html" class="h2" style="text-decoration-line: none; color: #14161B; display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 48px; padding: 0px 20px; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600; gap: 8px">25. 8. 2025</span>
+          <span style="display: flex; align-items: stretch; min-width: 0px; font-size: 14px; color: #14161B; flex-direction: column; justify-content: center; font-weight: 500; gap: 2px">
+            <span style="display: flex; align-items: center; min-width: 0px; gap: 8px">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">Otevřený dopis zastupitelstvu</span>
+            </span>
+            <span style="text-overflow: ellipsis; font-size: 12px; font-weight: 400; color: #5B6270; overflow: hidden; white-space: nowrap">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; justify-content: center; gap: 8px">
+            <button aria-label="Soubory spisu Otevřený dopis zastupitelstvu" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; position: relative; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 9px; border: none">
+              <span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; background-color: #E9EDF9; color: #1F3FAE; border-radius: 9px; border: 1px solid rgba(31, 63, 174, 0.33); flex: 0 0 auto">
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #1F3FAE; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M15 3v4a1 1 0 0 0 1 1h4"></path><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2z"></path><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"></path></svg>
+              </span>
+            </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; gap: 8px">
+            <span style="display: flex; align-items: center; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 14.4px; background-color: #E3F4E8; color: #1D6B36; box-sizing: border-box; height: 24px; justify-content: center; width: 24px; padding: 0px; border-radius: 999px; gap: 6px; white-space: nowrap">
+              <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #3B9C5A; border-radius: 999px; flex: 0 0 auto"></span>
+              <span style="position: absolute; width: 1px; height: 1px; clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">Aktivní</span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums; gap: 8px">
+            <span>
+              <span aria-hidden="true" style="display: flex; flex-direction: column; line-height: 15.6px; white-space: nowrap">
+                <span>dnes</span>
+                <span>14:36</span>
+              </span>
+              <span style="position: absolute; width: calc(4px / 4); height: calc(4px / 4); clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">19. 12. 2026 14:36</span>
+            </span>
+          </span>
+        </a>
+        <a href="detail-spisu.html" class="h2" style="text-decoration-line: none; color: #14161B; display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 48px; padding: 0px 20px; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600; gap: 8px">20. 8. 2025</span>
+          <span style="display: flex; align-items: stretch; min-width: 0px; font-size: 14px; color: #14161B; flex-direction: column; justify-content: center; font-weight: 500; gap: 2px">
+            <span style="display: flex; align-items: center; min-width: 0px; gap: 8px">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">Předžalobní výzva</span>
+            </span>
+            <span style="text-overflow: ellipsis; font-size: 12px; font-weight: 400; color: #5B6270; overflow: hidden; white-space: nowrap">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; justify-content: center; gap: 8px">
+            <button aria-label="Soubory spisu Předžalobní výzva" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; position: relative; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 9px; border: none">
+              <span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; background-color: #E9EDF9; color: #1F3FAE; border-radius: 9px; border: 1px solid rgba(31, 63, 174, 0.33); flex: 0 0 auto">
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #1F3FAE; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M15 3v4a1 1 0 0 0 1 1h4"></path><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2z"></path><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"></path></svg>
+              </span>
+            </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; gap: 8px">
+            <span style="display: flex; align-items: center; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 14.4px; background-color: #E3F4E8; color: #1D6B36; box-sizing: border-box; height: 24px; justify-content: center; width: 24px; padding: 0px; border-radius: 999px; gap: 6px; white-space: nowrap">
+              <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #3B9C5A; border-radius: 999px; flex: 0 0 auto"></span>
+              <span style="position: absolute; width: 1px; height: 1px; clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">Aktivní</span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums; gap: 8px">
+            <span>
+              <span aria-hidden="true" style="display: flex; flex-direction: column; line-height: 15.6px; white-space: nowrap">
+                <span>dnes</span>
+                <span>14:36</span>
+              </span>
+              <span style="position: absolute; width: calc(4px / 4); height: calc(4px / 4); clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">19. 12. 2026 14:36</span>
+            </span>
+          </span>
+        </a>
+        <a href="detail-spisu.html" class="h2" style="text-decoration-line: none; color: #14161B; display: grid; grid-template-columns: 96px minmax(0, 1fr) 60px 28px 80px; column-gap: 12px; min-height: 48px; padding: 0px 20px; border-bottom: 1px solid #EDEFF3">
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600; gap: 8px">28. 5. 2025</span>
+          <span style="display: flex; align-items: stretch; min-width: 0px; font-size: 14px; color: #14161B; flex-direction: column; justify-content: center; font-weight: 500; gap: 2px">
+            <span style="display: flex; align-items: center; min-width: 0px; gap: 8px">
+              <span style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
+              <span style="display: flex; flex-wrap: wrap; min-width: 0px; max-width: calc(100% - 8em); max-height: 18px; gap: 8px; overflow: hidden"><span aria-hidden="true" style="content: &quot;&quot;; height: 18px; margin-right: calc(-1 * 8px)"></span>
+                <span style="display: flex; align-items: center; height: 18px; background-color: #FDEFD8; font-size: 11px; color: #8A5307; font-weight: 400; padding: 0px 6px; border-radius: 6px; gap: 4px; flex: 0 0 auto; white-space: nowrap">
+                  <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #8A5307; border-radius: 999px"></span>Hlídat lhůtu</span>
+                <span style="display: flex; align-items: center; height: 18px; background-color: #FDE4E1; font-size: 11px; color: #9B2C1F; font-weight: 400; padding: 0px 6px; border-radius: 6px; gap: 4px; flex: 0 0 auto; white-space: nowrap">
+                  <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #9B2C1F; border-radius: 999px"></span>Priorita</span>
+              </span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; justify-content: center; gap: 8px">
+            <button aria-label="Soubory spisu Překročení rychlosti Vzorov – 121 km/h v úseku 110" type="button" style="font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 13px; color: #454B57; position: relative; display: flex; background-color: rgba(0, 0, 0, 0); padding: 0px; border-radius: 9px; border: none">
+              <span style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 36px; height: 36px; background-color: #E9EDF9; color: #1F3FAE; border-radius: 9px; border: 1px solid rgba(31, 63, 174, 0.33); flex: 0 0 auto">
+                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false" style="fill: none; stroke: #1F3FAE; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; width: 18px; height: 18px; flex: 0 0 auto"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M15 3v4a1 1 0 0 0 1 1h4"></path><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2z"></path><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"></path></svg>
+              </span>
+            </button>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; gap: 8px">
+            <span style="display: flex; align-items: center; font-family: &quot;Instrument Sans&quot;, &quot;Segoe UI&quot;, system-ui, sans-serif; font-size: 12px; font-weight: 500; line-height: 14.4px; background-color: #E3F4E8; color: #1D6B36; box-sizing: border-box; height: 24px; justify-content: center; width: 24px; padding: 0px; border-radius: 999px; gap: 6px; white-space: nowrap">
+              <span aria-hidden="true" style="width: 6px; height: 6px; background-color: #3B9C5A; border-radius: 999px; flex: 0 0 auto"></span>
+              <span style="position: absolute; width: 1px; height: 1px; clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">Aktivní</span>
+            </span>
+          </span>
+          <span style="display: flex; align-items: center; min-width: 0px; font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums; gap: 8px">
+            <span>
+              <span aria-hidden="true" style="display: flex; flex-direction: column; line-height: 15.6px; white-space: nowrap">
+                <span>dnes</span>
+                <span>14:36</span>
+              </span>
+              <span style="position: absolute; width: calc(4px / 4); height: calc(4px / 4); clip: rect(0px, 0px, 0px, 0px); padding: 0px; margin: -1px; border: none; overflow: hidden; white-space: nowrap">19. 12. 2026 14:36</span>
+            </span>
+          </span>
+        </a>
       </div>
-
-      <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; height: 34px; padding: 0 20px; font-size: 12px; color: #5B6270; background: #F8F9FB; border-top: 1px solid #EDEFF3; border-bottom: 1px solid #EDEFF3;">
-        <span style="color: #14161B; font-weight: 600;">Datum spisu ↓</span><span>Spis</span><span>Stav</span><span>Změněno</span>
-      </div>
-
-      <a href="detail-spisu.html" class="row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; min-height: 48px; padding: 6px 20px; box-sizing: border-box; border-bottom: 1px solid #EDEFF3; color: #14161B;">
-        <span style="font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600;">2. 10. 2025</span>
-        <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-          <span title="Uplatnění pojištění právní ochrany" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Uplatnění pojištění právní ochrany</span>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;width:fit-content;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:#E3F4E8;color:#1D6B36;"><span style="width:6px;height:6px;border-radius:50%;background:#3B9C5A;"></span>Aktivní</span>
-        <span title="12. 10. 2026 21:45" style="font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums;">dnes 21:45</span>
-      </a>
-      <a href="detail-spisu.html" class="row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; min-height: 48px; padding: 6px 20px; box-sizing: border-box; border-bottom: 1px solid #EDEFF3; color: #14161B;">
-        <span style="font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600;">25. 9. 2025</span>
-        <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-          <span title="Stížnost k České advokátní komoře" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Stížnost k České advokátní komoře</span>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;width:fit-content;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:#E3F4E8;color:#1D6B36;"><span style="width:6px;height:6px;border-radius:50%;background:#3B9C5A;"></span>Aktivní</span>
-        <span title="12. 10. 2026 21:45" style="font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums;">dnes 21:45</span>
-      </a>
-      <a href="detail-spisu.html" class="row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; min-height: 48px; padding: 6px 20px; box-sizing: border-box; border-bottom: 1px solid #EDEFF3; color: #14161B;">
-        <span style="font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600;">20. 9. 2025</span>
-        <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-          <span title="Oznámení přestupku starosty" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Oznámení přestupku starosty</span>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;width:fit-content;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:#FDEFD8;color:#8A5307;"><span style="width:6px;height:6px;border-radius:50%;background:#D98A1B;"></span>Čeká na úřad / soud</span>
-        <span title="12. 10. 2026 21:45" style="font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums;">dnes 21:45</span>
-      </a>
-      <a href="detail-spisu.html" class="row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; min-height: 48px; padding: 6px 20px; box-sizing: border-box; border-bottom: 1px solid #EDEFF3; color: #14161B;">
-        <span style="font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600;">10. 9. 2025</span>
-        <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-          <span title="Náhrada nemajetkové újmy – Ministerstvo vnitra" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Náhrada nemajetkové újmy – Ministerstvo vnitra</span>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;width:fit-content;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:#FDEFD8;color:#8A5307;"><span style="width:6px;height:6px;border-radius:50%;background:#D98A1B;"></span>Čeká na úřad / soud</span>
-        <span title="12. 10. 2026 21:45" style="font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums;">dnes 21:45</span>
-      </a>
-      <a href="detail-spisu.html" class="row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; min-height: 48px; padding: 6px 20px; box-sizing: border-box; border-bottom: 1px solid #EDEFF3; color: #14161B;">
-        <span style="font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600;">25. 8. 2025</span>
-        <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-          <span title="Otevřený dopis zastupitelstvu" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Otevřený dopis zastupitelstvu</span>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;width:fit-content;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:#E3F4E8;color:#1D6B36;"><span style="width:6px;height:6px;border-radius:50%;background:#3B9C5A;"></span>Aktivní</span>
-        <span title="12. 10. 2026 21:45" style="font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums;">dnes 21:45</span>
-      </a>
-      <a href="detail-spisu.html" class="row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; min-height: 48px; padding: 6px 20px; box-sizing: border-box; border-bottom: 1px solid #EDEFF3; color: #14161B;">
-        <span style="font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600;">20. 8. 2025</span>
-        <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-          <span title="Předžalobní výzva" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Předžalobní výzva</span>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;width:fit-content;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:#E3F4E8;color:#1D6B36;"><span style="width:6px;height:6px;border-radius:50%;background:#3B9C5A;"></span>Aktivní</span>
-        <span title="12. 10. 2026 21:45" style="font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums;">dnes 21:45</span>
-      </a>
-      <a href="detail-spisu.html" class="row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px 120px; column-gap: 16px; align-items: center; min-height: 48px; padding: 6px 20px; box-sizing: border-box; border-bottom: 1px solid #EDEFF3; color: #14161B;">
-        <span style="font-size: 13px; color: #14161B; font-variant-numeric: tabular-nums; font-weight: 600;">28. 5. 2025</span>
-        <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-          <span title="Překročení rychlosti Vzorov – 121 km/h v úseku 110" style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Překročení rychlosti Vzorov – 121 km/h v úseku 110</span>
-              <span style="flex-shrink:0;font-size:11px;padding:0 6px;line-height:18px;border-radius:5px;background:#FDEFD8;color:#8A5307;">Hlídat lhůtu</span>
-              <span style="flex-shrink:0;font-size:11px;padding:0 6px;line-height:18px;border-radius:5px;background:#FDE4E1;color:#9B2C1F;">Priorita</span>
-        </span>
-        <span style="display:inline-flex;align-items:center;gap:6px;width:fit-content;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:#E3F4E8;color:#1D6B36;"><span style="width:6px;height:6px;border-radius:50%;background:#3B9C5A;"></span>Aktivní</span>
-        <span title="12. 10. 2026 21:45" style="font-size: 13px; color: #454B57; font-variant-numeric: tabular-nums;">dnes 21:45</span>
-      </a>
-    </section>
-
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 40px;">
-      <span style="font-size: 13px; font-weight: 600; color: #5B6270;">Hledání nebo filtr bez výsledku</span>
-      <div style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 20px; text-align: center;">
-        <span style="width: 44px; height: 44px; border-radius: 12px; background: #F1F2F5; color: #5B6270; display: flex; align-items: center; justify-content: center;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        </span>
-        <span style="font-size: 14px; color: #454B57;">Filtru neodpovídá žádný spis.</span>
-        <button type="button" style="height: 40px; padding: 0 12px; font: inherit; font-size: 14px; color: #454B57; background: transparent; border: 0; border-radius: 10px; cursor: pointer;">Zrušit filtry</button>
-      </div>
-      <span style="font-size: 13px; color: #5B6270;">Bez hledání a filtru nese prázdný seznam sekundární tlačítko „Nový spis".</span>
-    </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 40px;">
+  <span style="font-size: 13px; font-weight: 600; color: #5B6270;">Hledání nebo filtr bez výsledku</span>
+  <div style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 20px; text-align: center;">
+    <span style="width: 44px; height: 44px; border-radius: 12px; background: #F1F2F5; color: #5B6270; display: flex; align-items: center; justify-content: center;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    </span>
+    <span style="font-size: 14px; color: #454B57;">Filtru neodpovídá žádný spis.</span>
+    <button type="button" style="height: 40px; padding: 0 12px; font: inherit; font-size: 14px; color: #454B57; background: transparent; border: 0; border-radius: 10px; cursor: pointer;">Zrušit filtry</button>
   </div>
+  <span style="font-size: 13px; color: #5B6270;">Bez hledání a filtru nese prázdný seznam sekundární tlačítko „Nový spis".</span>
+</div>
+    </div>
+  </main>
+</div>
 </div>
 </body>
 </html>
