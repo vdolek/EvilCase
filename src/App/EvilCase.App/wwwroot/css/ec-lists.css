@@ -359,9 +359,13 @@
     }
 
     .ec-table-cell-primary .ec-chips {
-        flex-wrap: wrap;
         row-gap: var(--ec-space-1);
         max-width: none;
+        max-height: none;
+
+        &::before {
+            content: none;
+        }
     }
 
     /* An empty fact takes no place in a mobile row. */
@@ -794,13 +798,22 @@
     display: none;
 }
 
-/* The labels beside a title leave it its minimum width and clip instead of overflowing. */
+/* The labels beside a title leave it its minimum width; the chips that do not fit on its one line are hidden whole. */
 .ec-chips {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--ec-space-3);
     min-width: 0;
     max-width: calc(100% - var(--ec-cell-title-min));
+    max-height: var(--ec-chip-sm-height);
     overflow: hidden;
+
+    /* An empty first item, so that even the first chip wraps out of sight when it does not fit. */
+    &::before {
+        content: "";
+        height: var(--ec-chip-sm-height);
+        margin-right: calc(-1 * var(--ec-space-3));
+    }
 }
 
 .ec-chip-sm {
