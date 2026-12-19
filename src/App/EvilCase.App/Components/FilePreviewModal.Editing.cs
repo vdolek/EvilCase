@@ -294,7 +294,7 @@ public partial class FilePreviewModal
         {
             this.Logger.LogWarning(exception, "Reading the edited text of file {FileAssetId} failed", file.FileId);
 
-            failure = "Text se nepodařilo přečíst z editoru. Zkuste to znovu.";
+            failure = "Text se nepodařilo přečíst z editoru. Zkuste to za chvíli znovu.";
         }
         finally
         {
