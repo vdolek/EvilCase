@@ -153,7 +153,7 @@ public class SearchReaderTests : TenantFixture
     }
 
     [Test]
-    public async Task AFileNamesItsActAndACommentTheCaseOrTheActItHangsOn()
+    public async Task AFileNamesItsActAndCaseAndACommentTheCaseOrTheActItHangsOn()
     {
         var @case = await this.Tenant.AddCase(Day, "Spis o pokutě");
         var act = await this.Tenant.AddAct(@case, Day, "Úkon k pokutě");
@@ -166,9 +166,9 @@ public class SearchReaderTests : TenantFixture
         using (Assert.EnterMultipleScope())
         {
             Assert.That(
-                response.Files.Items.Select(static item => (item.ActId, item.ActTitle)),
-                Is.EqualTo([(act.Id, "Úkon k pokutě")]),
-                "a file names its act");
+                response.Files.Items.Select(static item => (item.ActId, item.ActTitle, item.CaseTitle)),
+                Is.EqualTo([(act.Id, "Úkon k pokutě", "Spis o pokutě")]),
+                "a file names its act and its case");
             Assert.That(
                 response.Comments.Items.Select(static item => (item.CaseId is not null, item.ActId is not null, item.OwnerTitle)),
                 Is.EquivalentTo([(true, false, "Spis o pokutě"), (false, true, "Úkon k pokutě")]),
