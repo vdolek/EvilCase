@@ -2,9 +2,17 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using EvilBrains.EvilCase.Api.Contract.Acts;
+using EvilBrains.EvilCase.Api.Contract.Cases;
+using EvilBrains.EvilCase.Api.Contract.Contacts;
+using EvilBrains.EvilCase.Api.Contract.Lists;
+using EvilBrains.EvilCase.Business.Acts;
+using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Comments;
+using EvilBrains.EvilCase.Business.Contacts;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
+using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
@@ -55,10 +63,10 @@ internal sealed class TenantExporter(
             .Select(static tenant => tenant.Name)
             .SingleAsync(token);
 
-        var cases = await context.Cases.AsOutlinedCases().ToListAsync(token);
-        var acts = await context.Acts.AsOutlinedActs().ToListAsync(token);
-        var contacts = await context.Contacts.AsExportedContacts().ToListAsync(token);
-        var labels = await context.Labels.AsExportedLabels().ToListAsync(token);
+        var cases = await context.Cases.InSortOrder(CaseSortKey.Date, ListSortDirection.Ascending).AsOutlinedCases().ToListAsync(token);
+        var acts = await context.Acts.InSortOrder(ActSortKey.Date, ListSortDirection.Ascending).AsOutlinedActs().ToListAsync(token);
+        var contacts = await context.Contacts.InSortOrder(ContactSortKey.Name, ListSortDirection.Ascending).AsExportedContacts().ToListAsync(token);
+        var labels = await context.Labels.InListOrder().AsExportedLabels().ToListAsync(token);
         var versionCount = await context.FileVersions.CountAsync(token);
 
         var started = TimeZoneInfo.ConvertTime(export.Started, FileArchiveLayout.Prague);
@@ -197,8 +205,8 @@ internal sealed class TenantExporter(
 
         var comments = await context.Comments
             .OnCase(@case.CaseId)
-            .AsExportedComments(context.Users)
             .InDiaryOrder()
+            .AsExportedComments(context.Users)
             .ToListAsync(token);
 
         var exported = await context.Cases.ReadExportedCase(@case.CaseId, token);
@@ -275,8 +283,8 @@ internal sealed class TenantExporter(
 
         var comments = await context.Comments
             .OnAct(act.ActId)
-            .AsExportedComments(context.Users)
             .InDiaryOrder()
+            .AsExportedComments(context.Users)
             .ToListAsync(token);
 
         var exported = await context.Acts.ReadExportedAct(act.ActId, token);
