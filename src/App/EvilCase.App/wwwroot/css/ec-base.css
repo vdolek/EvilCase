@@ -269,6 +269,11 @@ html {
     gap: var(--ec-space-5);
 }
 
+/* From lg up the status items sit in the header row itself. */
+.ec-page-status {
+    display: contents;
+}
+
 .ec-page-title {
     margin: 0;
     font-size: var(--ec-title-sm);

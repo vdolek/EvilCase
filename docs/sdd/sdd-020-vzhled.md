@@ -109,7 +109,8 @@ spisu" a „Komentáře úkonu".
 
 Další akce detailu jsou v nabídce `EcMenu` vedle hlavní akce; smazání je v ní poslední
 a oddělené. Spisovou značku, číslo jednací i externí značky v řádku údajů jde zkopírovat
-tlačítkem vedle hodnoty. Soubory v bočním sloupci jsou kompaktní.
+tlačítkem vedle hodnoty. Spisová značka a číslo jednací se zalomí jen za lomítkem. Soubory
+v bočním sloupci jsou kompaktní.
 
 Karta souborů nese v záhlaví počet, výzvu „Přetáhněte soubory sem nebo", tlačítko Nahrát soubory
 a dělené tlačítko Stáhnout vše se šipkou nabídky, v bočním sloupci jen název a Nahrát; záhlaví

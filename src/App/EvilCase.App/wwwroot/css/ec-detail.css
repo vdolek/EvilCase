@@ -87,6 +87,12 @@
     overflow-wrap: anywhere;
 }
 
+/* A segment breaks inside only when it is wider than the line. */
+.ec-reference-segment {
+    display: inline-block;
+    max-width: 100%;
+}
+
 .ec-detail-fact-link {
     font-size: var(--ec-text-md);
     line-height: var(--ec-fact-line);
@@ -735,8 +741,9 @@
     color: var(--ec-accent-text);
 }
 
-/* Only below lg: the section anchors and the label edit button. */
+/* Only below lg: the section anchors, the label edit button and the dash for no labels. */
 .ec-anchors,
-.ec-label-edit {
+.ec-label-edit,
+.ec-label-none {
     display: none;
 }
