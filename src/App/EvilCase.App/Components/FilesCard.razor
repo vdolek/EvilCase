@@ -20,11 +20,7 @@
                           Icon="@AppIcons.Upload" for="files-upload-input"><span class="ec-file-upload-text">@this.UploadLabel</span></EcButton>
                 @if (!this.Compact && this.State.Loaded && this.State.ListFailure is null && this.State.Items.Count > 0)
                 {
-                    <div class="ec-split-button">
-                        <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="Stáhnout vše"
-                                  OnClick="() => this.DownloadArchive(this.ArchiveUrl)"><span class="ec-split-button-text">Stáhnout vše</span></EcButton>
-                        <EcMenu AriaLabel="Další možnosti stažení" Icon="@AppIcons.ChevronDown" Items="this.ArchiveActions()" />
-                    </div>
+                    <ArchiveDownload Url="@FileUrl.ActArchive(this.State.ActId)" />
                 }
             </div>
         </Header>
@@ -166,9 +162,6 @@
 
     private string UploadLabel => this.Compact ? "Nahrát" : "Nahrát soubory";
 
-    // The archive of the act's files, current versions only.
-    private string ArchiveUrl => FileUrl.ActArchive(this.State.ActId);
-
     private EcFileIconSize IconSize => this.Compact ? EcFileIconSize.Compact : EcFileIconSize.Standard;
 
     protected override async Task OnInitializedAsync()
@@ -210,24 +203,6 @@
             new EcMenuItem { Text = "Přejmenovat", Icon = AppIcons.Pencil, OnSelect = EventCallback.Factory.Create(this, () => this.StartRename(file)) },
             new EcMenuItem { Text = "Smazat", Icon = AppIcons.Trash, OnSelect = EventCallback.Factory.Create(this, () => this.modals!.ConfirmDelete(file)), Danger = true, DividerBefore = true },
         ];
-    }
-
-    private IReadOnlyList<EcMenuItem> ArchiveActions()
-    {
-        return
-        [
-            new EcMenuItem
-            {
-                Text = "Stáhnout vše včetně verzí",
-                Icon = AppIcons.Download,
-                OnSelect = EventCallback.Factory.Create(this, () => this.DownloadArchive(FileUrl.WithAllVersions(this.ArchiveUrl))),
-            },
-        ];
-    }
-
-    private async Task DownloadArchive(string archiveUrl)
-    {
-        await this.BrowserFiles.DownloadArchive(archiveUrl, CancellationToken.None);
     }
 
     private async Task ReloadFiles()

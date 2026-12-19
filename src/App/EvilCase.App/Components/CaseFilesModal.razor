@@ -34,13 +34,9 @@
             <EcButton Variant="EcButtonVariant.Secondary" OnClick="this.CancelSearch">Zrušit</EcButton>
             <div class="ec-case-files-actions">
                 <span class="ec-case-files-download-narrow">
-                    <EcMenu AriaLabel="Stáhnout vše" Icon="@AppIcons.Download" Title="@this.tree.Case.Title" Items="this.ArchiveActions(withPlain: true)" />
+                    <ArchiveDownload Url="@this.ArchiveUrl" Menu Title="@this.tree.Case.Title" />
                 </span>
-                <div class="ec-split-button ec-case-files-download-wide">
-                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="Stáhnout vše"
-                              OnClick="() => this.DownloadArchive(this.ArchiveUrl)"><span class="ec-split-button-text">Stáhnout vše</span></EcButton>
-                    <EcMenu AriaLabel="Další možnosti stažení" Icon="@AppIcons.ChevronDown" Items="this.ArchiveActions(withPlain: false)" />
-                </div>
+                <ArchiveDownload Url="@this.ArchiveUrl" Class="ec-case-files-download-wide" />
                 <span class="ec-preview-divider" aria-hidden="true"></span>
             </div>
         }
@@ -66,14 +62,10 @@
                 </span>
                 @* Below lg the download opens a menu with both archives. *@
                 <span class="ec-case-files-download-narrow">
-                    <EcMenu AriaLabel="Stáhnout vše" Icon="@AppIcons.Download" Title="@this.tree.Case.Title" Items="this.ArchiveActions(withPlain: true)" />
+                    <ArchiveDownload Url="@this.ArchiveUrl" Menu Title="@this.tree.Case.Title" />
                 </span>
                 <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ChevronsCollapse" AriaLabel="Sbalit vše" OnClick="this.CollapseAll"><span class="ec-case-files-label">Sbalit vše</span></EcButton>
-                <div class="ec-split-button ec-case-files-download-wide">
-                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="Stáhnout vše"
-                              OnClick="() => this.DownloadArchive(this.ArchiveUrl)"><span class="ec-split-button-text">Stáhnout vše</span></EcButton>
-                    <EcMenu AriaLabel="Další možnosti stažení" Icon="@AppIcons.ChevronDown" Items="this.ArchiveActions(withPlain: false)" />
-                </div>
+                <ArchiveDownload Url="@this.ArchiveUrl" Class="ec-case-files-download-wide" />
                 <span class="ec-preview-divider" aria-hidden="true"></span>
             </div>
         }
@@ -410,33 +402,6 @@
     private async Task Download(FileListItem file)
     {
         await this.BrowserFiles.DownloadFile(file.FileId, null, file.FileName, CancellationToken.None);
-    }
-
-    private IReadOnlyList<EcMenuItem> ArchiveActions(bool withPlain)
-    {
-        var withVersions = new EcMenuItem
-        {
-            Text = "Stáhnout vše včetně verzí",
-            Icon = AppIcons.Download,
-            OnSelect = EventCallback.Factory.Create(this, () => this.DownloadArchive(FileUrl.WithAllVersions(this.ArchiveUrl))),
-        };
-
-        if (!withPlain)
-            return [withVersions];
-
-        var plain = new EcMenuItem
-        {
-            Text = "Stáhnout vše",
-            Icon = AppIcons.Download,
-            OnSelect = EventCallback.Factory.Create(this, () => this.DownloadArchive(this.ArchiveUrl)),
-        };
-
-        return [plain, withVersions];
-    }
-
-    private async Task DownloadArchive(string archiveUrl)
-    {
-        await this.BrowserFiles.DownloadArchive(archiveUrl, CancellationToken.None);
     }
 
     private static string RowClass(string kind, int level)
