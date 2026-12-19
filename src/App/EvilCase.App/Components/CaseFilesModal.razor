@@ -19,9 +19,7 @@
     <Heading>
         @if (this.searching && this.tree is not null)
         {
-            <button type="button" class="ec-button ec-button-ghost ec-button-standard ec-tree-searchback" aria-label="Zavřít hledání" @onclick="this.CancelSearch">
-                <EcIcon Paths="@AppIcons.ArrowLeft" />
-            </button>
+            <EcButton Variant="EcButtonVariant.Ghost" Class="ec-tree-searchback" Icon="@AppIcons.ArrowLeft" AriaLabel="Zavřít hledání" OnClick="this.CancelSearch" />
             <span class="ec-case-files-tile ec-case-files-heading-tile" aria-hidden="true"><EcIcon Paths="@AppIcons.Files" /></span>
             <label class="ec-tree-searchfield" data-ec-keeps-escape>
                 <EcIcon Paths="@AppIcons.Search" Size="EcIconSize.Small" />
