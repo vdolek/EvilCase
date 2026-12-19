@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.ApiTokens;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Http;
@@ -40,9 +41,7 @@ public class ApiTokensController : ControllerBase
         {
             ApiTokenCreated created => this.StatusCode(StatusCodes.Status201Created, created),
             ApiTokenCreateFailure.LimitReached => this.Problem(
-                detail: $"At most {ApiTokenLimits.MaxActive} unexpired tokens per user.",
-                statusCode: StatusCodes.Status400BadRequest,
-                title: ApiTokenProblems.LimitReached),
+                new ApiProblem(StatusCodes.Status400BadRequest, ApiTokenProblems.LimitReached, $"At most {ApiTokenLimits.MaxActive} unexpired tokens per user.")),
             _ => throw new UnreachableException(),
         };
     }
@@ -58,7 +57,7 @@ public class ApiTokensController : ControllerBase
         return outcome switch
         {
             ApiTokenRevokeOutcome.Revoked => this.NoContent(),
-            ApiTokenRevokeOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: ApiTokenProblems.NotFound),
+            ApiTokenRevokeOutcome.NotFound => this.Problem(ApiProblem.NotFound(ApiTokenProblems.NotFound)),
             _ => throw new UnreachableException(),
         };
     }

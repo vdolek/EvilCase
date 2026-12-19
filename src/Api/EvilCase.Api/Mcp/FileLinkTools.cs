@@ -4,6 +4,7 @@ using System.Security.Claims;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Contract.User;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files.Links;
 using EvilBrains.EvilCase.Domain.Files;
 using Microsoft.AspNetCore.Http;
@@ -38,13 +39,13 @@ internal static class FileLinkTools
         {
             ({ } id, null) => (FileLinkKind.ActUpload, id),
             (null, { } id) => (FileLinkKind.VersionUpload, id),
-            _ => throw McpProblem.Of(McpProblem.ValidationTitle, "Name exactly one of actId and fileId."),
+            _ => throw McpProblem.Of(ApiProblem.ValidationTitle, "Name exactly one of actId and fileId."),
         };
 
         var storedName = FileNameRules.StoredName(fileName);
 
         if (FileNameRules.Violation(storedName) is { } violation)
-            throw McpProblem.Of(McpProblem.ValidationTitle, $"fileName: {violation}");
+            throw McpProblem.Of(ApiProblem.ValidationTitle, $"fileName: {violation}");
 
         var (link, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, targetId, version: null, token);
         var url = $"{link}&{FileLinkRoute.FileNameParameter}={Uri.EscapeDataString(storedName)}";

@@ -15,4 +15,6 @@ public static class FileProblems
     public const string LastVersionDetail = "The only version of a file is deleted only with the file.";
 
     public const string NameTakenDetail = "Another file of the act already carries the name.";
+
+    public const string ExtensionMismatchDetail = "The new version must keep the extension of the file.";
 }

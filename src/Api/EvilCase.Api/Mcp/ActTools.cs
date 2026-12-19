@@ -4,6 +4,7 @@ using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.Api.Contract.Labels;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Acts;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Labels;
@@ -75,7 +76,7 @@ internal static class ActTools
             ActUpdateOutcome.ContactNotFound => throw McpProblem.Of(ContactProblems.UnknownContact, ContactProblems.UnknownContactDetail),
             ActUpdateOutcome.ActNumberTaken => throw McpProblem.Of(ActProblems.NumberTaken, ActProblems.NumberTakenDetail),
             ActUpdateOutcome.InvalidActNumber => throw McpProblem.Of(
-                McpProblem.ValidationTitle, $"{nameof(ActEditRequest.ActNumber)}: {ActProblems.InvalidNumberDetail}"),
+                ApiProblem.ValidationTitle, $"{nameof(ActEditRequest.ActNumber)}: {ActProblems.InvalidNumberDetail}"),
             ActUpdateOutcome.LabelNotFound => throw McpProblem.Of(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail),
             _ => throw new UnreachableException(),
         };
