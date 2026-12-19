@@ -19,6 +19,7 @@ internal static class CaseListQuery
             return cases;
 
         var pattern = search.ContainsLikePattern();
+        var compactPattern = pattern.WithoutSpaces();
 
         return cases.Where(@case =>
             EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
@@ -26,7 +27,7 @@ internal static class CaseListQuery
                     && EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.Description), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape))
                 || EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.CaseNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
                 || (@case.ExternalCaseNumber != null
-                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.ExternalCaseNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)));
+                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.ExternalCaseNumber.Replace(" ", "")), DatabaseFunctions.Unaccent(compactPattern), LikeExtensions.LikeEscape)));
     }
 
     public static IQueryable<Case> WithStatus(this IQueryable<Case> cases, CaseStatusFilter filter)

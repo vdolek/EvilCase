@@ -52,6 +52,19 @@ public class ActFilterTests : TenantFixture
     }
 
     [Test]
+    public async Task TheExternalActNumberMatchesWithoutSpaces()
+    {
+        var @case = await this.Tenant.AddCase(Day);
+
+        await this.Tenant.AddAct(@case, Day, "Rozhodnutí", externalActNumber: "KUXX 109/2025");
+        await this.Tenant.AddAct(@case, Day, "Jiný");
+
+        var titles = await this.Titles("kuxx109/2025");
+
+        Assert.That(titles, Is.EqualTo(["Rozhodnutí"]), "the external act number matches a term spaced differently");
+    }
+
+    [Test]
     public async Task OnlyTheActsOfTheCaseComeBack()
     {
         var first = await this.Tenant.AddCase(Day);
