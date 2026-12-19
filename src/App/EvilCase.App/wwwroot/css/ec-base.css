@@ -545,7 +545,8 @@ html {
     margin: 0;
 }
 
-.ec-visually-hidden {
+.ec-visually-hidden,
+.ec-tree-direction .ec-badge-text {
     position: absolute;
     width: calc(var(--ec-space-1) / 4);
     height: calc(var(--ec-space-1) / 4);
@@ -1224,12 +1225,16 @@ html {
         min-height: var(--ec-touch-min);
     }
 
-    /* The cross stays small inside the chip; its hit area grows to the touch minimum. */
-    .ec-chip-remove {
+    /* A small control keeps its size; its hit area grows to the touch minimum. */
+    .ec-chip-remove,
+    .ec-topsearch-clear,
+    .ec-topbar > .ec-topbar-brand {
         position: relative;
     }
 
-    .ec-chip-remove::after {
+    .ec-chip-remove::after,
+    .ec-topsearch-clear::after,
+    .ec-topbar > .ec-topbar-brand::after {
         content: "";
         position: absolute;
         top: 50%;

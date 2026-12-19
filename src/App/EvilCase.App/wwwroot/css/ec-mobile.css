@@ -170,16 +170,23 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* The bottom bar names the page; the sections are one switch across the width. */
-    .ec-page:has(> .ec-settings-layout) > .ec-page-header {
+    /* For screen readers only, as .ec-visually-hidden: the settings title, which the bottom bar names; a status in the
+       case files tree, which shows as its dot; Nahrát soubory of the wide card, which shows as its icon. */
+    .ec-page:has(> .ec-settings-layout) > .ec-page-header,
+    .ec-tree-status .ec-badge-text,
+    .ec-file-card:not(.ec-file-card-compact) .ec-file-upload-text {
         position: absolute;
         width: calc(var(--ec-space-1) / 4);
         height: calc(var(--ec-space-1) / 4);
+        padding: 0;
+        margin: -1px;
         overflow: hidden;
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
+        border: 0;
     }
 
+    /* The sections are one switch across the width. */
     .ec-settings-nav {
         flex-direction: row;
         gap: var(--ec-space-1);
@@ -317,17 +324,6 @@
     .ec-act-files-button,
     .ec-split-button-text {
         display: none;
-    }
-
-    /* Nahrát soubory of the wide card shows only its icon; the text stays the name for a screen reader. */
-    .ec-file-card:not(.ec-file-card-compact) .ec-file-upload-text {
-        position: absolute;
-        width: calc(var(--ec-space-1) / 4);
-        height: calc(var(--ec-space-1) / 4);
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
     }
 
     .ec-split-button > .ec-button,

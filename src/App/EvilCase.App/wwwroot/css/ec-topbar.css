@@ -502,20 +502,6 @@
         padding-bottom: calc(var(--ec-space-4) + env(safe-area-inset-bottom));
     }
 
-    .ec-topsearch-clear {
-        position: relative;
-    }
-
-    .ec-topsearch-clear::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: var(--ec-touch-min);
-        height: var(--ec-touch-min);
-        transform: translate(-50%, -50%);
-    }
-
     /* A search result's labels take a line of their own below its details. */
     .ec-sr-line {
         display: contents;
@@ -598,20 +584,8 @@
         }
     }
 
-    /* The brand stays small; its touch area grows to the minimum. */
     .ec-topbar > .ec-topbar-brand {
-        position: relative;
         flex: none;
-    }
-
-    .ec-topbar > .ec-topbar-brand::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: var(--ec-touch-min);
-        height: var(--ec-touch-min);
-        transform: translate(-50%, -50%);
     }
 
     .ec-topbar-nav {
