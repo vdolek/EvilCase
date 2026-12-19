@@ -23,6 +23,10 @@ public class DataMessageZfoTests
             Assert.That(message.SenderIdent, Is.EqualTo("SZ-7/2026"));
             Assert.That(message.RecipientRefNumber, Is.Empty);
             Assert.That(message.RecipientIdent, Is.Empty);
+            Assert.That(message.ToHands, Is.Empty);
+            Assert.That(message.LegalTitle, Is.Empty);
+            Assert.That(message.PersonalDelivery, Is.False, "an absent flag is no personal delivery");
+            Assert.That(message.SubstituteDeliveryExcluded, Is.False, "an absent flag allows substitute delivery");
             Assert.That(message.MessageId, Is.EqualTo("1234567"));
             Assert.That(message.Delivered, Is.EqualTo(new DateTimeOffset(2026, 3, 2, 9, 15, 0, TimeSpan.FromHours(1))));
             Assert.That(message.Accepted, Is.EqualTo(new DateTimeOffset(2026, 3, 3, 10, 20, 0, TimeSpan.FromHours(1))));
@@ -30,6 +34,64 @@ public class DataMessageZfoTests
             Assert.That(message.Attachments.Select(static attachment => attachment.Content), Is.EqualTo([decision, notice]));
             Assert.That(message.Events, Is.Empty);
         }
+    }
+
+    [Test]
+    public void AMessageReadsItsProceduralDeliveryFields()
+    {
+        const string fields = """
+            <p:dmLegalTitleLaw>500</p:dmLegalTitleLaw><p:dmLegalTitleYear>2004</p:dmLegalTitleYear><p:dmLegalTitleSect>19</p:dmLegalTitleSect>
+            <p:dmLegalTitlePar>4</p:dmLegalTitlePar><p:dmLegalTitlePoint/><p:dmToHands>Petr Testovací</p:dmToHands>
+            <p:dmPersonalDelivery>true</p:dmPersonalDelivery><p:dmAllowSubstDelivery>false</p:dmAllowSubstDelivery>
+            """;
+
+        var message = DataMessageZfo.ParseOrDefault(SyntheticZfo.Sign(WithEnvelope(fields)))!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(message.ToHands, Is.EqualTo("Petr Testovací"));
+            Assert.That(message.LegalTitle, Is.EqualTo("zákon č. 500/2004 Sb., § 19 odst. 4"));
+            Assert.That(message.PersonalDelivery, Is.True);
+            Assert.That(message.SubstituteDeliveryExcluded, Is.True);
+        }
+    }
+
+    [TestCase("<p:dmLegalTitleLaw>500</p:dmLegalTitleLaw>", "zákon č. 500")]
+    [TestCase("<p:dmLegalTitleSect>17</p:dmLegalTitleSect><p:dmLegalTitlePoint>b</p:dmLegalTitlePoint>", "§ 17 písm. b")]
+    [TestCase("<p:dmLegalTitleLaw>300</p:dmLegalTitleLaw><p:dmLegalTitleYear>2008</p:dmLegalTitleYear>", "zákon č. 300/2008 Sb.")]
+    [TestCase("<p:dmLegalTitleLaw/><p:dmLegalTitleYear/><p:dmLegalTitleSect/><p:dmLegalTitlePar/><p:dmLegalTitlePoint/>", "")]
+    public void TheAuthorisationNamesOnlyItsFilledParts(string elements, string legalTitle)
+    {
+        Assert.That(DataMessageZfo.ParseOrDefault(SyntheticZfo.Sign(WithEnvelope(elements)))?.LegalTitle, Is.EqualTo(legalTitle));
+    }
+
+    [TestCase("<p:dmPersonalDelivery>false</p:dmPersonalDelivery><p:dmAllowSubstDelivery>true</p:dmAllowSubstDelivery>", false, false)]
+    [TestCase("<p:dmPersonalDelivery>1</p:dmPersonalDelivery><p:dmAllowSubstDelivery>0</p:dmAllowSubstDelivery>", true, true)]
+    [TestCase("<p:dmPersonalDelivery/><p:dmAllowSubstDelivery/>", false, false)]
+    public void TheDeliveryFlagsReadAsXmlBooleans(string elements, bool personal, bool substituteExcluded)
+    {
+        var message = DataMessageZfo.ParseOrDefault(SyntheticZfo.Sign(WithEnvelope(elements)))!;
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(message.PersonalDelivery, Is.EqualTo(personal));
+            Assert.That(message.SubstituteDeliveryExcluded, Is.EqualTo(substituteExcluded), "only an explicit false excludes substitute delivery");
+        }
+    }
+
+    [Test]
+    public void TheMainAttachmentIsThePisemnost()
+    {
+        var xml = SyntheticZfo.MessageXml(SyntheticZfo.Namespace, [("Rozhodnutí.pdf", [1])])
+            .Replace("enclosure", "main", StringComparison.Ordinal)
+            .Replace(
+                "</p:dmFiles>",
+                """<p:dmFile dmMimeType="application/pdf" dmFileMetaType="enclosure" dmFileDescr="Příloha.pdf"><p:dmEncodedContent>Ag==</p:dmEncodedContent></p:dmFile></p:dmFiles>""",
+                StringComparison.Ordinal);
+
+        var message = DataMessageZfo.ParseOrDefault(SyntheticZfo.Sign(xml))!;
+
+        Assert.That(message.Attachments.Select(static attachment => attachment.IsMain), Is.EqualTo([true, false]));
     }
 
     [TestCase("http://isds.czechpoint.cz/v20")]
@@ -156,5 +218,10 @@ public class DataMessageZfoTests
         var xml = SyntheticZfo.MessageXml(SyntheticZfo.Namespace, [("a.txt", [1])]).Replace("AQ==", "@@@", StringComparison.Ordinal);
 
         Assert.That(DataMessageZfo.ParseOrDefault(SyntheticZfo.Sign(xml)), Is.Null);
+    }
+
+    private static string WithEnvelope(string elements)
+    {
+        return SyntheticZfo.MessageXml(SyntheticZfo.Namespace, []).Replace("<p:dmFiles>", elements + "<p:dmFiles>", StringComparison.Ordinal);
     }
 }

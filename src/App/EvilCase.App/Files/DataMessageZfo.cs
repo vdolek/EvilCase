@@ -69,6 +69,10 @@ internal static partial class DataMessageZfo
             Text(dm, "dmSenderIdent"),
             Text(dm, "dmRecipientRefNumber"),
             Text(dm, "dmRecipientIdent"),
+            Text(dm, "dmToHands"),
+            LegalTitle(dm),
+            Flag(dm, "dmPersonalDelivery") == true,
+            Flag(dm, "dmAllowSubstDelivery") == false,
             Text(dm, "dmID"),
             Moment(envelope, "dmDeliveryTime"),
             Moment(envelope, "dmAcceptanceTime"),
@@ -84,10 +88,11 @@ internal static partial class DataMessageZfo
             // ISDS carries the description as an attribute; an element of the name reads too.
             var description = Attribute(file, "dmFileDescr") ?? Text(file, "dmFileDescr");
             var name = SafeFileName(description);
+            var main = string.Equals(Attribute(file, "dmFileMetaType"), "main", StringComparison.Ordinal);
             if (Child(file, "dmEncodedContent") is { } encoded)
-                attachments.Add(new DataMessageAttachment(name, Convert.FromBase64String(encoded.Value)));
+                attachments.Add(new DataMessageAttachment(name, Convert.FromBase64String(encoded.Value), main));
             else if (Child(file, "dmXMLContent")?.Elements().FirstOrDefault() is { } content)
-                attachments.Add(new DataMessageAttachment(name, Encoding.UTF8.GetBytes(content.ToString())));
+                attachments.Add(new DataMessageAttachment(name, Encoding.UTF8.GetBytes(content.ToString()), main));
         }
 
         return attachments;
@@ -101,6 +106,34 @@ internal static partial class DataMessageZfo
                 .SelectMany(static events => Children(events, "dmEvent"))
                 .Select(static item => new DataMessageEvent(Moment(item, "dmEventTime"), EventCode.Replace(Text(item, "dmEventDescr"), ""))),
         ];
+    }
+
+    // "zákon č. 500/2004 Sb., § 19 odst. 4 písm. a" from the filled parts; empty when no part is filled.
+    private static string LegalTitle(XElement dm)
+    {
+        var (law, year) = (Text(dm, "dmLegalTitleLaw"), Text(dm, "dmLegalTitleYear"));
+        var act = law.Length == 0 ? "" : $"zákon č. {law}";
+        if (act.Length > 0 && year.Length > 0)
+            act += $"/{year} Sb.";
+
+        string[] provision = [Marked("§", Text(dm, "dmLegalTitleSect")), Marked("odst.", Text(dm, "dmLegalTitlePar")), Marked("písm.", Text(dm, "dmLegalTitlePoint"))];
+
+        return string.Join(", ", new[] { act, string.Join(' ', provision.Where(static part => part.Length > 0)) }.Where(static part => part.Length > 0));
+
+        static string Marked(string mark, string value)
+        {
+            return value.Length == 0 ? "" : $"{mark} {value}";
+        }
+    }
+
+    private static bool? Flag(XElement parent, string localName)
+    {
+        return Text(parent, localName) switch
+        {
+            "true" or "1" => true,
+            "false" or "0" => false,
+            _ => null,
+        };
     }
 
     // The name the attachment is shown and saved under: its last path segment, safe to save.

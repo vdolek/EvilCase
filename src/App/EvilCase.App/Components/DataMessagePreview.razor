@@ -24,8 +24,12 @@
                 }
                 @foreach (var (label, value) in new[]
                           {
+                              ("K rukám", message.ToHands),
                               ("Č. j. odesílatele", message.SenderRefNumber), ("Sp. zn. odesílatele", message.SenderIdent),
                               ("Č. j. adresáta", message.RecipientRefNumber), ("Sp. zn. adresáta", message.RecipientIdent),
+                              ("Zmocnění", message.LegalTitle),
+                              ("Do vlastních rukou", message.PersonalDelivery ? "ano" : ""),
+                              ("Náhradní doručení", message.SubstituteDeliveryExcluded ? "vyloučeno" : ""),
                           })
                 {
                     if (value.Length > 0)
@@ -61,6 +65,10 @@
                                 else
                                 {
                                     <span class="ec-preview-data-message-attachment-name">@item.Name</span>
+                                }
+                                @if (item.IsMain)
+                                {
+                                    <EcBadge Text="písemnost" Tone="EcBadgeTone.Official" />
                                 }
                                 <span class="ec-preview-data-message-attachment-size">@FileSizeDisplay.Text(item.Content.Length)</span>
                                 <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Download"
