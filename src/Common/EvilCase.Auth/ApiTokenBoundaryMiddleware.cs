@@ -5,17 +5,22 @@ using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Domain.ApiTokens;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Serilog;
 
 namespace EvilBrains.EvilCase.Auth;
 
 /// <summary>
 /// Runs after authentication on every path, anonymous endpoints included: a token never reaches sign-in or
-/// its own management, and a read-only token never writes through the REST API. Everything a token's request logs carries the
-/// token's id and name.
+/// its own management, and a read-only token never writes through the REST API. Everything a token's request logs, the request
+/// completion event included, carries the token's id and name.
 /// </summary>
 internal sealed class ApiTokenBoundaryMiddleware(RequestDelegate next, ILogger<ApiTokenBoundaryMiddleware> logger)
 {
-    public async Task Invoke(HttpContext context)
+    private const string ApiTokenIdProperty = "ApiTokenId";
+
+    private const string ApiTokenNameProperty = "ApiTokenName";
+
+    public async Task Invoke(HttpContext context, IDiagnosticContext diagnosticContext)
     {
         var user = context.User;
 
@@ -25,11 +30,17 @@ internal sealed class ApiTokenBoundaryMiddleware(RequestDelegate next, ILogger<A
             return;
         }
 
+        var apiTokenName = user.FindFirstValue(AuthClaims.ApiTokenName);
+
         using var scope = logger.BeginScope(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["ApiTokenId"] = apiTokenId,
-            ["ApiTokenName"] = user.FindFirstValue(AuthClaims.ApiTokenName),
+            [ApiTokenIdProperty] = apiTokenId,
+            [ApiTokenNameProperty] = apiTokenName,
         });
+
+        // The request completion event is written outside this scope.
+        diagnosticContext.Set(ApiTokenIdProperty, apiTokenId);
+        diagnosticContext.Set(ApiTokenNameProperty, apiTokenName);
 
         if (Refusal(context.Request, user) is not { } detail)
         {
