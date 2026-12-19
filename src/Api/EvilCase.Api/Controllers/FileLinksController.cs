@@ -61,11 +61,11 @@ public class FileLinksController : ControllerBase
         if (this.Request.ContentLength > FileLimits.MaxUploadBytes)
             return this.FileTooLargeProblem();
 
-        var storedName = FileNameRules.StoredName(fileName);
+        var (storedName, problem) = FileNameProblem.Check(fileName);
         var mediaType = string.IsNullOrEmpty(this.Request.ContentType) ? null : this.Request.ContentType;
 
-        if (this.InvalidUploadMetadataProblem(storedName, mediaType) is { } problem)
-            return problem;
+        if ((problem ?? FileUploadAnswer.MediaTypeProblem(mediaType)) is { } invalid)
+            return this.Problem(invalid);
 
         if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: not FileLinkKind.Download } link)
             return this.LinkNotFoundProblem();

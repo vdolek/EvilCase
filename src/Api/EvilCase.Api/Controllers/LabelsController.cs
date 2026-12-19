@@ -16,9 +16,7 @@ public class LabelsController : ControllerBase
     [HttpGet("")]
     public async Task<LabelListResponse> ListLabels([FromServices] ILabelReader labels, CancellationToken token)
     {
-        var items = await labels.ListLabels(token);
-
-        return new LabelListResponse { Items = items };
+        return await labels.ListLabels(token);
     }
 
     [HttpPost("")]

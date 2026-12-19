@@ -19,11 +19,11 @@ public class ActCommentsController : ControllerBase
     public async Task<ActionResult<CommentListResponse>> ListActComments(
         [FromServices] ICommentReader comments, [FromRoute] Guid actId, CancellationToken token)
     {
-        var items = await comments.ListActComments(actId, token);
+        var list = await comments.ListActComments(actId, token);
 
-        return items is null
+        return list is null
             ? this.Problem(ApiProblem.NotFound(ActProblems.NotFound))
-            : this.Ok(new CommentListResponse { Items = items });
+            : this.Ok(list);
     }
 
     [HttpPost("")]

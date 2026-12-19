@@ -11,7 +11,7 @@ internal sealed class FileReader(IDbSession dbSession, IFileBlobStore blobStore)
 {
     private const string DefaultMediaType = "application/octet-stream";
 
-    public async Task<IReadOnlyList<FileListItem>?> ListActFiles(Guid actId, CancellationToken token)
+    public async Task<FileListResponse?> ListActFiles(Guid actId, CancellationToken token)
     {
         var context = dbSession.Current;
 
@@ -25,7 +25,7 @@ internal sealed class FileReader(IDbSession dbSession, IFileBlobStore blobStore)
             .AsListItems()
             .ToListAsync(token);
 
-        return DetachedSignatures.WithSignatureFiles(files);
+        return new FileListResponse { Items = DetachedSignatures.WithSignatureFiles(files) };
     }
 
     public async Task<FileDownload?> OpenFileContent(Guid fileId, int? version, CancellationToken token)
@@ -46,7 +46,7 @@ internal sealed class FileReader(IDbSession dbSession, IFileBlobStore blobStore)
         };
     }
 
-    public async Task<IReadOnlyList<FileVersionItem>?> ListFileVersions(Guid fileId, CancellationToken token)
+    public async Task<FileVersionListResponse?> ListFileVersions(Guid fileId, CancellationToken token)
     {
         var context = dbSession.Current;
 
@@ -54,10 +54,12 @@ internal sealed class FileReader(IDbSession dbSession, IFileBlobStore blobStore)
         if (!fileExists)
             return null;
 
-        return await context.FileVersions
+        var items = await context.FileVersions
             .OfFile(fileId)
             .AsVersionItems(context.Users)
             .InNewestFirstOrder()
             .ToListAsync(token);
+
+        return new FileVersionListResponse { Items = items };
     }
 }

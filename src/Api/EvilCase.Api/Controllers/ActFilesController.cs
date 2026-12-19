@@ -18,10 +18,10 @@ public class ActFilesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<FileListResponse>> ListActFiles([FromServices] IFileReader files, [FromRoute] Guid actId, CancellationToken token)
     {
-        var items = await files.ListActFiles(actId, token);
+        var list = await files.ListActFiles(actId, token);
 
-        return items is null
+        return list is null
             ? this.Problem(ApiProblem.NotFound(ActProblems.NotFound))
-            : this.Ok(new FileListResponse { Items = items });
+            : this.Ok(list);
     }
 }
