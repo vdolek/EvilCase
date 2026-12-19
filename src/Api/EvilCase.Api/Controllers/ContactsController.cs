@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Contacts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -46,14 +46,7 @@ public class ContactsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> EditContact([FromServices] IContactWriter writer, [FromRoute] Guid contactId, [FromBody] ContactEditRequest request, CancellationToken token)
     {
-        var outcome = await writer.UpdateContact(contactId, request, token);
-
-        return outcome switch
-        {
-            ContactUpdateOutcome.Updated => this.NoContent(),
-            ContactUpdateOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: ContactProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(await writer.UpdateContact(contactId, request, token)));
     }
 
     [HttpDelete("{contactId:guid}")]
@@ -62,15 +55,6 @@ public class ContactsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> DeleteContact([FromServices] IContactWriter writer, [FromRoute] Guid contactId, CancellationToken token)
     {
-        var outcome = await writer.DeleteContact(contactId, token);
-
-        return outcome switch
-        {
-            ContactDeleteOutcome.Deleted => this.NoContent(),
-            ContactDeleteOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: ContactProblems.NotFound),
-            ContactDeleteOutcome.Referenced => this.Problem(
-                detail: ContactProblems.InUseDetail, statusCode: StatusCodes.Status409Conflict, title: ContactProblems.InUse),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(await writer.DeleteContact(contactId, token)));
     }
 }
