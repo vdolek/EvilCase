@@ -38,8 +38,8 @@ název, datum a stav, v editaci i spisová značka; ostatní pole jsou nepovinn�
 
 ### Externí spisová značka
 
-Spis nese nejvýše jednu značku, kterou mu dal jiný úřad: nepovinný volný text bez vazby na
-kontakt. Zadává se na editaci spisu.
+Spis nese nejvýše jednu spisovou značku, kterou mu dal úřad nebo soud: nepovinný volný text bez
+vazby na kontakt. Zadává se na editaci spisu.
 
 ### Stránky
 

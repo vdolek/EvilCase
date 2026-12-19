@@ -66,8 +66,8 @@ v kartě souborů jmenuje chybou, aby šel nahrát znovu.
 
 ### Externí číslo jednací
 
-Úkon nese nejvýše jedno číslo, které mu dal jiný úřad: nepovinný volný text bez vazby na
-kontakt. Zadává se na editaci úkonu.
+Úkon nese nejvýše jedno číslo jednací nebo spisovou značku, kterou mu dal úřad nebo soud:
+nepovinný volný text bez vazby na kontakt. Zadává se na editaci úkonu.
 
 ### Stránky a řazení
 
