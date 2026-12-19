@@ -32,7 +32,7 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
         if (caseNumber is null)
             return ActCreateFailure.CaseNotFound;
 
-        if (!await this.ContactKnown(request.ContactId, token))
+        if (request.ContactId is { } contactId && !await context.Contacts.Exists(contactId, token))
             return ActCreateFailure.ContactNotFound;
 
         if (await context.Labels.ReadLabels(request.LabelIds, token) is not { } labels)
@@ -108,7 +108,7 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
         if (taken)
             return ActUpdateOutcome.ActNumberTaken;
 
-        if (!await this.ContactKnown(edit.ContactId, token))
+        if (edit.ContactId is { } contactId && !await context.Contacts.Exists(contactId, token))
             return ActUpdateOutcome.ContactNotFound;
 
         if (await context.Labels.ReadLabels(edit.LabelIds, token) is not { } labels)
@@ -172,13 +172,5 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
         logger.LogInformation("Act {ActId} was deleted", actId);
 
         return DeleteOutcome.Deleted;
-    }
-
-    /// <summary>
-    /// The foreign key alone would take a contact of another tenant; the filtered read is what refuses it.
-    /// </summary>
-    private async Task<bool> ContactKnown(Guid? contactId, CancellationToken token)
-    {
-        return contactId is not { } id || await dbSession.Current.Contacts.Exists(id, token);
     }
 }
