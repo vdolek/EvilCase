@@ -326,9 +326,6 @@
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
-    // The attachments opened, outermost first; empty shows the stored file.
-    private readonly List<(byte[] Content, string MessageName, DataMessage Message, int Index)> trail = [];
-
     private Guid? loadedFileId;
 
     private int? loadedNumber;
@@ -346,16 +343,12 @@
 
     private bool uploadingVersion;
 
-    private bool renaming;
-
     private FileListItem? Current => this.Files.FirstOrDefault(file => file.FileId == this.FileId);
 
     private int Position => Enumerable.Range(0, this.Files.Count).Single(index => this.Files[index].FileId == this.FileId);
 
     // The number of the version shown when it is not the current one.
     private int? OlderVersion => this.Version is { } number && this.Current is { } file && number != file.Version ? number : null;
-
-    private DataMessageAttachment? ShownAttachment => this.trail.Count == 0 ? null : this.trail[^1].Message.Attachments[this.trail[^1].Index];
 
     protected override void OnInitialized()
     {
@@ -459,58 +452,6 @@
             await this.StartEdit();
     }
 
-    private void OpenAttachment((byte[] Content, string MessageName, DataMessage Message, int Index) opened)
-    {
-        this.renaming = false;
-        this.trail.Add(opened);
-        this.Reset();
-    }
-
-    private void StepAttachment(int direction)
-    {
-        var (content, messageName, message, index) = this.trail[^1];
-        var count = message.Attachments.Count;
-        var next = ((index + direction) % count + count) % count;
-
-        this.trail[^1] = (content, messageName, message, next);
-        this.Reset();
-    }
-
-    // The message's bytes were kept when it was opened, so it shows again without a load.
-    private void BackToMessage()
-    {
-        var message = this.trail[^1].Content;
-
-        this.trail.RemoveAt(this.trail.Count - 1);
-        this.Reset(this.trail.Count == 0 ? message : null);
-    }
-
-    private async Task DownloadAttachment(DataMessageAttachment attachment)
-    {
-        await using var content = new MemoryStream(attachment.Content, writable: false);
-
-        await this.BrowserFiles.DownloadContent(attachment.Name, content, CancellationToken.None);
-    }
-
-    private async Task DownloadShown(FileListItem file)
-    {
-        if (this.ShownAttachment is { } attachment)
-            await this.DownloadAttachment(attachment);
-        else if (this.contentPreview?.SignedContentName is not null)
-            await this.contentPreview.DownloadSignedContent();
-        else
-            await this.DownloadStored(file);
-    }
-
-    // An older version is saved under the file's name by the same request the preview makes.
-    private async Task DownloadStored(FileListItem file)
-    {
-        if (this.OlderVersion is { } number)
-            await this.BrowserFiles.DownloadFile(file.FileId, number, file.FileName, CancellationToken.None);
-        else
-            await this.OnDownload.InvokeAsync(file);
-    }
-
     private RenderFragment BackButton()
     {
         if (!this.OnBack.HasDelegate)
@@ -542,52 +483,6 @@
             @this.DownloadButton(file, labelled: false)
             <EcMenu AriaLabel="Další akce se souborem" Title="@file.FileName" Items="this.MoreActions(file, compact: true)" />
         </text>;
-    }
-
-    // The file's menu: in the toolbar below lg with Verze and Porovnat, which the header carries as buttons above lg.
-    private List<EcMenuItem> MoreActions(FileListItem file, bool compact)
-    {
-        var actions = new List<EcMenuItem>();
-
-        if (this.CanEdit)
-            actions.Add(new EcMenuItem { Text = "Upravit", Icon = AppIcons.Edit, OnSelect = EventCallback.Factory.Create(this, this.StartEdit) });
-
-        if (!this.uploadingVersion)
-            actions.Add(new EcMenuItem { Text = "Nahrát novou verzi", Icon = AppIcons.Upload, OnSelect = EventCallback.Factory.Create(this, this.PickVersion) });
-
-        if (compact && file.VersionCount > 1 && this.OlderVersion is null)
-            actions.Add(new EcMenuItem { Text = $"Verze ({file.VersionCount})", Icon = AppIcons.Clock, OnSelect = EventCallback.Factory.Create(this, this.ToggleVersions) });
-
-        if (compact && file.VersionCount > 1 && FileTypeDisplay.ComparesByContent(file.FileName))
-            actions.Add(new EcMenuItem { Text = "Porovnat", Icon = AppIcons.Compare, OnSelect = EventCallback.Factory.Create(this, () => this.StartCompare(file)) });
-
-        actions.Add(new EcMenuItem { Text = "Přejmenovat", Icon = AppIcons.Pencil, OnSelect = EventCallback.Factory.Create(this, this.StartRename) });
-
-        if (this.contentPreview?.SignedContentName is not null)
-        {
-            var extension = Path.GetExtension(file.FileName);
-
-            actions.Add(new EcMenuItem { Text = $"Stáhnout {extension}", Icon = AppIcons.Download, OnSelect = EventCallback.Factory.Create(this, () => this.DownloadStored(file)) });
-        }
-
-        if (this.OnDelete.HasDelegate)
-        {
-            actions.Add(new EcMenuItem
-            {
-                Text = "Smazat",
-                Icon = AppIcons.Trash,
-                OnSelect = EventCallback.Factory.Create(this, () => this.OnDelete.InvokeAsync(file)),
-                Danger = true,
-                DividerBefore = true,
-            });
-        }
-
-        return actions;
-    }
-
-    private async Task MarkMain(FileListItem file, bool main)
-    {
-        this.versionFailure = await this.ChangeMain!(file, main);
     }
 
     private RenderFragment FileSteps()
@@ -662,35 +557,5 @@
                 <ToolbarNote Text="@($"Soubor má samostatný podpis {signature.FileName}. Nová verze ho zneplatní.")" Warning />
             }
         </text>;
-    }
-
-    private async Task Step(int direction)
-    {
-        var count = this.Files.Count;
-        var next = this.Files[((this.Position + direction) % count + count) % count];
-
-        await this.FileIdChanged.InvokeAsync(next.FileId);
-    }
-
-    private async Task OpenFile(Guid fileId)
-    {
-        await this.FileIdChanged.InvokeAsync(fileId);
-    }
-
-    private void StartRename()
-    {
-        this.renaming = true;
-    }
-
-    private void CancelRename()
-    {
-        this.renaming = false;
-    }
-
-    private async Task Renamed()
-    {
-        this.renaming = false;
-
-        await this.OnRenamed.InvokeAsync();
     }
 }

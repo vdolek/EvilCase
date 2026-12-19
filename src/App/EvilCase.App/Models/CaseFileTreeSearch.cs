@@ -41,9 +41,9 @@ internal sealed class CaseFileTreeSearch
     /// <summary>
     /// A case, act or file id.
     /// </summary>
-    public bool Shows(Guid id)
+    public bool Shows(Guid entityId)
     {
-        return this.shown.Contains(id);
+        return this.shown.Contains(entityId);
     }
 
     // The tree's own case has no row, so its title is not searched.
