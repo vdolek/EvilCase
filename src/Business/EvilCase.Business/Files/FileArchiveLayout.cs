@@ -17,6 +17,8 @@ internal static partial class FileArchiveLayout
 
     private const string EntryFallback = "file";
 
+    private const int MaxFileNameLength = 100;
+
     /// <summary>
     /// The zone an entry's time is written in: a zip entry's time carries no zone, and an archive is unpacked in Czechia.
     /// </summary>
@@ -50,7 +52,7 @@ internal static partial class FileArchiveLayout
             .ToList();
 
         var claimed = ClaimedNames();
-        var names = files.ConvertAll(static file => SafeEntryName(file[^1].FileName, EntryFallback));
+        var names = files.ConvertAll(static file => ShortenedFileName(SafeEntryName(file[^1].FileName, EntryFallback)));
         var currentNames = names.ConvertAll(name => ClaimFileName(claimed, name));
 
         var entries = new List<FileArchiveEntry>();
@@ -144,6 +146,34 @@ internal static partial class FileArchiveLayout
     public static string SafeEntryName(string name, string fallback)
     {
         return DotRun.Replace(FileNameRules.SafeFileName(name, fallback), ".");
+    }
+
+    /// <summary>
+    /// The name cut to at most <paramref name="maxLength"/> characters, without a trailing space or dot a file system
+    /// drops. A name made safe starts with neither, so the cut never leaves it empty.
+    /// </summary>
+    public static string Shortened(string name, int maxLength)
+    {
+        if (name.Length <= maxLength)
+            return name;
+
+        // A cut between the two halves of a surrogate pair would leave a character no encoding can write.
+        var length = char.IsHighSurrogate(name[maxLength - 1]) ? maxLength - 1 : maxLength;
+
+        return name[..length].TrimEnd(' ', '.');
+    }
+
+    /// <summary>
+    /// The file's name cut to <see cref="MaxFileNameLength"/> characters before its extension; an extension of more
+    /// than half of that is cut with the rest.
+    /// </summary>
+    private static string ShortenedFileName(string name)
+    {
+        var extension = Path.GetExtension(name);
+
+        return name.Length <= MaxFileNameLength || extension.Length > MaxFileNameLength / 2
+            ? Shortened(name, MaxFileNameLength)
+            : Shortened(name[..^extension.Length], MaxFileNameLength - extension.Length) + extension;
     }
 
     private static string Claim(HashSet<string> claimed, string name, Func<string, string, string> suffixed)
