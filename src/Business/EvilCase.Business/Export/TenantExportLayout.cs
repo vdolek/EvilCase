@@ -15,6 +15,11 @@ internal static class TenantExportLayout
     public const string ManifestName = "export.json";
 
     /// <summary>
+    /// The JSON schemas of the format version, embedded from docs/export under these names.
+    /// </summary>
+    public const string SchemasFolder = "schemas/v1";
+
+    /// <summary>
     /// The root cases, and the sub-cases inside a case folder.
     /// </summary>
     public const string CasesFolder = "cases";
