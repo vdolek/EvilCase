@@ -136,7 +136,7 @@ ikonu. Stažení je obyčejné stažení prohlížečem.
 
 Archiv spisu nese soubory úkonů spisu a všech spisů pod ním, aktuální verze, s verzemi všechny
 verze. Složky kopírují strom souborů spisu (SDD-009): v kořeni archivu leží složka každého
-podspisu a každého úkonu spisu, ve složce podspisu totéž o úroveň níž a ve složce úkonu jeho
+podřízeného spisu a každého úkonu spisu, ve složce podřízeného spisu totéž o úroveň níž a ve složce úkonu jeho
 soubory pojmenované jako v archivu úkonu. Složka se jmenuje `<datum> <název>` jako v exportu
 (SDD-022); jméno, které už ve složce je, dostane „ (2)“ a další volné číslo. Složka bez souboru
 v archivu není. Archiv se jmenuje podle názvu spisu, prázdný nahradí `case files`; posílá se
