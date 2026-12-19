@@ -24,8 +24,11 @@ internal sealed class ContactReader(IDbSession dbSession) : IContactReader
         return new ContactListResponse { Items = items, TotalCount = total };
     }
 
-    public async Task<ContactDetail?> GetContactDetail(Guid contactId, CancellationToken token)
+    public async Task<ContactListItem?> GetContact(Guid contactId, CancellationToken token)
     {
-        return await dbSession.Current.Contacts.DetailOf(contactId, token);
+        return await dbSession.Current.Contacts
+            .WithId(contactId)
+            .AsListItems()
+            .SingleOrDefaultAsync(token);
     }
 }

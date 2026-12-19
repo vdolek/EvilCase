@@ -6,5 +6,5 @@ public interface IContactReader
 {
     public Task<ContactListResponse> ListContacts(ContactListRequest request, CancellationToken token);
 
-    public Task<ContactDetail?> GetContactDetail(Guid contactId, CancellationToken token);
+    public Task<ContactListItem?> GetContact(Guid contactId, CancellationToken token);
 }
