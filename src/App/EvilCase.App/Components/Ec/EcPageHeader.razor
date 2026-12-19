@@ -29,7 +29,10 @@
     }
     <div class="ec-page-header-row">
         <h1 class="ec-page-title">@this.Title</h1>
-        @this.Status
+        @if (this.Status is not null)
+        {
+            <div class="ec-page-status">@this.Status</div>
+        }
         @if (this.Actions is not null)
         {
             <div class="ec-page-actions">@this.Actions</div>
