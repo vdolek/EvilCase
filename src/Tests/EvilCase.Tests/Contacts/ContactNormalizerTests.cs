@@ -4,14 +4,14 @@ using EvilBrains.EvilCase.Domain.Contacts;
 
 namespace EvilBrains.EvilCase.Tests.Contacts;
 
-public class ContactWriterTests
+public class ContactNormalizerTests
 {
     [Test]
     public void ABlankOptionalFieldIsFiledAsNothing()
     {
         var request = new ContactEditRequest { Name = "  Krajský soud  ", Kind = ContactKind.Authority, DataBoxId = "   ", Address = "\n " };
 
-        var normalized = ContactWriter.Normalize(request);
+        var normalized = ContactNormalizer.Normalize(request);
 
         using (Assert.EnterMultipleScope())
         {
@@ -27,7 +27,7 @@ public class ContactWriterTests
     {
         var request = new ContactEditRequest { Name = "Krajský soud", Kind = ContactKind.Authority, DataBoxId = " ksvz456 ", Address = " Soudní 3 " };
 
-        var normalized = ContactWriter.Normalize(request);
+        var normalized = ContactNormalizer.Normalize(request);
 
         using (Assert.EnterMultipleScope())
         {

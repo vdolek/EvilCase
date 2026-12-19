@@ -67,7 +67,6 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
         // One statement finds and spends the link, so two requests presenting it at once cannot both get it.
         var consumed = await dbSession.Current.FileLinks
             .FromSql($"""DELETE FROM "FileLinks" WHERE "SecretHash" = {Hash(secret)} RETURNING *""")
-            .AsNoTracking()
             .ToListAsync(token);
 
         if (consumed.SingleOrDefault() is not { } link || link.Expires <= now)
