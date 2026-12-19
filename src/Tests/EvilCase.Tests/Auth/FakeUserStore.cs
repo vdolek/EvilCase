@@ -39,18 +39,23 @@ internal sealed class FakeUserStore : IUserStore
         return this.users.Find(user => user.Id == userId);
     }
 
-    public async Task<bool> CountLoginAttempt(Guid userId, int maxAttempts, DateTime now, DateTime lockoutEnd, CancellationToken token)
+    public async Task<LoginAttempt> CountLoginAttempt(Guid userId, int maxAttempts, DateTime now, DateTime lockoutEnd, CancellationToken token)
     {
-        if (this.GetUser(userId).LockoutEnd > now)
-            return false;
+        var user = this.GetUser(userId);
 
-        this.Replace(
-            userId,
-            user => user.FailedLoginAttempts + 1 >= maxAttempts
-                ? user with { FailedLoginAttempts = 0, LockoutEnd = lockoutEnd }
-                : user with { FailedLoginAttempts = user.FailedLoginAttempts + 1 });
+        if (user.LockoutEnd > now)
+            return LoginAttempt.Refused;
 
-        return true;
+        if (user.FailedLoginAttempts + 1 >= maxAttempts)
+        {
+            this.Replace(userId, current => current with { FailedLoginAttempts = 0, LockoutEnd = lockoutEnd });
+
+            return LoginAttempt.LockedOut;
+        }
+
+        this.Replace(userId, static current => current with { FailedLoginAttempts = current.FailedLoginAttempts + 1 });
+
+        return LoginAttempt.Counted;
     }
 
     public async Task RecordSuccessfulLogin(Guid userId, CancellationToken token)

@@ -50,10 +50,29 @@ public class UserStoreTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(counted, Is.True, "the attempt that reaches the ceiling still gets to verify");
+            Assert.That(counted, Is.EqualTo(LoginAttempt.LockedOut), "the attempt that reaches the ceiling reports the lockout it set");
             Assert.That(stored.LockoutEnd, Is.EqualTo(LockoutEnd), "the attempt that reaches the ceiling is the one that locks the account");
             Assert.That(stored.FailedLoginAttempts, Is.Zero, "the counter starts over with the lockout, or the first miss after it elapsed would lock the account again");
         }
+    }
+
+    [Test]
+    public async Task OfConcurrentAttemptsTheOneThatLocksTheAccountReportsTheLockout()
+    {
+        await using var context = TestDatabase.CreateMigrated();
+        await using var otherContext = TestDatabase.CreateMigrated();
+        var user = await SeedUser(context, MaxFailedAttempts - 1);
+        var store = new UserStore(new FixedDbSession(context));
+        var other = new UserStore(new FixedDbSession(otherContext));
+
+        var attempts = await Task.WhenAll(
+            store.CountLoginAttempt(user.Id, MaxFailedAttempts, Now, LockoutEnd, CancellationToken.None),
+            other.CountLoginAttempt(user.Id, MaxFailedAttempts, Now, LockoutEnd, CancellationToken.None));
+
+        Assert.That(
+            attempts,
+            Is.EquivalentTo([LoginAttempt.LockedOut, LoginAttempt.Refused]),
+            "the lockout follows the counter the write returns, not the one read before it");
     }
 
     [Test]
@@ -81,7 +100,7 @@ public class UserStoreTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(counted, Is.False, "an attempt against a locked account must not verify the password");
+            Assert.That(counted, Is.EqualTo(LoginAttempt.Refused), "an attempt against a locked account must not verify the password");
             Assert.That(stored.FailedLoginAttempts, Is.Zero);
             Assert.That(stored.LockoutEnd, Is.EqualTo(LockoutEnd), "a refused attempt does not extend the lockout");
         }
@@ -95,7 +114,7 @@ public class UserStoreTests
 
         var counted = await store.CountLoginAttempt(Guid.CreateVersion7(), MaxFailedAttempts, Now, LockoutEnd, CancellationToken.None);
 
-        Assert.That(counted, Is.False, "a user deleted between the read and the write is not counted");
+        Assert.That(counted, Is.EqualTo(LoginAttempt.Refused), "a user deleted between the read and the write is not counted");
     }
 
     [Test]
