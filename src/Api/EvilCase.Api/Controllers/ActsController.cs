@@ -1,11 +1,8 @@
 using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Acts;
-using EvilBrains.EvilCase.Api.Contract.Cases;
-using EvilBrains.EvilCase.Api.Contract.Contacts;
-using EvilBrains.EvilCase.Api.Contract.Labels;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Acts;
-using EvilBrains.EvilCase.Business.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -34,18 +31,7 @@ public class ActsController : ControllerBase
         return result switch
         {
             ActListItem created => this.CreatedAtAction(nameof(this.GetAct), new { actId = created.ActId }, created),
-            ActCreateFailure.CaseNotFound => this.Problem(
-                detail: CaseProblems.UnknownCaseDetail,
-                statusCode: StatusCodes.Status409Conflict,
-                title: CaseProblems.UnknownCase),
-            ActCreateFailure.ContactNotFound => this.Problem(
-                detail: ContactProblems.UnknownContactDetail,
-                statusCode: StatusCodes.Status409Conflict,
-                title: ContactProblems.UnknownContact),
-            ActCreateFailure.LabelNotFound => this.Problem(
-                detail: LabelProblems.UnknownLabelDetail,
-                statusCode: StatusCodes.Status409Conflict,
-                title: LabelProblems.UnknownLabel),
+            ActCreateFailure failure => this.Problem(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }
@@ -70,25 +56,7 @@ public class ActsController : ControllerBase
     public async Task<ActionResult> EditAct(
         [FromServices] IActWriter writer, [FromRoute] Guid actId, [FromBody] ActEditRequest request, CancellationToken token)
     {
-        var outcome = await writer.UpdateAct(actId, request, token);
-
-        return outcome switch
-        {
-            ActUpdateOutcome.Updated => this.NoContent(),
-            ActUpdateOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: ActProblems.NotFound),
-            ActUpdateOutcome.ContactNotFound => this.Problem(
-                detail: ContactProblems.UnknownContactDetail,
-                statusCode: StatusCodes.Status409Conflict,
-                title: ContactProblems.UnknownContact),
-            ActUpdateOutcome.ActNumberTaken => this.Problem(
-                detail: ActProblems.NumberTakenDetail, statusCode: StatusCodes.Status409Conflict, title: ActProblems.NumberTaken),
-            ActUpdateOutcome.InvalidActNumber => this.InvalidActNumberProblem(),
-            ActUpdateOutcome.LabelNotFound => this.Problem(
-                detail: LabelProblems.UnknownLabelDetail,
-                statusCode: StatusCodes.Status409Conflict,
-                title: LabelProblems.UnknownLabel),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(await writer.UpdateAct(actId, request, token)));
     }
 
     [HttpPut("acts/{actId:guid}/status")]
@@ -113,20 +81,6 @@ public class ActsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteAct([FromServices] IActWriter writer, [FromRoute] Guid actId, CancellationToken token)
     {
-        var outcome = await writer.DeleteAct(actId, token);
-
-        return outcome switch
-        {
-            DeleteOutcome.Deleted => this.NoContent(),
-            DeleteOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: ActProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
-    }
-
-    private ActionResult InvalidActNumberProblem()
-    {
-        this.ModelState.AddModelError(nameof(ActEditRequest.ActNumber), ActProblems.InvalidNumberDetail);
-
-        return this.ValidationProblem(statusCode: StatusCodes.Status400BadRequest);
+        return this.Answer(OutcomeProblems.Of(await writer.DeleteAct(actId, token), ActProblems.NotFound));
     }
 }
