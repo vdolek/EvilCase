@@ -136,7 +136,7 @@ ikonu. Stažení je obyčejné stažení prohlížečem.
 
 Archiv spisu nese soubory úkonů spisu a všech spisů pod ním, aktuální verze, s verzemi všechny
 verze. Složky kopírují strom souborů spisu (SDD-009): v kořeni archivu leží složka každého
-podspisu a každého úkonu spisu, ve složce podspisu totéž o úroveň níž a ve složce úkonu jeho
+podřízeného spisu a každého úkonu spisu, ve složce podřízeného spisu totéž o úroveň níž a ve složce úkonu jeho
 soubory pojmenované jako v archivu úkonu. Složka se jmenuje `<datum> <název>` jako v exportu
 (SDD-022); jméno, které už ve složce je, dostane „ (2)“ a další volné číslo. Složka bez souboru
 v archivu není. Archiv se jmenuje podle názvu spisu, prázdný nahradí `case files`; posílá se
@@ -264,11 +264,11 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   je větší než 30 MB, nabídne jen stažení.
 - Klik na přílohu ukáže v tomtéž náhledu její náhled podle přípony, stejně jako u souboru karty,
   vnořenou datovou zprávu nevyjímaje. Hlavička pak nese návrat na zprávu, ikonu, jméno a velikost
-  přílohy s textem „příloha zprávy" a jménem zprávy, Stáhnout přílohu, u víc příloh přechod mezi
-  nimi s pořadím „příloha 2 z 5" a zavření; příloha se nepřejmenovává. Příloha bez náhledu
+  přílohy s textem „příloha zprávy“ a jménem zprávy, Stáhnout přílohu, u víc příloh přechod mezi
+  nimi s pořadím „příloha 2 z 5“ a zavření; příloha se nepřejmenovává. Příloha bez náhledu
   nabídne jen své stažení.
 - Příloha se stáhne pod svým jménem bez
-  cesty a bez znaků, které jméno souboru nesmí obsahovat; prázdné jméno nahradí „příloha".
+  cesty a bez znaků, které jméno souboru nesmí obsahovat; prázdné jméno nahradí „příloha“.
 - HEIC a HEIF se ukážou jako obrázek.
 - Náhled listuje mezi soubory karty, ze které se otevřel, vždy v jejich aktuální verzi; hlavička
   ukáže pořadí „Soubor 2 z 5“. Náhled hlavního souboru otevřený ze seznamu úkonů (SDD-010) ukáže

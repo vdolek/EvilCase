@@ -53,7 +53,7 @@ labels/
 
 - Jména složek a dokumentů jsou anglicky.
 - `cases/` nese kořenové spisy. Složka spisu nese `case.json`, ve složce `cases/` jednu složku za
-  každý podspis a ve složce `acts/` jednu složku za každý úkon; soubory nenese. Podspisy se zanořují do libovolné hloubky. Složka úkonu nese `act.json` a ve složce
+  každý podřízený spis a ve složce `acts/` jednu složku za každý úkon; soubory nenese. Podřízené spisy se zanořují do libovolné hloubky. Složka úkonu nese `act.json` a ve složce
   `files/` soubory úkonu s verzemi. Složka `files/`, `cases/` nebo `acts/` je v archivu, jen když
   něco nese.
 - Složka spisu i úkonu se jmenuje `<datum> <název>`, datum `yyyy-MM-dd`. Název ztratí znaky,
