@@ -1,7 +1,7 @@
-using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Labels;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Labels;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -26,15 +26,6 @@ public class ActLabelsController : ControllerBase
     {
         var outcome = await writer.SetActLabels(actId, request, token);
 
-        return outcome switch
-        {
-            LabelAssignmentOutcome.Assigned => this.NoContent(),
-            LabelAssignmentOutcome.OwnerNotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: ActProblems.NotFound),
-            LabelAssignmentOutcome.LabelNotFound => this.Problem(
-                detail: LabelProblems.UnknownLabelDetail,
-                statusCode: StatusCodes.Status409Conflict,
-                title: LabelProblems.UnknownLabel),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(outcome, ActProblems.NotFound));
     }
 }
