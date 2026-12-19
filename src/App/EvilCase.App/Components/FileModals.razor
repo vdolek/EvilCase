@@ -1,0 +1,283 @@
+@using EvilBrains.EvilCase.Api.Contract.Files
+@inject IBrowserFiles BrowserFiles
+@inject ILogger<FileModals> Logger
+
+@* The preview, the versions and the delete of an act's files; a modal whose file left the list hides. *@
+@if (this.Listed(this.previewFileId) is { } previewed)
+{
+    <FilePreviewModal Files="@(this.PageFiles ? this.State.Items : [previewed])" FileId="previewed.FileId" FileIdChanged="this.PreviewFile"
+                      Version="this.previewVersion" VersionChanged="this.PreviewVersion" Hosted="this.Hosted"
+                      OnBack="this.OnBack" BackText="@this.BackText"
+                      LoadContent="this.State.LoadFileContent" Rename="this.State.RenameFile"
+                      LoadVersions="this.State.ListFileVersions" UploadVersion="this.UploadVersion" RestoreVersion="this.RestoreVersion"
+                      OnManageVersions="this.ManageVersions" OnDownload="this.Download" OnRenamed="this.OnChanged" ChangeMain="this.ChangeMain"
+                      OnDelete="this.ConfirmDelete" EditOnOpen="this.previewEdits" CompareOnOpen="this.previewCompares" Open OpenChanged="this.ClosePreview" />
+}
+
+@if (this.Listed(this.versionsFileId) is { } versionsFile)
+{
+    <FileVersionsModal File="versionsFile" LoadVersions="this.State.ListFileVersions" DeleteVersion="this.State.DeleteFileVersion" UploadVersion="this.UploadVersion"
+                       OnPreview="number => this.ShowVersion(versionsFile, number)" OnDownload="number => this.DownloadVersion(versionsFile, number)"
+                       OnCompare="number => this.CompareVersion(versionsFile, number)"
+                       OnDeleteFile="() => this.DeleteFromVersions(versionsFile)" OnChanged="this.OnChanged" Open OpenChanged="this.CloseVersions" />
+}
+
+@if (this.deleting is { } file)
+{
+    <FileDeleteConfirm File="file" Delete="this.State.DeleteFile" OpenChanged="this.CloseDelete" OnDone="this.Deleted" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required FilesCardState State { get; set; }
+
+    /// <summary>The file previewed on open.</summary>
+    [Parameter]
+    public Guid? FileId { get; set; }
+
+    /// <summary>The preview pages over the act's files; otherwise it shows its file alone.</summary>
+    [Parameter]
+    public bool PageFiles { get; set; }
+
+    /// <summary>The preview is a frame of the enclosing hosting modal.</summary>
+    [Parameter]
+    public bool Hosted { get; set; }
+
+    /// <summary>A back button in the preview's header.</summary>
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    [Parameter]
+    public string BackText { get; set; } = "Zpět";
+
+    /// <summary>A modal changed a file: the host reloads the list.</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    /// <summary>A delete closed undone, maybe having found the file gone: the host reloads the list.</summary>
+    [Parameter]
+    public EventCallback OnReload { get; set; }
+
+    [Parameter]
+    public EventCallback<FileListItem> OnDeleted { get; set; }
+
+    /// <summary>The preview or the versions closed, leaving no modal open.</summary>
+    [Parameter]
+    public EventCallback OnClosed { get; set; }
+
+    /// <summary>The preview's own close: where set, it takes the place of <see cref="OnClosed"/> for it.</summary>
+    [Parameter]
+    public EventCallback OnDismissed { get; set; }
+
+    /// <summary>Whether the preview is on screen; the versions of the file replace it for a while.</summary>
+    [Parameter]
+    public EventCallback<bool> PreviewingChanged { get; set; }
+
+    /// <summary>A version upload starts, with the picked file's name, or ends, with none.</summary>
+    [Parameter]
+    public EventCallback<string?> OnUploading { get; set; }
+
+    private Guid? previewFileId;
+
+    private int? previewVersion;
+
+    // The preview opened by Upravit: it opens the editor once the file loads.
+    private bool previewEdits;
+
+    // The preview opened by Porovnat s předchozí: it opens comparing.
+    private bool previewCompares;
+
+    private Guid? versionsFileId;
+
+    private FileListItem? deleting;
+
+    /// <summary>A modal is open on a listed file.</summary>
+    public bool Shows => this.Listed(this.previewFileId) is not null || this.Listed(this.versionsFileId) is not null || this.deleting is not null;
+
+    // The host opens a modal from its own event, whose redraw redraws the modals.
+    public void Open(FileListItem file, bool edit = false)
+    {
+        this.previewFileId = file.FileId;
+        this.previewVersion = null;
+        this.previewEdits = edit;
+        this.previewCompares = false;
+    }
+
+    public void OpenVersions(FileListItem file)
+    {
+        this.versionsFileId = file.FileId;
+    }
+
+    // The preview stays open over the confirmation.
+    public void ConfirmDelete(FileListItem file)
+    {
+        this.deleting = file;
+    }
+
+    /// <summary>
+    /// Uploads the picked file as the file's new version, unless another upload of the act runs.
+    /// Called from the modals through a plain delegate, so it redraws itself.
+    /// </summary>
+    public async Task<(string? Failure, string? Notice)> UploadVersion(FileListItem file, IBrowserFile picked)
+    {
+        if (this.State.Busy)
+            return (FilesCardState.WaitForUpload, null);
+
+        if (FileVersionUploader.Refusal(file, picked) is { } refusal)
+            return (refusal, null);
+
+        this.State.UploadStarted();
+        this.State.Failures.Clear();
+        this.State.Notices.Clear();
+
+        string? failure;
+        string? notice = null;
+
+        try
+        {
+            await this.OnUploading.InvokeAsync(picked.Name);
+
+            (var result, failure) = await FileVersionUploader.Upload(this.State.UploadFileVersion, file, picked, this.Logger);
+
+            if (result is not null)
+                notice = this.State.Record(result);
+        }
+        finally
+        {
+            this.State.UploadEnded();
+        }
+
+        await this.OnUploading.InvokeAsync(null);
+        await this.OnChanged.InvokeAsync();
+
+        this.StateHasChanged();
+
+        return (failure, notice);
+    }
+
+    protected override void OnInitialized()
+    {
+        this.previewFileId = this.FileId;
+    }
+
+    private FileListItem? Listed(Guid? fileId)
+    {
+        return fileId is { } id ? this.State.Items.FirstOrDefault(item => item.FileId == id) : null;
+    }
+
+    private void PreviewFile(Guid fileId)
+    {
+        this.previewFileId = fileId;
+        this.previewVersion = null;
+    }
+
+    private void PreviewVersion(int? version)
+    {
+        this.previewVersion = version;
+    }
+
+    private async Task ClosePreview(bool open)
+    {
+        if (open)
+            return;
+
+        this.previewFileId = null;
+        this.previewVersion = null;
+
+        if (this.OnDismissed.HasDelegate)
+            await this.OnDismissed.InvokeAsync();
+        else
+            await this.OnClosed.InvokeAsync();
+    }
+
+    private async Task ManageVersions(FileListItem file)
+    {
+        this.previewFileId = null;
+        this.previewVersion = null;
+        this.versionsFileId = file.FileId;
+
+        await this.PreviewingChanged.InvokeAsync(false);
+    }
+
+    private async Task CloseVersions(bool open)
+    {
+        if (open)
+            return;
+
+        this.versionsFileId = null;
+
+        await this.OnClosed.InvokeAsync();
+    }
+
+    private async Task ShowVersion(FileListItem file, int number, bool compare = false)
+    {
+        this.versionsFileId = null;
+        this.previewFileId = file.FileId;
+        this.previewEdits = false;
+        this.previewCompares = compare;
+        this.previewVersion = number == file.Version ? null : number;
+
+        await this.PreviewingChanged.InvokeAsync(true);
+    }
+
+    private async Task CompareVersion(FileListItem file, int number)
+    {
+        await this.ShowVersion(file, number, compare: true);
+    }
+
+    private async Task Download(FileListItem file)
+    {
+        await this.BrowserFiles.DownloadFile(file.FileId, null, file.FileName, CancellationToken.None);
+    }
+
+    private async Task DownloadVersion(FileListItem file, int number)
+    {
+        await this.BrowserFiles.DownloadFile(file.FileId, number == file.Version ? null : number, file.FileName, CancellationToken.None);
+    }
+
+    private void DeleteFromVersions(FileListItem file)
+    {
+        this.versionsFileId = null;
+        this.deleting = file;
+    }
+
+    // Called from the preview through a plain delegate, so it redraws itself.
+    private async Task RestoreVersion(FileListItem file, int number, CancellationToken token)
+    {
+        await this.State.RestoreFileVersion(file, number, token);
+        await this.OnChanged.InvokeAsync();
+
+        this.StateHasChanged();
+    }
+
+    // Called from the preview through a plain delegate, so it redraws itself.
+    private async Task<string?> ChangeMain(FileListItem file, bool main)
+    {
+        var failure = await this.State.ChangeMainFile(file, main, this.Logger);
+
+        await this.OnChanged.InvokeAsync();
+
+        this.StateHasChanged();
+
+        return failure;
+    }
+
+    private async Task CloseDelete(bool open)
+    {
+        if (open)
+            return;
+
+        this.deleting = null;
+
+        await this.OnReload.InvokeAsync();
+    }
+
+    private async Task Deleted()
+    {
+        var file = this.deleting!;
+
+        this.deleting = null;
+
+        await this.OnDeleted.InvokeAsync(file);
+    }
+}
