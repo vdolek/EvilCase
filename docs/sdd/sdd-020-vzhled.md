@@ -87,7 +87,7 @@ vodorovného posuvu: v úzkém okně se zúží hledání a zmizí nápověda Ct
 šedém podkladu v bílých kartách; karta nikdy neleží v jiné kartě. Obsah stránky je nejvýše
 1680 px široký a zbytek okna zůstane prázdný; roste přitom hlavní sloupec, boční zůstává 380 px.
 Drobečky drží jeden řádek; dlouhá položka se zkrátí a celý název ukáže po najetí
-myší.
+myší. Dlouhý název stránky se na desktopu zalomí; stav zůstane v jeho prvním řádku a akce vpravo v něm.
 
 Řádek seznamu má na desktopu ve všech seznamech stejnou výšku 48 px, ať nese jeden, nebo dva
 řádky textu. Výjimkou jsou soubory, jejichž řádek nese dlaždici typu, a výsledky hledání.
