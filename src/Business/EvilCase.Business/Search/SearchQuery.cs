@@ -14,20 +14,24 @@ internal static class SearchQuery
 {
     public static IQueryable<Case> MatchingTerm(this IQueryable<Case> cases, string pattern)
     {
+        var compactPattern = pattern.WithoutSpaces();
+
         return cases.Where(@case =>
             EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
                 || EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.CaseNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
                 || (@case.ExternalCaseNumber != null
-                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.ExternalCaseNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)));
+                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(@case.ExternalCaseNumber.Replace(" ", "")), DatabaseFunctions.Unaccent(compactPattern), LikeExtensions.LikeEscape)));
     }
 
     public static IQueryable<Act> MatchingTerm(this IQueryable<Act> acts, string pattern)
     {
+        var compactPattern = pattern.WithoutSpaces();
+
         return acts.Where(act =>
             EF.Functions.ILike(DatabaseFunctions.Unaccent(act.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
                 || EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ActNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
                 || (act.ExternalActNumber != null
-                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ExternalActNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)));
+                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ExternalActNumber.Replace(" ", "")), DatabaseFunctions.Unaccent(compactPattern), LikeExtensions.LikeEscape)));
     }
 
     public static IQueryable<FileAsset> MatchingTerm(this IQueryable<FileAsset> files, string pattern)
