@@ -33,13 +33,7 @@ internal static class TenantExportLayout
 
     public const string LabelsDocumentName = "labels.json";
 
-    public const string CaseFallback = "case";
-
-    public const string ActFallback = "act";
-
     private const string ContactFallback = "contact";
-
-    private const int MaxTitleLength = 40;
 
     private const int MaxContactNameLength = 80;
 
@@ -48,14 +42,6 @@ internal static class TenantExportLayout
         var date = TimeZoneInfo.ConvertTime(started, FileArchiveLayout.Prague).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         return $"EvilCase export {date}.zip";
-    }
-
-    /// <summary>
-    /// "yyyy-MM-dd Title" of a case or an act, before any collision suffix.
-    /// </summary>
-    public static string FolderName(DateOnly date, string title, string fallback)
-    {
-        return $"{date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} {FileArchiveLayout.Shortened(FileArchiveLayout.SafeEntryName(title, fallback), MaxTitleLength)}";
     }
 
     public static string ContactDocumentName(string name)
