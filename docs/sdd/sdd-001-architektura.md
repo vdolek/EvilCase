@@ -42,7 +42,7 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 | `Business/EvilCase.Domain` | doménové jádro bez závislostí |
 | `Data/EvilCase.Data` | EF Core model, přístup k databázi (SDD-018) |
 | `Data/EvilCase.Data.Migrations` | migrace |
-| `Common/EvilCase.Auth` | autentizace; uzavřený modul za `IAuthService` |
+| `Common/EvilCase.Auth` | autentizace; uzavřený modul za `IAuthService` a `IApiTokenService` |
 | `Common/EvilCase.Files` | souborové úložiště; uzavřený modul za `IFileBlobStore` |
 | `Tests/EvilCase.Tests` | testy aplikace (SDD-003) |
 | `Utils/EvilBrains.*` | sdílené knihovny nezávislé na EvilCase, s vlastními testy |
@@ -53,18 +53,22 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 Host → Api, App, Business, Auth, Files, Data, Data.Migrations
 App → Api.Client → (HTTP) → Api → Business → Data
 Api → Auth → Data ← Data.Migrations
-Api.Client, Api, Business, Auth → Api.Contract
-Api, Business, Auth, Data, Api.Contract → Domain
+Business → Files
+Host, App, Api.Client, Api, Business, Auth → Api.Contract
+App, Api.Client, Api, Business, Auth, Data, Data.Migrations, Api.Contract → Domain
 ```
 
-- Šipka je závislost; jiná neexistuje. Host je kompoziční root a skládá zbytek.
-- Zakázané směry drží testy vrstvení (SDD-003); pinují část šipek, ne všechny.
+- Šipka je přímá závislost; jiná neexistuje, ani tranzitivní. Host je kompoziční root a skládá
+  zbytek.
+- Zakázané směry drží testy vrstvení (SDD-003).
 - Frontend renderuje a sbírá vstup; rozhoduje server.
 - Tvary API — jediný zdroj pravdy v kontrolerech, generovaný klient, jedna sada modelů —
   drží SDD-005.
 - Čisté doménové pravidlo žije v `Domain` a testuje se bez databáze (SDD-003).
-- `EvilCase.Auth` a `EvilCase.Files` stojí mimo vrstvení; dovnitř vede jen `IAuthService`, resp.
-  `IFileBlobStore`.
+- `EvilCase.Auth` a `EvilCase.Files` stojí mimo vrstvení. Auth zná jen Host a Api; ven vede
+  přihlášení a relace (`IAuthService`), API tokeny (`IApiTokenService`), politiku autorizace
+  API tokenem a čtení `__Host-` cookie. Files zná jen Host a Business; ven vede jen úložiště
+  obsahu souborů (`IFileBlobStore`).
 
 ### Technologie
 
