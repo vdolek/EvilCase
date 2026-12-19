@@ -97,6 +97,16 @@ internal static class OutcomeProblems
         };
     }
 
+    public static ApiProblem? Of(ActStatusOutcome outcome)
+    {
+        return outcome switch
+        {
+            ActStatusOutcome.Updated => null,
+            ActStatusOutcome.NotFound => ApiProblem.NotFound(ActProblems.NotFound),
+            _ => throw new UnreachableException(),
+        };
+    }
+
     public static ApiProblem Of(LabelCreateFailure failure)
     {
         return failure switch
