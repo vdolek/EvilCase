@@ -53,12 +53,12 @@ labels/
   `files/` soubory úkonu s verzemi. Složka `files/`, `cases/` nebo `acts/` je v archivu, jen když
   něco nese.
 - Složka spisu i úkonu se jmenuje `<datum> <název>`, datum `yyyy-MM-dd`. Název ztratí znaky,
-  které jméno souboru nesmí obsahovat, jako ve Stáhnout vše, a zkrátí se na 80 znaků. Název, ze
+  které jméno souboru nesmí obsahovat, jako ve Stáhnout vše, a zkrátí se na 40 znaků. Název, ze
   kterého nic nezbude, nahradí `case` nebo `act`.
 - Soubory leží jako ve Stáhnout vše včetně verzí: aktuální verze pod jménem souboru, starší vedle
   ní jako „Smlouva (version 2).pdf“.
-- `contacts/<jméno>.json` je jeden kontakt; jméno se upraví jako název spisu, prázdné nahradí
-  `contact`.
+- `contacts/<jméno>.json` je jeden kontakt; jméno se upraví jako název spisu, ale zkrátí se na
+  80 znaků, prázdné nahradí `contact`.
 - `labels/labels.json` nese všechny štítky tenanta; tenant bez štítků ho nemá.
 - Jméno, které už ve složce je (bez ohledu na velikost písmen), dostane „ (2)“, „ (3)“ a další
   volné číslo, u souboru před příponou. Dokument JSON nese skutečný název i cestu v archivu.

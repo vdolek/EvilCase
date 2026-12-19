@@ -39,7 +39,9 @@ internal static class TenantExportLayout
 
     private const string ContactFallback = "contact";
 
-    private const int MaxTitleLength = 80;
+    private const int MaxTitleLength = 40;
+
+    private const int MaxContactNameLength = 80;
 
     public static string ArchiveName(DateTimeOffset started)
     {
@@ -53,25 +55,11 @@ internal static class TenantExportLayout
     /// </summary>
     public static string FolderName(DateOnly date, string title, string fallback)
     {
-        return $"{date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} {Title(title, fallback)}";
+        return $"{date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} {FileArchiveLayout.Shortened(FileArchiveLayout.SafeEntryName(title, fallback), MaxTitleLength)}";
     }
 
     public static string ContactDocumentName(string name)
     {
-        return Title(name, ContactFallback) + ".json";
-    }
-
-    // The cut can leave a space or a dot at the end, which a file system drops; the first character is neither.
-    private static string Title(string title, string fallback)
-    {
-        var safe = FileArchiveLayout.SafeEntryName(title, fallback);
-
-        if (safe.Length <= MaxTitleLength)
-            return safe;
-
-        // A cut between the two halves of a surrogate pair would leave a character no encoding can write.
-        var length = char.IsHighSurrogate(safe[MaxTitleLength - 1]) ? MaxTitleLength - 1 : MaxTitleLength;
-
-        return safe[..length].TrimEnd(' ', '.');
+        return FileArchiveLayout.Shortened(FileArchiveLayout.SafeEntryName(name, ContactFallback), MaxContactNameLength) + ".json";
     }
 }

@@ -13,13 +13,13 @@ public class TenantExportLayoutTests
     }
 
     [Test]
-    public void ALongTitleIsCutToEightyCharactersWithoutATrailingSpace()
+    public void ALongTitleIsCutToFortyAndAContactNameToEightyCharactersWithoutATrailingSpace()
     {
-        var title = new string('a', 79) + " " + new string('b', 20);
+        var title = new string('a', 39) + " " + new string('b', 20);
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(TenantExportLayout.FolderName(Day, title, TenantExportLayout.CaseFallback), Is.EqualTo("2026-08-21 " + new string('a', 79)), "a file system drops a trailing space");
+            Assert.That(TenantExportLayout.FolderName(Day, title, TenantExportLayout.CaseFallback), Is.EqualTo("2026-08-21 " + new string('a', 39)), "a file system drops a trailing space");
             Assert.That(TenantExportLayout.ContactDocumentName(new string('c', 100)), Is.EqualTo(new string('c', 80) + ".json"));
         }
     }
@@ -27,9 +27,9 @@ public class TenantExportLayoutTests
     [Test]
     public void TheCutNeverSplitsACharacterOfTwoHalves()
     {
-        var title = new string('a', 79) + "\U0001F4C4";
+        var title = new string('a', 39) + "\U0001F4C4";
 
-        Assert.That(TenantExportLayout.FolderName(Day, title, TenantExportLayout.CaseFallback), Is.EqualTo("2026-08-21 " + new string('a', 79)));
+        Assert.That(TenantExportLayout.FolderName(Day, title, TenantExportLayout.CaseFallback), Is.EqualTo("2026-08-21 " + new string('a', 39)));
     }
 
     [Test]
