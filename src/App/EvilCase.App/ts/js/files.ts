@@ -43,7 +43,7 @@ export function attachDropZone(card: HTMLElement) {
     const enter = (event: DragEvent) => {
         event.preventDefault();
         clearTimeout(leaving);
-        card.classList.add('hover');
+        card.classList.add('ec-file-drop-hover');
     };
 
     card.addEventListener('dragenter', enter);
@@ -51,12 +51,12 @@ export function attachDropZone(card: HTMLElement) {
     // Passing onto a child leaves the card first; the enter that follows keeps the hover.
     card.addEventListener('dragleave', event => {
         event.preventDefault();
-        leaving = setTimeout(() => card.classList.remove('hover'), 10);
+        leaving = setTimeout(() => card.classList.remove('ec-file-drop-hover'), 10);
     });
     card.addEventListener('drop', event => {
         event.preventDefault();
         clearTimeout(leaving);
-        card.classList.remove('hover');
+        card.classList.remove('ec-file-drop-hover');
         upload(card, event.dataTransfer!.files);
     });
     card.addEventListener('paste', event => upload(card, event.clipboardData!.files));

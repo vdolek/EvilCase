@@ -17,7 +17,7 @@ public class PdfPreviewRenderTests
 
         var component = Render(ctx);
 
-        await previews.PdfView!.Value.ZoomChanged(percent, "");
+        await previews.PdfView!.Value.NotifyZoom(percent, "");
 
         Assert.That(Button(component, blocked).HasAttribute("disabled"), Is.True);
     }
@@ -30,9 +30,9 @@ public class PdfPreviewRenderTests
         var component = Render(ctx);
 
         await component.Find(".ec-preview-toolbar-search-input").InputAsync(new() { Value = "lhůta" });
-        await previews.PdfView!.Value.MatchesChanged(3, 12, pending: false);
+        await previews.PdfView!.Value.NotifyMatches(3, 12, pending: false);
         await component.Find(".ec-preview-toolbar-search-input").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
-        await previews.PdfView.Value.MatchesChanged(3, 12, pending: false);
+        await previews.PdfView.Value.NotifyMatches(3, 12, pending: false);
 
         using (Assert.EnterMultipleScope())
         {

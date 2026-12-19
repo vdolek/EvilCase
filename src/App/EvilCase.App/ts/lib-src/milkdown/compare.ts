@@ -3,12 +3,13 @@ import { editorViewCtx, parserCtx } from '@milkdown/kit/core';
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { DOMSerializer, Fragment } from '@milkdown/kit/prose/model';
+import { onShortcut } from '../../js/ec-shortcut.js';
 import { markdownEditor, matchesIn, reveal } from './shared.js';
 import { propertiesEnd, showProperties } from './properties.js';
 import type { Editor } from '@milkdown/kit/core';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import type { EditorView } from '@milkdown/kit/prose/view';
-import type { Match } from './shared.js';
+import type { Match } from '../../js/text-search.js';
 
 // A block around another: its type and position, a list item with its kind.
 export interface ChainEntry {
@@ -21,7 +22,7 @@ export interface ChainEntry {
 export type Marks = Record<string, string | true>;
 
 export interface TextBlock {
-    type: string;
+    type: 'paragraph' | 'heading' | 'code_block' | 'hr' | 'property_raw' | 'property_text';
     level: number;
     node: number;
     end: number;
@@ -160,7 +161,7 @@ function blocksOf(doc: ProseNode): Blocks {
             runs.push([offset, offset + child.nodeSize, marks]);
         });
         return {
-            type: node.type.name, level: node.attrs.level ?? 0, node: pos, end: pos + node.nodeSize, pos: pos + 1, chain,
+            type: node.type.name as TextBlock['type'], level: node.attrs.level ?? 0, node: pos, end: pos + node.nodeSize, pos: pos + 1, chain,
             text: node.textBetween(0, node.content.size, null, '\uFFFC'), runs,
         };
     };
@@ -352,12 +353,7 @@ export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLE
         if (!unified && holder.isConnected) level();
     });
 
-    holder.addEventListener('keydown', (event) => {
-        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'f') {
-            event.preventDefault();
-            onFind();
-        }
-    });
+    onShortcut(holder, { key: 'f', command: true }, onFind);
 
     let hits: Match[][] = views.map(() => []);
     const paint = (shown: { index: number; from: number } | null) => views.forEach((view, index) => setMarks(view, hitsKey, hits[index].map(([from, to]) => Decoration.inline(from, to, {

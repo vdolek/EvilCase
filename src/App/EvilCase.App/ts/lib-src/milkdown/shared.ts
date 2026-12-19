@@ -11,17 +11,13 @@ import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import type { Command, EditorState, Plugin, Selection, Transaction } from '@milkdown/kit/prose/state';
 import type { EditorView, NodeView, NodeViewConstructor, ViewMutationRecord } from '@milkdown/kit/prose/view';
 import { frontMatterPlugins, keepFrontMatter, propertiesView } from './properties.js';
-
-// [from, to] positions or offsets.
-export type Match = [number, number];
+import { safeLink } from '../../js/preview-shared.js';
+import type { Match } from '../../js/text-search.js';
 
 // The kind of a list: bullet, ordered or task.
 export type ListKind = 'bullet' | 'ordered' | 'task';
 
 type Dispatch = (tr: Transaction) => void;
-
-// A link stays a link only to a web or e-mail address; any other shows as its text.
-export const safeLink = /^(https?:|mailto:)/i;
 
 // Pasted HTML keeps only safe links; a Markdown link to anything else keeps its address in the file and shows as text.
 const links = linkSchema.extendSchema((prev) => (ctx) => ({

@@ -199,11 +199,11 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
         }
     };
 
-    on(eventBus, 'pagechanging', signal, ({ pageNumber }: { pageNumber: number }) => notify('PageChanged', pageNumber));
-    on(eventBus, 'scalechanging', signal, ({ scale, presetValue }: { scale: number; presetValue?: string }) => notify('ZoomChanged', Math.round(scale * 100), presetValue ?? ''));
-    on(eventBus, 'updatefindmatchescount', signal, ({ matchesCount }: { matchesCount: MatchesCount }) => notify('MatchesChanged', matchesCount.current, matchesCount.total, false));
+    on(eventBus, 'pagechanging', signal, ({ pageNumber }: { pageNumber: number }) => notify('NotifyPage', pageNumber));
+    on(eventBus, 'scalechanging', signal, ({ scale, presetValue }: { scale: number; presetValue?: string }) => notify('NotifyZoom', Math.round(scale * 100), presetValue ?? ''));
+    on(eventBus, 'updatefindmatchescount', signal, ({ matchesCount }: { matchesCount: MatchesCount }) => notify('NotifyMatches', matchesCount.current, matchesCount.total, false));
     on(eventBus, 'updatefindcontrolstate', signal, ({ state, matchesCount }: { state: number; matchesCount: MatchesCount }) =>
-        notify('MatchesChanged', matchesCount.current, matchesCount.total, state === viewerLib.FindState.PENDING));
+        notify('NotifyMatches', matchesCount.current, matchesCount.total, state === viewerLib.FindState.PENDING));
 
     // A password-protected or damaged file rejects here, and nothing is shown of it.
     pdf.document = await task.promise;

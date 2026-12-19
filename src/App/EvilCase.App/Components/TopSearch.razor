@@ -222,6 +222,8 @@
 
     private IJSObjectReference? module;
 
+    private IJSObjectReference? shortcut;
+
     private SearchResponse? result;
 
     private IReadOnlyList<string> hrefs = [];
@@ -248,11 +250,14 @@
     {
         this.debouncer.Dispose();
 
-        if (this.module is not null)
+        if (this.shortcut is not null)
         {
-            await this.module.InvokeVoidAsync("detach");
-            await this.module.DisposeAsync();
+            await this.shortcut.InvokeVoidAsync("release");
+            await this.shortcut.DisposeAsync();
         }
+
+        if (this.module is not null)
+            await this.module.DisposeAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -261,7 +266,7 @@
         {
             this.module = await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-top-search.js");
 
-            await this.module.InvokeVoidAsync("attach", this.input);
+            this.shortcut = await this.module.InvokeAsync<IJSObjectReference>("attach", this.input);
         }
 
         if (this.scrollPending && this.module is not null)
