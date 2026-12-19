@@ -9,7 +9,7 @@ import { propertiesEnd, showProperties } from './properties.js';
 import type { Editor } from '@milkdown/kit/core';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import type { EditorView } from '@milkdown/kit/prose/view';
-import type { Match } from './shared.js';
+import type { Match } from '../../js/text-search.js';
 
 // A block around another: its type and position, a list item with its kind.
 export interface ChainEntry {
@@ -22,7 +22,7 @@ export interface ChainEntry {
 export type Marks = Record<string, string | true>;
 
 export interface TextBlock {
-    type: string;
+    type: 'paragraph' | 'heading' | 'code_block' | 'hr' | 'property_raw' | 'property_text';
     level: number;
     node: number;
     end: number;
@@ -161,7 +161,7 @@ function blocksOf(doc: ProseNode): Blocks {
             runs.push([offset, offset + child.nodeSize, marks]);
         });
         return {
-            type: node.type.name, level: node.attrs.level ?? 0, node: pos, end: pos + node.nodeSize, pos: pos + 1, chain,
+            type: node.type.name as TextBlock['type'], level: node.attrs.level ?? 0, node: pos, end: pos + node.nodeSize, pos: pos + 1, chain,
             text: node.textBetween(0, node.content.size, null, '\uFFFC'), runs,
         };
     };

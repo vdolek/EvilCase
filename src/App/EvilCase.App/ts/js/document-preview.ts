@@ -1,6 +1,6 @@
 // A DOCX document: rendered by docx-preview in a shadow root and split into pages.
 import { loadScript, safeLink } from './preview-shared.js';
-import { blocks, documentUrls, fitPage, followStage, highlightRules, openView, release, reportPage } from './preview-view.js';
+import { documentUrls, fitPage, followStage, highlightRules, openView, release, reportPage } from './preview-view.js';
 
 // The parts of the document docx-preview parses that the pages are cut by.
 interface DocxElement {

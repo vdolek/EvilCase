@@ -261,11 +261,11 @@ export function readEditorText(host: HTMLElement) {
 }
 
 export function undoEdit(host: HTMLElement) {
-    editors.get(host)?.editor!.undo();
+    editors.get(host)?.editor?.undo();
 }
 
 export function redoEdit(host: HTMLElement) {
-    editors.get(host)?.editor!.redo();
+    editors.get(host)?.editor?.redo();
 }
 
 // Closes an editor or a view, and stops a formatting still under way.

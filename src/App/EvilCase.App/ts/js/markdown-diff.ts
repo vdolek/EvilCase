@@ -1,6 +1,6 @@
 // The differences of two formatted Markdown texts as the compare shows them, read from the blocks of each document in
 // order (blocksOf of the Markdown library). It needs no browser.
-import type { Block, Blocks, ChainEntry, Change, DifferenceMark, Differences, Marks, PropertiesBlock, PropertyEntry, TableBlock, TableRow, TextBlock } from '../lib-src/milkdown/compare.js';
+import type { Block, Blocks, ChainEntry, Change, Differences, Marks, PropertiesBlock, PropertyEntry, TableBlock, TableRow, TextBlock } from '../lib-src/milkdown/compare.js';
 
 // A change of b against a, as the text editor's library diffs two texts.
 interface TextChange {
@@ -381,12 +381,13 @@ export function diffMarkdown(older: Blocks, newer: Blocks, diff: DiffTexts) {
     // The front matters face each other.
     const key = (block: Block) => {
         if (block.type === 'properties') return '\uFFFF';
-        return block.type === 'table' ? (block as TableBlock).rows.map((row) => row.cells.map((cell) => cell.block.text).join(' ')).join(' ') : (block as TextBlock).text;
+        return block.type === 'table' ? block.rows.map((row) => row.cells.map((cell) => cell.block.text).join(' ')).join(' ') : block.text;
     };
-    const kind = (block: Block) => (block.type === 'table' || block.type === 'properties' ? block.type : 'text');
+    const isText = (block: Block): block is TextBlock => block.type !== 'table' && block.type !== 'properties';
+    const kind = (block: Block) => (isText(block) ? 'text' : block.type);
     const count = (block: Block) => {
-        if (block.type === 'table') return (block as TableBlock).rows.length;
-        return block.type === 'properties' ? Math.max((block as PropertiesBlock).entries.length, 1) : 1;
+        if (block.type === 'table') return block.rows.length;
+        return block.type === 'properties' ? Math.max(block.entries.length, 1) : 1;
     };
     const steps = align(older.blocks.map(key), newer.blocks.map(key), diff);
     const after = following(steps, newer.blocks);
@@ -399,11 +400,11 @@ export function diffMarkdown(older: Blocks, newer: Blocks, diff: DiffTexts) {
 
         if (a && b && kind(a) === kind(b)) {
             out.pairs.push([a.node, b.node]);
-            if (a.type === 'table') {
-                found = compareTables(a as TableBlock, b as TableBlock, out, diff);
-            } else if (a.type === 'properties') {
-                compareProperties(a as PropertiesBlock, b as PropertiesBlock, out, diff);
-            } else if (compareBlocks(a as TextBlock, b as TextBlock, out, diff, true)) {
+            if (a.type === 'table' && b.type === 'table') {
+                found = compareTables(a, b, out, diff);
+            } else if (a.type === 'properties' && b.type === 'properties') {
+                compareProperties(a, b, out, diff);
+            } else if (isText(a) && isText(b) && compareBlocks(a, b, out, diff, true)) {
                 found = { older: a.node, newer: b.node, at: b.node };
                 out.added++;
                 out.removed++;
