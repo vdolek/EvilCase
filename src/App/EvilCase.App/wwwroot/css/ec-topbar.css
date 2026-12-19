@@ -2,7 +2,8 @@
 .ec-topsearch {
     position: relative;
     z-index: 11;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
     margin-left: auto;
 }
 
@@ -12,6 +13,7 @@
     gap: var(--ec-space-3);
     box-sizing: border-box;
     width: var(--ec-search-width);
+    max-width: 100%;
     height: var(--ec-control-bar);
     padding: 0 var(--ec-space-3) 0 var(--ec-space-4);
     border: 1px solid var(--ec-topbar-search-border);
@@ -369,6 +371,17 @@
     font-family: var(--ec-font-mono);
     font-size: var(--ec-text-2xs);
     color: var(--ec-text-number);
+}
+
+/* A narrow desktop: the bar fits the window without scrolling sideways. */
+@media (max-width: 1199.98px) {
+    .ec-topbar {
+        --ec-topbar-gap: var(--ec-space-5);
+    }
+
+    .ec-topsearch-kbd {
+        display: none;
+    }
 }
 
 @media (max-width: 991.98px) {
