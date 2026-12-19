@@ -70,6 +70,7 @@ public static class ApiClientHttp
     {
         using var request = new HttpRequestMessage(method, BuildUrl(url, query));
         AddHeaders(request, headers);
+        CallerCancellation.Attach(request, token);
         if (body is not null)
             request.Content = JsonContent.Create(body, body.GetType(), options: JsonOptions);
 
