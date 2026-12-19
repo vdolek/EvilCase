@@ -3,7 +3,6 @@ using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Problems;
-using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Text;
 using ModelContextProtocol.Server;
@@ -70,28 +69,28 @@ internal static class FileTools
 
         var outcome = await writer.RenameFile(fileId, ValidFileName(request.FileName), token);
 
-        return Answer(outcome);
+        return McpProblem.Answer(OutcomeProblems.Of(outcome), "The file was renamed.");
     }
 
     [McpServerTool(Name = "set_main_file", Destructive = false, OpenWorld = false)]
     [Description("Makes a file the main file of its act; the act's previous main file stops being main.")]
     public static async Task<string> SetMainFile(IFileWriter writer, [Description("The file.")] Guid fileId, CancellationToken token)
     {
-        return Answer(await writer.SetMainFile(fileId, token), "The file is the main file.");
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.SetMainFile(fileId, token)), "The file is the main file.");
     }
 
     [McpServerTool(Name = "unset_main_file", Destructive = false, OpenWorld = false)]
     [Description("Leaves the act of a main file without a main file; a file that is not main stays as it is.")]
     public static async Task<string> UnsetMainFile(IFileWriter writer, [Description("The file.")] Guid fileId, CancellationToken token)
     {
-        return Answer(await writer.UnsetMainFile(fileId, token), "The file is not the main file.");
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.UnsetMainFile(fileId, token)), "The file is not the main file.");
     }
 
     [McpServerTool(Name = "delete_file", Destructive = true, OpenWorld = false)]
     [Description("Deletes a file with every version. Cannot be undone.")]
     public static async Task<string> DeleteFile(IFileWriter writer, [Description("The file.")] Guid fileId, CancellationToken token)
     {
-        return Answer(await writer.DeleteFile(fileId, token));
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteFile(fileId, token), FileProblems.NotFound), "The file was deleted.");
     }
 
     [McpServerTool(Name = "restore_file_version", Destructive = false, OpenWorld = false)]
@@ -106,9 +105,7 @@ internal static class FileTools
         return result switch
         {
             UploadedFile uploaded => uploaded.File,
-            FileVersionUploadFailure.FileNotFound => throw McpProblem.Of(FileProblems.NotFound),
-            FileVersionUploadFailure.VersionNotFound => throw McpProblem.Of(FileProblems.VersionNotFound),
-            FileVersionUploadFailure.ExtensionMismatch => throw new UnreachableException(),
+            FileVersionUploadFailure failure => throw McpProblem.Of(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }
@@ -118,15 +115,7 @@ internal static class FileTools
     public static async Task<string> DeleteFileVersion(
         IFileWriter writer, [Description("The file.")] Guid fileId, [Description("The version number.")] int number, CancellationToken token)
     {
-        var outcome = await writer.DeleteFileVersion(fileId, number, token);
-
-        return outcome switch
-        {
-            FileVersionDeleteOutcome.Deleted => "The version was deleted.",
-            FileVersionDeleteOutcome.NotFound => throw McpProblem.Of(FileProblems.VersionNotFound),
-            FileVersionDeleteOutcome.LastVersion => throw McpProblem.Of(FileProblems.LastVersion, FileProblems.LastVersionDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteFileVersion(fileId, number, token)), "The version was deleted.");
     }
 
     private static string ValidFileName(string fileName)
@@ -137,36 +126,5 @@ internal static class FileTools
             throw McpProblem.Of(ApiProblem.ValidationTitle, $"fileName: {violation}");
 
         return storedName;
-    }
-
-    private static string Answer(FileRenameOutcome outcome)
-    {
-        return outcome switch
-        {
-            FileRenameOutcome.Renamed => "The file was renamed.",
-            FileRenameOutcome.NotFound => throw McpProblem.Of(FileProblems.NotFound),
-            FileRenameOutcome.NameTaken => throw McpProblem.Of(FileProblems.NameTaken, FileProblems.NameTakenDetail),
-            _ => throw new UnreachableException(),
-        };
-    }
-
-    private static string Answer(MainFileOutcome outcome, string changed)
-    {
-        return outcome switch
-        {
-            MainFileOutcome.Changed => changed,
-            MainFileOutcome.NotFound => throw McpProblem.Of(FileProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
-    }
-
-    private static string Answer(DeleteOutcome outcome)
-    {
-        return outcome switch
-        {
-            DeleteOutcome.Deleted => "The file was deleted.",
-            DeleteOutcome.NotFound => throw McpProblem.Of(FileProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
     }
 }
