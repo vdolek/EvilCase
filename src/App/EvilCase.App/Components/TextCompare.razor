@@ -1,7 +1,5 @@
 @using Microsoft.JSInterop
-@implements IAsyncDisposable
-@inject ITextCompares Compares
-@inject ILogger<TextCompare> Logger
+@inherits CompareComponent
 
 @* The read-only compare of two texts: side by side or in one column, below a toolbar with the layout, the modes or the
    formatting, the steps between the changes, their summary and the search. Versions stands above the texts. *@
@@ -30,63 +28,34 @@
         }
         <span class="ec-preview-toolbar-separator" aria-hidden="true"></span>
         <div class="ec-text-compare-changes" role="group" aria-label="Změny">
-            <CompareChanges View="@(this.ready ? this.view : null)" OnStep="this.Step" />
+            <CompareChanges View="this.View" OnStep="this.Step" />
         </div>
-        @if (this.Formats && this.ready && !this.canFormat)
+        @if (this.Formats && this.Ready && !this.canFormat)
         {
             <div class="ec-toolbar-notes">
                 <ToolbarNote Text="Některou z verzí nejde naformátovat, porovnává se původní text." />
             </div>
         }
-        <ToolbarSearch @ref="this.search" Label="Hledat v dokumentu" Disabled="@(!this.ready)" OnSearch="this.Search" />
+        <ToolbarSearch @ref="this.SearchBox" Label="Hledat v dokumentu" Disabled="@(!this.Ready)" OnSearch="this.Search" />
     </div>
     <div class="ec-preview-stage ec-text-editor-stage ec-text-compare-stage">
         <div class="ec-text-compare-card">
             @this.Versions
-            <div @ref="this.host" class="ec-text-editor ec-text-compare"></div>
+            <div @ref="this.Host" class="ec-text-editor ec-text-compare"></div>
         </div>
     </div>
 </div>
 
 @code {
-    private readonly CancellationTokenSource cancel = new();
-
-    private ElementReference host;
-
-    private DotNetObjectReference<TextCompare>? self;
-
-    private ToolbarSearch? search;
-
-    private bool ready;
-
-    private bool opened;
-
     private bool formatted;
 
     private bool canFormat;
-
-    private CompareView view = new(Formatted: false, Formattable: false, Added: 0, Removed: 0, Changes: 0);
-
-    /// <summary>
-    /// The older text, the left one side by side.
-    /// </summary>
-    [Parameter, EditorRequired]
-    public required string Older { get; set; }
-
-    [Parameter, EditorRequired]
-    public required string Newer { get; set; }
 
     /// <summary>
     /// The language both texts are highlighted in; null for plain text.
     /// </summary>
     [Parameter]
     public CodeLanguage? Language { get; set; }
-
-    /// <summary>
-    /// The names of the older, the newer and the one-column text for assistive technology. Fixed for the compare's life.
-    /// </summary>
-    [Parameter, EditorRequired]
-    public required IReadOnlyList<string> Labels { get; set; }
 
     /// <summary>
     /// Whether both texts are formatted in <see cref="Language"/>, compare formatted when both format and offer the
@@ -96,99 +65,18 @@
     public bool Formats { get; set; }
 
     /// <summary>
-    /// Whether the texts show in one column; a narrow screen always shows them so.
-    /// </summary>
-    [Parameter]
-    public bool Unified { get; set; }
-
-    [Parameter]
-    public EventCallback<bool> UnifiedChanged { get; set; }
-
-    /// <summary>
     /// A switch between views of the texts, after the layout.
     /// </summary>
     [Parameter]
     public RenderFragment? Modes { get; set; }
 
-    /// <summary>
-    /// What stands above the texts, such as the choice of the versions.
-    /// </summary>
-    [Parameter]
-    public RenderFragment? Versions { get; set; }
-
-    /// <summary>
-    /// Raised when the compare's script did not start.
-    /// </summary>
-    [Parameter]
-    public EventCallback OnUnavailable { get; set; }
-
-    [JSInvokable]
-    public void NotifyMatches(int current, int total)
+    protected override async Task<CompareView> Open(DotNetObjectReference<CompareComponent> owner)
     {
-        this.search?.MatchesChanged(current, total, pending: false);
-    }
+        var shown = await this.Compares.OpenCompare(this.Host, this.Older, this.Newer, this.Language, this.Formats, this.Labels, owner);
 
-    /// <summary>
-    /// Ctrl+F or Cmd+F in a text.
-    /// </summary>
-    [JSInvokable]
-    public async Task NotifyFind()
-    {
-        if (this.search is not null)
-            await this.search.Focus();
-    }
+        (this.formatted, this.canFormat) = (shown.Formatted, shown.Formattable);
 
-    public async ValueTask DisposeAsync()
-    {
-        await this.cancel.CancelAsync();
-
-        if (this.opened)
-        {
-            try
-            {
-                await this.Compares.CloseCompare(this.host);
-            }
-            catch (JSException exception)
-            {
-                this.Logger.LogInformation(exception, "The compare was already gone");
-            }
-        }
-
-        this.self?.Dispose();
-        this.cancel.Dispose();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender)
-            return;
-
-        this.self = DotNetObjectReference.Create(this);
-
-        // Set first: a close while the texts format stops the formatting.
-        this.opened = true;
-
-        try
-        {
-            var shown = await this.Compares.OpenCompare(this.host, this.Older, this.Newer, this.Language, this.Formats, this.Labels, this.self);
-
-            if (this.cancel.IsCancellationRequested)
-            {
-                await this.Compares.CloseCompare(this.host);
-
-                return;
-            }
-
-            (this.view, this.formatted, this.canFormat, this.ready) = (shown, shown.Formatted, shown.Formattable, true);
-            this.StateHasChanged();
-        }
-        catch (JSException exception)
-        {
-            this.Logger.LogWarning(exception, "The compare did not start");
-
-            if (!this.cancel.IsCancellationRequested)
-                await this.OnUnavailable.InvokeAsync();
-        }
+        return shown;
     }
 
     private async Task ShowFormatted(bool shown)
@@ -198,23 +86,8 @@
 
         this.formatted = shown;
 
-        var changes = await this.Compares.ShowCompareFormatted(this.host, shown);
+        var changes = await this.Compares.ShowCompareFormatted(this.Host, shown);
 
-        this.view = changes with { Formatted = shown };
-    }
-
-    private async Task Step(bool previous)
-    {
-        await this.Compares.StepCompareChange(this.host, previous);
-    }
-
-    private async Task Search(PreviewSearch search)
-    {
-        await this.Compares.FindInCompare(this.host, search.Query, search.Find);
-    }
-
-    private static string Pressed(bool value)
-    {
-        return value ? "true" : "false";
+        this.View = changes with { Formatted = shown };
     }
 }

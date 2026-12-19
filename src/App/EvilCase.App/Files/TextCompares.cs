@@ -7,13 +7,13 @@ namespace EvilBrains.EvilCase.App.Files;
 
 internal sealed class TextCompares(IJSRuntime jsRuntime) : JsModule(jsRuntime, "./js/text-compare.js"), ITextCompares
 {
-    public async Task<CompareView> OpenCompare(ElementReference host, string older, string newer, CodeLanguage? language, bool format, IReadOnlyList<string> labels, DotNetObjectReference<TextCompare> owner)
+    public async Task<CompareView> OpenCompare(ElementReference host, string older, string newer, CodeLanguage? language, bool format, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner)
     {
         // Never cancelled: a compare the browser made must reach the caller to be closed.
         return await this.Invoke<CompareView>("openCompare", host, older, newer, language is { } value ? FilePreviews.LanguageValue(value) : null, format, labels, owner);
     }
 
-    public async Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<MarkdownCompare> owner)
+    public async Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner)
     {
         // Never cancelled: a compare the browser made must reach the caller to be closed.
         return await this.Invoke<CompareView>("openMarkdownCompare", host, older, newer, labels, owner);

@@ -30,7 +30,7 @@ internal sealed class StubTextCompares : ITextCompares
     /// </summary>
     public CompareView? Shown { get; set; }
 
-    public Task<CompareView> OpenCompare(ElementReference host, string older, string newer, CodeLanguage? language, bool format, IReadOnlyList<string> labels, DotNetObjectReference<TextCompare> owner)
+    public Task<CompareView> OpenCompare(ElementReference host, string older, string newer, CodeLanguage? language, bool format, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner)
     {
         // Hands the owner to the script as the interop would, which a disposed one refuses.
         _ = owner.Value;
@@ -39,7 +39,7 @@ internal sealed class StubTextCompares : ITextCompares
         return Task.FromResult(this.Shown ?? new CompareView(Formatted: format, Formattable: format, Added: 1, Removed: 1, Changes: 1));
     }
 
-    public Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<MarkdownCompare> owner)
+    public Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner)
     {
         _ = owner.Value;
         this.MarkdownOpened.Add((older, newer));
