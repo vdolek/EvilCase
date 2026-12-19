@@ -22,7 +22,7 @@ public static class ActStatusDisplay
     {
         return filter switch
         {
-            ActStatusFilter.All => "Všechny stavy",
+            ActStatusFilter.All => "Vše",
             ActStatusFilter.None => "Bez stavu",
             ActStatusFilter.InProgress => Text(ActStatus.InProgress),
             ActStatusFilter.Sent => Text(ActStatus.Sent),
