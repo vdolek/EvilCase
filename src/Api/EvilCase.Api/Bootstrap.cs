@@ -49,7 +49,7 @@ public static class Bootstrap
             .ExecuteAsync(context);
     };
 
-    public static IServiceCollection ConfigureServices(this IServiceCollection services)
+    public static IServiceCollection AddEvilCaseApi(this IServiceCollection services)
     {
         services
             .AddControllers(static options =>
@@ -88,6 +88,8 @@ public static class Bootstrap
 
         services.AddEvilCaseBusiness();
 
+        services.AddHealthChecks().AddEvilCaseBusinessHealthChecks(HealthCheckTags.Ready);
+
         services.AddHttpContextAccessor();
         services.AddScoped<IUserContext, PrincipalUserContext>();
 
@@ -101,13 +103,6 @@ public static class Bootstrap
                 .AddCallToolFilter(McpScopeFilters.CallTool));
 
         return services;
-    }
-
-    public static IHealthChecksBuilder AddEvilCaseApiHealthChecks(this IHealthChecksBuilder builder, params string[] tags)
-    {
-        builder.AddEvilCaseBusinessHealthChecks(tags);
-
-        return builder;
     }
 
     public static IEndpointRouteBuilder MapEvilCaseApi(this IEndpointRouteBuilder endpoints)

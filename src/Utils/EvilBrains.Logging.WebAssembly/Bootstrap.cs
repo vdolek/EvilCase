@@ -79,13 +79,15 @@ public static class Bootstrap
     {
         // The pipeline lets through whatever either destination asks for; each one then restricts
         // itself. Sharing a single threshold would silently cap the more verbose of the two.
-#pragma warning disable RCS0054 // Fix formatting of a call chain
         return new LoggerConfiguration()
-            .MinimumLevel.Is(options.MinimumLevel < options.ServerMinimumLevel ? options.MinimumLevel : options.ServerMinimumLevel)
-            .Enrich.FromLogContext()
-            .WriteTo.BrowserConsole(restrictedToMinimumLevel: options.MinimumLevel, formatProvider: CultureInfo.InvariantCulture, jsRuntime: jsRuntime)
-            .WriteTo.Logger(configuration => configuration.WriteTo.Sink(shipped, options.ServerMinimumLevel))
+            .MinimumLevel
+            .Is(options.MinimumLevel < options.ServerMinimumLevel ? options.MinimumLevel : options.ServerMinimumLevel)
+            .Enrich
+            .FromLogContext()
+            .WriteTo
+            .BrowserConsole(restrictedToMinimumLevel: options.MinimumLevel, formatProvider: CultureInfo.InvariantCulture, jsRuntime: jsRuntime)
+            .WriteTo
+            .Logger(configuration => configuration.WriteTo.Sink(shipped, options.ServerMinimumLevel))
             .CreateLogger();
-#pragma warning restore RCS0054
     }
 }
