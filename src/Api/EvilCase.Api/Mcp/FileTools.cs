@@ -118,13 +118,13 @@ internal static class FileTools
         return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteFileVersion(fileId, number, token)), "The version was deleted.");
     }
 
-    private static string ValidFileName(string fileName)
+    /// <summary>
+    /// The name an upload or a rename stores; a tool error where it breaks the rules.
+    /// </summary>
+    public static string ValidFileName(string fileName)
     {
-        var storedName = FileNameRules.StoredName(fileName);
+        var (storedName, problem) = FileNameProblem.Check(fileName);
 
-        if (FileNameRules.Violation(storedName) is { } violation)
-            throw McpProblem.Of(McpProblem.ValidationTitle, $"fileName: {violation}");
-
-        return storedName;
+        return problem is null ? storedName : throw McpProblem.Of(problem);
     }
 }

@@ -1,6 +1,7 @@
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Export;
 using EvilBrains.EvilCase.Business.Files;
 using Microsoft.AspNetCore.Http;
@@ -149,11 +150,12 @@ public class FileTransferController : ControllerBase
             return null;
         }
 
-        var fileName = FileNameRules.StoredName(file.FileName);
+        var (fileName, problem) = FileNameProblem.Check(file.FileName);
 
         // IFormFile.ContentType is never null, only empty, when a multipart part carries no Content-Type header.
         var mediaType = string.IsNullOrEmpty(file.ContentType) ? null : file.ContentType;
-        error = this.InvalidUploadMetadataProblem(fileName, mediaType);
+
+        error = (problem ?? FileUploadAnswer.MediaTypeProblem(mediaType)) is { } invalid ? this.Problem(invalid) : null;
 
         if (error is not null)
             return null;
