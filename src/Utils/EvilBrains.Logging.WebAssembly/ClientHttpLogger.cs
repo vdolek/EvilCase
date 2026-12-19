@@ -1,3 +1,4 @@
+using EvilBrains.ApiClient;
 using EvilBrains.Logging.Contract;
 using Microsoft.Extensions.Http.Logging;
 using Microsoft.Extensions.Logging;
@@ -42,6 +43,14 @@ internal sealed class ClientHttpLogger(ILogger<ClientHttpLogger> logger, string 
         var milliseconds = Milliseconds(elapsed);
 
         using var scope = logger.BeginScope(Identifiers(request));
+
+        // A timeout cancels too, but not through the caller's token.
+        if (exception is OperationCanceledException && CallerCancellation.IsRequested(request))
+        {
+            logger.LogDebug("HTTP {HttpMethod} {RequestPath} cancelled after {Elapsed} ms", method, path, milliseconds);
+
+            return;
+        }
 
         logger.LogWarning(
             exception,

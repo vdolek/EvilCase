@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\EvilBrains.ApiClient\EvilBrains.ApiClient.csproj" />
     <ProjectReference Include="..\EvilBrains.Logging.Contract\EvilBrains.Logging.Contract.csproj" />
   </ItemGroup>
 
