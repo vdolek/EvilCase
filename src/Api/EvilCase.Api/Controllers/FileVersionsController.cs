@@ -20,11 +20,11 @@ public class FileVersionsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<FileVersionListResponse>> ListFileVersions([FromServices] IFileReader files, [FromRoute] Guid fileId, CancellationToken token)
     {
-        var items = await files.ListFileVersions(fileId, token);
+        var list = await files.ListFileVersions(fileId, token);
 
-        return items is null
+        return list is null
             ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound)
-            : this.Ok(new FileVersionListResponse { Items = items });
+            : this.Ok(list);
     }
 
     [HttpPost("{number:int}/restore")]

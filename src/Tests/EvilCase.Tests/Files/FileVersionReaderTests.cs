@@ -32,7 +32,7 @@ public class FileVersionReaderTests : TenantFixture
             .Select(static user => user.Email)
             .SingleAsync();
 
-        var items = await this.reader.ListFileVersions(file.Id, CancellationToken.None);
+        var items = (await this.reader.ListFileVersions(file.Id, CancellationToken.None))?.Items;
 
         using (Assert.EnterMultipleScope())
         {
@@ -45,7 +45,7 @@ public class FileVersionReaderTests : TenantFixture
     [Test]
     public async Task ListingTheVersionsOfAMissingFileAnswersWithNothing()
     {
-        var items = await this.reader.ListFileVersions(Guid.CreateVersion7(), CancellationToken.None);
+        var items = (await this.reader.ListFileVersions(Guid.CreateVersion7(), CancellationToken.None))?.Items;
 
         Assert.That(items, Is.Null, "a tenant with no such file must get nothing rather than an empty list");
     }
@@ -56,7 +56,7 @@ public class FileVersionReaderTests : TenantFixture
         await using var other = await TestTenant.Create();
         var otherFile = await other.AddActFile(await other.AddAct(await other.AddCase(Day), Day));
 
-        var items = await this.reader.ListFileVersions(otherFile.Id, CancellationToken.None);
+        var items = (await this.reader.ListFileVersions(otherFile.Id, CancellationToken.None))?.Items;
 
         Assert.That(items, Is.Null, "the file id alone never reaches another tenant's file");
     }

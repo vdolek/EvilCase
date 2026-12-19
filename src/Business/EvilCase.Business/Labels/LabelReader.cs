@@ -6,11 +6,13 @@ namespace EvilBrains.EvilCase.Business.Labels;
 
 internal sealed class LabelReader(IDbSession dbSession) : ILabelReader
 {
-    public async Task<IReadOnlyList<LabelListItem>> ListLabels(CancellationToken token)
+    public async Task<LabelListResponse> ListLabels(CancellationToken token)
     {
-        return await dbSession.Current.Labels
+        var items = await dbSession.Current.Labels
             .InListOrder()
             .AsCountedListItems()
             .ToListAsync(token);
+
+        return new LabelListResponse { Items = items };
     }
 }

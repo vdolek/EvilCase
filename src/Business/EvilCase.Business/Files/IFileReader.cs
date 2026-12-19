@@ -7,7 +7,7 @@ public interface IFileReader
     /// <summary>
     /// Null where the act is unknown; empty where it has no files.
     /// </summary>
-    public Task<IReadOnlyList<FileListItem>?> ListActFiles(Guid actId, CancellationToken token);
+    public Task<FileListResponse?> ListActFiles(Guid actId, CancellationToken token);
 
     /// <summary>
     /// The current version where none is named; null where the file or the version is unknown or its blob is gone.
@@ -17,5 +17,5 @@ public interface IFileReader
     /// <summary>
     /// Null where the file is unknown.
     /// </summary>
-    public Task<IReadOnlyList<FileVersionItem>?> ListFileVersions(Guid fileId, CancellationToken token);
+    public Task<FileVersionListResponse?> ListFileVersions(Guid fileId, CancellationToken token);
 }
