@@ -1,8 +1,3 @@
-using EvilBrains.EvilCase.Api.Contract.Acts;
-using EvilBrains.EvilCase.Api.Contract.Cases;
-using EvilBrains.EvilCase.Api.Contract.Lists;
-using EvilBrains.EvilCase.Business.Acts;
-using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -12,36 +7,26 @@ namespace EvilBrains.EvilCase.Business.Export;
 
 internal static class TenantExportQuery
 {
-    /// <summary>
-    /// The order folders claim their names in: by date, then by filing.
-    /// </summary>
     public static IQueryable<OutlinedCase> AsOutlinedCases(this IQueryable<Case> cases)
     {
-        return cases
-            .InSortOrder(CaseSortKey.Date, ListSortDirection.Ascending)
-            .Select(static @case => new OutlinedCase
-            {
-                CaseId = @case.Id,
-                ParentCaseId = @case.ParentCaseId,
-                Date = @case.Date,
-                Title = @case.Title,
-            });
+        return cases.Select(static @case => new OutlinedCase
+        {
+            CaseId = @case.Id,
+            ParentCaseId = @case.ParentCaseId,
+            Date = @case.Date,
+            Title = @case.Title,
+        });
     }
 
-    /// <summary>
-    /// The order folders claim their names in: by date, then by filing.
-    /// </summary>
     public static IQueryable<OutlinedAct> AsOutlinedActs(this IQueryable<Act> acts)
     {
-        return acts
-            .InSortOrder(ActSortKey.Date, ListSortDirection.Ascending)
-            .Select(static act => new OutlinedAct
-            {
-                ActId = act.Id,
-                CaseId = act.CaseId,
-                Date = act.Date,
-                Title = act.Title,
-            });
+        return acts.Select(static act => new OutlinedAct
+        {
+            ActId = act.Id,
+            CaseId = act.CaseId,
+            Date = act.Date,
+            Title = act.Title,
+        });
     }
 
     /// <summary>
@@ -120,13 +105,6 @@ internal static class TenantExportQuery
             });
     }
 
-    public static IQueryable<ExportedComment> InDiaryOrder(this IQueryable<ExportedComment> comments)
-    {
-        return comments
-            .OrderBy(static comment => comment.Created)
-            .ThenBy(static comment => comment.CommentId);
-    }
-
     /// <summary>
     /// The join is what carries the e-mail — <see cref="FileVersion"/> has no <c>User</c> navigation.
     /// </summary>
@@ -152,31 +130,22 @@ internal static class TenantExportQuery
             });
     }
 
-    /// <summary>
-    /// By name, as the contact list sorts it; the name claims its document's name in this order.
-    /// </summary>
     public static IQueryable<ExportedContact> AsExportedContacts(this IQueryable<Contact> contacts)
     {
-        return contacts
-            .OrderBy(static contact => EF.Functions.Collate(contact.Name, DatabaseFunctions.CzechCollation))
-            .ThenBy(static contact => contact.Id)
-            .Select(static contact => new ExportedContact
-            {
-                ContactId = contact.Id,
-                Kind = contact.Kind,
-                Name = contact.Name,
-                DataBoxId = contact.DataBoxId,
-                Address = contact.Address,
-                Created = contact.Created,
-                Updated = contact.Updated,
-            });
+        return contacts.Select(static contact => new ExportedContact
+        {
+            ContactId = contact.Id,
+            Kind = contact.Kind,
+            Name = contact.Name,
+            DataBoxId = contact.DataBoxId,
+            Address = contact.Address,
+            Created = contact.Created,
+            Updated = contact.Updated,
+        });
     }
 
     public static IQueryable<ExportedLabel> AsExportedLabels(this IQueryable<Label> labels)
     {
-        return labels
-            .OrderBy(static label => EF.Functions.Collate(label.Name, DatabaseFunctions.CzechCollation))
-            .ThenBy(static label => label.Id)
-            .Select(static label => new ExportedLabel { LabelId = label.Id, Name = label.Name, Color = label.Color });
+        return labels.Select(static label => new ExportedLabel { LabelId = label.Id, Name = label.Name, Color = label.Color });
     }
 }

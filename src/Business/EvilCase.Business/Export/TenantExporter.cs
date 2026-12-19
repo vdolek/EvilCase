@@ -2,9 +2,17 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using EvilBrains.EvilCase.Api.Contract.Acts;
+using EvilBrains.EvilCase.Api.Contract.Cases;
+using EvilBrains.EvilCase.Api.Contract.Contacts;
+using EvilBrains.EvilCase.Api.Contract.Lists;
+using EvilBrains.EvilCase.Business.Acts;
+using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Comments;
+using EvilBrains.EvilCase.Business.Contacts;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
+using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
@@ -55,26 +63,29 @@ internal sealed class TenantExporter(
             .Select(static tenant => tenant.Name)
             .SingleAsync(token);
 
-        var cases = await context.Cases.AsOutlinedCases().ToListAsync(token);
-        var acts = await context.Acts.AsOutlinedActs().ToListAsync(token);
-        var contacts = await context.Contacts.AsExportedContacts().ToListAsync(token);
-        var labels = await context.Labels.AsExportedLabels().ToListAsync(token);
+        var cases = await context.Cases
+            .InSortOrder(CaseSortKey.Date, ListSortDirection.Ascending)
+            .AsOutlinedCases()
+            .ToListAsync(token);
+        var acts = await context.Acts
+            .InSortOrder(ActSortKey.Date, ListSortDirection.Ascending)
+            .AsOutlinedActs()
+            .ToListAsync(token);
+        var contacts = await context.Contacts
+            .InSortOrder(ContactSortKey.Name, ListSortDirection.Ascending)
+            .AsExportedContacts()
+            .ToListAsync(token);
+        var labels = await context.Labels
+            .InListOrder()
+            .AsExportedLabels()
+            .ToListAsync(token);
         var versionCount = await context.FileVersions.CountAsync(token);
 
         var started = TimeZoneInfo.ConvertTime(export.Started, FileArchiveLayout.Prague);
 
         await using var zip = await ZipStreamWriter.Create(target, token);
 
-        var manifest = new ExportManifest
-        {
-            FormatVersion = TenantExportLayout.FormatVersion,
-            Exported = export.Started.UtcDateTime,
-            ApplicationVersion = ApplicationVersion,
-            TenantId = tenantId,
-            TenantName = tenantName,
-        };
-
-        await WriteJson(zip, TenantExportLayout.ManifestName, started, manifest, token);
+        await this.WriteManifest(zip, export, tenantName, started, token);
         await zip.WriteFolder(TenantExportLayout.CasesFolder, started, token);
         await zip.WriteFolder(TenantExportLayout.ContactsFolder, started, token);
         await zip.WriteFolder(TenantExportLayout.LabelsFolder, started, token);
@@ -82,13 +93,7 @@ internal sealed class TenantExporter(
         var missing = await this.WriteCases(zip, cases, acts, token);
 
         await WriteContacts(zip, contacts, token);
-
-        if (labels.Count > 0)
-        {
-            var labelList = new ExportedLabelList { Labels = labels };
-
-            await WriteJson(zip, $"{TenantExportLayout.LabelsFolder}/{TenantExportLayout.LabelsDocumentName}", started, labelList, token);
-        }
+        await WriteLabels(zip, labels, started, token);
 
         await zip.Complete(token);
 
@@ -102,6 +107,20 @@ internal sealed class TenantExporter(
             versionCount,
             missing,
             zip.BytesWritten);
+    }
+
+    private async Task WriteManifest(ZipStreamWriter zip, TenantExport export, string tenantName, DateTimeOffset lastWriteTime, CancellationToken token)
+    {
+        var manifest = new ExportManifest
+        {
+            FormatVersion = TenantExportLayout.FormatVersion,
+            Exported = export.Started.UtcDateTime,
+            ApplicationVersion = ApplicationVersion,
+            TenantId = userContext.TenantId,
+            TenantName = tenantName,
+        };
+
+        await WriteJson(zip, TenantExportLayout.ManifestName, lastWriteTime, manifest, token);
     }
 
     private static async Task WriteJson<TDocument>(ZipStreamWriter zip, string entryName, DateTimeOffset lastWriteTime, TDocument document, CancellationToken token)
@@ -119,6 +138,14 @@ internal sealed class TenantExporter(
 
             await WriteJson(zip, path, FileArchiveLayout.PragueTime(contact.Updated ?? contact.Created), contact with { Path = path }, token);
         }
+    }
+
+    private static async Task WriteLabels(ZipStreamWriter zip, List<ExportedLabel> labels, DateTimeOffset lastWriteTime, CancellationToken token)
+    {
+        if (labels.Count == 0)
+            return;
+
+        await WriteJson(zip, $"{TenantExportLayout.LabelsFolder}/{TenantExportLayout.LabelsDocumentName}", lastWriteTime, new ExportedLabelList { Labels = labels }, token);
     }
 
     private static List<ExportedFile> ExportedFiles(List<ExportedVersionRow> rows, Dictionary<Guid, string?> entryPaths)
@@ -197,8 +224,8 @@ internal sealed class TenantExporter(
 
         var comments = await context.Comments
             .OnCase(@case.CaseId)
-            .AsExportedComments(context.Users)
             .InDiaryOrder()
+            .AsExportedComments(context.Users)
             .ToListAsync(token);
 
         var exported = await context.Cases.ReadExportedCase(@case.CaseId, token);
@@ -275,8 +302,8 @@ internal sealed class TenantExporter(
 
         var comments = await context.Comments
             .OnAct(act.ActId)
-            .AsExportedComments(context.Users)
             .InDiaryOrder()
+            .AsExportedComments(context.Users)
             .ToListAsync(token);
 
         var exported = await context.Acts.ReadExportedAct(act.ActId, token);

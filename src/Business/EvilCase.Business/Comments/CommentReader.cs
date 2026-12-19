@@ -18,8 +18,8 @@ internal sealed class CommentReader(IDbSession dbSession, IUserContext userConte
 
         var items = await context.Comments
             .OnCase(caseId)
-            .AsCommentItems(context.Users, userContext.UserId)
             .InDiaryOrder()
+            .AsCommentItems(context.Users, userContext.UserId)
             .ToListAsync(token);
 
         return new CommentListResponse { Items = items };
@@ -35,8 +35,8 @@ internal sealed class CommentReader(IDbSession dbSession, IUserContext userConte
 
         var items = await context.Comments
             .OnAct(actId)
-            .AsCommentItems(context.Users, userContext.UserId)
             .InDiaryOrder()
+            .AsCommentItems(context.Users, userContext.UserId)
             .ToListAsync(token);
 
         return new CommentListResponse { Items = items };
