@@ -15,10 +15,12 @@ patří SDD-012, komentáře SDD-013.
 ### Entita
 
 Act: `CaseId`, `ActNumber` (SDD-008), `ExternalActNumber?`, název, explicitní datum (`DateOnly`),
-popis, štítky (SDD-019), nepovinný kontakt protistrany a nepovinný směr `Incoming` / `Outgoing`.
-Směr a kontakt platí jen spolu: buď je vyplněné obojí, nebo nic; jinak 400 s chybami u polí
-(SDD-004). Nepovinný stav `InProgress` (Rozpracováno) / `Sent` (Odesláno) na směru ani kontaktu
-nezávisí; bez stavu ukazuje aplikace „—“. Nový úkon vzniká bez stavu, pokud ho založení nenese.
+popis, štítky (SDD-019), nepovinný kontakt (odesílatel příchozího, adresát odchozího úkonu)
+a nepovinný směr `Incoming` / `Outgoing`. Směr a kontakt platí jen spolu: buď je vyplněné obojí,
+nebo nic; jinak 400 s chybami u polí (SDD-004). Formulář i detail úkonu pojmenují kontakt podle
+směru Odesílatel / Adresát, bez směru Kontakt. Nepovinný stav `InProgress` (Rozpracováno) /
+`Sent` (Odesláno) na směru ani kontaktu nezávisí; bez stavu ukazuje aplikace „—“. Nový úkon vzniká
+bez stavu, pokud ho založení nenese.
 
 Délky: název nejvýše 256 znaků, popis 4000, externí číslo 128, číslo jednací 128. Povinné jsou
 název a datum, v editaci i číslo jednací; ostatní pole jsou nepovinná. Nový úkon vzniká s dnešním

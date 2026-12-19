@@ -90,7 +90,7 @@
                                         </ChildContent>
                                         <Error><ValidationMessage For="() => this.model.Direction" /></Error>
                                     </EcField>
-                                    <EcField Label="Kontakt protistrany" ControlId="act-contact">
+                                    <EcField Label="@ActDirectionDisplay.ContactLabel(this.model.Direction)" ControlId="act-contact">
                                         <ChildContent>
                                             <ContactField InputId="act-contact" Selected="this.model.Contact" SelectedChanged="this.OnContactChanged" />
                                         </ChildContent>
