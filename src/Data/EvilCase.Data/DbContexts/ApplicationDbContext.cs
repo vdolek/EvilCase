@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -142,24 +143,20 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     private void ConfigureTenancy(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<User>().HasQueryFilter(user => user.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<Contact>().HasQueryFilter(contact => contact.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<Case>().HasQueryFilter(@case => @case.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<Act>().HasQueryFilter(act => act.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<FileAsset>().HasQueryFilter(file => file.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<FileVersion>().HasQueryFilter(version => version.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<Comment>().HasQueryFilter(comment => comment.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<Label>().HasQueryFilter(label => label.TenantId == this.userContext.TenantIdOrDefault);
-        modelBuilder.Entity<LabelAssignment>().HasQueryFilter(assignment => assignment.TenantId == this.userContext.TenantIdOrDefault);
-
         var tenantEntityTypes = modelBuilder.Model.GetEntityTypes()
             .Where(static type => typeof(ITenantEntity).IsAssignableFrom(type.ClrType))
             .ToList();
 
+        Expression<Func<Guid?>> currentTenant = () => this.userContext.TenantIdOrDefault;
+
         foreach (var entityType in tenantEntityTypes)
         {
-            modelBuilder.Entity(entityType.ClrType)
-                .HasOne(typeof(Tenant))
+            var row = Expression.Parameter(entityType.ClrType, "row");
+            var tenantId = Expression.Convert(Expression.Property(row, nameof(ITenantEntity.TenantId)), typeof(Guid?));
+            var entity = modelBuilder.Entity(entityType.ClrType);
+
+            entity.HasQueryFilter(Expression.Lambda(Expression.Equal(tenantId, currentTenant.Body), row));
+            entity.HasOne(typeof(Tenant))
                 .WithMany()
                 .HasForeignKey(nameof(ITenantEntity.TenantId))
                 .OnDelete(DeleteBehavior.Restrict);
