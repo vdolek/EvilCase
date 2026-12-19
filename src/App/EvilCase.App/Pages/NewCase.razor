@@ -14,13 +14,9 @@
 <div class="ec-page">
     <EcPageHeader Title="@this.Heading" Breadcrumbs="this.Crumbs" />
 
-    @if (this.parentNotFound)
+    @if (this.ParentCaseId is not null && this.parentCase is null)
     {
-        <NotFoundCard Text="Nadřízený spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" />
-    }
-    else if (this.failure is not null)
-    {
-        <EcCard><p class="ec-state">@this.failure</p></EcCard>
+        <DetailStatus NotFound="this.parentNotFound" NotFoundText="Nadřízený spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" Failure="@this.failure" Retry="this.LoadParent" />
     }
     else
     {
@@ -135,7 +131,12 @@
         this.editContext = new EditContext(this.model);
     }
 
-    protected override async Task OnParametersSetAsync()
+    protected override Task OnParametersSetAsync()
+    {
+        return this.LoadParent();
+    }
+
+    private async Task LoadParent()
     {
         this.parentCase = null;
         this.parentNotFound = false;

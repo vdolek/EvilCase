@@ -15,17 +15,9 @@
 <div class="ec-page">
     <EcPageHeader Title="Upravit úkon" Breadcrumbs="this.Crumbs" />
 
-    @if (this.notFound)
+    @if (this.act is null)
     {
-        <NotFoundCard Text="Úkon nenalezen." BackHref="/acts" BackText="Zpět na úkony" />
-    }
-    else if (this.failure is not null)
-    {
-        <EcCard><p class="ec-state">@this.failure</p></EcCard>
-    }
-    else if (this.act is null)
-    {
-        <EcCard><p class="ec-state">Načítám…</p></EcCard>
+        <DetailStatus NotFound="this.notFound" NotFoundText="Úkon nenalezen." BackHref="/acts" BackText="Zpět na úkony" Failure="@this.failure" Retry="this.LoadAct" />
     }
     else
     {

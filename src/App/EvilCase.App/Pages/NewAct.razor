@@ -20,17 +20,9 @@
 <div class="ec-page">
     <EcPageHeader Title="Nový úkon" Breadcrumbs="this.Crumbs" />
 
-    @if (this.notFound)
+    @if (this.Loading)
     {
-        <NotFoundCard Text="Spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" />
-    }
-    else if (this.failure is not null)
-    {
-        <EcCard><p class="ec-state">@this.failure</p></EcCard>
-    }
-    else if (this.Loading)
-    {
-        <EcCard><p class="ec-state">Načítám…</p></EcCard>
+        <DetailStatus NotFound="this.notFound" NotFoundText="Spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" Failure="@this.failure" Retry="this.LoadCase" />
     }
     else
     {
