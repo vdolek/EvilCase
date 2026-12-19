@@ -11,4 +11,6 @@ public sealed record FileSearchItem
     public required Guid ActId { get; init; }
 
     public required string ActTitle { get; init; }
+
+    public required string CaseTitle { get; init; }
 }
