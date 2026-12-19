@@ -141,11 +141,12 @@ public class NewActRenderTests
 
         await component.Find("[aria-label='Odebrat Rozhodnutí.pdf']").ClickAsync(new MouseEventArgs());
 
+        var files = ctx.Services.GetRequiredService<StubBrowserFiles>();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(MainFiles(component), Is.EqualTo(["Obálka.jpg"]), "the new first file becomes main");
             Assert.That(Title(component), Is.EqualTo("Obálka"));
-            Assert.That(ctx.Services.GetRequiredService<StubBrowserFiles>().Released, Is.EqualTo([1]), "a removed file is let go");
+            Assert.That(files.Released, Is.EqualTo([1]), "a removed file is let go");
         }
     }
 
@@ -156,7 +157,8 @@ public class NewActRenderTests
 
         var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"));
 
-        ctx.Services.GetRequiredService<StubBrowserFiles>().Picks.Enqueue([Held(2, "Obálka.jpg")]);
+        var files = ctx.Services.GetRequiredService<StubBrowserFiles>();
+        files.Picks.Enqueue([Held(2, "Obálka.jpg")]);
         await component.Find("#act-files-input").ChangeAsync(new ChangeEventArgs());
 
         using (Assert.EnterMultipleScope())
@@ -175,10 +177,11 @@ public class NewActRenderTests
 
         await Submit(component).ClickAsync(new MouseEventArgs());
 
+        var actsClient = ctx.Services.GetRequiredService<IActsClient>();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(component.FindAll(".ec-field-error .validation-message").Select(static message => message.TextContent), Has.Some.StartsWith("Záznam.mp4: soubor je větší než"));
-            Assert.That(ctx.Services.GetRequiredService<IActsClient>().ReceivedCalls(), Is.Empty, "no act is created with a file the upload refuses");
+            Assert.That(actsClient.ReceivedCalls(), Is.Empty, "no act is created with a file the upload refuses");
         }
     }
 
@@ -190,7 +193,8 @@ public class NewActRenderTests
         var (component, transfer, mainFiles, actId) = await SubmitWithFiles(ctx, static async component => await Star(component, "Obálka.jpg").ClickAsync(new MouseEventArgs()));
 
         await mainFiles.Received(1).SetMainFile(transfer.Stored["Obálka.jpg"], Arg.Any<CancellationToken>());
-        Assert.That(ctx.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith($"/acts/{actId}"), "the act's detail opens");
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+        Assert.That(navigation.Uri, Does.EndWith($"/acts/{actId}"), "the act's detail opens");
     }
 
     [Test]
@@ -233,7 +237,8 @@ public class NewActRenderTests
 
         var (_, _, _, actId) = await SubmitWithFiles(ctx, static _ => Task.CompletedTask, failing: "Obálka.jpg");
 
-        var uploaded = ctx.Services.GetRequiredService<IActFileHandoff>().TakeUploaded(actId);
+        var handoff = ctx.Services.GetRequiredService<IActFileHandoff>();
+        var uploaded = handoff.TakeUploaded(actId);
 
         Assert.That(uploaded?.Failures, Is.EqualTo(["Obálka.jpg: nahrání se nepodařilo."]), "the act stays and its files card names the file that failed");
     }
@@ -247,7 +252,8 @@ public class NewActRenderTests
         var component = RenderWithFiles(ctx, Held(1, "Rozhodnutí.pdf"), Held(2, "Obálka.jpg"));
 
         var actId = Guid.CreateVersion7();
-        ctx.Services.GetRequiredService<IActsClient>()
+        var actsClient = ctx.Services.GetRequiredService<IActsClient>();
+        actsClient
             .CreateAct(Arg.Any<CreateActRequest>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new ActListItem
             {
@@ -262,7 +268,8 @@ public class NewActRenderTests
             }));
 
         // The browser raises the upload input's change with the held files in the list's order.
-        ctx.Services.GetRequiredService<StubBrowserFiles>().LoadingHeld = async fileIds =>
+        var browserFiles = ctx.Services.GetRequiredService<StubBrowserFiles>();
+        browserFiles.LoadingHeld = async fileIds =>
         {
             var names = new Dictionary<int, string> { [1] = "Rozhodnutí.pdf", [2] = "Obálka.jpg" };
             var picked = new InputFileChangeEventArgs([.. fileIds.Select(fileId => new NamedFile(names[fileId]))]);
@@ -294,7 +301,8 @@ public class NewActRenderTests
         var caseId = Guid.CreateVersion7();
 
         Serve(ctx, caseId);
-        ctx.Services.GetRequiredService<IActFileHandoff>().HandPicked(caseId, files);
+        var handoff = ctx.Services.GetRequiredService<IActFileHandoff>();
+        handoff.HandPicked(caseId, files);
 
         var component = Render(ctx, caseId);
 

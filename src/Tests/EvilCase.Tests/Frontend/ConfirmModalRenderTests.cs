@@ -13,8 +13,7 @@ public class ConfirmModalRenderTests
     [TestCase(HttpStatusCode.InternalServerError, "Kontakt se nepodařilo smazat.")]
     public async Task AFailedActionShowsThePageTextBeforeTheCommonOnes(HttpStatusCode status, string expected)
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var component = ctx.Render<ConfirmModal>(parameters => parameters
             .Add(static modal => modal.Title, "Smazat kontakt")

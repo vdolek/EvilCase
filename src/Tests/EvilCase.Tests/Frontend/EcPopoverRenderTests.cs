@@ -10,8 +10,7 @@ public class EcPopoverRenderTests
     [Test]
     public async Task EscapeIsKeptFromADialogAroundThePopover()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var component = Render(ctx);
 
@@ -24,8 +23,7 @@ public class EcPopoverRenderTests
     [TestCase(1, TestName = "TabOutOfThePanelClosesIt")]
     public async Task LeavingThePanelByKeyboardClosesIt(int guard)
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var component = Render(ctx);
         var triggerId = component.Find("button[aria-haspopup=dialog]").GetAttribute("blazor:elementReference");

@@ -70,7 +70,9 @@ public class ActRenderTests
 
         Serve(ctx, actId, Detail(actId, status: null));
 
-        ctx.Services.GetRequiredService<IActFilesClient>()
+        var actFilesClient = ctx.Services.GetRequiredService<IActFilesClient>();
+
+        actFilesClient
             .ListActFiles(actId, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(new FileListResponse { Items = [File()] }));
 
@@ -93,7 +95,9 @@ public class ActRenderTests
 
         Serve(ctx, actId, Detail(actId, status: null));
 
-        ctx.Services.GetRequiredService<IActFilesClient>()
+        var actFilesClient = ctx.Services.GetRequiredService<IActFilesClient>();
+
+        actFilesClient
             .ListActFiles(actId, Arg.Any<CancellationToken>())
             .Returns(Task.FromException<FileListResponse>(new HttpRequestException()));
 

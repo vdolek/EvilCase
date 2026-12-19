@@ -87,8 +87,7 @@ public class DataMessageSignatureRenderTests
 
     private static BunitContext NewContext(out IFileSignaturesClient client)
     {
-        var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var ctx = FrontendContext.Create();
 
         client = Substitute.For<IFileSignaturesClient>();
         ctx.Services.AddSingleton(client);

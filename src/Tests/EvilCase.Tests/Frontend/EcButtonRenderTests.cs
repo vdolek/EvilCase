@@ -9,7 +9,7 @@ public class EcButtonRenderTests
     [Test]
     public void AnIconOnlyButtonWithoutALabelIsRefused()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         Assert.That(
             () => ctx.Render<EcButton>(static parameters => parameters

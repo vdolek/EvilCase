@@ -11,8 +11,7 @@ public class EcModalRenderTests
     [Test]
     public async Task ADragFromTheContentToTheBackdropKeepsTheDialogOpen()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         bool? raised = null;
         var component = RenderOpen(ctx, value => raised = value);
@@ -26,8 +25,7 @@ public class EcModalRenderTests
     [Test]
     public async Task TheCloseButtonOfAGuardedDialogAsksItsOwnerAndLeavesItOpen()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         bool? raised = null;
         var requested = 0;
@@ -45,8 +43,7 @@ public class EcModalRenderTests
     [Test]
     public async Task AClickOnTheBackdropOfAGuardedDialogAsksItsOwner()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         bool? raised = null;
         var requested = 0;
@@ -65,8 +62,7 @@ public class EcModalRenderTests
     [Test]
     public async Task EscapeOnAGuardedDialogAsksItsOwner()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         bool? raised = null;
         var requested = 0;
@@ -84,8 +80,7 @@ public class EcModalRenderTests
     [Test]
     public async Task AGuardedDialogTheBrowserClosedAnywayAsksItsOwnerAndOpensAgain()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var module = ctx.JSInterop.SetupModule("./js/ec-modal.js");
         bool? raised = null;
@@ -105,8 +100,7 @@ public class EcModalRenderTests
     [Test]
     public async Task ADialogRemovedWhileOpenLetsThePageScroll()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var scrollLock = ctx.JSInterop
             .SetupModule("./js/ec-modal.js")
@@ -121,8 +115,7 @@ public class EcModalRenderTests
     [Test]
     public async Task AMaximizedDialogOpenedAgainStartsAtTheNormalSize()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var component = ctx.Render<EcModal>(static parameters => parameters
             .Add(static modal => modal.Title, "Poznámky.txt")
@@ -147,8 +140,7 @@ public class EcModalRenderTests
     [Test]
     public async Task AHostedFrameSharesTheDialogAndTheSizeOfItsHost()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var component = RenderHosting(ctx, static _ => { }, static () => { });
 
@@ -165,8 +157,7 @@ public class EcModalRenderTests
     [Test]
     public async Task TheCloseOfAHostingDialogGoesToTheFrameShown()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         bool? raised = null;
         var requested = 0;
@@ -186,8 +177,7 @@ public class EcModalRenderTests
     [Test]
     public async Task ASwitchOfFramesSendsTheCloseToTheNewFrameAndNamesTheDialogAfterIt()
     {
-        await using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        await using var ctx = FrontendContext.Create();
 
         var asked = new List<string>();
         var shown = "strom";

@@ -16,7 +16,8 @@ public class NavLinksRenderTests
     public async Task TheMenuMarksTheAgendaOfTheRouteAndItsSubroutes(string path, string agenda)
     {
         await using var ctx = FrontendContext.Create();
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo(path);
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo(path);
 
         var component = ctx.Render<NavLinks>();
 

@@ -1,5 +1,4 @@
 using Bunit;
-using EvilBrains.EvilCase.App.Auth;
 using EvilBrains.EvilCase.App.Layout;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -13,11 +12,9 @@ public class UserMenuRenderTests
     [TestCase("Odhlásit všechna zařízení", true)]
     public async Task ASignOutItemSignsOutItsScopeAndGoesToTheSignInPage(string item, bool everywhere)
     {
-        await using var ctx = new BunitContext();
-        var session = new StubAuthSession();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-        ctx.Services.AddSingleton<IAuthSession>(session);
+        await using var ctx = FrontendContext.Create();
         ctx.AddAuthorization().SetAuthorized("spravce@example.cz");
+        var session = ctx.Services.GetRequiredService<StubAuthSession>();
 
         var navigation = ctx.Services.GetRequiredService<NavigationManager>();
         var component = ctx.Render<UserMenu>();
