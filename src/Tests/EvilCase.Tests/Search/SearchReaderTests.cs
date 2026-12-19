@@ -177,6 +177,22 @@ public class SearchReaderTests : TenantFixture
     }
 
     [Test]
+    public async Task TheExternalNumbersMatchWithoutSpaces()
+    {
+        var @case = await this.Tenant.AddCase(Day, "Spis", externalCaseNumber: "10 A 1/2025");
+        var act = await this.Tenant.AddAct(@case, Day, "Úkon", externalActNumber: "KUXX109/2025");
+
+        var byCaseNumber = await this.Find("10A 1/2025");
+        var byActNumber = await this.Find("KUXX 109");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(byCaseNumber.Cases.Items.Select(static item => item.CaseId), Is.EqualTo([@case.Id]), "the external case number matches a term spaced differently");
+            Assert.That(byActNumber.Acts.Items.Select(static item => item.ActId), Is.EqualTo([act.Id]), "the external act number matches a term spaced differently");
+        }
+    }
+
+    [Test]
     public async Task AWildcardInTheTermMatchesOnlyItself()
     {
         await this.Tenant.AddCase(Day, "Sleva 50%_a");

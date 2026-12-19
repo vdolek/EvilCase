@@ -71,7 +71,7 @@ kontakt. Zadává se na editaci úkonu.
 
 - `/acts` — seznam úkonů napříč spisy: datum úkonu, název se spisem, hlavní soubor, směr, stav,
   kontakt a okamžik poslední změny. Hledací pole hledá v názvu, popisu, čísle úkonu
-  a externím čísle úkonu. Zužuje se hledáním, směrem, stavem (Vše, Bez stavu, Rozpracováno,
+  a externím čísle úkonu, to porovnává bez mezer. Zužuje se hledáním, směrem, stavem (Vše, Bez stavu, Rozpracováno,
   Odesláno), rozsahem dat a štítkem; zúžení stavem nese jen tento seznam. Volba „Jen z otevřených spisů“ je
   ve výchozím stavu zapnutá a vynechá úkony uzavřených spisů. Výchozí řazení je podle data úkonu
   sestupně, 20 úkonů na stránku. Příchod na adresu seznamu nastaví všechny filtry podle adresy;

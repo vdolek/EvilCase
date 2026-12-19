@@ -22,6 +22,7 @@ internal static class ActListQuery
             return acts;
 
         var pattern = search.ContainsLikePattern();
+        var compactPattern = pattern.WithoutSpaces();
 
         return acts.Where(act =>
             EF.Functions.ILike(DatabaseFunctions.Unaccent(act.Title), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
@@ -29,7 +30,7 @@ internal static class ActListQuery
                     && EF.Functions.ILike(DatabaseFunctions.Unaccent(act.Description), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape))
                 || EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ActNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)
                 || (act.ExternalActNumber != null
-                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ExternalActNumber), DatabaseFunctions.Unaccent(pattern), LikeExtensions.LikeEscape)));
+                    && EF.Functions.ILike(DatabaseFunctions.Unaccent(act.ExternalActNumber.Replace(" ", "")), DatabaseFunctions.Unaccent(compactPattern), LikeExtensions.LikeEscape)));
     }
 
     public static IQueryable<Act> OfCase(this IQueryable<Act> acts, Guid? caseId)

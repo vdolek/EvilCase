@@ -15,6 +15,14 @@ public static class LikeExtensions
         return $"%{value.Trim().EscapeLikeWildcards()}%";
     }
 
+    /// <summary>
+    /// A pattern for a file mark, which compares without spaces: "10 A 1/2025" and "10A 1/2025" are one mark.
+    /// </summary>
+    public static string WithoutSpaces(this string pattern)
+    {
+        return pattern.Replace(" ", "", StringComparison.Ordinal);
+    }
+
     public static string EscapeLikeWildcards(this string value)
     {
         return value
