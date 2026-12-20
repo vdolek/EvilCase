@@ -38,7 +38,7 @@ public class AuthController : ControllerBase
                 : this.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid credentials");
         }
 
-        this.SetCookies(session, timeProvider);
+        AuthCookies.Write(this.Response, session, timeProvider);
 
         return this.Ok(Describe(session));
     }
@@ -50,7 +50,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<LoginResponse>> Refresh([FromServices] IAuthService authService, [FromServices] TimeProvider timeProvider, CancellationToken token)
     {
-        var refreshToken = HostCookie.Read(this.Request, RefreshCookie.Name);
+        var refreshToken = AuthCookies.ReadRefreshToken(this.Request);
 
         var result = refreshToken is { Length: > 0 }
             ? await authService.Refresh(refreshToken, this.DescribeClient(), token)
@@ -62,12 +62,12 @@ public class AuthController : ControllerBase
             if (result is RefreshFailure.Raced)
                 return this.Problem(statusCode: StatusCodes.Status409Conflict, title: "Refresh superseded");
 
-            this.ClearCookies();
+            AuthCookies.Clear(this.Response);
 
             return this.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid refresh token");
         }
 
-        this.SetCookies(session, timeProvider);
+        AuthCookies.Write(this.Response, session, timeProvider);
 
         return this.Ok(Describe(session));
     }
@@ -79,12 +79,12 @@ public class AuthController : ControllerBase
     {
         // Anonymous on purpose: an expired access token must not stop someone from signing out, and the
         // cookie is the only thing this needs.
-        var refreshToken = HostCookie.Read(this.Request, RefreshCookie.Name);
+        var refreshToken = AuthCookies.ReadRefreshToken(this.Request);
 
         if (refreshToken is { Length: > 0 })
             await authService.SignOut(refreshToken, token);
 
-        this.ClearCookies();
+        AuthCookies.Clear(this.Response);
 
         return this.NoContent();
     }
@@ -96,7 +96,7 @@ public class AuthController : ControllerBase
     {
         await authService.SignOutEverywhere(userContext.UserId, token);
 
-        this.ClearCookies();
+        AuthCookies.Clear(this.Response);
 
         return this.NoContent();
     }
@@ -139,36 +139,6 @@ public class AuthController : ControllerBase
                 <= UserAgentMaxLength => userAgent,
                 _ => userAgent[..UserAgentMaxLength],
             },
-        };
-    }
-
-    private void SetCookies(AuthSession session, TimeProvider timeProvider)
-    {
-        this.Response.Cookies.Append(RefreshCookie.Name, session.RefreshToken, CookieOptions(session.RefreshTokenExpires));
-
-        // Max-Age, not Expires: a browser whose clock runs ahead would drop the short-lived cookie on arrival.
-        var accessOptions = CookieOptions(expires: null);
-        accessOptions.MaxAge = session.AccessTokenExpires - timeProvider.GetUtcNow().UtcDateTime;
-
-        this.Response.Cookies.Append(AccessCookie.Name, session.AccessToken, accessOptions);
-    }
-
-    private void ClearCookies()
-    {
-        this.Response.Cookies.Delete(RefreshCookie.Name, CookieOptions(expires: null));
-        this.Response.Cookies.Delete(AccessCookie.Name, CookieOptions(expires: null));
-    }
-
-    // Delete has to repeat these: a browser only drops a cookie whose attributes match.
-    private static CookieOptions CookieOptions(DateTime? expires)
-    {
-        return new()
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Strict,
-            Path = RefreshCookie.Path,
-            Expires = expires,
         };
     }
 }

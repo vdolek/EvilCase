@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using EvilBrains.EvilCase.Api.Contract.Cases;
-using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Entities;
@@ -206,7 +205,7 @@ public class ApiTokenAuthenticationTests
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secret);
 
         if (cookie is not null)
-            request.Headers.Add("Cookie", $"{AccessCookie.Name}={cookie}");
+            request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={cookie}");
 
         return await this.client.SendAsync(request);
     }

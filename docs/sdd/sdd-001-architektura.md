@@ -67,8 +67,8 @@ App, Api.Client, Api, Business, Auth, Data, Data.Migrations, Api.Contract → Do
 - Čisté doménové pravidlo žije v `Domain` a testuje se bez databáze (SDD-003).
 - `EvilCase.Auth` a `EvilCase.Files` stojí mimo vrstvení. Auth zná jen Host a Api; ven vede
   přihlášení a relace (`IAuthService`), API tokeny (`IApiTokenService`), politiku autorizace
-  API tokenem a čtení `__Host-` cookie. Files zná jen Host a Business; ven vede jen úložiště
-  obsahu souborů (`IFileBlobStore`).
+  API tokenem a zápis i čtení `__Host-` cookie. Files zná jen Host a Business; ven vede jen
+  úložiště obsahu souborů (`IFileBlobStore`).
 
 ### Technologie
 
