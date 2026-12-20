@@ -2,6 +2,13 @@ using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using EvilBrains.EvilCase.Business.Files.Signatures;
+using Org.BouncyCastle.Asn1;
+using Org.BouncyCastle.Asn1.X509;
+using Org.BouncyCastle.Crypto.Operators;
+using Org.BouncyCastle.Math;
+using Org.BouncyCastle.Security;
+using Org.BouncyCastle.X509;
+using Org.BouncyCastle.X509.Extension;
 
 namespace EvilBrains.EvilCase.Tests.Files.Signatures;
 
@@ -74,6 +81,33 @@ internal sealed class TestPki : IDisposable
     public byte[] IntermediateCrl(DateTimeOffset now)
     {
         return EmptyCrl(this.Intermediate, now);
+    }
+
+    /// <summary>
+    /// A CRL of the intermediate, current at <paramref name="now"/>, listing <paramref name="revoked"/> as revoked at
+    /// <paramref name="revokedAt"/>, with the reason code and the invalidity date where given.
+    /// </summary>
+    public byte[] IntermediateCrl(DateTimeOffset now, X509Certificate2 revoked, DateTimeOffset revokedAt, int? reason = null, DateTimeOffset? invalidSince = null)
+    {
+        var issuer = new Org.BouncyCastle.X509.X509Certificate(this.Intermediate.RawData);
+        var entryExtensions = new X509ExtensionsGenerator();
+        if (reason is { } code)
+            entryExtensions.AddExtension(X509Extensions.ReasonCode, critical: false, new CrlReason(code));
+
+        if (invalidSince is { } invalid)
+            entryExtensions.AddExtension(X509Extensions.InvalidityDate, critical: false, new DerGeneralizedTime(invalid.UtcDateTime));
+
+        var generator = new X509V2CrlGenerator();
+        generator.SetIssuerDN(issuer.SubjectDN);
+        generator.SetThisUpdate(now.AddDays(-1).UtcDateTime);
+        generator.SetNextUpdate(now.AddDays(7).UtcDateTime);
+        generator.AddCrlEntry(new BigInteger(1, revoked.SerialNumberBytes.ToArray()), revokedAt.UtcDateTime, entryExtensions.Generate());
+        generator.AddExtension(X509Extensions.CrlNumber, critical: false, new CrlNumber(BigInteger.One));
+        generator.AddExtension(X509Extensions.AuthorityKeyIdentifier, critical: false, X509ExtensionUtilities.CreateAuthorityKeyIdentifier(issuer));
+
+        using var key = this.Intermediate.GetECDsaPrivateKey()!;
+
+        return generator.Generate(new Asn1SignatureFactory("SHA256WITHECDSA", PrivateKeyFactory.CreateKey(key.ExportPkcs8PrivateKey()))).GetEncoded();
     }
 
     /// <summary>
@@ -158,7 +192,7 @@ internal sealed class TestPki : IDisposable
     }
 
     // certificatePolicies ::= SEQUENCE OF PolicyInformation, PolicyInformation ::= SEQUENCE { policyIdentifier OBJECT IDENTIFIER }
-    private static X509Extension CertificatePolicies(string policy)
+    private static System.Security.Cryptography.X509Certificates.X509Extension CertificatePolicies(string policy)
     {
         var writer = new AsnWriter(AsnEncodingRules.DER);
 
@@ -166,7 +200,7 @@ internal sealed class TestPki : IDisposable
         using (writer.PushSequence())
             writer.WriteObjectIdentifier(policy);
 
-        return new X509Extension("2.5.29.32", writer.Encode(), critical: false);
+        return new System.Security.Cryptography.X509Certificates.X509Extension("2.5.29.32", writer.Encode(), critical: false);
     }
 
     private X509Certificate2 IssueCa(string subject, X509Certificate2 issuer, string policy)

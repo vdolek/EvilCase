@@ -48,7 +48,7 @@
                 <dt>Časové razítko</dt>
                 <dd>@MomentDisplay.Text(valid.Timestamped)</dd>
                 <dt>Odvolání</dt>
-                <dd>neodvolán, ověřeno @MomentDisplay.Text(valid.RevocationChecked)</dd>
+                <dd>@FileSignatureDisplay.Revocation(valid.CertificateRevoked, valid.RevocationChecked)</dd>
             </dl>
         }
         else if (this.signature is { Problem: { } problem })

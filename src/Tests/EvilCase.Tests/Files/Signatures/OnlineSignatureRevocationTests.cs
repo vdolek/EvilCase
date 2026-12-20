@@ -2,6 +2,7 @@ using System.Security.Cryptography.X509Certificates;
 using EvilBrains.EvilCase.Business.Files.Signatures;
 using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Frontend;
+using Org.BouncyCastle.Asn1.X509;
 
 namespace EvilBrains.EvilCase.Tests.Files.Signatures;
 
@@ -37,6 +38,78 @@ public class OnlineSignatureRevocationTests
         var result = revocation.CheckRevocation(seal, pki.Trust);
 
         Assert.That(result.Status, Is.EqualTo(SignatureRevocationStatus.NotRevoked));
+    }
+
+    [Test]
+    public void ARevokedCertificateCarriesTheRevocationDateItsIssuersListStates()
+    {
+        using var crls = new CrlServer();
+        using var pki = PublishedPki(crls);
+        var seal = pki.IssueSeal(Now.AddYears(-1), Now.AddYears(1));
+        var revokedAt = new DateTimeOffset(2026, 9, 1, 10, 30, 0, TimeSpan.Zero);
+        crls.Publish(TestPki.IntermediateCrlName, pki.IntermediateCrl(Now, seal, revokedAt));
+        var revocation = new OnlineSignatureRevocation(new TestTimeProvider(Now.UtcDateTime), new CapturingLogger<OnlineSignatureRevocation>());
+
+        var result = revocation.CheckRevocation(seal, pki.Trust);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Status, Is.EqualTo(SignatureRevocationStatus.Revoked));
+            Assert.That(result.Revoked, Is.EqualTo(revokedAt.UtcDateTime));
+            Assert.That(result.Revoked?.Kind, Is.EqualTo(DateTimeKind.Utc));
+        }
+    }
+
+    [Test]
+    public void AnInvalidityDateBeforeTheRevocationDateIsTheRevocationDate()
+    {
+        using var crls = new CrlServer();
+        using var pki = PublishedPki(crls);
+        var seal = pki.IssueSeal(Now.AddYears(-1), Now.AddYears(1));
+        var invalidSince = new DateTimeOffset(2026, 8, 1, 0, 0, 0, TimeSpan.Zero);
+        crls.Publish(TestPki.IntermediateCrlName, pki.IntermediateCrl(Now, seal, new DateTimeOffset(2026, 9, 1, 0, 0, 0, TimeSpan.Zero), invalidSince: invalidSince));
+        var revocation = new OnlineSignatureRevocation(new TestTimeProvider(Now.UtcDateTime), new CapturingLogger<OnlineSignatureRevocation>());
+
+        var result = revocation.CheckRevocation(seal, pki.Trust);
+
+        Assert.That(result.Revoked, Is.EqualTo(invalidSince.UtcDateTime), "the certificate is untrusted since it became invalid, not since the issuer listed it");
+    }
+
+    [TestCase(CrlReason.KeyCompromise)]
+    [TestCase(CrlReason.CACompromise)]
+    public void ACompromisedKeyWithoutAnInvalidityDateHasNoRevocationDate(int reason)
+    {
+        using var crls = new CrlServer();
+        using var pki = PublishedPki(crls);
+        var seal = pki.IssueSeal(Now.AddYears(-1), Now.AddYears(1));
+        crls.Publish(TestPki.IntermediateCrlName, pki.IntermediateCrl(Now, seal, new DateTimeOffset(2026, 9, 1, 0, 0, 0, TimeSpan.Zero), reason));
+        var revocation = new OnlineSignatureRevocation(new TestTimeProvider(Now.UtcDateTime), new CapturingLogger<OnlineSignatureRevocation>());
+
+        var result = revocation.CheckRevocation(seal, pki.Trust);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Status, Is.EqualTo(SignatureRevocationStatus.Revoked));
+            Assert.That(result.Revoked, Is.Null, "a compromise may predate any signature");
+        }
+    }
+
+    [Test]
+    public void ARevokedCertificateUnderAnIntermediateOfUnknownStatusHasNoRevocationDate()
+    {
+        using var crls = new CrlServer();
+        using var pki = TestPki.Create($"Revocation {Guid.NewGuid():N}", crlBase: crls.BaseUri);
+        var seal = pki.IssueSeal(Now.AddYears(-1), Now.AddYears(1));
+        crls.Publish(TestPki.IntermediateCrlName, pki.IntermediateCrl(Now, seal, new DateTimeOffset(2026, 9, 1, 0, 0, 0, TimeSpan.Zero)));
+        var revocation = new OnlineSignatureRevocation(new TestTimeProvider(Now.UtcDateTime), new CapturingLogger<OnlineSignatureRevocation>());
+
+        var result = revocation.CheckRevocation(seal, pki.Trust);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Status, Is.EqualTo(SignatureRevocationStatus.Revoked));
+            Assert.That(result.Revoked, Is.Null, "the intermediate may have been revoked before the seal");
+        }
     }
 
     [Test]

@@ -93,6 +93,10 @@ internal static class DataMessageSignature
 
         var revocationStatus = revocation.CheckRevocation(certificate, trust);
 
+        // A revocation after the timestamp leaves the seal made before it valid.
+        if (revocationStatus.IsRevokedAfter(timestamped))
+            return Verified(FileSignatureState.Valid, certificate, timestamped, revocationStatus.Checked) with { CertificateRevoked = revocationStatus.Revoked };
+
         return revocationStatus.Status switch
         {
             SignatureRevocationStatus.NotRevoked => Verified(FileSignatureState.Valid, certificate, timestamped, revocationStatus.Checked),

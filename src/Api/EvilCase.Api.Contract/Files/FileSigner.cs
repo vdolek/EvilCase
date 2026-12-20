@@ -45,4 +45,9 @@ public sealed record FileSigner
     /// When the revocation status was obtained; set where the state is Valid.
     /// </summary>
     public DateTime? RevocationChecked { get; init; }
+
+    /// <summary>
+    /// When the certificate was revoked; set on a Valid verdict whose certificate was revoked after the timestamp.
+    /// </summary>
+    public DateTime? CertificateRevoked { get; init; }
 }

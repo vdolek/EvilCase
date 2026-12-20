@@ -8,7 +8,7 @@ namespace EvilBrains.EvilCase.Business.Files.Signatures;
 
 /// <summary>
 /// Verifies each signer of a signed file against the qualified trust: the content, the signed reference to the certificate,
-/// a qualified certificate of a bundled authority, the timestamp where there is one, the time and the revocation.
+/// a qualified certificate of a bundled authority, the timestamp where there is one, the time and the revocation before it.
 /// </summary>
 internal static class SignedFileSignature
 {
@@ -126,6 +126,10 @@ internal static class SignedFileSignature
         }
 
         var status = revocation(certificate);
+
+        // A revocation after the trusted timestamp leaves the signature made before it valid.
+        if (status.IsRevokedAfter(timestamped))
+            return signer with { State = FileSignatureState.Valid, RevocationChecked = status.Checked, CertificateRevoked = status.Revoked };
 
         return status.Status switch
         {

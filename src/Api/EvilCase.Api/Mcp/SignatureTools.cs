@@ -11,7 +11,8 @@ internal static class SignatureTools
     [McpServerTool(Name = "read_file_signature", ReadOnly = true, OpenWorld = true)]
     [Description(
         "Verifies the ISDS seal of a data message (ZFO): state, certificate, timestamp and revocation. Asks the certificate "
-            + "authority for the revocation status. Any other file reads as not a data message; one over 150 MB is not read.")]
+            + "authority for the revocation status; a certificate revoked after the timestamp stays valid with certificateRevoked set. "
+            + "Any other file reads as not a data message; one over 150 MB is not read.")]
     public static async Task<FileSignatureResponse> ReadFileSignature(
         IFileSignatureReader signatures,
         [Description("The file.")] Guid fileId,
@@ -37,7 +38,8 @@ internal static class SignatureTools
     [McpServerTool(Name = "verify_file_signers", ReadOnly = true, OpenWorld = true)]
     [Description(
         "Verifies every signer of a signed file (p7m, p7s): signature, certificate chain, qualification and revocation, which "
-            + "asks the certificate authorities. Same limits as list_file_signers.")]
+            + "asks the certificate authorities; a certificate revoked after the timestamp stays valid with certificateRevoked set. "
+            + "Same limits as list_file_signers.")]
     public static async Task<FileSignersResponse> VerifyFileSigners(
         IFileSignerReader signers,
         [Description("The file.")] Guid fileId,
