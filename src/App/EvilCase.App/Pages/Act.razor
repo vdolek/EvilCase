@@ -93,8 +93,8 @@
                             <span class="ec-detail-fact-name">@ActDirectionDisplay.ContactLabel(this.Detail.Direction)</span>
                             @if (ActContactRules.DifferingCaseContact(this.Detail.Contact, this.Detail.CaseContact) is { } differing)
                             {
-                                <span class="ec-detail-fact-warning" aria-hidden="true" data-tooltip="Spis vede protistranu @differing.Name"><EcIcon Paths="@AppIcons.AlertTriangle" Size="EcIconSize.Small" />Jiný než ve spisu</span>
-                                <span class="ec-visually-hidden">Spis vede protistranu @differing.Name</span>
+                                <span class="ec-detail-fact-warning" aria-hidden="true" data-tooltip="Kontakt spisu je @differing.Name"><EcIcon Paths="@AppIcons.AlertTriangle" Size="EcIconSize.Small" />Jiný než ve spisu</span>
+                                <span class="ec-visually-hidden">Kontakt spisu je @differing.Name</span>
                             }
                         </span>
                         @if (this.Detail.Contact is { } contact)
@@ -146,7 +146,7 @@
                         @CaseStatusDisplay.Text(this.Detail.CaseStatus) <span class="ec-sep" aria-hidden="true">·</span> @Plural.Text(this.Detail.CaseActCount, "úkon", "úkony", "úkonů")
                     </p>
                     <div class="ec-case-contact">
-                        <span class="ec-case-contact-label">Protistrana spisu</span>
+                        <span class="ec-case-contact-label">Kontakt spisu</span>
                         @if (this.Detail.CaseContact is { } caseContact)
                         {
                             <a href="@($"/contacts/{caseContact.ContactId}")">@caseContact.Name</a>

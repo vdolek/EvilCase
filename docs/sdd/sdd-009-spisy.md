@@ -16,8 +16,9 @@ Entita spisu, hierarchie, externí značka, stránky spisů a mazání. Číslov
 ### Entita
 
 Case: `ParentCaseId?`, `CaseNumber`, `ExternalCaseNumber?`, explicitní datum (`DateOnly`), název,
-popis, stav `Active` / `WaitingOnAuthority` / `Closed`, nepovinný kontakt protistrany (SDD-011)
-a štítky (SDD-019).
+popis, stav `Active` / `WaitingOnAuthority` / `Closed`, nepovinný kontakt spisu (SDD-011)
+a štítky (SDD-019). Kontakt spisu je úřad, soud nebo protistrana; formulář i detail spisu ho
+jmenují Kontakt spisu.
 
 Stav je jen štítek: na nic se neváže, spis ve stavu `Closed` jde editovat a přijímá úkony
 i komentáře jako každý jiný. Nový spis vzniká jako `Active` a s dnešním datem. Spis nepřijímá
@@ -62,7 +63,7 @@ vazby na kontakt. Zadává se na editaci spisu.
 - `/cases/{id}/edit` — editace, včetně kontaktu, štítků a rodiče.
 - Úkony v detailu spisu ukazují datum, název se štítky jako drobnými značkami s názvem a pod ním
   kontakt, hlavní soubor, směr, stav a okamžik poslední změny (SDD-010). Kontakt, který je
-  protistranou spisu, je šedý; jiný kontakt je tmavý. Lišta nese hledání a směr; rozsah dat
+  kontaktem spisu, je šedý; jiný kontakt je tmavý. Lišta nese hledání a směr; rozsah dat
   a štítky jsou pod tlačítkem Filtry, které je ve výchozím stavu sbalené a nese počet
   aktivních filtrů. Seznam je stránkovaný po 20, nese Nový úkon a Úkon ze souborů a přijímá
   přetažené soubory (SDD-010).

@@ -87,7 +87,7 @@ a společné definice `common.schema.json`.
 - Pole bez hodnoty je přítomné jako `null`.
 - Každý dokument nese `type`: `export`, `case`, `act`, `contact` nebo `labels`.
 - `export.json`: verze formátu, okamžik exportu, verze aplikace, id a název tenanta.
-- `case.json`: všechna pole spisu, id nadřízeného spisu, protistrana jako id a jméno, štítky
+- `case.json`: všechna pole spisu, id nadřízeného spisu, kontakt spisu jako id a jméno, štítky
   jako id a název, komentáře, okamžik založení a poslední změny, cesta složky; soubory nenese.
 - `act.json`: všechna pole úkonu včetně stavu, id spisu, kontakt jako id a jméno, štítky jako id a název,
   komentáře, soubory, okamžik založení a poslední změny, cesta složky.
