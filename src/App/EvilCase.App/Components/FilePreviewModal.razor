@@ -22,26 +22,29 @@
         <Heading>
             @if (attachment is not null)
             {
-                var (_, ownerName, owner, position) = this.trail[^1];
+                var opened = this.trail[^1];
+                var (outerLabel, backText, insideText, downloadText, stepNoun) = opened.FromArchive
+                    ? ("Archiv", "Zpět na archiv", "soubor archivu", "Stáhnout", "Soubor")
+                    : ("Zpráva", "Zpět na zprávu", "příloha zprávy", "Stáhnout přílohu", "příloha");
 
                 <div class="ec-preview-back">
-                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ArrowLeft" AriaLabel="Zpět na zprávu" OnClick="this.BackToMessage"><span class="ec-preview-action-label">Zpráva</span></EcButton>
+                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ArrowLeft" AriaLabel="@backText" OnClick="this.BackToOuter"><span class="ec-preview-action-label">@outerLabel</span></EcButton>
                 </div>
                 <EcFileIcon FileName="@attachment.Name" />
                 <div class="ec-preview-title">
                     <h2 class="ec-preview-name" data-tooltip-overflow>@attachment.Name</h2>
-                    <span class="ec-preview-meta">@FileSizeDisplay.Text(attachment.Content.Length) <span class="ec-sep" aria-hidden="true">·</span> příloha zprávy @ownerName</span>
+                    <span class="ec-preview-meta">@FileSizeDisplay.Text(attachment.Content.Length) <span class="ec-sep" aria-hidden="true">·</span> @insideText @opened.OuterName</span>
                 </div>
                 <div class="ec-preview-actions">
-                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="Stáhnout přílohu" OnClick="() => this.DownloadAttachment(attachment)"><span class="ec-preview-action-label">Stáhnout přílohu</span></EcButton>
-                    @if (owner.Attachments.Count > 1)
+                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="@downloadText" OnClick="() => this.DownloadAttachment(attachment)"><span class="ec-preview-action-label">@downloadText</span></EcButton>
+                    @if (opened.Files.Count > 1)
                     {
                         <span class="ec-preview-divider" aria-hidden="true"></span>
-                        <nav class="ec-preview-nav" aria-label="Přílohy">
-                            <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ChevronLeft" AriaLabel="Předchozí příloha"
+                        <nav class="ec-preview-nav" aria-label="@(opened.FromArchive ? "Soubory archivu" : "Přílohy")">
+                            <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ChevronLeft" AriaLabel="@(opened.FromArchive ? "Předchozí soubor archivu" : "Předchozí příloha")"
                                       OnClick="() => this.StepAttachment(-1)" />
-                            <span class="ec-preview-position">příloha <strong>@(position + 1)</strong> z @owner.Attachments.Count</span>
-                            <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ChevronRight" AriaLabel="Další příloha"
+                            <span class="ec-preview-position">@stepNoun <strong>@(opened.Index + 1)</strong> z @opened.Files.Count</span>
+                            <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ChevronRight" AriaLabel="@(opened.FromArchive ? "Další soubor archivu" : "Další příloha")"
                                       OnClick="() => this.StepAttachment(1)" />
                         </nav>
                     }

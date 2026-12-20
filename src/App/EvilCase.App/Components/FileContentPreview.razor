@@ -11,8 +11,8 @@
 @inject IFilePreviews Previews
 @inject ILogger<FileContentPreview> Logger
 
-@* The preview of one version of a stored file, or of an attachment of a data message: it reads the content once and
-   shows it by its type. A signed document shows what it carries. *@
+@* The preview of one version of a stored file, or of a file inside a data message or an archive: it reads the content
+   once and shows it by its type. A signed document shows what it carries. *@
 @if (!this.Covered)
 {
     var name = this.signedContentName ?? this.Name;
@@ -37,6 +37,11 @@
     else if (this.loading)
     {
         <p class="ec-preview-message">Načítám…</p>
+    }
+    else if (preview == FilePreviewKind.Archive)
+    {
+        <FileArchivePreview Content="this.archive!" FileName="@name" OnUnreadable="this.Unreadable"
+                            OnOpenEntry="@(this.OnOpenAttachment.HasDelegate ? EventCallback.Factory.Create<(IReadOnlyList<ArchiveEntry> Entries, int Index)>(this, this.OpenEntry) : default)" />
     }
     else if (preview is FilePreviewKind.Text or FilePreviewKind.Code)
     {
@@ -156,6 +161,8 @@
 
     private byte[]? dataMessage;
 
+    private byte[]? archive;
+
     // The document a signed file carries and the name it is shown and saved under; null for any other file.
     private byte[]? signedContent;
 
@@ -199,10 +206,10 @@
     public required Func<FileListItem, int?, CancellationToken, Task<Stream>> LoadContent { get; set; }
 
     /// <summary>
-    /// The attachment of a data message shown instead of the stored file.
+    /// The file inside a data message or an archive shown instead of the stored file.
     /// </summary>
     [Parameter]
-    public DataMessageAttachment? Attachment { get; set; }
+    public InnerFile? Attachment { get; set; }
 
     /// <summary>
     /// The content of the stored version read already, which shows without a load.
@@ -247,11 +254,10 @@
     public EventCallback OnDownload { get; set; }
 
     /// <summary>
-    /// Raised with the message shown, read and parsed, and the index of the attachment to preview; without it the
-    /// attachments do not open.
+    /// Raised with the file of the data message or archive shown to preview; without it the files inside do not open.
     /// </summary>
     [Parameter]
-    public EventCallback<(byte[] Content, string MessageName, DataMessage Message, int Index)> OnOpenAttachment { get; set; }
+    public EventCallback<OpenedInnerFile> OnOpenAttachment { get; set; }
 
     [Parameter]
     public EventCallback<Guid> OnOpenFile { get; set; }
@@ -313,7 +319,12 @@
 
     private async Task OpenAttachment((DataMessage Message, int Index) opened)
     {
-        await this.OnOpenAttachment.InvokeAsync((this.dataMessage!, this.Name, opened.Message, opened.Index));
+        await this.OnOpenAttachment.InvokeAsync(new OpenedInnerFile(this.dataMessage!, this.Name, opened.Message.Attachments, FromArchive: false, opened.Index));
+    }
+
+    private async Task OpenEntry((IReadOnlyList<ArchiveEntry> Entries, int Index) opened)
+    {
+        await this.OnOpenAttachment.InvokeAsync(new OpenedInnerFile(this.archive!, this.Name, opened.Entries, FromArchive: true, opened.Index));
     }
 
     private async Task SwitchMarkdownSource(bool source)

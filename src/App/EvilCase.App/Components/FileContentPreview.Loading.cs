@@ -116,11 +116,12 @@ public partial class FileContentPreview
         }
     }
 
-    // A data message or a signed file is read whole, so one over its limit is not read.
+    // A data message, a signed file or an archive is read whole, so one over its limit is not read.
     private bool OverReadLimit(FilePreviewKind preview)
     {
         return (preview == FilePreviewKind.DataMessage && this.SizeBytes > DataMessageZfo.MaxBytes)
-            || (preview == FilePreviewKind.SignedDocument && this.SizeBytes > FileLimits.MaxReadBytes);
+            || (preview == FilePreviewKind.SignedDocument && this.SizeBytes > FileLimits.MaxReadBytes)
+            || (preview == FilePreviewKind.Archive && this.SizeBytes > ArchiveFile.MaxBytes);
     }
 
     private async Task ShowStoredUrl(FileListItem file, CancellationToken token)
@@ -137,7 +138,7 @@ public partial class FileContentPreview
         _ = this.Session.KeepFresh(token);
     }
 
-    private async Task ShowAttachment(DataMessageAttachment attachment, CancellationToken token)
+    private async Task ShowAttachment(InnerFile attachment, CancellationToken token)
     {
         var preview = FileTypeDisplay.Preview(attachment.Name);
 
@@ -148,7 +149,7 @@ public partial class FileContentPreview
             return;
         }
 
-        // A signed file inside a data message has no stored file whose signers the server reads.
+        // A signed file inside a data message or an archive has no stored file whose signers the server reads.
         if (preview == FilePreviewKind.SignedDocument)
         {
             this.loading = false;
@@ -176,7 +177,7 @@ public partial class FileContentPreview
         }
         catch (JSException exception)
         {
-            this.Logger.LogInformation(exception, "The library could not read an attachment of a data message for the preview");
+            this.Logger.LogInformation(exception, "The library could not read a file inside a data message or an archive for the preview");
 
             if (!token.IsCancellationRequested)
             {
@@ -202,6 +203,7 @@ public partial class FileContentPreview
             // A stored PDF is requested by the library itself; only an attachment held in memory comes here.
             FilePreviewKind.Document or FilePreviewKind.Pdf or FilePreviewKind.DataMessage => this.HoldBytes(preview, content, token),
             FilePreviewKind.SignedDocument => this.ReadSignedDocument(fileName, content, token),
+            FilePreviewKind.Archive => this.HoldArchive(content, token),
             FilePreviewKind.None or FilePreviewKind.Audio or FilePreviewKind.Video => throw new UnreachableException(),
             _ => throw new UnreachableException(),
         });
@@ -248,6 +250,14 @@ public partial class FileContentPreview
             this.unsupported = true;
         else
             this.email = message;
+    }
+
+    private async Task HoldArchive(Stream content, CancellationToken token)
+    {
+        var bytes = await ReadBytes(content, token);
+
+        if (!token.IsCancellationRequested)
+            this.archive = bytes;
     }
 
     private async Task HoldBytes(FilePreviewKind preview, Stream content, CancellationToken token)
@@ -318,8 +328,8 @@ public partial class FileContentPreview
 
         await using var documentContent = new MemoryStream(document, writable: false);
 
-        // A signature or data message inside the signature would need a stored file of its own.
-        if (documentPreview is FilePreviewKind.SignedDocument or FilePreviewKind.DataMessage)
+        // A signature, data message or archive inside the signature would need a stored file of its own.
+        if (documentPreview is FilePreviewKind.SignedDocument or FilePreviewKind.DataMessage or FilePreviewKind.Archive)
             this.unsupported = true;
         else if (InlineFileTypes.MediaType(documentName) is { } mediaType)
             await this.ShowBlob(mediaType, documentContent, token);

@@ -35,4 +35,9 @@ public enum FilePreviewKind
     SignedDocument = 12,
 
     Code = 13,
+
+    /// <summary>
+    /// A ZIP or ASiC archive: the list of its files.
+    /// </summary>
+    Archive = 14,
 }
