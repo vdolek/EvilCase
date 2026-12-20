@@ -5,6 +5,7 @@ using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Acts;
 using EvilBrains.EvilCase.Domain.Cases;
+using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
 using EvilBrains.EvilCase.Tests.Seeding;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +23,7 @@ public class ActUpdateTests : TenantFixture
     public void SetUpWriter()
     {
         this.writer = new ActWriter(
-            this.Tenant.Session, new FakeActNumberIssuer(), NullLogger<ActWriter>.Instance);
+            this.Tenant.Session, new FakeActNumberIssuer(), TimeProvider.System, NullLogger<ActWriter>.Instance);
     }
 
     [Test]
@@ -311,6 +312,35 @@ public class ActUpdateTests : TenantFixture
         var reloaded = await this.Reload(seeded.Id);
 
         Assert.That(reloaded.ExternalActNumber, Is.Null, "an emptied field takes the number away");
+    }
+
+    [Test]
+    public async Task MarkingAsSentDatesAnUnsentActThatIsNotIncomingTodayInPrague()
+    {
+        var @case = await this.Tenant.AddCase(Day);
+        var contact = await this.Tenant.AddContact("Krajský soud ve Vzorově");
+        var outgoing = await this.Tenant.AddAct(@case, Day, contact: contact, direction: ActDirection.Outgoing, status: ActStatus.InProgress);
+        var incoming = await this.Tenant.AddAct(@case, Day, contact: contact, direction: ActDirection.Incoming);
+        var sent = await this.Tenant.AddAct(@case, Day, status: ActStatus.Sent);
+        var inProgress = await this.Tenant.AddAct(@case, Day);
+
+        // 22:30 UTC is already the next day on Prague clocks.
+        var clock = new TestTimeProvider(new DateTime(2026, 8, 25, 22, 30, 0, DateTimeKind.Utc));
+        var clockedWriter = new ActWriter(this.Tenant.Session, new FakeActNumberIssuer(), clock, NullLogger<ActWriter>.Instance);
+
+        foreach (var act in new[] { outgoing, incoming, sent })
+            await clockedWriter.SetActStatus(act.Id, new ActStatusRequest { Status = ActStatus.Sent }, CancellationToken.None);
+
+        await clockedWriter.SetActStatus(inProgress.Id, new ActStatusRequest { Status = ActStatus.InProgress }, CancellationToken.None);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That((await this.Reload(outgoing.Id)).Date, Is.EqualTo(new DateOnly(2026, 8, 26)), "an act marked as sent is dated its filing day, the Prague date");
+            Assert.That((await this.Reload(outgoing.Id)).Status, Is.EqualTo(ActStatus.Sent));
+            Assert.That((await this.Reload(incoming.Id)).Date, Is.EqualTo(Day), "an incoming act keeps its delivery day");
+            Assert.That((await this.Reload(sent.Id)).Date, Is.EqualTo(Day), "marking a sent act again keeps its date");
+            Assert.That((await this.Reload(inProgress.Id)).Date, Is.EqualTo(Day), "only marking as sent changes the date");
+        }
     }
 
     [Test]

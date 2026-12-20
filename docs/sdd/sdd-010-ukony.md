@@ -26,6 +26,9 @@ Délky: název nejvýše 256 znaků, popis 4000, externí číslo 128, číslo j
 název a datum, v editaci i číslo jednací; ostatní pole jsou nepovinná. Nový úkon vzniká s dnešním
 datem.
 
+Datum úkonu je u příchozího úkonu den doručení, u odchozího den podání. Pole data to říká
+nápovědou.
+
 ### Předvyplnění a upozornění
 
 Výběr směru předvyplní kontakt z nadřízeného spisu, pokud je kontakt úkonu ještě prázdný; dál jde
@@ -82,8 +85,10 @@ nepovinný volný text bez vazby na kontakt. Zadává se na editaci úkonu.
 - `/acts/{actId}` — detail: štítky, údaje, komentáře (SDD-013), soubory (SDD-012). Záhlaví
   nese vedle směru stav; úkon bez stavu ho nenese. Nabídka vedle Upravit úkon nese
   Označit jako odesláno (jen u neodeslaného úkonu), Nový úkon ve spisu, Zkopírovat odkaz na úkon
-  a Smazat úkon. Označit jako odesláno nastaví stav Odesláno bez potvrzení a ostatní údaje nechá
-  být.
+  a Smazat úkon. Označit jako odesláno nastaví bez potvrzení stav Odesláno a dnešní datum (podle
+  pražského času), ostatní údaje nechá být, a ohlásí „Úkon je označený jako odeslaný, datum je
+  dnešní.“ Příchozí úkon si nechá den doručení a ohlásí se bez zmínky o datu. Datum mění jen
+  tato akce u neodeslaného úkonu; stav Odesláno zvolený v editaci datum nechá.
   Nese pořadí úkonu ve spisu s přechodem na předchozí a další úkon a průběh spisu: nejvýše dva
   úkony před ním a dva po něm v pořadí výchozího řazení. Upozornění na odlišný kontakt spisu
   stojí v záhlaví kontaktu úkonu jako „Jiný než ve spisu“; kontakt spisu jmenuje po najetí myší.

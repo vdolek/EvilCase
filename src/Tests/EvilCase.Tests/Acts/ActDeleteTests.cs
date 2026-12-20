@@ -17,7 +17,7 @@ public class ActDeleteTests : TenantFixture
     public void SetUpWriter()
     {
         this.writer = new ActWriter(
-            this.Tenant.Session, new FakeActNumberIssuer(), NullLogger<ActWriter>.Instance);
+            this.Tenant.Session, new FakeActNumberIssuer(), TimeProvider.System, NullLogger<ActWriter>.Instance);
     }
 
     [Test]

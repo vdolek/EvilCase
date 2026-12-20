@@ -49,6 +49,10 @@
                 {
                     <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.statusError</div>
                 }
+                else if (this.statusNotice is not null)
+                {
+                    <div class="ec-file-notice" role="status">@this.statusNotice</div>
+                }
 
                 @if (!string.IsNullOrWhiteSpace(this.Detail.Description))
                 {
@@ -241,6 +245,7 @@
     private bool deleting;
 
     private string? statusError;
+    private string? statusNotice;
 
     private Guid countedActId;
 
@@ -304,13 +309,14 @@
 
     protected override void OnParametersSet()
     {
-        // Another act starts without the count, the status error and the files of the last one.
+        // Another act starts without the count, the status messages and the files of the last one.
         if (this.countedActId == this.ActId)
             return;
 
         this.countedActId = this.ActId;
         this.commentCount = null;
         this.statusError = null;
+        this.statusNotice = null;
 
         this.UnwatchFiles();
         // An act the new act form just created shows what its upload stored and what failed.
@@ -368,22 +374,40 @@
         var detail = this.Detail!;
 
         this.statusError = null;
+        this.statusNotice = null;
 
         try
         {
             await this.ActsClient.SetActStatus(detail.ActId, new ActStatusRequest { Status = ActStatus.Sent }, CancellationToken.None);
-
-            this.Detail = detail with { Status = ActStatus.Sent };
         }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
         {
             this.statusError = this.GoneText;
+
+            return;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
             this.Logger.LogWarning(exception, "Marking the act as sent failed");
 
             this.statusError = "Stav se nepodařilo uložit. Zkuste to za chvíli znovu.";
+
+            return;
+        }
+
+        this.Detail = detail with { Status = ActStatus.Sent };
+        this.statusNotice = detail.Direction == ActDirection.Incoming
+            ? "Úkon je označený jako odeslaný."
+            : "Úkon je označený jako odeslaný, datum je dnešní.";
+
+        // The server dates the act, which can reorder the case; the detail is read again to show it.
+        try
+        {
+            this.Detail = await this.Fetch();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            this.Logger.LogWarning(exception, "Reading the act marked as sent failed");
         }
     }
 

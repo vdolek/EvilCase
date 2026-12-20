@@ -1,18 +1,20 @@
 using EvilBrains.Collections;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Business.Numbering;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Acts;
 using EvilBrains.EvilCase.Domain.Numbering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Acts;
 
-internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, ILogger<ActWriter> logger) : IActWriter
+internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, TimeProvider timeProvider, ILogger<ActWriter> logger) : IActWriter
 {
     /// <summary>
     /// The unique index settles the numbering race; a loser retries (SDD-008).
@@ -144,9 +146,18 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
 
     public async Task<ActStatusOutcome> SetActStatus(Guid actId, ActStatusRequest request, CancellationToken token)
     {
-        var rows = await dbSession.Current.Acts
-            .WithId(actId)
-            .ExecuteUpdateAsync(setters => setters.SetProperty(static act => act.Status, request.Status), token);
+        var acts = dbSession.Current.Acts.WithId(actId);
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), FileArchiveLayout.Prague).DateTime);
+
+        // Marking as sent dates the act its filing day, today; an incoming act keeps its delivery day
+        // and a sent act its date (SDD-010).
+        var rows = request.Status == ActStatus.Sent
+            ? await acts.ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(static act => act.Date, act => act.Status == ActStatus.Sent || act.Direction == ActDirection.Incoming ? act.Date : today)
+                    .SetProperty(static act => act.Status, request.Status),
+                token)
+            : await acts.ExecuteUpdateAsync(setters => setters.SetProperty(static act => act.Status, request.Status), token);
 
         if (rows == 0)
             return ActStatusOutcome.NotFound;
