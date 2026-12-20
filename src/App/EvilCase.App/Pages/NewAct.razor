@@ -9,6 +9,7 @@
 @using EvilBrains.EvilCase.Domain.Acts
 @inject IActsClient ActsClient
 @inject ICasesClient CasesClient
+@inject IContactsClient ContactsClient
 @inject NavigationManager Navigation
 @inject IBrowserFiles BrowserFiles
 @inject IFilesStates FilesStates
@@ -226,14 +227,12 @@
     protected override void OnInitialized()
     {
         this.editContext = new EditContext(this.model);
-
-        if (this.CaseId is { } caseId)
-            this.AddFiles(this.ActFileHandoff.TakePicked(caseId));
+        this.prefilledDate = this.model.Date;
     }
 
-    protected override Task OnParametersSetAsync()
+    protected override async Task OnParametersSetAsync()
     {
-        return this.LoadCase();
+        await this.LoadCase();
     }
 
     private async Task LoadCase()
@@ -262,6 +261,10 @@
 
             this.failure = "Spis se nepodařilo načíst. Zkuste to za chvíli znovu.";
         }
+
+        // The handed files wait for the case: a data message without a matching contact falls back to its contact.
+        if (this.caseDetail is not null)
+            await this.AddFiles(this.ActFileHandoff.TakePicked(caseId));
     }
 
     private async Task OnCasePicked(CaseListItem? picked)
@@ -290,7 +293,14 @@
     private void OnDirectionChanged(ActDirection? direction)
     {
         this.model.Direction = direction;
-        this.model.Contact = ActContactRules.Prefilled(this.model.Direction, this.model.Contact, this.caseDetail?.Contact);
+
+        // A contact the rule fills is not the user's own: a data message made main still replaces it.
+        if (this.model.Contact is null)
+        {
+            this.model.Contact = ActContactRules.Prefilled(direction, actContact: null, this.caseDetail?.Contact);
+            this.prefilledContact = this.model.Contact;
+        }
+
         this.model.Status = ActStatusRules.Prefilled(this.model.Direction, this.model.Status);
     }
 

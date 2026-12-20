@@ -4,15 +4,18 @@ using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Cases;
+using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Pages;
 using EvilBrains.EvilCase.Domain.Cases;
+using EvilBrains.EvilCase.Domain.Contacts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace EvilBrains.EvilCase.Tests.Frontend;
 
@@ -243,6 +246,93 @@ public class NewActRenderTests
         Assert.That(uploaded?.Failures, Is.EqualTo(["Obálka.jpg: nahrání se nepodařilo."]), "the act stays and its files card names the file that failed");
     }
 
+    [Test]
+    public void AReceivedDataMessagePrefillsTheActFromItsEnvelope()
+    {
+        using var ctx = FrontendContext.Create();
+
+        ServeContacts(ctx, Contact("Jiný úřad", "tst00010"), Contact("Testovací úřad", "TST0001"));
+
+        var component = RenderWithFiles(ctx, Held(1, "Zpráva.zfo"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Title(component), Is.EqualTo("Rozhodnutí o přestupku"), "the title comes from the message's subject");
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-03"), "the date is the day the message was delivered, not dropped in the box");
+            Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-incoming"]), "a received message is incoming");
+            Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Testovací úřad"), "the contact is the one whose data box sent the message");
+        }
+    }
+
+    [Test]
+    public async Task AFieldTheUserChangedOutlivesADataMessageMadeMain()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        ServeContacts(ctx, Contact("Jiný úřad", "tst00010"));
+
+        var component = RenderWithCaseContact(ctx, Contact("Krajský úřad", "tst0003"), Held(1, "Rozhodnutí.pdf"), Held(2, "Zpráva.zfo"));
+
+        await component.Find("#act-date").ChangeAsync(new ChangeEventArgs { Value = "2026-04-01" });
+        await Star(component, "Zpráva.zfo").ClickAsync(new MouseEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-incoming"]));
+            Assert.That(Title(component), Is.EqualTo("Rozhodnutí o přestupku"), "an untouched title follows the main file");
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-04-01"), "a date the user picked is never overwritten");
+            Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Krajský úřad"), "no contact has the sender's data box, so the case's contact is picked");
+        }
+    }
+
+    [Test]
+    public void ASentDataMessagePrefillsAnOutgoingActToItsRecipient()
+    {
+        using var ctx = FrontendContext.Create();
+
+        ServeContacts(ctx, Contact("Jan Testovací", "tst0002"));
+
+        var component = RenderWithFiles(ctx, Held(1, "Zpráva.zfo"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-02"), "a sent message dates the act by its dispatch to the recipient's box");
+            Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-outgoing"]), "only the recipient's data box has a contact, so the message was sent");
+            Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Jan Testovací"), "the contact is the recipient's");
+        }
+    }
+
+    [Test]
+    public void ADataMessageWithoutAnyContactLeavesTheDirectionEmpty()
+    {
+        using var ctx = FrontendContext.Create();
+
+        ServeContacts(ctx, Contact("Jiný úřad", "tst00010"));
+
+        var component = RenderWithCaseContact(ctx, caseContact: null, Held(1, "Zpráva.zfo"));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(PressedDirection(component), Is.Empty, "the form takes a direction only together with a contact");
+            Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.Empty);
+        }
+    }
+
+    [Test]
+    public async Task ADataMessageMadeMainReplacesTheContactTheDirectionFilled()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        ServeContacts(ctx, Contact("Testovací úřad", "tst0001"));
+
+        var component = RenderWithCaseContact(ctx, Contact("Krajský úřad", "tst0003"), Held(1, "Rozhodnutí.pdf"), Held(2, "Zpráva.zfo"));
+
+        await component.Find("#act-direction-incoming").ClickAsync(new MouseEventArgs());
+        await Star(component, "Zpráva.zfo").ClickAsync(new MouseEventArgs());
+
+        Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Testovací úřad"), "the case's contact the direction filled is not the user's own pick");
+    }
+
     private static async Task<(IRenderedComponent<NewAct> Component, ServerTransfer Transfer, IMainFileClient MainFiles, Guid ActId)> SubmitWithFiles(
         BunitContext ctx, Func<IRenderedComponent<NewAct>, Task> beforeSubmit, string? failing = null)
     {
@@ -298,11 +388,21 @@ public class NewActRenderTests
 
     private static IRenderedComponent<NewAct> RenderWithFiles(BunitContext ctx, params HeldFile[] files)
     {
+        return RenderWithCaseContact(ctx, caseContact: null, files);
+    }
+
+    private static IRenderedComponent<NewAct> RenderWithCaseContact(BunitContext ctx, ContactListItem? caseContact, params HeldFile[] files)
+    {
         var caseId = Guid.CreateVersion7();
 
-        Serve(ctx, caseId);
+        Serve(ctx, caseId, caseContact);
         var handoff = ctx.Services.GetRequiredService<IActFileHandoff>();
         handoff.HandPicked(caseId, files);
+
+        // A held ZFO is a message from the data box tst0001 to tst0002.
+        var browserFiles = ctx.Services.GetRequiredService<StubBrowserFiles>();
+        foreach (var file in files.Where(static file => file.Name.EndsWith(".zfo", StringComparison.Ordinal)))
+            browserFiles.HeldContents[file.Id] = SyntheticZfo.Message();
 
         var component = Render(ctx, caseId);
 
@@ -314,6 +414,21 @@ public class NewActRenderTests
     private static HeldFile Held(int fileId, string name)
     {
         return new HeldFile(fileId, name, 1024);
+    }
+
+    private static ContactListItem Contact(string name, string dataBoxId)
+    {
+        return new ContactListItem { ContactId = Guid.CreateVersion7(), Kind = ContactKind.Authority, Name = name, DataBoxId = dataBoxId };
+    }
+
+    private static void ServeContacts(BunitContext ctx, params ContactListItem[] contacts)
+    {
+        var contactsClient = Substitute.For<IContactsClient>();
+        contactsClient
+            .ListContacts(Arg.Any<ContactListRequest>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(new ContactListResponse { Items = contacts, TotalCount = contacts.Length }));
+
+        ctx.Services.AddSingleton(contactsClient);
     }
 
     private static List<string> MainFiles(IRenderedComponent<NewAct> component)
@@ -342,12 +457,17 @@ public class NewActRenderTests
         return component.FindAll(".ec-form-actions button").Single(static button => button.TextContent.Contains("Založit úkon", StringComparison.Ordinal));
     }
 
+    private static List<string?> PressedDirection(IRenderedComponent<NewAct> component)
+    {
+        return [.. component.FindAll("[aria-label='Směr úkonu'] [aria-pressed=true]").Select(static segment => segment.Id)];
+    }
+
     private static List<string?> Pressed(IRenderedComponent<NewAct> component)
     {
         return [.. component.FindAll("[aria-label='Stav úkonu'] [aria-pressed=true]").Select(static segment => segment.Id)];
     }
 
-    private static void Serve(BunitContext ctx, Guid caseId)
+    private static void Serve(BunitContext ctx, Guid caseId, ContactListItem? caseContact = null)
     {
         var casesClient = Substitute.For<ICasesClient>();
         casesClient
@@ -359,6 +479,7 @@ public class NewActRenderTests
                 Date = new DateOnly(2026, 8, 7),
                 Title = "Překročení rychlosti",
                 Status = CaseStatus.Active,
+                Contact = caseContact,
             }));
 
         var labelsClient = Substitute.For<ILabelsClient>();
@@ -368,7 +489,7 @@ public class NewActRenderTests
 
         ctx.Services.AddSingleton(Substitute.For<IActsClient>());
         ctx.Services.AddSingleton(casesClient);
-        ctx.Services.AddSingleton(Substitute.For<IContactsClient>());
+        ctx.Services.TryAddSingleton(Substitute.For<IContactsClient>());
         ctx.Services.AddSingleton(labelsClient);
         ctx.Services.AddSingleton(Substitute.For<IActFilesClient>());
         ctx.Services.AddSingleton(Substitute.For<IFilesClient>());
