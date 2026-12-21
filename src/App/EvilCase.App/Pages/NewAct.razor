@@ -56,7 +56,7 @@
                             </EcField>
 
                             <div class="ec-form-row">
-                                <EcField Label="Datum úkonu" Required ControlId="act-date">
+                                <EcField Label="Datum úkonu" Required ControlId="act-date" Hint="U příchozího úkonu den doručení, u odchozího den podání.">
                                     <ChildContent>
                                         <InputDate id="act-date" class="ec-input" @bind-Value="this.model.Date" />
                                     </ChildContent>

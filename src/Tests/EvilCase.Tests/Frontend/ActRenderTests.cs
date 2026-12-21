@@ -6,6 +6,7 @@ using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.App.Components;
 using EvilBrains.EvilCase.App.Files;
+using EvilBrains.EvilCase.App.Models;
 using EvilBrains.EvilCase.App.Pages;
 using EvilBrains.EvilCase.Domain.Acts;
 using EvilBrains.EvilCase.Domain.Cases;
@@ -34,12 +35,15 @@ public class ActRenderTests
     }
 
     [Test]
-    public async Task MarkingAsSentWritesTheStatusAndShowsIt()
+    public async Task MarkingAsSentWritesTheStatusAndTheDateAndShowsThem()
     {
         await using var ctx = FrontendContext.Create();
 
         var actId = Guid.CreateVersion7();
-        var actsClient = Serve(ctx, actId, Detail(actId, ActStatus.InProgress));
+        var unsent = Detail(actId, ActStatus.InProgress);
+        var actsClient = Serve(ctx, actId, unsent);
+        actsClient.GetAct(actId, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(unsent), Task.FromResult(unsent with { Status = ActStatus.Sent, Date = new DateOnly(2026, 8, 25) }));
 
         var component = ctx.Render<Act>(parameters => parameters.Add(static page => page.ActId, actId));
 
@@ -49,6 +53,8 @@ public class ActRenderTests
         await actsClient.Received(1).SetActStatus(actId, Arg.Is<ActStatusRequest>(static request => request.Status == ActStatus.Sent), Arg.Any<CancellationToken>());
 
         var header = component.Find(".ec-page-header-row").TextContent;
+        var date = component.Find(".ec-detail-fact-fixed .ec-detail-fact-value").TextContent;
+        var notice = component.Find("[role=status].ec-file-notice").TextContent;
 
         await component.Find("button[aria-haspopup=menu]").ClickAsync(new MouseEventArgs());
 
@@ -58,6 +64,8 @@ public class ActRenderTests
         {
             Assert.That(header, Does.Contain("Odesláno").And.Not.Contain("Rozpracováno"), "the header shows the new status at once");
             Assert.That(items, Has.None.Contain("Označit jako odesláno"), "a sent act offers no marking as sent");
+            Assert.That(date, Is.EqualTo(DateDisplay.Text(new DateOnly(2026, 8, 25))), "the detail shows the date the server stored");
+            Assert.That(notice, Does.Contain("datum je dnešní"), "the confirmation names the new date");
         }
     }
 
