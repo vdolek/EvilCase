@@ -23,21 +23,28 @@ internal sealed class UserStore(IDbSession dbSession) : IUserStore
             .SingleOrDefaultAsync(user => user.Id == userId, token);
     }
 
-    public async Task<bool> CountLoginAttempt(Guid userId, int maxAttempts, DateTime now, DateTime lockoutEnd, CancellationToken token)
+    public async Task<LoginAttempt> CountLoginAttempt(Guid userId, int maxAttempts, DateTime now, DateTime lockoutEnd, CancellationToken token)
     {
-        return await dbSession.Current.Users
+        // No tracking: the user read before the write is tracked and would hide the returned values.
+        var updated = await dbSession.Current.Users
+            .FromSql(
+                $"""
+                UPDATE "Users"
+                SET "FailedLoginAttempts" = CASE WHEN "FailedLoginAttempts" + 1 >= {maxAttempts} THEN 0 ELSE "FailedLoginAttempts" + 1 END,
+                    "LockoutEnd" = CASE WHEN "FailedLoginAttempts" + 1 >= {maxAttempts} THEN {lockoutEnd} ELSE "LockoutEnd" END
+                WHERE "Id" = {userId} AND ("LockoutEnd" IS NULL OR "LockoutEnd" <= {now})
+                RETURNING *
+                """)
             .IgnoreQueryFilters()
-            .Where(user => user.Id == userId)
-            .Where(user => user.LockoutEnd == null || user.LockoutEnd <= now)
-            .ExecuteUpdateAsync(
-                setters => setters
-                    .SetProperty(
-                        static user => user.FailedLoginAttempts,
-                        user => user.FailedLoginAttempts + 1 >= maxAttempts ? 0 : user.FailedLoginAttempts + 1)
-                    .SetProperty(
-                        static user => user.LockoutEnd,
-                        user => user.FailedLoginAttempts + 1 >= maxAttempts ? lockoutEnd : user.LockoutEnd),
-                token) > 0;
+            .AsNoTracking()
+            .ToListAsync(token);
+
+        return updated switch
+        {
+            [] => LoginAttempt.Refused,
+            [{ FailedLoginAttempts: 0 }] => LoginAttempt.LockedOut,
+            _ => LoginAttempt.Counted,
+        };
     }
 
     public async Task RecordSuccessfulLogin(Guid userId, CancellationToken token)
