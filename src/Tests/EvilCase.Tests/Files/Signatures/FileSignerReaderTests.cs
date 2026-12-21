@@ -362,14 +362,52 @@ public class FileSignerReaderTests : TenantFixture
         }
     }
 
-    private FileSignerReader Reader(StubSignatureRevocation? revocation = null)
+    [Test]
+    public async Task TheFirstVerdictWithoutAnUnverifiableSignerIsStoredOnceAndNeverOverwritten()
+    {
+        var (pdf, signature) = await this.AddDetachedPair();
+        var versionId = signature.Versions.Single().Id;
+        var time = new TestTimeProvider(Now);
+
+        var unverifiable = await this.Reader(new StubSignatureRevocation(SignatureRevocationStatus.Unknown), time).VerifyFileSigners(signature.Id, version: null, CancellationToken.None);
+        var unverifiableRow = await this.StoredVerification(versionId);
+
+        time.Advance(TimeSpan.FromDays(1));
+        var valid = await this.Reader(time: time).VerifyFileSigners(signature.Id, version: null, CancellationToken.None);
+
+        time.Advance(TimeSpan.FromDays(1));
+        this.cache.Clear();
+        this.Serve(pdf, "%PDF-1.5"u8.ToArray());
+        var mismatch = await this.Reader(time: time).VerifyFileSigners(signature.Id, version: null, CancellationToken.None);
+
+        var first = new FirstSignatureVerification { Verified = Now.AddDays(1), Valid = true };
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(unverifiable?.FirstVerification, Is.Null);
+            Assert.That(unverifiableRow, Is.EqualTo((default(DateTime?), default(bool?))), "a verdict with an unverifiable signer is not stored");
+            Assert.That(valid?.FirstVerification, Is.EqualTo(first));
+            Assert.That(mismatch?.Signers.Single().State, Is.EqualTo(FileSignatureState.Invalid));
+            Assert.That(mismatch?.FirstVerification, Is.EqualTo(first), "a later verdict never overwrites the first one");
+            Assert.That(await this.StoredVerification(versionId), Is.EqualTo((first.Verified, (bool?)true)));
+        }
+    }
+
+    private async Task<(DateTime?, bool?)> StoredVerification(Guid versionId)
+    {
+        var row = await this.Tenant.Context.FileVersions.AsNoTracking().SingleAsync(version => version.Id == versionId);
+
+        return (row.SignatureVerified, row.SignatureValid);
+    }
+
+    private FileSignerReader Reader(StubSignatureRevocation? revocation = null, TimeProvider? time = null)
     {
         return new FileSignerReader(
             this.Tenant.Session,
             this.blobs,
             this.pki.Trust,
             revocation ?? new StubSignatureRevocation(SignatureRevocationStatus.NotRevoked),
-            new TestTimeProvider(Now),
+            time ?? new TestTimeProvider(Now),
             this.cache,
             NullLogger<FileSignerReader>.Instance);
     }

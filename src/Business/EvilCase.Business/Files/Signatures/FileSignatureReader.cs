@@ -12,6 +12,7 @@ internal sealed class FileSignatureReader(
     IFileBlobStore blobStore,
     SignatureTrust trust,
     ISignatureRevocation revocation,
+    TimeProvider timeProvider,
     IMemoryCache cache,
     ILogger<FileSignatureReader> logger) : IFileSignatureReader
 {
@@ -26,14 +27,22 @@ internal sealed class FileSignatureReader(
         if (fileVersion is null)
             return null;
 
+        var first = FirstVerifications.Of(fileVersion);
+
         if (cache.TryGetValue(CacheKey(fileVersion.Id), out FileSignatureResponse? cached))
-            return cached;
+            return cached! with { FirstVerification = first };
 
         var signature = await this.ReadAndVerify(fileVersion.StoragePath, fileVersion.SizeBytes, token);
         if (signature is null)
             return null;
 
         logger.LogInformation("Signature of file {FileAssetId} version {FileVersionNumber} verified as {SignatureState} {SignatureProblem}", fileVersion.FileAssetId, fileVersion.Number, signature.State, signature.Problem);
+
+        // A file that is no data message has no seal to judge; a signed file's verdict comes from its signers.
+        if (first is null && signature.State != FileSignatureState.Unverifiable && signature.Problem != FileSignatureProblem.NotDataMessage)
+            first = await FirstVerifications.Record(dbSession.Current, fileVersion.Id, signature.State == FileSignatureState.Valid, timeProvider.GetUtcNow().UtcDateTime, token);
+
+        signature = signature with { FirstVerification = first };
 
         TimeSpan? lifetime = signature.State switch
         {

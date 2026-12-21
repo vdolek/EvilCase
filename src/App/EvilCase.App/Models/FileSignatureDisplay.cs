@@ -30,4 +30,20 @@ public static class FileSignatureDisplay
 
         return $"{status}, ověřeno {MomentDisplay.Text(revocationChecked)}";
     }
+
+    /// <summary>
+    /// The version's first conclusive verdict, the day and the result, beside the current one.
+    /// </summary>
+    public static string FirstVerification(FirstSignatureVerification first, int signers)
+    {
+        var result = (first.Valid, signers) switch
+        {
+            (true, 1) => "platný",
+            (false, 1) => "neplatný",
+            (true, _) => "všechny platné",
+            (false, _) => "některý neplatný",
+        };
+
+        return $"Ověřeno {DateDisplay.Day(first.Verified)}: {result}";
+    }
 }

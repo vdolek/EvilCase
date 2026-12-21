@@ -34,6 +34,16 @@ public sealed record FileVersion : IUserOwnedEntity
     [MaxLength(256)]
     public required string StoragePath { get; init; }
 
+    /// <summary>
+    /// When the version's signature was first verified as valid or invalid; never changed once set.
+    /// </summary>
+    public DateTime? SignatureVerified { get; init; }
+
+    /// <summary>
+    /// The verdict of that first verification; set exactly where <see cref="SignatureVerified"/> is.
+    /// </summary>
+    public bool? SignatureValid { get; init; }
+
     public DateTime Created { get; init; }
 
     public DateTime? Updated { get; init; }

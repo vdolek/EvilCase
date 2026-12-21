@@ -119,6 +119,7 @@
                                 </li>
                             }
                         </ul>
+                        @this.FirstVerificationNote
                     }
                 }
             </section>
@@ -166,6 +167,7 @@ else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not nu
                     </li>
                 }
             </ul>
+            @this.FirstVerificationNote
         }
     </section>
 }
@@ -184,6 +186,8 @@ else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not nu
     private DetachedSignatureProblem? signedFileProblem;
 
     private bool verifying;
+
+    private FirstSignatureVerification? firstVerification;
 
     /// <summary>
     /// The stored signed file whose signers the server reads.
@@ -219,6 +223,13 @@ else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not nu
     [Parameter]
     public EventCallback<Guid> OnOpenFile { get; set; }
 
+    private RenderFragment FirstVerificationNote => @<text>
+        @if (!this.verifying && this.firstVerification is { } first && this.signers is { } listed)
+        {
+            <p class="ec-preview-signers-status">@FileSignatureDisplay.FirstVerification(first, listed.Count)</p>
+        }
+    </text>;
+
     private bool LoadFailed => !this.loading && this.problem is null && this.signers is null;
 
     protected override async Task OnInitializedAsync()
@@ -242,6 +253,7 @@ else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not nu
         this.problem = null;
         this.signedFile = null;
         this.signedFileProblem = null;
+        this.firstVerification = null;
         this.verifying = false;
 
         try
@@ -296,5 +308,6 @@ else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not nu
 
         this.signedFile = response.SignedFile;
         this.signedFileProblem = response.SignedFileProblem;
+        this.firstVerification = response.FirstVerification;
     }
 }

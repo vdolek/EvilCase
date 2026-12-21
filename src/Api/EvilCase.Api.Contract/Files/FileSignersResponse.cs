@@ -21,4 +21,9 @@ public sealed record FileSignersResponse
     /// For a detached signature without the file it signs.
     /// </summary>
     public DetachedSignatureProblem? SignedFileProblem { get; init; }
+
+    /// <summary>
+    /// The version's first verdict with no unverifiable signer; null until one was reached and in a listing.
+    /// </summary>
+    public FirstSignatureVerification? FirstVerification { get; init; }
 }

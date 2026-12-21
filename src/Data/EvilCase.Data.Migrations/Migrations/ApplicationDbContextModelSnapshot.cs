@@ -23,7 +23,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261217202934_NativeEnums";
+        public override string LastMigrationId => "20261221000308_FileSignatureFirstVerification";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -469,6 +469,12 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
 
                     b.Property<int>("Number")
                         .HasColumnType("integer");
+
+                    b.Property<bool?>("SignatureValid")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("SignatureVerified")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("SizeBytes")
                         .HasColumnType("bigint");
