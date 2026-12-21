@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Text;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Mcp;
-using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Entities;
@@ -293,7 +292,7 @@ public class McpEndpointTests
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secret);
 
         if (cookie is not null)
-            request.Headers.Add("Cookie", $"{AccessCookie.Name}={cookie}");
+            request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={cookie}");
 
         if (origin is not null)
             request.Headers.Add("Origin", origin);

@@ -108,7 +108,7 @@ public class RefreshCookieTests
         var token = ValueOf(AccessCookieOf(signIn));
 
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/auth/user-info", UriKind.Relative));
-        request.Headers.Add("Cookie", $"{AccessCookie.Name}={token}");
+        request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={token}");
 
         using var response = await this.client.SendAsync(request);
         var body = await response.Content.ReadFromJsonAsync<UserInfo>();
@@ -124,7 +124,7 @@ public class RefreshCookieTests
     public async Task AGarbledAccessCookieIsUnauthorized()
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/auth/user-info", UriKind.Relative));
-        request.Headers.Add("Cookie", $"{AccessCookie.Name}=not-a-token");
+        request.Headers.Add("Cookie", $"{AuthCookies.AccessName}=not-a-token");
 
         using var response = await this.client.SendAsync(request);
 
@@ -136,7 +136,7 @@ public class RefreshCookieTests
     {
         using var signIn = await this.SignIn(AuthTestHarness.Password);
 
-        using var response = await this.GetUserInfo($"{AccessCookie.Name.ToUpperInvariant()}={ValueOf(AccessCookieOf(signIn))}");
+        using var response = await this.GetUserInfo($"{AuthCookies.AccessName.ToUpperInvariant()}={ValueOf(AccessCookieOf(signIn))}");
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized), "a browser does not hold __HOST- to the prefix, so a sibling subdomain can plant it");
     }
@@ -147,7 +147,7 @@ public class RefreshCookieTests
         using var signIn = await this.SignIn(AuthTestHarness.Password);
         var token = ValueOf(AccessCookieOf(signIn));
 
-        using var response = await this.GetUserInfo($"{AccessCookie.Name}={token}; {AccessCookie.Name}={token}");
+        using var response = await this.GetUserInfo($"{AuthCookies.AccessName}={token}; {AuthCookies.AccessName}={token}");
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized), "a host-only cookie exists once, so the second one was planted");
     }
@@ -159,7 +159,7 @@ public class RefreshCookieTests
         using var signIn = await this.SignIn(AuthTestHarness.Password);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthRoute.Path + "/user-info", UriKind.Relative));
-        request.Headers.Add("Cookie", $"{AccessCookie.Name}={ValueOf(AccessCookieOf(signIn))}");
+        request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={ValueOf(AccessCookieOf(signIn))}");
         request.Headers.TryAddWithoutValidation("Authorization", authorization);
 
         using var response = await this.client.SendAsync(request);
@@ -173,7 +173,7 @@ public class RefreshCookieTests
         using var signIn = await this.SignIn(AuthTestHarness.Password);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(AuthRoute.RefreshPath, UriKind.Relative));
-        request.Headers.Add("Cookie", $"{RefreshCookie.Name.ToUpperInvariant()}={ValueOf(RefreshCookieOf(signIn))}");
+        request.Headers.Add("Cookie", $"{AuthCookies.RefreshName.ToUpperInvariant()}={ValueOf(RefreshCookieOf(signIn))}");
 
         using var response = await this.client.SendAsync(request);
 
@@ -251,7 +251,7 @@ public class RefreshCookieTests
         using var signIn = await this.SignIn(AuthTestHarness.Password);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(AuthRoute.Path + "/logout-all", UriKind.Relative));
-        request.Headers.Add("Cookie", $"{AccessCookie.Name}={ValueOf(AccessCookieOf(signIn))}");
+        request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={ValueOf(AccessCookieOf(signIn))}");
 
         using var signOut = await this.client.SendAsync(request);
 
@@ -296,12 +296,12 @@ public class RefreshCookieTests
 
     private static string RefreshCookieOf(HttpResponseMessage response)
     {
-        return CookieOf(response, RefreshCookie.Name);
+        return CookieOf(response, AuthCookies.RefreshName);
     }
 
     private static string AccessCookieOf(HttpResponseMessage response)
     {
-        return CookieOf(response, AccessCookie.Name);
+        return CookieOf(response, AuthCookies.AccessName);
     }
 
     private static string CookieOf(HttpResponseMessage response, string name)
@@ -355,7 +355,7 @@ public class RefreshCookieTests
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative));
 
         if (cookie is not null)
-            request.Headers.Add("Cookie", $"{RefreshCookie.Name}={cookie}");
+            request.Headers.Add("Cookie", $"{AuthCookies.RefreshName}={cookie}");
 
         return await this.client.SendAsync(request);
     }

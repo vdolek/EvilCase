@@ -105,7 +105,7 @@ public static class Bootstrap
     private static Task ReadAccessCookie(MessageReceivedContext context)
     {
         if (string.IsNullOrEmpty(context.Request.Headers.Authorization)
-            && HostCookie.Read(context.Request, AccessCookie.Name) is { } token)
+            && AuthCookies.ReadAccessToken(context.Request) is { } token)
         {
             context.Token = token;
         }
