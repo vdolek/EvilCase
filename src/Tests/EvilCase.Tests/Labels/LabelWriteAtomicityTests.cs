@@ -24,7 +24,7 @@ public class LabelWriteAtomicityTests : TenantFixture
     {
         var dbSession = new TransactionalDbSession(this.Tenant.Context);
 
-        this.caseWriter = new CaseWriter(dbSession, new FakeCaseNumberIssuer(), NullLogger<CaseWriter>.Instance);
+        this.caseWriter = new CaseWriter(dbSession, new FakeCaseNumberIssuer(), this.Tenant.UserContext, NullLogger<CaseWriter>.Instance);
     }
 
     [TearDown]

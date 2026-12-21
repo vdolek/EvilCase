@@ -247,7 +247,7 @@ public class ActUpdateTests : TenantFixture
         var secondNumber = second.ActNumber;
 
         var caseWriter = new CaseWriter(
-            this.Tenant.Session, new FakeCaseNumberIssuer(), NullLogger<CaseWriter>.Instance);
+            this.Tenant.Session, new FakeCaseNumberIssuer(), this.Tenant.UserContext, NullLogger<CaseWriter>.Instance);
         var caseEdit = new CaseEditRequest
         {
             CaseNumber = "EC/20260101-042",
