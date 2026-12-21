@@ -7,6 +7,9 @@ public sealed record CreateActRequest : IValidatableObject
 {
     public required Guid CaseId { get; init; }
 
+    [StringLength(128)]
+    public string? ExternalActNumber { get; init; }
+
     public ActDirection? Direction { get; init; }
 
     public ActStatus? Status { get; init; }

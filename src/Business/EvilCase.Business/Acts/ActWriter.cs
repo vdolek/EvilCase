@@ -49,6 +49,7 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
             {
                 CaseId = request.CaseId,
                 ActNumber = actNumber,
+                ExternalActNumber = request.ExternalActNumber?.TrimEmptyToNull(),
                 Direction = request.Direction,
                 Status = request.Status,
                 Title = request.Title.Trim(),
@@ -75,12 +76,10 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
 
             logger.LogInformation("Act {ActId} was filed in case {CaseId} under {ActNumber}", act.Id, caseId, act.ActNumber);
 
-            var item = await context.Acts
+            return await context.Acts
                 .WithId(act.Id)
                 .AsListItems()
                 .SingleAsync(token);
-
-            return item;
         }
     }
 

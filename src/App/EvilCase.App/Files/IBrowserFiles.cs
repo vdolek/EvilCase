@@ -44,6 +44,8 @@ internal interface IBrowserFiles
     /// </summary>
     public Task<IReadOnlyList<HeldFile>> HoldFiles(ElementReference input, CancellationToken token);
 
+    public Task<byte[]> ReadHeldFile(int fileId, CancellationToken token);
+
     public Task ReleaseFiles(IReadOnlyList<int> fileIds);
 
     /// <summary>

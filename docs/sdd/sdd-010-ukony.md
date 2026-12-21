@@ -56,10 +56,21 @@ sekce přijímá přetažené soubory.
 - Hlavní je první soubor seznamu, i jediný. Hvězda hlavní soubor přesune nebo zruší; odebrání
   hlavního souboru udělá hlavním nový první soubor. Seznam, který hlavní soubor nemá, ho přidáním
   souborů nezíská, ledaže byl prázdný.
-- Název úkonu se předvyplní názvem hlavního souboru bez přípony. Změna hlavního souboru název
-  odvodí znovu, jen pokud ho uživatel od předvyplnění neupravil; zrušení hlavního souboru název
-  nechá. Název, který uživatel napsal, se nikdy nepřepíše.
+- Název úkonu se předvyplní názvem hlavního souboru bez přípony, u datové zprávy (ZFO) jejím
+  předmětem. Změna hlavního souboru název odvodí znovu, jen pokud ho uživatel od
+  předvyplnění neupravil; zrušení hlavního souboru název nechá. Název, který uživatel napsal, se
+  nikdy nepřepíše.
 - Datum je dnešní, směr a stav prázdné.
+- Hlavní soubor, který je přijatou datovou zprávou, předvyplní datum dnem doručení zprávy (bez
+  něj dnem dodání do schránky), externí číslo jednací číslem jednacím odesílatele, směr Příchozí
+  a kontakt, jehož ID datové schránky je schránkou odesílatele. Bez takového kontaktu se
+  předvyplní kontakt spisu jako při ruční volbě směru; nový kontakt nevznikne. Bez kontaktu spisu
+  zůstane prázdný směr i kontakt. Zpráva, u jejíhož odesílatele kontakt chybí, ale schránku
+  příjemce kontakt má, je odeslaná: předvyplní datum dnem dodání do schránky příjemce, tedy dnem
+  podání, směr Odchozí a kontakt příjemce; externí číslo jednací nechá prázdné. Datum, externí
+  číslo jednací, směr a kontakt, které uživatel od předvyplnění změnil, se nepřepíší; kontakt,
+  který doplnila volba směru, předvyplnění nebrání.
+  Doručenka nic nepředvyplní.
 - Nad 100 souborů a soubor nad limit uploadu (SDD-012) formulář hlásí u seznamu a založení
   nedovolí.
 
@@ -70,7 +81,7 @@ v kartě souborů jmenuje chybou, aby šel nahrát znovu.
 ### Externí číslo jednací
 
 Úkon nese nejvýše jedno číslo jednací nebo spisovou značku, kterou mu dal úřad nebo soud:
-nepovinný volný text bez vazby na kontakt. Zadává se na editaci úkonu.
+nepovinný volný text bez vazby na kontakt. Zadává se už při založení úkonu i na jeho editaci.
 
 ### Stránky a řazení
 

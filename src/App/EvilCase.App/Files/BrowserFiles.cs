@@ -57,6 +57,11 @@ internal sealed class BrowserFiles(IJSRuntime jsRuntime, IAuthSession session) :
         return await this.Invoke<HeldFile[]>("holdFiles", token, input);
     }
 
+    public async Task<byte[]> ReadHeldFile(int fileId, CancellationToken token)
+    {
+        return await this.Invoke<byte[]>("readHeldFile", token, fileId);
+    }
+
     public async Task ReleaseFiles(IReadOnlyList<int> fileIds)
     {
         await this.InvokeVoid("releaseFiles", fileIds);

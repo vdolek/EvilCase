@@ -26,6 +26,11 @@ internal sealed class StubBrowserFiles : IBrowserFiles
     public List<int> Released { get; } = [];
 
     /// <summary>
+    /// The bytes of the held files by their number; a held file not here is empty.
+    /// </summary>
+    public Dictionary<int, byte[]> HeldContents { get; } = [];
+
+    /// <summary>
     /// Stands in for the browser raising the change of the input the held files go to.
     /// </summary>
     public Func<IReadOnlyList<int>, Task> LoadingHeld { get; set; } = static _ => Task.CompletedTask;
@@ -78,6 +83,11 @@ internal sealed class StubBrowserFiles : IBrowserFiles
     public Task<IReadOnlyList<HeldFile>> HoldFiles(ElementReference input, CancellationToken token)
     {
         return Task.FromResult(this.Picks.TryDequeue(out var files) ? files : []);
+    }
+
+    public Task<byte[]> ReadHeldFile(int fileId, CancellationToken token)
+    {
+        return Task.FromResult(this.HeldContents.GetValueOrDefault(fileId, []));
     }
 
     public Task ReleaseFiles(IReadOnlyList<int> fileIds)

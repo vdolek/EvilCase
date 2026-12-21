@@ -100,6 +100,10 @@ export function releaseFiles(ids: number[]) {
         held.delete(id);
 }
 
+export async function readHeldFile(id: number): Promise<Uint8Array> {
+    return new Uint8Array(await held.get(id)!.arrayBuffer());
+}
+
 // Hands the held files, in the given order, to a file input as if they were picked there.
 export function loadHeldFiles(input: HTMLInputElement, ids: number[]) {
     const transfer = new DataTransfer();

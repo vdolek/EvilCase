@@ -87,11 +87,11 @@ public partial class NewAct : IAsyncDisposable
 
     private async Task FilesPicked()
     {
-        this.AddFiles(await this.BrowserFiles.HoldFiles(this.filesInput, CancellationToken.None));
+        await this.AddFiles(await this.BrowserFiles.HoldFiles(this.filesInput, CancellationToken.None));
     }
 
     // The first file of an empty list becomes main; a list that has files keeps its main file, or none.
-    private void AddFiles(IReadOnlyList<HeldFile> added)
+    private async Task AddFiles(IReadOnlyList<HeldFile> added)
     {
         if (added.Count == 0)
             return;
@@ -101,7 +101,7 @@ public partial class NewAct : IAsyncDisposable
         this.files.AddRange(added);
 
         if (first)
-            this.SetMainFile(added[0]);
+            await this.SetMainFile(added[0]);
     }
 
     // Removing the main file makes the new first file main.
@@ -110,23 +110,40 @@ public partial class NewAct : IAsyncDisposable
         this.files.Remove(file);
 
         if (file.Id == this.mainFileId)
-            this.SetMainFile(this.files.FirstOrDefault());
+            await this.SetMainFile(this.files.FirstOrDefault());
 
         await this.BrowserFiles.ReleaseFiles([file.Id]);
     }
 
-    // A new main file names the act unless the user has edited the title; no main file keeps the title.
-    private void SetMainFile(HeldFile? file)
+    // A new main file names the act, a received data message also prefills it; a field the user edited and no main file keep it.
+    private async Task SetMainFile(HeldFile? file)
     {
         this.mainFileId = file?.Id;
 
-        if (file is null || !string.Equals(this.model.Title, this.prefilledTitle, StringComparison.Ordinal))
+        if (file is null)
             return;
 
-        var title = Path.GetFileNameWithoutExtension(file.Name);
+        var message = await this.ReadDataMessage(file);
 
-        this.prefilledTitle = title.Length == 0 ? file.Name : title;
-        this.model.Title = this.prefilledTitle;
+        // Another main file was chosen while this one was read.
+        if (file.Id != this.mainFileId)
+            return;
+
+        var title = message is { Subject.Length: > 0 } ? message.Subject : Path.GetFileNameWithoutExtension(file.Name);
+
+        this.PrefillTitle(title.Length == 0 ? file.Name : title);
+
+        if (message is not null)
+            this.PrefillFromDataMessage(message);
+    }
+
+    private void PrefillTitle(string title)
+    {
+        if (!string.Equals(this.model.Title, this.prefilledTitle, StringComparison.Ordinal))
+            return;
+
+        this.prefilledTitle = title;
+        this.model.Title = title;
         this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.Title));
     }
 
