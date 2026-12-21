@@ -143,6 +143,43 @@ public class CaseListRenderTests
     }
 
     [Test]
+    public async Task AFilterThatHidesEveryCaseOffersClearingItInsteadOfANewCase()
+    {
+        await using var ctx = new BunitContext();
+        var casesClient = Substitute.For<ICasesClient>();
+        casesClient
+            .ListCases(Arg.Any<CaseListRequest>(), Arg.Any<CancellationToken>())
+            .Returns(static call => Task.FromResult(call.Arg<CaseListRequest>() is { Search: null, Status: CaseStatusFilter.Open }
+                ? new CaseListResponse { Items = [Row], TotalCount = 1 }
+                : new CaseListResponse { Items = [], TotalCount = 0 }));
+        ctx.Services.AddSingleton(casesClient);
+
+        var component = ctx.Render<CaseList>(static parameters => parameters
+            .Add(static list => list.Columns, [CaseColumn.Case])
+            .Add(static list => list.Filter, new CaseListRequest { Status = CaseStatusFilter.Open, Take = 20 })
+            .Add(static list => list.ShowSearch, value: true)
+            .Add(static list => list.ShowStatusSwitch, value: true)
+            .Add(static list => list.EmptyAction, static builder => builder.AddContent(0, "Nový spis")));
+
+        await component.WaitForElementAsync("a.ec-table-row");
+        await component.Find("#cases-status-Closed").ClickAsync(new MouseEventArgs());
+        await component.Find("#cases-search").InputAsync(new ChangeEventArgs { Value = "nic" });
+        await component.WaitForElementAsync(".ec-empty");
+
+        var empty = component.Find(".ec-empty").TextContent;
+
+        await component.Find(".ec-empty button").ClickAsync(new MouseEventArgs());
+        await component.WaitForElementAsync("a.ec-table-row");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(empty, Does.Contain("Zrušit filtry").And.Not.Contain("Nový spis"), "a filtered list offers no new case");
+            Assert.That(component.Find("#cases-search").GetAttribute("value"), Is.Empty, "clearing the filters clears the search too");
+            Assert.That(component.Find("#cases-status-Open").GetAttribute("aria-pressed"), Is.EqualTo("true"), "the switch returns to the address's status");
+        }
+    }
+
+    [Test]
     public async Task AListOnlyItsDefaultStatusEmptiesKeepsItsToolbar()
     {
         await using var ctx = new BunitContext();
