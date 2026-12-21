@@ -44,7 +44,7 @@ internal static class FileLinkTools
 
         var storedName = FileTools.ValidFileName(fileName);
 
-        var (link, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, targetId, version: null, token);
+        var (link, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, targetId, version: null, signature: null, token);
         var url = $"{link}&{FileLinkRoute.FileNameParameter}={Uri.EscapeDataString(storedName)}";
 
         return new FileLink
@@ -59,15 +59,19 @@ internal static class FileLinkTools
     [McpServerTool(Name = "create_file_download_link", ReadOnly = true, OpenWorld = false)]
     [Description(
         "Creates a one-time link that downloads the content of a file version with an HTTP GET, as the curl example does. The "
-            + "link is valid 10 minutes and spent by its first use. read_file_text reads the text of a file without a download.")]
+            + "link is valid 10 minutes and spent by its first use. With signature, the signedRevision of a PDF signer from "
+            + "list_file_signers or verify_file_signers, it downloads the earlier revision of the PDF that signature covers; the "
+            + "download is not found where it covers none. read_file_text reads the text of a file without a download.")]
     public static async Task<FileLink> CreateFileDownloadLink(
         IFileLinkWriter writer,
         IHttpContextAccessor httpContextAccessor,
         [Description("The file.")] Guid fileId,
         [Description("The version; the current one where omitted.")] int? version = null,
+        [Description("The signedRevision of a PDF signer, to download the earlier revision that signature covers.")] int? signature = null,
         CancellationToken token = default)
     {
-        var (url, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, FileLinkKind.Download, fileId, version, token);
+        var kind = signature is null ? FileLinkKind.Download : FileLinkKind.SignedRevisionDownload;
+        var (url, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, fileId, version, signature, token);
 
         return new FileLink
         {
@@ -83,17 +87,17 @@ internal static class FileLinkTools
     /// vouch for both. The token that asks owns the link, so its revocation takes the link along.
     /// </summary>
     private static async Task<(string Url, DateTime Expires)> CreateFileLink(
-        IFileLinkWriter writer, HttpContext httpContext, FileLinkKind kind, Guid targetId, int? version, CancellationToken token)
+        IFileLinkWriter writer, HttpContext httpContext, FileLinkKind kind, Guid targetId, int? version, int? signature, CancellationToken token)
     {
         var apiTokenId = Guid.Parse(httpContext.User.FindFirstValue(AuthClaims.ApiTokenId)!, CultureInfo.InvariantCulture);
 
-        if (await writer.CreateFileLink(kind, targetId, version, apiTokenId, token) is not CreatedFileLink created)
+        if (await writer.CreateFileLink(kind, targetId, version, signature, apiTokenId, token) is not CreatedFileLink created)
         {
             throw kind switch
             {
                 FileLinkKind.ActUpload => McpProblem.Of(ActProblems.NotFound),
                 FileLinkKind.VersionUpload => McpProblem.Of(FileProblems.NotFound),
-                FileLinkKind.Download => McpProblem.Of(version is null ? FileProblems.NotFound : FileProblems.VersionNotFound),
+                FileLinkKind.Download or FileLinkKind.SignedRevisionDownload => McpProblem.Of(version is null ? FileProblems.NotFound : FileProblems.VersionNotFound),
                 _ => throw new UnreachableException(),
             };
         }

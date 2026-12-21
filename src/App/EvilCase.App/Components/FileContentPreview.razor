@@ -199,6 +199,12 @@
     [Parameter]
     public int? Version { get; set; }
 
+    /// <summary>
+    /// The signature whose signed revision of the stored PDF shows instead of the whole version; null shows the version.
+    /// </summary>
+    [Parameter]
+    public int? SignedRevision { get; set; }
+
     [Parameter, EditorRequired]
     public required long SizeBytes { get; set; }
 

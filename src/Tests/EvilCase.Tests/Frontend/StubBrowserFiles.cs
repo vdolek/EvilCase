@@ -14,6 +14,8 @@ internal sealed class StubBrowserFiles : IBrowserFiles
 
     public List<(string FileName, byte[] Content)> DownloadedContents { get; } = [];
 
+    public List<(Guid FileId, int? Version, int Number, string FileName)> DownloadedSignedRevisions { get; } = [];
+
     public List<(string MediaType, string Url)> Created { get; } = [];
 
     public List<string> Revoked { get; } = [];
@@ -38,6 +40,13 @@ internal sealed class StubBrowserFiles : IBrowserFiles
     public Task DownloadFile(Guid fileId, int? version, string fileName, CancellationToken token)
     {
         this.Downloaded.Add((fileId, version, fileName));
+
+        return Task.CompletedTask;
+    }
+
+    public Task DownloadFileSignedRevision(Guid fileId, int? version, int number, string fileName, CancellationToken token)
+    {
+        this.DownloadedSignedRevisions.Add((fileId, version, number, fileName));
 
         return Task.CompletedTask;
     }

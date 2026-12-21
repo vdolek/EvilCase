@@ -103,9 +103,41 @@ public class PdfSignaturesTests
         var signers = this.Verify(pdf).Signers;
 
         Assert.That(
-            signers.Select(static signer => (signer.Name, signer.State, signer.ChangedAfterSigning)),
-            Is.EqualTo(new (string, FileSignatureState?, bool)[] { ("Jan Testovací", FileSignatureState.Valid, true), ("Eva Testovací", FileSignatureState.Valid, false) }),
-            "a signature over an earlier revision stays valid and notes the content added after it");
+            signers.Select(static signer => (signer.Name, signer.State, signer.ChangedAfterSigning, signer.SignedRevision)),
+            Is.EqualTo(new (string, FileSignatureState?, bool, int?)[] { ("Jan Testovací", FileSignatureState.Valid, true, 1), ("Eva Testovací", FileSignatureState.Valid, false, null) }),
+            "a signature over an earlier revision stays valid, notes the content added after it and numbers the revision it signed");
+    }
+
+    [Test]
+    public void TheRevisionAnEarlierSignatureCoversIsThePdfItSigned()
+    {
+        var pdf = SignedPdf.Build(this.Sign("Jan Testovací"), this.Sign("Eva Testovací"));
+
+        var revision = pdf[..(int)PdfSignatures.SignedRevisionLength(pdf, 1)!.Value];
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(
+                this.Verify(revision).Signers.Select(static signer => (signer.Name, signer.State, signer.ChangedAfterSigning)),
+                Is.EqualTo(new (string, FileSignatureState?, bool)[] { ("Jan Testovací", FileSignatureState.Valid, false) }),
+                "the signed revision is a PDF its signature covers to the end, without the later signature");
+            Assert.That(PdfSignatures.SignedRevisionLength(pdf, 2), Is.Null, "the last signature covers the whole file, which is no earlier revision");
+        }
+    }
+
+    [Test]
+    public void NoRevisionIsNamedWhereTheByteRangeFailsItsCheckOrNoSignatureHasTheNumber()
+    {
+        var widened = SignedPdf.Build(widenGap: 1, Dummy, Dummy);
+        var pdf = SignedPdf.Build(Dummy, Dummy);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(PdfSignatures.SignedRevisionLength(widened, 1), Is.Null, "a byte range leaving out more than the signature value names no revision");
+            Assert.That(PdfSignatures.SignedRevisionLength(pdf, 1), Is.Not.Null);
+            Assert.That(PdfSignatures.SignedRevisionLength(pdf, 0), Is.Null, "a number no signature carries names no revision");
+            Assert.That(PdfSignatures.SignedRevisionLength(pdf, 3), Is.Null, "a number no signature carries names no revision");
+        }
     }
 
     [Test]
@@ -120,6 +152,11 @@ public class PdfSignaturesTests
             Assert.That(signer.Name, Is.EqualTo("Jan Testovací"));
             Assert.That(signer.State, Is.Null);
         }
+    }
+
+    private static byte[] Dummy(byte[] covered)
+    {
+        return [0x30];
     }
 
     private Func<byte[], byte[]> Sign(string commonName)

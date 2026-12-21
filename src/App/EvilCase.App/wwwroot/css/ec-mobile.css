@@ -569,7 +569,8 @@
         gap: 0;
     }
 
-    .ec-preview-signers {
+    .ec-preview-signers,
+    .ec-preview-signed-revision {
         padding: var(--ec-space-3) var(--ec-space-4);
     }
 
@@ -602,6 +603,7 @@
     }
 
     .ec-preview-signers-source .ec-button,
+    .ec-preview-signer .ec-preview-signer-revision,
     .ec-preview-signature-problem .ec-button {
         min-height: var(--ec-touch-min);
     }

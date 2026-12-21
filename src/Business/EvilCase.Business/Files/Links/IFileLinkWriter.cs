@@ -6,9 +6,9 @@ public interface IFileLinkWriter
 {
     /// <summary>
     /// A link for the caller's user and tenant, valid <see cref="FileLinkWriter.Lifetime"/>; refused where the target, or
-    /// the version a download names, is unknown in the tenant.
+    /// the version a download names, is unknown in the tenant. A signed revision download names its signature.
     /// </summary>
-    public Task<FileLinkCreateResult> CreateFileLink(FileLinkKind kind, Guid targetId, int? version, Guid apiTokenId, CancellationToken token);
+    public Task<FileLinkCreateResult> CreateFileLink(FileLinkKind kind, Guid targetId, int? version, int? signature, Guid apiTokenId, CancellationToken token);
 
     /// <summary>
     /// The link the secret names, deleted by the same statement that reads it.

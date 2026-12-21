@@ -10,6 +10,9 @@ public partial class FilePreviewModal
 {
     private bool renaming;
 
+    // The signature whose signed revision of the PDF shows instead of the whole version; another file or version shows the whole one.
+    private int? signedRevision;
+
     private async Task DownloadShown(FileListItem file)
     {
         if (this.ShownAttachment is { } attachment)
@@ -20,13 +23,21 @@ public partial class FilePreviewModal
             await this.DownloadStored(file);
     }
 
-    // An older version is saved under the file's name by the same request the preview makes.
+    // An older version and a signed revision are saved under the file's name by the same request the preview makes.
     private async Task DownloadStored(FileListItem file)
     {
-        if (this.OlderVersion is { } number)
+        if (this.signedRevision is { } revision)
+            await this.BrowserFiles.DownloadFileSignedRevision(file.FileId, this.OlderVersion, revision, file.FileName, CancellationToken.None);
+        else if (this.OlderVersion is { } number)
             await this.BrowserFiles.DownloadFile(file.FileId, number, file.FileName, CancellationToken.None);
         else
             await this.OnDownload.InvokeAsync(file);
+    }
+
+    private void ShowSignedRevision(int? number)
+    {
+        this.signedRevision = number;
+        this.Reset();
     }
 
     // The file's menu: in the toolbar below lg with Verze and Porovnat, which the header carries as buttons above lg.

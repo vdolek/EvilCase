@@ -22,13 +22,13 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
 
     private const int SecretSizeInBytes = 32;
 
-    public async Task<FileLinkCreateResult> CreateFileLink(FileLinkKind kind, Guid targetId, int? version, Guid apiTokenId, CancellationToken token)
+    public async Task<FileLinkCreateResult> CreateFileLink(FileLinkKind kind, Guid targetId, int? version, int? signature, Guid apiTokenId, CancellationToken token)
     {
         var context = dbSession.Current;
 
         var targetExists = kind switch
         {
-            FileLinkKind.Download => await context.FileVersions.ReadFileVersion(targetId, version, token) is not null,
+            FileLinkKind.Download or FileLinkKind.SignedRevisionDownload => await context.FileVersions.ReadFileVersion(targetId, version, token) is not null,
             FileLinkKind.ActUpload => await context.Acts.Exists(targetId, token),
             FileLinkKind.VersionUpload => await context.FileAssets.Exists(targetId, token),
             _ => throw new UnreachableException(),
@@ -49,6 +49,7 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
             Kind = kind,
             TargetId = targetId,
             Version = version,
+            Signature = signature,
             Expires = expires,
         };
 
@@ -81,6 +82,7 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
             Kind = link.Kind,
             TargetId = link.TargetId,
             Version = link.Version,
+            Signature = link.Signature,
         };
     }
 

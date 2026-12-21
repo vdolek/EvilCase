@@ -199,10 +199,19 @@
                     }
                     @if (this.contentPreview?.SignedContentName is null && attachment is null && preview == FilePreviewKind.Pdf)
                     {
-                        <FileSigners @key="(file.FileId, this.OlderVersion ?? file.Version)" FileId="file.FileId" FileName="@file.FileName" Version="this.OlderVersion" Optional />
+                        <FileSigners @key="(file.FileId, this.OlderVersion ?? file.Version)" FileId="file.FileId" FileName="@file.FileName" Version="this.OlderVersion" Optional
+                                     ShownSignedRevision="this.signedRevision" ShownSignedRevisionChanged="this.ShowSignedRevision" />
+                    }
+                    @if (this.signedRevision is not null)
+                    {
+                        <div class="ec-preview-signed-revision" role="status">
+                            <EcIcon Paths="@AppIcons.FileTypeSignature" />
+                            <span class="ec-text-wide">Podepsaná podoba souboru bez obsahu doplněného po podpisu. Stáhnout stáhne tuto podobu.</span>
+                            <span class="ec-text-narrow">Podepsaná podoba</span>
+                        </div>
                     }
                 }
-                <FileContentPreview @key="this.shownKey" File="file" Version="this.OlderVersion" SizeBytes="@(shownVersion?.SizeBytes ?? file.SizeBytes)" LoadContent="this.LoadContent"
+                <FileContentPreview @key="this.shownKey" File="file" Version="this.OlderVersion" SignedRevision="this.signedRevision" SizeBytes="@(shownVersion?.SizeBytes ?? file.SizeBytes)" LoadContent="this.LoadContent"
                                     Attachment="attachment" Content="this.heldContent" Covered="@(this.compareStart is not null || (this.editing is not null && preview != FilePreviewKind.Markdown))"
                                     Edit="@(this.editing is { } markdownEdited && preview == FilePreviewKind.Markdown
                                               ? new MarkdownEdit(this.saving, this.Changes(file, markdownEdited), this.SignatureNote(file),
@@ -440,6 +449,7 @@
     private void Reload(FileListItem file)
     {
         this.Reset();
+        this.signedRevision = null;
         this.editOnShown = this.editOnLoad;
         this.editOnLoad = false;
         this.loadedFileId = file.FileId;

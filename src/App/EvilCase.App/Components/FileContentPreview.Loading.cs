@@ -132,7 +132,7 @@ public partial class FileContentPreview
             return;
 
         this.loading = false;
-        this.url = FileUrl.Content(file.FileId, this.Version);
+        this.url = this.SignedRevision is { } number ? FileUrl.SignedRevision(file.FileId, this.Version, number) : FileUrl.Content(file.FileId, this.Version);
 
         // The browser keeps requesting ranges while the file is shown; the next file or the close ends it.
         _ = this.Session.KeepFresh(token);
