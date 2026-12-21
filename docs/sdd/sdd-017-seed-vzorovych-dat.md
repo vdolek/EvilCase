@@ -17,10 +17,10 @@ SDD-006.
   tenant nemá žádný spis. Bez jediného uživatele se přeskočí; jinak plní tenant nejstaršího
   uživatele. Celý seed je jedna transakce.
 - Data jsou pseudonymizovaný případ překročení rychlosti z `test-data/case-01-speeding.md`,
-  přepsaný do modelu SDD-007: pod-spisy jako podřízené spisy, z nichž jeden visí o úroveň
-  hlouběji pod jiným pod-spisem, strany jako kontakty, kontakt spisu i úkonu, externí značka
+  přepsaný do modelu SDD-007: podřízené spisy, z nichž jeden visí o úroveň hlouběji pod jiným
+  podřízeným spisem, strany jako kontakty, kontakt spisu i úkonu, externí značka
   spisu a externí čísla jednací úkonů, úkony se směrem, některé se stavem, komentáře.
-- Každý pod-spis nese dva syntetické úkony; počty úkonů, které drží zdroj, seed nepřebírá.
+- Každý podřízený spis nese dva syntetické úkony; počty úkonů, které drží zdroj, seed nepřebírá.
 - Seed zakládá čtyři štítky a přiděluje je hlavnímu spisu, žádostem o informace a dvěma
   úkonům hlavního spisu (SDD-019).
 - Soubory jsou jednoduché syntetické TXT generované při seedu a zapsané úložištěm SDD-012.
@@ -33,7 +33,7 @@ SDD-006.
 
 - Zdroj dat: parsování `test-data/*.md` / data přepsaná do C#. Platí C#.
 - Soubory: generovaná PDF / prosté TXT. Platí TXT.
-- Rozsah: celý případ včetně pod-spisů / jen hlavní spis. Platí celý případ — obrazovky se
+- Rozsah: celý případ včetně podřízených spisů / jen hlavní spis. Platí celý případ — obrazovky se
   ověřují nad rozsahem reálného spisu.
 
 ## Dopady
