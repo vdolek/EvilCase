@@ -1,4 +1,5 @@
 using System.Net;
+using EvilBrains.Logging.Contract;
 using EvilBrains.Logging.WebAssembly;
 using Microsoft.Extensions.Logging;
 
@@ -56,6 +57,37 @@ public class ClientHttpLoggerTests
         Assert.That(logger.Paths, Has.Count.EqualTo(1), "a failed batch is dropped, so logging it settles");
     }
 
+    [Test]
+    public void CancellationByTheCallerIsNotAWarning()
+    {
+        using var caller = new CancellationTokenSource();
+        caller.Cancel();
+
+        LogLevel[] expected = [LogLevel.Debug];
+
+        Assert.That(FailureLevels(caller.Token), Is.EqualTo(expected), "leaving a page cancels its requests, which is no failure");
+    }
+
+    [Test]
+    public void TimeoutIsAWarning()
+    {
+        LogLevel[] expected = [LogLevel.Warning];
+
+        Assert.That(FailureLevels(CancellationToken.None), Is.EqualTo(expected), "a timeout cancels through HttpClient's own token, never the caller's");
+    }
+
+    private static List<LogLevel> FailureLevels(CancellationToken callerToken)
+    {
+        var logger = new CollectingLogger();
+        var subject = new ClientHttpLogger(logger, UploadPath);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("https://localhost/api/cases"));
+        CallerCancellation.Attach(request, callerToken);
+
+        subject.LogRequestFailed(context: null, request, response: null, new TaskCanceledException(), TimeSpan.Zero);
+
+        return logger.Levels;
+    }
+
     private static List<string> LoggedPaths(string url, HttpStatusCode statusCode = HttpStatusCode.OK)
     {
         var logger = new CollectingLogger();
@@ -71,6 +103,8 @@ public class ClientHttpLoggerTests
     private sealed class CollectingLogger : ILogger<ClientHttpLogger>, IDisposable
     {
         public List<string> Paths { get; } = [];
+
+        public List<LogLevel> Levels { get; } = [];
 
         public IDisposable BeginScope<TState>(TState state)
             where TState : notnull
@@ -89,6 +123,7 @@ public class ClientHttpLoggerTests
             var path = properties.FirstOrDefault(static x => string.Equals(x.Key, "RequestPath", StringComparison.Ordinal)).Value;
 
             this.Paths.Add(path?.ToString() ?? "");
+            this.Levels.Add(logLevel);
         }
 
         public void Dispose() { }

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using EvilBrains.Logging.Contract;
 
 namespace EvilBrains.ApiClient;
 
@@ -70,6 +71,7 @@ public static class ApiClientHttp
     {
         using var request = new HttpRequestMessage(method, BuildUrl(url, query));
         AddHeaders(request, headers);
+        CallerCancellation.Attach(request, token);
         if (body is not null)
             request.Content = JsonContent.Create(body, body.GetType(), options: JsonOptions);
 
