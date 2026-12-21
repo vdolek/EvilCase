@@ -199,6 +199,13 @@ html:has(.ec-gate) {
     white-space: nowrap;
 }
 
+/* The mark fills the brand's height and would cover an inset ring. */
+.ec-topbar-brand:focus-visible {
+    border-radius: var(--ec-radius-md);
+    outline: 2px solid var(--ec-accent-on-dark);
+    outline-offset: var(--ec-space-1);
+}
+
 .ec-topbar-mark {
     width: var(--ec-topbar-mark);
     height: var(--ec-topbar-mark);
