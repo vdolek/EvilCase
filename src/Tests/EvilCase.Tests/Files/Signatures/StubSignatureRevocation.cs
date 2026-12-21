@@ -4,9 +4,9 @@ using EvilBrains.EvilCase.Business.Files.Signatures;
 namespace EvilBrains.EvilCase.Tests.Files.Signatures;
 
 /// <summary>
-/// Answers every revocation check with one status and counts the checks. NSubstitute cannot proxy the internal interface.
+/// Answers every revocation check with one status and revocation date and counts the checks. NSubstitute cannot proxy the internal interface.
 /// </summary>
-internal sealed class StubSignatureRevocation(SignatureRevocationStatus status) : ISignatureRevocation
+internal sealed class StubSignatureRevocation(SignatureRevocationStatus status, DateTime? revoked = null) : ISignatureRevocation
 {
     public static readonly DateTime CheckedAt = new(2026, 10, 27, 8, 0, 0, DateTimeKind.Utc);
 
@@ -16,6 +16,6 @@ internal sealed class StubSignatureRevocation(SignatureRevocationStatus status) 
     {
         this.Checks++;
 
-        return new SignatureRevocation { Status = status, Checked = CheckedAt };
+        return new SignatureRevocation { Status = status, Checked = CheckedAt, Revoked = revoked };
     }
 }

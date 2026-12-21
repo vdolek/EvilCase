@@ -79,6 +79,27 @@ public class FileSignerVerdictRenderTests
         }
     }
 
+    [Test]
+    public async Task ASignatureWhoseCertificateWasRevokedAfterItsTimestampIsValidAndSaysSo()
+    {
+        await using var ctx = NewContext();
+        var signer = Person with
+        {
+            State = FileSignatureState.Valid,
+            RevocationChecked = new DateTime(2026, 10, 27, 8, 0, 0, DateTimeKind.Utc),
+            CertificateRevoked = new DateTime(2026, 10, 20, 8, 0, 0, DateTimeKind.Utc),
+        };
+        var component = Render(ctx, signer);
+
+        await component.Find(".ec-popover-trigger").ClickAsync(new());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Chip(component), Is.EqualTo("Podpis platný"));
+            Assert.That(component.Find("[role=dialog]").TextContent, Does.Contain("certifikát později odvolán"), "a later revocation is shown beside the valid verdict");
+        }
+    }
+
     private static string Chip(IRenderedComponent<FileSignerVerdict> component)
     {
         return component.Find(".ec-badge").TextContent.Trim();

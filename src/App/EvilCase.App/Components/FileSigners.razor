@@ -88,7 +88,7 @@
                                         @if (signer is { State: FileSignatureState.Valid, RevocationChecked: { } checkedAt })
                                         {
                                             <dt>Odvolání</dt>
-                                            <dd>neodvolán, ověřeno @MomentDisplay.Text(checkedAt)</dd>
+                                            <dd>@FileSignatureDisplay.Revocation(signer.CertificateRevoked, checkedAt)</dd>
                                         }
                                     </dl>
                                     @if (!this.verifying && signer.State is not FileSignatureState.Valid)

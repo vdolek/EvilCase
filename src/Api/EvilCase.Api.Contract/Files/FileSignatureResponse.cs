@@ -28,4 +28,9 @@ public sealed record FileSignatureResponse
     /// When the revocation status was obtained.
     /// </summary>
     public DateTime? RevocationChecked { get; init; }
+
+    /// <summary>
+    /// When the seal certificate was revoked; set on a Valid verdict whose certificate was revoked after the timestamp.
+    /// </summary>
+    public DateTime? CertificateRevoked { get; init; }
 }

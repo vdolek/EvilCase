@@ -482,12 +482,18 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   podpisu, zapečetil ho Informační systém datových schránek v produkčním prostředí, který
   provozuje Digitální a informační agentura nebo dříve Ministerstvo vnitra, kvalifikovaným
   certifikátem PostSignum pro elektronickou pečeť platným v okamžiku kvalifikovaného časového
-  razítka nad podpisem a certifikát není zneplatněný. Certifikát smí vypršet později. Zpráva bez
-  certifikátu pečeti není podepsanou datovou zprávou.
+  razítka nad podpisem a certifikát nebyl zneplatněn před tímto razítkem. Certifikát smí vypršet
+  i být zneplatněn později; zneplatnění po razítku platnost nemění a podrobnosti u něj ukážou
+  „certifikát později odvolán“ s jeho datem. Zpráva bez certifikátu pečeti není podepsanou
+  datovou zprávou.
 - Certifikáty autorit PostSignum jsou součástí aplikace, i těch, které už PostSignum nepoužívá;
   certifikáty, které soubor nese, se k ověření autority nepoužijí.
-- Zneplatnění se ověřuje online u PostSignum. Když PostSignum neodpoví nebo zneplatnění
-  certifikátu už ověřit nejde, štítek ukáže „Podpis nelze ověřit“.
+- Zneplatnění se ověřuje online u PostSignum, jeho datum se čte ze seznamu zneplatněných
+  certifikátů vydavatele. Když PostSignum neodpoví nebo zneplatnění certifikátu už ověřit nejde,
+  štítek ukáže „Podpis nelze ověřit“. Datem je dřívější z data zneplatnění a data, od kdy
+  certifikát podle seznamu neplatí. Zneplatnění bez zjistitelného data, pro kompromitovaný klíč
+  bez data neplatnosti nebo s neznámým stavem jiného certifikátu řetězce platí jako zneplatnění
+  před razítkem.
 - Vedle štítku Datová zpráva nebo Doručenka stojí štítek podpisu: „Ověřuji podpis…“, „Podpis
   ISDS platný“, „Podpis neplatný“ nebo „Podpis nelze ověřit“. Klik na něj ukáže podrobnosti:
   u platného podpisu podepsaného, vydavatele a platnost certifikátu, časové razítko a okamžik
@@ -547,20 +553,22 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 - Server ověří každý podpis podepsaného souboru zvlášť, nad dokumentem uvnitř, u samostatného
   podpisu nad jeho souborem. Podpis je platný, když obsah odpovídá podpisu, certifikát
   podepisujícího je kvalifikovaný certifikát pro podpis nebo pečeť od PostSignum, I.CA nebo
-  eIdentity a není odvolán. S časovým razítkem nad podpisem musí certifikát platit v okamžiku
-  razítka a smí vypršet později; razítko musí vydat kvalifikovaná služba týchž autorit. Bez
-  razítka musí certifikát platit dnes.
+  eIdentity. S časovým razítkem nad podpisem musí certifikát platit v okamžiku razítka a nebýt
+  odvolán před ním, smí vypršet i být odvolán později; razítko musí vydat kvalifikovaná služba
+  týchž autorit. Odvolání po razítku platnost nemění a podrobnosti u něj ukážou „certifikát později
+  odvolán“ s jeho datem. Bez razítka musí certifikát platit dnes a nesmí být odvolán.
 - Podpis je neplatný, když obsah neodpovídá podpisu, podepsaný odkaz na certifikát
   podepisujícího ukazuje na jiný certifikát nebo je nečitelný, certifikát neplatil v okamžiku
-  razítka, razítko není platné nebo je certifikát odvolán. Podpis bez odkazu na certifikát se
-  posoudí bez něj.
+  razítka, razítko není platné nebo byl certifikát odvolán před razítkem, bez razítka kdykoli.
+  Podpis bez odkazu na certifikát se posoudí bez něj.
 - Podpis nelze ověřit, když certifikát nevydala česká kvalifikovaná autorita, soubor certifikát
   podepisujícího nenese, certifikát bez razítka dnes neplatí, autorita neodpoví na dotaz na
   odvolání, samostatný podpis nemá svůj soubor nebo je jeho soubor větší než 30 MB.
 - Certifikáty autorit PostSignum, I.CA a eIdentity jsou součástí aplikace; certifikáty, které
   soubor nese, se k ověření autority nepoužijí. Druh podpisu se jen zobrazí, o platnosti
   nerozhoduje.
-- Odvolání se ověřuje online u autority, která certifikát vydala.
+- Odvolání se ověřuje online u autority, která certifikát vydala; jeho datum se čte z jejího
+  seznamu odvolaných certifikátů stejně jako u podpisu datové zprávy.
 - Štítek podpisu je „Ověřuji podpis…“, „Podpis platný“, „Podpis neplatný“ nebo „Podpis nelze
   ověřit“. Klik na štítek v pruhu ukáže podrobnosti: u platného podepsaného, druh, vydavatele
   s „platný k času razítka“, bez razítka „platný ke dni ověření“ s poznámkou, že čas uvádí
@@ -582,6 +590,8 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 - Limit náhledu datové zprávy: bez limitu / 150 MB. Platí 150 MB.
 - Zneplatnění certifikátu podpisu: neověřovat / ověřit online. Platí online; bez odpovědi
   PostSignum podpis nelze ověřit.
+- Zneplatnění certifikátu po časovém razítku: podpis neplatný / platný s poznámkou. Platí platný
+  s poznámkou „certifikát později odvolán“, u pečeti datové zprávy i u podepsaného souboru.
 - Limit náhledu podepsaného souboru: bez limitu / 30 MB. Platí 30 MB.
 - Limit podepisujících podepsaného souboru: bez limitu / 50. Platí 50.
 - Čtení podepisujících: v prohlížeči / na serveru. Platí na serveru.

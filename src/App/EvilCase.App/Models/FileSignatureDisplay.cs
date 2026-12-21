@@ -20,4 +20,14 @@ public static class FileSignatureDisplay
             _ => throw new UnreachableException(),
         };
     }
+
+    /// <summary>
+    /// The revocation row of a valid signature: not revoked, or revoked only after the timestamp, and when it was checked.
+    /// </summary>
+    public static string Revocation(DateTime? certificateRevoked, DateTime? revocationChecked)
+    {
+        var status = certificateRevoked is { } revoked ? $"certifikát později odvolán ({MomentDisplay.Text(revoked)})" : "neodvolán";
+
+        return $"{status}, ověřeno {MomentDisplay.Text(revocationChecked)}";
+    }
 }

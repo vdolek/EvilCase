@@ -278,6 +278,32 @@ public class DataMessageSignatureTests
     }
 
     [Test]
+    public void ASealRevokedBeforeItsTimestampIsInvalid()
+    {
+        var revocation = new StubSignatureRevocation(SignatureRevocationStatus.Revoked, Timestamped.UtcDateTime.AddSeconds(-1));
+
+        var signature = DataMessageSignature.Verify(this.SealedMessage(), this.pki.Trust, revocation);
+
+        AssertInvalid(signature, FileSignatureProblem.Revoked);
+    }
+
+    [Test]
+    public void ASealRevokedAfterItsTimestampIsValidWithItsRevocation()
+    {
+        var revoked = Timestamped.UtcDateTime.AddSeconds(1);
+
+        var signature = DataMessageSignature.Verify(this.SealedMessage(), this.pki.Trust, new StubSignatureRevocation(SignatureRevocationStatus.Revoked, revoked));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(signature.State, Is.EqualTo(FileSignatureState.Valid), "a revocation after the timestamp leaves the seal valid");
+            Assert.That(signature.Problem, Is.Null);
+            Assert.That(signature.CertificateRevoked, Is.EqualTo(revoked));
+            Assert.That(signature.RevocationChecked, Is.EqualTo(StubSignatureRevocation.CheckedAt));
+        }
+    }
+
+    [Test]
     public void AnUnknownRevocationStatusIsUnverifiable()
     {
         var signature = DataMessageSignature.Verify(this.SealedMessage(), this.pki.Trust, new StubSignatureRevocation(SignatureRevocationStatus.Unknown));

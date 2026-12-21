@@ -353,6 +353,48 @@ public class SignedFileSignatureTests
     }
 
     [Test]
+    public void ACertificateRevokedAfterTheTimestampIsValidWithItsRevocation()
+    {
+        var revoked = SignedFile.Timestamped.UtcDateTime.AddDays(1);
+
+        var signer = this.VerifyOne(
+            SignedFile.Sign(Content, detached: false, [this.Signer(YearStart, YearEnd)], this.pki.IssueTsa()),
+            revocation: new StubSignatureRevocation(SignatureRevocationStatus.Revoked, revoked));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(signer.State, Is.EqualTo(FileSignatureState.Valid), "a revocation after the timestamp leaves the signature valid");
+            Assert.That(signer.Problem, Is.Null);
+            Assert.That(signer.CertificateRevoked, Is.EqualTo(revoked));
+            Assert.That(signer.RevocationChecked, Is.EqualTo(StubSignatureRevocation.CheckedAt));
+        }
+    }
+
+    [Test]
+    public void ACertificateRevokedBeforeTheTimestampIsInvalid()
+    {
+        var signer = this.VerifyOne(
+            SignedFile.Sign(Content, detached: false, [this.Signer(YearStart, YearEnd)], this.pki.IssueTsa()),
+            revocation: new StubSignatureRevocation(SignatureRevocationStatus.Revoked, SignedFile.Timestamped.UtcDateTime.AddDays(-1)));
+
+        using (Assert.EnterMultipleScope())
+        {
+            AssertVerdict(signer, FileSignatureState.Invalid, FileSignerProblem.Revoked);
+            Assert.That(signer.CertificateRevoked, Is.Null);
+        }
+    }
+
+    [Test]
+    public void ARevokedCertificateWithoutATimestampIsInvalidWhateverTheRevocationDate()
+    {
+        var signer = this.VerifyOne(
+            SignedFile.Sign(Content, detached: false, [this.Signer(YearStart, YearEnd)]),
+            revocation: new StubSignatureRevocation(SignatureRevocationStatus.Revoked, Now.AddDays(-1)));
+
+        AssertVerdict(signer, FileSignatureState.Invalid, FileSignerProblem.Revoked);
+    }
+
+    [Test]
     public void AnUnknownRevocationIsUnverifiable()
     {
         var signer = this.VerifyOne(

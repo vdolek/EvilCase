@@ -22,7 +22,7 @@
                 <dd>@FileSignerDisplay.ValidCertificate(this.Signer)</dd>
                 @this.SignedAt
                 <dt>Odvolání</dt>
-                <dd>neodvolán, ověřeno @MomentDisplay.Text(this.Signer.RevocationChecked)</dd>
+                <dd>@FileSignatureDisplay.Revocation(this.Signer.CertificateRevoked, this.Signer.RevocationChecked)</dd>
             </dl>
             @if (this.Signer.Timestamped is null)
             {
