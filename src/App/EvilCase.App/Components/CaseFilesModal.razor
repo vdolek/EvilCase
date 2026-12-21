@@ -179,9 +179,9 @@
 
     private HashSet<Guid> Opened => this.filter is null ? this.expanded : this.searchOpen;
 
-    private bool Shown(Guid id)
+    private bool Shown(Guid entityId)
     {
-        return this.filter is null || this.filter.Shows(id);
+        return this.filter is null || this.filter.Shows(entityId);
     }
 
     private string SearchCount
@@ -251,7 +251,7 @@
             if (!this.disposed)
                 await this.scroll!.InvokeVoidAsync("restore", this.stage, this.scrollTop);
         }
-        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        catch (JSException exception)
         {
             this.Logger.LogInformation(exception, "The file tree's scripts did not run");
         }
