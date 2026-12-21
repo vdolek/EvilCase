@@ -1,6 +1,8 @@
 using System.Text;
+using System.Threading.Channels;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
+using EvilBrains.EvilCase.Business.Files.Signatures;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Files;
 using EvilBrains.EvilCase.Tests.Data;
@@ -222,7 +224,7 @@ public class MainFileTests : TenantFixture
 
         var logger = new CapturingLogger<FileWriter>();
         var context = this.Tenant.Context;
-        var transactional = new FileWriter(new TransactionalDbSession(context), new FakeFileBlobStore(), this.Tenant.UserContext, logger);
+        var transactional = new FileWriter(new TransactionalDbSession(context), new FakeFileBlobStore(), this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), logger);
 
         // An open connection keeps the writer on one backend the observer can watch.
         await context.Database.OpenConnectionAsync();
@@ -280,6 +282,6 @@ public class MainFileTests : TenantFixture
 
     private FileWriter WriterOver(ApplicationDbContext context, IFileBlobStore store)
     {
-        return new FileWriter(new FixedDbSession(context), store, this.Tenant.UserContext, NullLogger<FileWriter>.Instance);
+        return new FileWriter(new FixedDbSession(context), store, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), NullLogger<FileWriter>.Instance);
     }
 }

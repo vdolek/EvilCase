@@ -1,3 +1,4 @@
+using System.Threading.Channels;
 using EvilBrains.EvilCase.Business.Acts;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Comments;
@@ -55,6 +56,8 @@ public static class Bootstrap
         services.AddSingleton<ISignatureRevocation, OnlineSignatureRevocation>();
         services.AddScoped<IFileSignatureReader, FileSignatureReader>();
         services.AddScoped<IFileSignerReader, FileSignerReader>();
+        services.AddSingleton(static _ => Channel.CreateUnbounded<FileSignatureCheck>(new UnboundedChannelOptions { SingleReader = true }));
+        services.AddHostedService<FileSignatureChecker>();
         services.AddScoped<ISearchReader, SearchReader>();
         services.AddScoped<ISampleDataSeeder, SampleDataSeeder>();
         services.AddScoped<ICaseNumberIssuer, CaseNumberIssuer>();

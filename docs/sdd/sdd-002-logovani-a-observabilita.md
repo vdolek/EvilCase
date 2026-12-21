@@ -36,6 +36,8 @@ entit, v každé agendě stejně. Výjimkou je seed vzorových dat, který loguj
 - Ověření podpisů podepsaného souboru: id souboru, id podepsaného souboru a výsledek každého
   podpisu; neznámý stav i nezjištěné datum zneplatnění jako varování s otiskem certifikátu
   (SDD-012).
+- Ověření podpisu na pozadí po nahrání: selhání jako varování s id souboru a číslem verze
+  (SDD-012).
 - Seed vzorových dat: začátek, výsledek a počty založených entit (SDD-017).
 
 ### Nikdy
