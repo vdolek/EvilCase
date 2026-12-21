@@ -172,8 +172,8 @@ v řádku názvu vpravo. Na detailu má název celý řádek, pod ním stav vlev
 ⋯ vpravo; detail kontaktu nese monogram vedle jména na nejvýše dva řádky.
 Údaj detailu je na mobilu řádek: jméno vlevo ve sloupci 120 px, hodnota vedle, kopírování
 vpravo. Štítky jsou chipy jen pro čtení; tužka v řádku Štítky a pole Štítky ve formuláři otevřou
-spodní panel se všemi štítky, kde klepnutí štítek přidá nebo odebere a Hotovo panel zavře. Pod
-hlavičkou detailu je řádek kotev se sekcemi a jejich počty, který se posouvá vodorovně; klepnutí
+spodní panel se všemi štítky, kde klepnutí štítek přidá nebo odebere, vybraný nese fajfku v barvě
+akcentu a Hotovo panel zavře. Pod hlavičkou detailu je řádek kotev se sekcemi a jejich počty, který se posouvá vodorovně; klepnutí
 doscrolluje na sekci. Sekce i kotvy jdou jednou pod druhou: na spisu Úkony, Podřízené spisy
 (hledání, výběr Stav a Řazení, řádky jako v seznamu spisů, Nový podřízený spis jako tlačítko
 jen s ikonou), Komentáře; na úkonu Soubory, Komentáře, Průběh spisu, Spis.
