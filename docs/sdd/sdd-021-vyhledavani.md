@@ -8,7 +8,7 @@
 ## Rozsah
 
 Hledání napříč entitami z horní lišty: endpoint, pravidla shody a chování nabídky výsledků.
-Vzhled nabídky drží [SDD-020](sdd-020-vzhled.md), předloha [`hledani.html`](../design/hledani.html).
+Vzhled nabídky drží [SDD-020](sdd-020-vzhled.md).
 Hledání uvnitř jednoho seznamu zůstává u SDD dané agendy.
 
 ## Popis

@@ -24,7 +24,7 @@
     height: var(--ec-brand-icon);
 }
 
-/* The gate: the sign-in and the app loading share one frame (docs/design/prihlaseni.html, nacitani.html). */
+/* The gate: the sign-in and the app loading share one frame. */
 .ec-gate {
     display: flex;
     flex-direction: column;
@@ -157,7 +157,7 @@ html:has(.ec-gate) {
     }
 }
 
-/* The app frame: the bar above the content and the grey ground below it (docs/design/prehled.html). */
+/* The app frame: the bar above the content and the grey ground below it. */
 
 .ec-shell {
     display: flex;

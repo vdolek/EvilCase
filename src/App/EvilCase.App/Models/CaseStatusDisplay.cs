@@ -19,7 +19,7 @@ public static class CaseStatusDisplay
     }
 
     /// <summary>
-    /// A segment of the case list's status switch and an option of its select (docs/design/spisy.html).
+    /// A segment of the case list's status switch and an option of its select.
     /// </summary>
     public static string SwitchText(CaseStatusFilter filter)
     {
@@ -35,7 +35,7 @@ public static class CaseStatusDisplay
     }
 
     /// <summary>
-    /// The label under a count of cases; the closed one reads as a plural (docs/design/prehled.html).
+    /// The label under a count of cases; the closed one reads as a plural.
     /// </summary>
     public static string CountText(CaseStatus status)
     {

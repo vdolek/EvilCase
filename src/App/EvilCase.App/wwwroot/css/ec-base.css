@@ -1,6 +1,6 @@
 /*
  * The Ec primitives (SDD-020). Every value comes from ec-tokens.css; the ec class on the app root
- * opens their scope. The visual references are in docs/design/.
+ * opens their scope.
  */
 
 /* No foreign stylesheet resets the document (SDD-020). */
@@ -9,7 +9,7 @@ body {
 }
 
 /* Reserves room for the vertical scrollbar even where the page needs none; otherwise the content width
-   changes with whether the page is longer than the window (docs/design/prehled.html). */
+   changes with whether the page is longer than the window. */
 html {
     scrollbar-gutter: stable;
     background: var(--ec-bg);
@@ -1542,7 +1542,7 @@ html.ec-scroll-locked {
     font-weight: var(--ec-weight-semibold);
 }
 
-/* The close cross is quiet; it does not read as an action (docs/design/nastaveni.html). */
+/* The close cross is quiet; it does not read as an action. */
 .ec-modal-header .ec-button-ghost {
     color: var(--ec-text-soft);
 }
