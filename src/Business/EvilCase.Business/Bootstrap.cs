@@ -93,17 +93,6 @@ public static class Bootstrap
             return;
         }
 
-        // The seed enters the tenant itself, so this guard names the tenant instead of leaning on the filter.
-        var seeded = await dbSession.Current.Cases
-            .IgnoreQueryFilters()
-            .AnyAsync(@case => @case.TenantId == user.TenantId, token);
-
-        if (seeded)
-        {
-            logger.LogInformation("Sample data seed skipped, tenant {TenantId} already holds a case", user.TenantId);
-            return;
-        }
-
         var seeder = scope.ServiceProvider.GetRequiredService<ISampleDataSeeder>();
 
         await seeder.SeedSampleData(user.TenantId, user.Id, token);

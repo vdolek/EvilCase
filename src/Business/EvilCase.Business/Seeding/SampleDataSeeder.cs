@@ -5,6 +5,7 @@ using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Acts;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Seeding;
@@ -19,9 +20,16 @@ internal sealed class SampleDataSeeder(
 {
     public async Task SeedSampleData(Guid tenantId, Guid userId, CancellationToken token)
     {
+        using var userScope = userContext.Enter(tenantId, userId);
+
+        if (await dbSession.Current.Cases.AnyAsync(token))
+        {
+            logger.LogInformation("Sample data seed skipped, tenant {TenantId} already holds a case", tenantId);
+            return;
+        }
+
         logger.LogInformation("Sample data seed started for tenant {TenantId}", tenantId);
 
-        using var userScope = userContext.Enter(tenantId, userId);
         await using var transaction = await dbSession.BeginTransaction(token);
 
         var labelsByKey = await this.SeedLabels(token);
@@ -30,7 +38,7 @@ internal sealed class SampleDataSeeder(
         var counters = new SeedCounters();
 
         foreach (var sampleCase in SampleData.Cases)
-            await this.SeedCase(tenantId, sampleCase, contactsByKey, labelsByKey, casesByKey, counters, token);
+            await this.SeedCase(sampleCase, contactsByKey, labelsByKey, casesByKey, counters, token);
 
         await transaction.CommitAsync(token);
 
@@ -94,7 +102,6 @@ internal sealed class SampleDataSeeder(
     }
 
     private async Task SeedCase(
-        Guid tenantId,
         SampleCase sampleCase,
         Dictionary<string, Contact> contactsByKey,
         Dictionary<string, Label> labelsByKey,
@@ -134,11 +141,10 @@ internal sealed class SampleDataSeeder(
         var sampleActs = isMainCase ? SampleData.MainCaseActs : SubCaseActs(sampleCase);
 
         for (var index = 0; index < sampleActs.Count; index++)
-            await this.SeedAct(tenantId, @case, sampleActs[index], isMainCase && index == 0, contactsByKey, labelsByKey, counters, token);
+            await this.SeedAct(@case, sampleActs[index], isMainCase && index == 0, contactsByKey, labelsByKey, counters, token);
     }
 
     private async Task SeedAct(
-        Guid tenantId,
         Case @case,
         SampleAct sampleAct,
         bool withSecondVersion,
@@ -180,13 +186,13 @@ internal sealed class SampleDataSeeder(
         string[] versionContents = withSecondVersion ? [body, body + "\n\nDoplněné znění, druhá verze dokumentu."] : [body];
 
         // The first file of an act is its main file, as an upload makes it.
-        await this.AddFile(tenantId, act.Id, actNumber.Replace('/', '-') + ".txt", versionContents, isMain: true, counters, token);
+        await this.AddFile(act.Id, actNumber.Replace('/', '-') + ".txt", versionContents, isMain: true, counters, token);
 
         if (sampleAct.ExtraFileSuffix is not null)
         {
             var fileName = actNumber.Replace('/', '-') + "-" + sampleAct.ExtraFileSuffix + ".txt";
 
-            await this.AddFile(tenantId, act.Id, fileName, [body], isMain: false, counters, token);
+            await this.AddFile(act.Id, fileName, [body], isMain: false, counters, token);
         }
 
         await dbSession.Current.SaveChangesAsync(token);
@@ -219,7 +225,6 @@ internal sealed class SampleDataSeeder(
     }
 
     private async Task AddFile(
-        Guid tenantId,
         Guid actId,
         string fileName,
         IReadOnlyList<string> versionContents,
@@ -239,7 +244,7 @@ internal sealed class SampleDataSeeder(
             var fileVersionId = Guid.CreateVersion7();
 
             await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(versionContents[index]));
-            var blob = await fileBlobStore.WriteFileBlob(tenantId, fileVersionId, stream, token);
+            var blob = await fileBlobStore.WriteFileBlob(userContext.TenantId, fileVersionId, stream, token);
 
             context.FileVersions.Add(new FileVersion
             {

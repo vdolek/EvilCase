@@ -25,9 +25,9 @@ internal sealed class RequestContextLoggingMiddleware(RequestDelegate next)
 
     private static IDisposable Push(HttpContext context, string headerName, string propertyName)
     {
-        var id = ReadId(context, headerName);
+        var requestContextId = ReadId(context, headerName);
 
-        return id is null ? LogContext.Push() : LogContext.PushProperty(propertyName, id);
+        return requestContextId is null ? LogContext.Push() : LogContext.PushProperty(propertyName, requestContextId);
     }
 
     /// <summary>
@@ -35,8 +35,8 @@ internal sealed class RequestContextLoggingMiddleware(RequestDelegate next)
     /// </summary>
     private static string? ReadId(HttpContext context, string headerName)
     {
-        return context.Request.Headers.TryGetValue(headerName, out var values) && values.Count == 1 && Guid.TryParse(values[0], out var id)
-            ? id.ToString("D", CultureInfo.InvariantCulture)
+        return context.Request.Headers.TryGetValue(headerName, out var values) && values.Count == 1 && Guid.TryParse(values[0], out var requestContextId)
+            ? requestContextId.ToString("D", CultureInfo.InvariantCulture)
             : null;
     }
 }

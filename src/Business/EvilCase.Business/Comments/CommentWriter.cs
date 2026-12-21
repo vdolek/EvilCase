@@ -88,7 +88,7 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
     {
         var userId = userContext.UserId;
 
-        var outcome = await Authorize(comments, userId, token);
+        var outcome = await this.Authorize(comments, token);
         if (outcome != CommentWriteOutcome.Written)
             return outcome;
 
@@ -103,7 +103,7 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
     {
         var userId = userContext.UserId;
 
-        var outcome = await Authorize(comments, userId, token);
+        var outcome = await this.Authorize(comments, token);
         if (outcome != CommentWriteOutcome.Written)
             return outcome;
 
@@ -117,7 +117,7 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
     /// <summary>
     /// The write repeats the author filter; this read only picks the outcome.
     /// </summary>
-    private static async Task<CommentWriteOutcome> Authorize(IQueryable<Comment> comments, Guid userId, CancellationToken token)
+    private async Task<CommentWriteOutcome> Authorize(IQueryable<Comment> comments, CancellationToken token)
     {
         var authorId = await comments
             .Select(static comment => (Guid?)comment.UserId)
@@ -126,6 +126,6 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
         if (authorId is null)
             return CommentWriteOutcome.NotFound;
 
-        return authorId == userId ? CommentWriteOutcome.Written : CommentWriteOutcome.NotAuthor;
+        return authorId == userContext.UserId ? CommentWriteOutcome.Written : CommentWriteOutcome.NotAuthor;
     }
 }
