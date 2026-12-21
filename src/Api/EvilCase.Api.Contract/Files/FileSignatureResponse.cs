@@ -8,7 +8,8 @@ public sealed record FileSignatureResponse
     public required FileSignatureState State { get; init; }
 
     /// <summary>
-    /// Set where the state is <see cref="FileSignatureState.Invalid"/>.
+    /// Set where the state is <see cref="FileSignatureState.Invalid"/>, and <see cref="FileSignatureProblem.TooLarge"/> where
+    /// the file is too large to read.
     /// </summary>
     public FileSignatureProblem? Problem { get; init; }
 
