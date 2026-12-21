@@ -102,9 +102,10 @@ názvem, ne v postranním sloupci; bez popisu jde pod název rovnou řádek úda
 světlá pomlčka jako v seznamu. Adresa začínající http:// nebo https:// je v popisu i v komentáři
 odkaz, který se otevře na nové kartě. Detail spisu nese pod kartou dva stejně široké sloupce
 jako detail kontaktu: vlevo úkony, vpravo podřízené spisy; pod nimi přes celou šířku komentáře
-spisu v plné podobě. Na detailu úkonu je obsah, který patří spisu, v pravém sloupci. Karta
-souborů je jen v detailu úkonu a se soubory leží v hlavním sloupci (SDD-012); obsah, který patří
-úkonu, je uvnitř úkonu. Dvakrát proto existují jen komentáře a název to vždycky říká: „Komentáře
+spisu v plné podobě. V okně užším než 1280 px leží oba seznamy pod sebou přes celou šířku:
+na detailu spisu úkony, pod nimi podřízené spisy a pak komentáře. Na detailu úkonu je obsah,
+který patří spisu, v pravém sloupci. Karta souborů je jen v detailu úkonu a se soubory leží
+v hlavním sloupci (SDD-012); obsah, který patří úkonu, je uvnitř úkonu. Dvakrát proto existují jen komentáře a název to vždycky říká: „Komentáře
 spisu“ a „Komentáře úkonu“.
 
 Další akce detailu jsou v nabídce `EcMenu` vedle hlavní akce; smazání je v ní poslední

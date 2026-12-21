@@ -98,8 +98,7 @@
     .ec-form-layout,
     .ec-form-row,
     .ec-form-group-row,
-    .ec-detail-layout,
-    .ec-detail-halves {
+    .ec-detail-layout {
         grid-template-columns: minmax(0, 1fr);
     }
 
