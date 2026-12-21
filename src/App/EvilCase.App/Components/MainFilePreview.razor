@@ -1,6 +1,5 @@
 @using EvilBrains.EvilCase.Api.Contract.Files
 @inject IFilesStates FilesStates
-@inject IBrowserFiles BrowserFiles
 @inject ILogger<MainFilePreview> Logger
 
 @* One file of an act, previewed outside its files card with the operations of the card's preview on the act's
@@ -14,32 +13,10 @@
         </div>
     </EcModal>
 }
-else if (this.File is { } file)
-{
-    if (this.previewing)
-    {
-        <FilePreviewModal Files="@(this.PageActFiles ? this.state.Items : [file])" FileId="file.FileId" FileIdChanged="this.PreviewFile"
-                          Version="this.previewVersion" VersionChanged="this.PreviewVersion" Hosted="this.Hosted"
-                          OnBack="this.OnBack" BackText="@this.BackText"
-                          LoadContent="this.state.LoadFileContent" Rename="this.state.RenameFile"
-                          LoadVersions="this.state.ListFileVersions" UploadVersion="this.UploadVersion" RestoreVersion="this.RestoreVersion" OnManageVersions="this.ManageVersions"
-                          OnDownload="this.Download" OnRenamed="this.Changed" ChangeMain="this.ChangeMain" OnDelete="this.ConfirmDelete"
-                          CompareOnOpen="this.previewCompares" Open OpenChanged="this.ClosePreview" />
-    }
 
-    if (this.versionsOpen)
-    {
-        <FileVersionsModal File="file" LoadVersions="this.state.ListFileVersions" DeleteVersion="this.state.DeleteFileVersion" UploadVersion="this.UploadVersion"
-                           OnPreview="number => this.ShowVersion(file, number)" OnDownload="number => this.DownloadVersion(file, number)"
-                           OnCompare="number => this.CompareVersion(file, number)"
-                           OnDeleteFile="this.DeleteFromVersions" OnChanged="this.Changed" Open OpenChanged="this.CloseVersions" />
-    }
-
-    if (this.deleting)
-    {
-        <FileDeleteConfirm File="file" Delete="this.state.DeleteFile" OpenChanged="this.CloseDelete" OnDone="this.Deleted" />
-    }
-}
+<FileModals @ref="this.modals" State="this.state" FileId="this.FileId" PageFiles="this.PageActFiles" Hosted="this.Hosted"
+            OnBack="this.OnBack" BackText="@this.BackText" OnChanged="this.Changed" OnReload="this.Reload" OnDeleted="this.Deleted"
+            OnClosed="this.Close" OnDismissed="this.OnDismissed" PreviewingChanged="this.PreviewingChanged" />
 
 @code {
     [Parameter, EditorRequired]
@@ -90,32 +67,20 @@ else if (this.File is { } file)
     [Parameter]
     public string BackText { get; set; } = "Zpět";
 
-    // The file shown; paging moves it off the one the preview opened with.
-    private Guid shownFileId;
-
     private FilesCardState state = null!;
 
-    private bool previewing = true;
+    private FileModals? modals;
 
-    private int? previewVersion;
-
-    // Porovnat s předchozí in the versions opens the preview comparing.
-    private bool previewCompares;
-
-    private bool versionsOpen;
-
-    private bool deleting;
-
-    private FileListItem? File => this.state.Items.FirstOrDefault(item => item.FileId == this.shownFileId);
+    // Before the modals first render, the file they open with.
+    private bool Shows => this.modals?.Shows ?? this.state.Items.Any(item => item.FileId == this.FileId);
 
     protected override async Task OnInitializedAsync()
     {
-        this.shownFileId = this.FileId;
         this.state = this.FilesStates.ForAct(this.ActId);
 
         await this.Reload();
 
-        if (this.state.ListFailure is null && this.File is not null)
+        if (this.state.ListFailure is null && this.Shows)
             await this.PreviewingChanged.InvokeAsync(true);
     }
 
@@ -124,7 +89,7 @@ else if (this.File is { } file)
         await this.state.Reload(this.Logger);
 
         // A file gone meanwhile leaves nothing to show; the list learns of it.
-        if (this.state.ListFailure is null && this.File is null)
+        if (this.state.ListFailure is null && !this.Shows)
         {
             await this.OnChanged.InvokeAsync();
             await this.OnClosed.InvokeAsync();
@@ -140,131 +105,6 @@ else if (this.File is { } file)
     private async Task Close()
     {
         await this.OnClosed.InvokeAsync();
-    }
-
-    // Called from the preview through a plain delegate, so it redraws itself.
-    private async Task RestoreVersion(FileListItem file, int number, CancellationToken token)
-    {
-        await this.state.RestoreFileVersion(file, number, token);
-        await this.Changed();
-
-        this.StateHasChanged();
-    }
-
-    // Called from the modals through a plain delegate, so it redraws itself.
-    private async Task<(string? Failure, string? Notice)> UploadVersion(FileListItem file, IBrowserFile picked)
-    {
-        if (FileVersionUploader.Refusal(file, picked) is { } refusal)
-            return (refusal, null);
-
-        var (result, failure) = await FileVersionUploader.Upload(this.state.UploadFileVersion, file, picked, this.Logger);
-        var notice = result is null ? null : this.state.Record(result);
-
-        await this.Changed();
-
-        this.StateHasChanged();
-
-        return (failure, notice);
-    }
-
-    // Called from the preview through a plain delegate, so it redraws itself.
-    private async Task<string?> ChangeMain(FileListItem file, bool main)
-    {
-        var failure = await this.state.ChangeMainFile(file, main, this.Logger);
-
-        await this.Changed();
-
-        this.StateHasChanged();
-
-        return failure;
-    }
-
-    private void PreviewFile(Guid fileId)
-    {
-        this.shownFileId = fileId;
-        this.previewVersion = null;
-    }
-
-    private void PreviewVersion(int? version)
-    {
-        this.previewVersion = version;
-    }
-
-    private async Task ClosePreview(bool open)
-    {
-        if (open)
-            return;
-
-        if (this.OnDismissed.HasDelegate)
-            await this.OnDismissed.InvokeAsync();
-        else
-            await this.Close();
-    }
-
-    private async Task ManageVersions(FileListItem file)
-    {
-        this.previewing = false;
-        this.previewVersion = null;
-        this.versionsOpen = true;
-
-        await this.PreviewingChanged.InvokeAsync(false);
-    }
-
-    private async Task CloseVersions(bool open)
-    {
-        if (!open)
-            await this.Close();
-    }
-
-    private async Task ShowVersion(FileListItem file, int number, bool compare = false)
-    {
-        this.versionsOpen = false;
-        this.previewing = true;
-        this.previewCompares = compare;
-        this.previewVersion = number == file.Version ? null : number;
-
-        await this.PreviewingChanged.InvokeAsync(true);
-    }
-
-    private async Task CompareVersion(FileListItem file, int number)
-    {
-        await this.ShowVersion(file, number, compare: true);
-    }
-
-    private async Task Download(FileListItem file)
-    {
-        await this.BrowserFiles.DownloadFile(file.FileId, null, file.FileName, CancellationToken.None);
-    }
-
-    private async Task DownloadVersion(FileListItem file, int number)
-    {
-        await this.BrowserFiles.DownloadFile(file.FileId, number == file.Version ? null : number, file.FileName, CancellationToken.None);
-    }
-
-    // The preview stays open over the confirmation.
-    private void ConfirmDelete(FileListItem file)
-    {
-        this.deleting = true;
-    }
-
-    private void DeleteFromVersions()
-    {
-        this.versionsOpen = false;
-        this.deleting = true;
-    }
-
-    // A cancel leaves the preview as it was, unless the delete found the file gone; one from the versions closes everything.
-    private async Task CloseDelete(bool open)
-    {
-        if (open)
-            return;
-
-        this.deleting = false;
-
-        if (this.previewing)
-            await this.Reload();
-        else
-            await this.Close();
     }
 
     private async Task Deleted()

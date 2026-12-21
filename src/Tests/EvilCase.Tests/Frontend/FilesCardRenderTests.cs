@@ -531,6 +531,36 @@ public class FilesCardRenderTests
     }
 
     [Test]
+    public async Task AReloadThatFailedClosesThePreviewAndItsRetryLeavesItClosed()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        var file = File("a.txt");
+        var fails = false;
+        var component = new Card { LoadFiles = Load }.Render(ctx);
+
+        await component.Find(".ec-file-name").ClickAsync(new MouseEventArgs());
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-modal-large"), Has.Count.EqualTo(1)));
+
+        fails = true;
+        await component.Find(".ec-file-row .ec-main-star").ClickAsync(new MouseEventArgs());
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-card-error"), Has.Count.EqualTo(1)));
+
+        fails = false;
+        await component.Find(".ec-card-error button").ClickAsync(new MouseEventArgs());
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-file-row"), Has.Count.EqualTo(1)));
+
+        Assert.That(component.FindAll(".ec-modal-large"), Is.Empty, "a reload whose list lacks the previewed file closes the preview for good");
+
+        async Task<IReadOnlyList<FileListItem>> Load(CancellationToken _)
+        {
+            await Task.CompletedTask;
+
+            return fails ? throw new HttpRequestException("offline") : [file];
+        }
+    }
+
+    [Test]
     public async Task TheFileMenuOpensWithTheDownloadThatTheRowCarriesOnlyAboveLg()
     {
         await using var ctx = FrontendContext.Create();

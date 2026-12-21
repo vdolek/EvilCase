@@ -6,8 +6,6 @@ namespace EvilBrains.EvilCase.App.Components;
 
 public partial class FilesCard
 {
-    private const string WaitForUpload = "Počkejte, až se dokončí nahrávání.";
-
     private int uploadIndex;
 
     private int uploadTotal;
@@ -25,19 +23,17 @@ public partial class FilesCard
 
     private FileListItem? versionTarget;
 
-    private bool versionUploading;
-
-    private bool Uploading => this.versionUploading || this.busyRound is not null;
+    private bool Uploading => this.State.Busy;
 
     private async Task OnFilesSelected(InputFileChangeEventArgs args)
     {
-        if (this.busyRound is not null || this.versionUploading)
+        if (this.Uploading)
         {
             if (args.FileCount == 0)
                 return;
 
-            if (!this.State.Failures.Contains(WaitForUpload))
-                this.State.Failures.Add(WaitForUpload);
+            if (!this.State.Failures.Contains(FilesCardState.WaitForUpload))
+                this.State.Failures.Add(FilesCardState.WaitForUpload);
 
             this.uploadRound++;
 
@@ -88,51 +84,17 @@ public partial class FilesCard
         if (args.FileCount == 0 || this.versionTarget is not { } file)
             return;
 
-        var (failure, _) = await this.UploadVersion(file, args.File);
+        var (failure, _) = await this.modals!.UploadVersion(file, args.File);
 
         if (failure is not null && !this.State.Failures.Contains(failure))
             this.State.Failures.Add(failure);
     }
 
-    // Called from the modals through a plain delegate, so it redraws the card itself.
-    private async Task<(string? Failure, string? Notice)> UploadVersion(FileListItem file, IBrowserFile picked)
+    // The card shows a version upload of its modals or its own row as a one-file batch.
+    private void VersionUploading(string? fileName)
     {
-        if (this.busyRound is not null || this.versionUploading)
-            return (WaitForUpload, null);
-
-        if (FileVersionUploader.Refusal(file, picked) is { } refusal)
-            return (refusal, null);
-
-        this.versionUploading = true;
-        this.State.UploadStarted();
-        this.State.Failures.Clear();
-        this.State.Notices.Clear();
         this.uploadIndex = 1;
-        this.uploadTotal = 1;
-        this.uploadName = picked.Name;
-        this.StateHasChanged();
-
-        string? failure;
-        string? notice = null;
-
-        try
-        {
-            (var result, failure) = await FileVersionUploader.Upload(this.State.UploadFileVersion, file, picked, this.Logger);
-
-            if (result is not null)
-                notice = this.State.Record(result);
-        }
-        finally
-        {
-            this.versionUploading = false;
-            this.State.UploadEnded();
-            this.uploadTotal = 0;
-        }
-
-        await this.ReloadFiles();
-
-        this.StateHasChanged();
-
-        return (failure, notice);
+        this.uploadTotal = fileName is null ? 0 : 1;
+        this.uploadName = fileName ?? "";
     }
 }
