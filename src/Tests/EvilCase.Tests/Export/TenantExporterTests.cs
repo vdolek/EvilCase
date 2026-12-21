@@ -222,6 +222,27 @@ public class TenantExporterTests : TenantFixture
     }
 
     [Test]
+    public async Task AVersionCarriesTheFirstVerificationOfItsSignature()
+    {
+        var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day, title: "Přestupek"), Day, title: "Podání");
+        var file = this.Stored(await this.Tenant.AddActFile(act, "Smlouva.pdf.p7m"), "podpis 1");
+        var verified = new DateTime(2026, 10, 12, 8, 0, 0, DateTimeKind.Utc);
+        await this.StoreFirstVerification(file.Versions.Single().Id, verified);
+        this.Stored(await this.Tenant.AddFileVersion(file), "podpis 2");
+
+        var entries = await this.Export();
+        var versions = Document(entries, $"{Root}/acts/2026-08-21 Podání/act.json").GetProperty("files")[0].GetProperty("versions");
+        var first = versions[0].GetProperty("firstVerification");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(first.GetProperty("verified").GetDateTime(), Is.EqualTo(verified));
+            Assert.That(first.GetProperty("valid").GetBoolean(), Is.True);
+            Assert.That(versions[1].GetProperty("firstVerification").ValueKind, Is.EqualTo(JsonValueKind.Null), "a version never verified conclusively carries null");
+        }
+    }
+
+    [Test]
     public async Task TheExportHoldsOnlyTheCallersTenant()
     {
         await using var other = await TestTenant.Create();
@@ -267,6 +288,7 @@ public class TenantExporterTests : TenantFixture
         await this.Tenant.AddActLabel(act, label);
         await this.Tenant.AddActComment(act, "Odesláno");
         var podani = this.Stored(await this.Tenant.AddActFile(act, "Podání.pdf"), "podani 1");
+        await this.StoreFirstVerification(podani.Versions.Single().Id, new DateTime(2026, 10, 12, 8, 0, 0, DateTimeKind.Utc));
         this.Stored(await this.Tenant.AddFileVersion(podani), "podani 2");
 
         var userEmail = await this.Tenant.Context.Users
@@ -275,6 +297,13 @@ public class TenantExporterTests : TenantFixture
             .SingleAsync();
 
         return new SeededTree(appeal.Id, cassation.Id, userEmail);
+    }
+
+    private async Task StoreFirstVerification(Guid versionId, DateTime verified)
+    {
+        await this.Tenant.Context.FileVersions
+            .Where(version => version.Id == versionId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(static version => version.SignatureVerified, verified).SetProperty(static version => version.SignatureValid, valueExpression: true));
     }
 
     private FileAsset Stored(FileAsset file, string content)

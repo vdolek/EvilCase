@@ -93,8 +93,9 @@ a společné definice `common.schema.json`.
   komentáře, soubory, okamžik založení a poslední změny, cesta složky.
 - Komentář: id, text, e-mail autora, okamžik založení a poslední změny.
 - Soubor: id, jméno, příznak hlavního souboru `isMain` a u každé verze číslo, velikost, typ
-  obsahu, SHA-256, okamžik nahrání, e-mail toho, kdo ji nahrál, cesta v archivu a příznak
-  `missing`.
+  obsahu, SHA-256, okamžik nahrání, e-mail toho, kdo ji nahrál, cesta v archivu, příznak
+  `missing` a první uložené ověření podpisu `firstVerification` s okamžikem a příznakem
+  platnosti (SDD-012), bez něj `null`.
 - Kontakt: všechna pole, okamžik založení a poslední změny, cesta v archivu.
 - Štítky: u každého id, název a barva.
 
