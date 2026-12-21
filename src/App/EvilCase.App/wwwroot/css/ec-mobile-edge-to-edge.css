@@ -377,26 +377,44 @@
             padding-top: var(--ec-space-1);
         }
 
-        /* The act's contact stands in the line of details before the changed stamp, as the contact column does. */
+        /* The act's contact stands in the line of details, as the contact column does. */
         & > .ec-cell-act-contact {
-            flex: 1 1 0;
             order: 1;
-            min-width: 0;
+        }
+    }
+
+    /* The contact is truncated to no less than 5em; without that room it goes to the next line
+       together with the changed stamp beside it. */
+    .ec-table-row > .ec-cell-contact,
+    .ec-table-cell-primary > .ec-cell-act-contact {
+        flex: 1 1 0;
+        align-items: center;
+        gap: var(--ec-space-3);
+        min-width: max-content;
+
+        & > .ec-cell-text {
+            flex: 1 0 auto;
+            width: 5em;
             font-size: inherit;
         }
     }
 
-    .ec-table-row:has(.ec-cell-act-contact) > .ec-cell-changed {
-        order: 1;
+    .ec-cell-changed-beside {
+        display: block;
+        flex: none;
+        margin-left: auto;
+        font-size: var(--ec-text-sm);
+        font-weight: var(--ec-weight-regular);
+        color: var(--ec-text-soft);
+        white-space: nowrap;
+    }
+
+    .ec-table-row:has(.ec-cell-changed-beside) > .ec-cell-changed {
+        display: none;
     }
 
     .ec-table-row .ec-chip-sm {
         height: var(--ec-chip-mobile-height);
-    }
-
-    /* The contact fits the line of details truncated. */
-    .ec-table-row > .ec-cell-contact {
-        flex: 1 1 0;
     }
 
     /* A header button whose text drops below lg is a square icon button. */

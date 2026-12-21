@@ -237,6 +237,16 @@
     }
 }
 
+.ec-cell-act-contact {
+    display: flex;
+    min-width: 0;
+}
+
+/* Below lg the changed stamp stands in the contact's cell instead of its own. */
+.ec-cell-changed-beside {
+    display: none;
+}
+
 .ec-cell-empty {
     font-family: var(--ec-font);
     font-size: var(--ec-text-sm);
@@ -403,16 +413,6 @@
         & > .ec-table-cell-primary:has(.ec-contact-monogram) {
             margin-left: calc(-1 * (var(--ec-monogram-sm) + var(--ec-space-4)));
         }
-
-        /* The contact shares the line with the other facts and is truncated without room. */
-        & > .ec-cell-contact {
-            flex: 1 1 var(--ec-list-col-contact);
-            min-width: 0;
-        }
-    }
-
-    .ec-cell-contact .ec-cell-text {
-        min-width: 0;
     }
 
     .ec-table .ec-card-footer .ec-button {
