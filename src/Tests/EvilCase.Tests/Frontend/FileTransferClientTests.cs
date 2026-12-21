@@ -2,6 +2,7 @@ using System.Net;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.App.Files;
+using EvilBrains.Logging.Contract;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace EvilBrains.EvilCase.Tests.Frontend;
@@ -129,6 +130,19 @@ public class FileTransferClientTests
         return new FileTransferClient(new HttpClient(handler) { BaseAddress = new Uri("https://localhost/") });
     }
 
+    [Test]
+    public async Task ADownloadCarriesTheCallersToken()
+    {
+        using var caller = new CancellationTokenSource();
+        using var handler = new CancellingHandler(caller);
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://localhost/") };
+
+        Assert.That(
+            async () => await new FileTransferClient(http).DownloadFileContent(Guid.CreateVersion7(), version: null, caller.Token),
+            Throws.InstanceOf<OperationCanceledException>());
+        Assert.That(handler.CallerCancelled, Is.True, "a download the caller cancels is logged as cancelled, not as failed");
+    }
+
     private sealed class CapturingHandler(HttpResponseMessage response) : HttpMessageHandler
     {
         public HttpRequestMessage? Request { get; private set; }
@@ -157,6 +171,20 @@ public class FileTransferClientTests
         public Stream OpenReadStream(long maxAllowedSize = 512000, CancellationToken cancellationToken = default)
         {
             return new MemoryStream(content);
+        }
+    }
+
+    private sealed class CancellingHandler(CancellationTokenSource caller) : HttpMessageHandler
+    {
+        public bool CallerCancelled { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await caller.CancelAsync();
+            this.CallerCancelled = CallerCancellation.IsRequested(request);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return new HttpResponseMessage();
         }
     }
 }
