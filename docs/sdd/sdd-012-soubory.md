@@ -255,11 +255,14 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 - E-mail ukáže odesílatele, příjemce, předmět, datum, text zprávy a seznam příloh s velikostí;
   zpráva nenačítá obrázky a nespouští skripty, HTML tělo se ukáže jako text.
 - Datová zpráva ukáže předmět se štítkem Datová zpráva, odesílatele a adresáta se jménem, ID
-  schránky a adresou, vyplněná čísla jednací a spisové značky odesílatele i adresáta, ID zprávy,
-  okamžik dodání a doručení a seznam příloh s ikonou, jménem, velikostí a stažením. Doručenka
-  ukáže štítek Doručenka, tutéž obálku a místo příloh události s okamžikem a popisem bez kódu
-  události. Prázdný údaj obálky ukáže pomlčku, prázdné číslo jednací a spisová značka se
-  vynechají.
+  schránky a adresou, vyplněné K rukám, čísla jednací a spisové značky odesílatele i adresáta,
+  vyplněné zmocnění jako „zákon č. 500/2004 Sb., § 19 odst. 4 písm. a“ z vyplněných částí,
+  Do vlastních rukou: ano, je-li zpráva do vlastních rukou, Náhradní doručení: vyloučeno,
+  vyloučil-li náhradní doručení orgán veřejné moci, ID zprávy, okamžik dodání a doručení a seznam
+  příloh s ikonou, jménem, velikostí a stažením; písemnost (hlavní soubor zprávy) nese štítek
+  písemnost. Doručenka ukáže štítek Doručenka, tutéž obálku a místo příloh události s okamžikem a
+  popisem bez kódu události. Prázdný údaj obálky ukáže pomlčku, prázdné K rukám, číslo jednací,
+  spisová značka a zmocnění se vynechají.
 - Soubor zfo, který není datovou zprávou ani doručenkou ISDS (třeba formulář Software602), nebo
   je větší než 30 MB, nabídne jen stažení.
 - Klik na přílohu ukáže v tomtéž náhledu její náhled podle přípony, stejně jako u souboru karty,
