@@ -35,8 +35,8 @@ internal static class CommentListQuery
             });
     }
 
-    public static IQueryable<CommentItem> InDiaryOrder(this IQueryable<CommentItem> items)
+    public static IQueryable<Comment> InDiaryOrder(this IQueryable<Comment> comments)
     {
-        return items.OrderBy(static item => item.Created).ThenBy(static item => item.CommentId);
+        return comments.OrderBy(static comment => comment.Created).ThenBy(static comment => comment.Id);
     }
 }
