@@ -77,7 +77,7 @@
 
         @* Below lg a select takes the switch's place. *@
         <label class="ec-select-labeled ec-select-narrow" for="contacts-kind">
-            <span class="ec-select-labeled-name">Druh</span>
+            <span class="ec-select-labeled-name">Typ</span>
             <select id="contacts-kind" class="ec-select" @onchange="this.OnKindSelected">
                 @foreach (var value in KindFilters)
                 {
@@ -85,7 +85,7 @@
                 }
             </select>
         </label>
-        <div class="ec-segmented ec-segmented-compact" role="group" aria-label="Typ kontaktu">
+        <div class="ec-segmented ec-segmented-compact" role="group" aria-label="Typ">
             @foreach (var value in KindFilters)
             {
                 <button type="button" class="ec-segment" aria-pressed="@(this.kind == value ? "true" : "false")"

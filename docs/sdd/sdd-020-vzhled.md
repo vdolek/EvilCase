@@ -112,7 +112,7 @@ a oddělené. Spisovou značku, číslo jednací i externí značky v řádku ú
 tlačítkem vedle hodnoty. Spisová značka a číslo jednací se zalomí jen za lomítkem. Soubory
 v bočním sloupci jsou kompaktní.
 
-Karta souborů nese v záhlaví počet, výzvu „Přetáhněte soubory sem nebo", tlačítko Nahrát soubory
+Karta souborů nese v záhlaví počet, výzvu „Přetáhněte sem soubory, nebo“, tlačítko Nahrát soubory
 a dělené tlačítko Stáhnout vše se šipkou nabídky, v bočním sloupci jen název a Nahrát; záhlaví
 drží jeden řádek i na mobilu. Na mobilu záhlaví výzvu nenese a Nahrát soubory i Stáhnout vše
 široké karty nesou jen ikonu. Velikost a okamžik nahrání se zalomí jen mezi sebou. Pod seznamem

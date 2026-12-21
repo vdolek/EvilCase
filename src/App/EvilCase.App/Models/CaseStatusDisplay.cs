@@ -18,21 +18,8 @@ public static class CaseStatusDisplay
         };
     }
 
-    public static string FilterText(CaseStatusFilter filter)
-    {
-        return filter switch
-        {
-            CaseStatusFilter.Open => "Otevřené",
-            CaseStatusFilter.All => "Všechny stavy",
-            CaseStatusFilter.Active => Text(CaseStatus.Active),
-            CaseStatusFilter.WaitingOnAuthority => Text(CaseStatus.WaitingOnAuthority),
-            CaseStatusFilter.Closed => Text(CaseStatus.Closed),
-            _ => throw new UnreachableException(),
-        };
-    }
-
     /// <summary>
-    /// A segment of the case list's status switch (docs/design/spisy.html).
+    /// A segment of the case list's status switch and an option of its select (docs/design/spisy.html).
     /// </summary>
     public static string SwitchText(CaseStatusFilter filter)
     {

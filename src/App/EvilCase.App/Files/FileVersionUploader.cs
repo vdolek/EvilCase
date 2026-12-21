@@ -58,7 +58,7 @@ internal static class FileVersionUploader
         {
             logger.LogWarning(exception, "Uploading a file version failed");
 
-            return (null, $"{picked.Name}: nahrání se nezdařilo.");
+            return (null, $"{picked.Name}: nahrání se nepodařilo.");
         }
     }
 }

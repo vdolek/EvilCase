@@ -110,9 +110,9 @@
             <label class="ec-select-labeled" for="@($"{this.InputPrefix}-status")">
                 <span class="ec-select-labeled-name">Stav</span>
                 <select id="@($"{this.InputPrefix}-status")" class="ec-select" @onchange="this.OnStatusSelected">
-                    @foreach (var value in StatusFilters)
+                    @foreach (var value in StatusSwitch)
                     {
-                        <option value="@value" selected="@(value == this.status)">@CaseStatusDisplay.FilterText(value)</option>
+                        <option value="@value" selected="@(value == this.status)">@CaseStatusDisplay.SwitchText(value)</option>
                     }
                 </select>
             </label>
@@ -124,9 +124,9 @@
             <label class="ec-select-labeled ec-select-narrow" for="@($"{this.InputPrefix}-status-select")">
                 <span class="ec-select-labeled-name">Stav</span>
                 <select id="@($"{this.InputPrefix}-status-select")" class="ec-select" @onchange="this.OnStatusSelected">
-                    @foreach (var value in StatusFilters)
+                    @foreach (var value in StatusSwitch)
                     {
-                        <option value="@value" selected="@(value == this.status)">@CaseStatusDisplay.FilterText(value)</option>
+                        <option value="@value" selected="@(value == this.status)">@CaseStatusDisplay.SwitchText(value)</option>
                     }
                 </select>
             </label>
@@ -179,17 +179,7 @@
 @code {
     private const string FilteredEmptyText = "Filtru neodpovídá žádný spis.";
 
-    // The select's order (Otevřené, Všechny stavy, Aktivní, Čeká na úřad, Uzavřený), not the enum's.
-    private static readonly CaseStatusFilter[] StatusFilters =
-    [
-        CaseStatusFilter.Open,
-        CaseStatusFilter.All,
-        CaseStatusFilter.Active,
-        CaseStatusFilter.WaitingOnAuthority,
-        CaseStatusFilter.Closed,
-    ];
-
-    // The switch's order (Otevřené, Aktivní, Čeká na úřad, Uzavřené, Vše), not the enum's.
+    // The switch's and the select's order (Otevřené, Aktivní, Čeká na úřad, Uzavřené, Vše), not the enum's.
     private static readonly CaseStatusFilter[] StatusSwitch =
     [
         CaseStatusFilter.Open,
