@@ -24,4 +24,12 @@ public class FileNameRulesTests
     {
         Assert.That(FileNameRules.LastSegment(fileName), Is.EqualTo(expected), "a Windows separator cuts the path as a slash does");
     }
+
+    [TestCase("Z\u030Ca\u0301dost.pdf", "\u017D\u00E1dost.pdf")]
+    [TestCase("slozka/Z\u030Ca\u0301dost.pdf", "\u017D\u00E1dost.pdf")]
+    [TestCase("\u017D\u00E1dost.pdf", "\u017D\u00E1dost.pdf")]
+    public void AStoredNameIsTheLastSegmentInNfc(string fileName, string expected)
+    {
+        Assert.That(FileNameRules.StoredName(fileName), Is.EqualTo(expected), "a name decomposed on macOS is stored as the same name composed");
+    }
 }

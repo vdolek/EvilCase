@@ -60,10 +60,10 @@ public class FileLinksController : ControllerBase
         if (this.Request.ContentLength > FileLimits.MaxUploadBytes)
             return this.FileTooLargeProblem();
 
-        var lastSegment = FileNameRules.LastSegment(fileName);
+        var storedName = FileNameRules.StoredName(fileName);
         var mediaType = string.IsNullOrEmpty(this.Request.ContentType) ? null : this.Request.ContentType;
 
-        if (this.InvalidUploadMetadataProblem(lastSegment, mediaType) is { } problem)
+        if (this.InvalidUploadMetadataProblem(storedName, mediaType) is { } problem)
             return problem;
 
         if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: not FileLinkKind.Download } link)
@@ -71,7 +71,7 @@ public class FileLinksController : ControllerBase
 
         using var entered = userContext.Enter(link.TenantId, link.UserId);
 
-        var upload = new FileUpload { FileName = lastSegment, MediaType = mediaType, Content = this.Request.Body };
+        var upload = new FileUpload { FileName = storedName, MediaType = mediaType, Content = this.Request.Body };
 
         return link.Kind switch
         {

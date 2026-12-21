@@ -41,13 +41,13 @@ internal static class FileLinkTools
             _ => throw McpProblem.Of(McpProblem.ValidationTitle, "Name exactly one of actId and fileId."),
         };
 
-        var lastSegment = FileNameRules.LastSegment(fileName);
+        var storedName = FileNameRules.StoredName(fileName);
 
-        if (FileNameRules.Violation(lastSegment) is { } violation)
+        if (FileNameRules.Violation(storedName) is { } violation)
             throw McpProblem.Of(McpProblem.ValidationTitle, $"fileName: {violation}");
 
         var (link, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, targetId, version: null, token);
-        var url = $"{link}&{FileLinkRoute.FileNameParameter}={Uri.EscapeDataString(lastSegment)}";
+        var url = $"{link}&{FileLinkRoute.FileNameParameter}={Uri.EscapeDataString(storedName)}";
 
         return new FileLink
         {
