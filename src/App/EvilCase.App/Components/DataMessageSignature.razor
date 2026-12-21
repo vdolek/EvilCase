@@ -66,6 +66,10 @@
                 <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Refresh" OnClick="this.Retry">Zkusit znovu</EcButton>
             </div>
         }
+        @if (!this.loading && this.signature?.FirstVerification is { } first)
+        {
+            <p class="ec-signature-note">@FileSignatureDisplay.FirstVerification(first, signers: 1)</p>
+        }
     </ChildContent>
 </EcPopover>
 

@@ -77,7 +77,17 @@
         "created": { "description": "When the version was uploaded.", "$ref": "#/definitions/moment" },
         "uploaderEmail": { "type": "string" },
         "path": { "description": "The version's entry in the archive; null where the content was missing.", "$ref": "#/definitions/optionalText" },
-        "missing": { "description": "The content was not on disk and is not in the archive.", "type": "boolean" }
+        "missing": { "description": "The content was not on disk and is not in the archive.", "type": "boolean" },
+        "firstVerification": {
+          "description": "The first verification of the version's signature that judged it valid or invalid; never changed afterwards. Null where none was reached. Added in v1; absent in older exports.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["verified", "valid"],
+          "properties": {
+            "verified": { "description": "When it was verified.", "$ref": "#/definitions/moment" },
+            "valid": { "description": "Whether the signature was valid; for a signed file, whether every signer was.", "type": "boolean" }
+          }
+        }
       }
     }
   }

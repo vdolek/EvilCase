@@ -12,6 +12,7 @@ internal static class SignatureTools
     [Description(
         "Verifies the ISDS seal of a data message (ZFO): state, certificate, timestamp and revocation. Asks the certificate "
             + "authority for the revocation status; a certificate revoked after the timestamp stays valid with certificateRevoked set. "
+            + "firstVerification is the version's first valid or invalid verdict, stored and never changed. "
             + "Any other file reads as not a data message; one over 150 MB is not read.")]
     public static async Task<FileSignatureResponse> ReadFileSignature(
         IFileSignatureReader signatures,
@@ -39,6 +40,7 @@ internal static class SignatureTools
     [Description(
         "Verifies every signer of a signed file (p7m, p7s): signature, certificate chain, qualification and revocation, which "
             + "asks the certificate authorities; a certificate revoked after the timestamp stays valid with certificateRevoked set. "
+            + "firstVerification is the version's first verdict without an unverifiable signer, stored and never changed. "
             + "Same limits as list_file_signers.")]
     public static async Task<FileSignersResponse> VerifyFileSigners(
         IFileSignerReader signers,

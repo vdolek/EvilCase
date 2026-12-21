@@ -2,8 +2,10 @@ using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Business.Files.Signatures;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Files;
+using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
 using EvilBrains.EvilCase.Tests.Frontend;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -14,6 +16,8 @@ public class FileSignatureReaderTests : TenantFixture
     private static readonly DateOnly Day = new(2026, 8, 21);
 
     private static readonly DateTimeOffset Timestamped = new(2025, 6, 1, 12, 0, 0, TimeSpan.Zero);
+
+    private static readonly DateTime Now = new(2026, 10, 27, 9, 0, 0, DateTimeKind.Utc);
 
     private TestPki pki = null!;
 
@@ -176,9 +180,63 @@ public class FileSignatureReaderTests : TenantFixture
         }
     }
 
-    private FileSignatureReader Reader(StubSignatureRevocation revocation)
+    [Test]
+    public async Task TheFirstConclusiveVerdictIsStoredOnceAndNeverOverwritten()
     {
-        return new FileSignatureReader(this.Tenant.Session, this.blobs, this.pki.Trust, revocation, this.cache, NullLogger<FileSignatureReader>.Instance);
+        var file = await this.AddSealedFile();
+        var versionId = file.Versions.Single().Id;
+        var time = new TestTimeProvider(Now);
+
+        var unverifiable = await this.Reader(new StubSignatureRevocation(SignatureRevocationStatus.Unknown), time).ReadFileSignature(file.Id, version: null, CancellationToken.None);
+        var unverifiableRow = await this.StoredVerification(versionId);
+
+        time.Advance(TimeSpan.FromDays(1));
+        var valid = await this.Reader(new StubSignatureRevocation(SignatureRevocationStatus.NotRevoked), time).ReadFileSignature(file.Id, version: null, CancellationToken.None);
+
+        time.Advance(TimeSpan.FromDays(1));
+        this.cache.Clear();
+        var revoked = await this.Reader(new StubSignatureRevocation(SignatureRevocationStatus.Revoked), time).ReadFileSignature(file.Id, version: null, CancellationToken.None);
+
+        var first = new FirstSignatureVerification { Verified = Now.AddDays(1), Valid = true };
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(unverifiable?.FirstVerification, Is.Null);
+            Assert.That(unverifiableRow, Is.EqualTo((default(DateTime?), default(bool?))), "an unverifiable verdict is not stored");
+            Assert.That(valid?.FirstVerification, Is.EqualTo(first));
+            Assert.That(revoked?.State, Is.EqualTo(FileSignatureState.Invalid));
+            Assert.That(revoked?.FirstVerification, Is.EqualTo(first), "a later verdict never overwrites the first one");
+            Assert.That(await this.StoredVerification(versionId), Is.EqualTo((first.Verified, (bool?)true)));
+        }
+    }
+
+    [Test]
+    public async Task AFileThatIsNoDataMessageStoresNoVerdict()
+    {
+        var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
+        var file = await this.Tenant.AddActFile(act, "Smlouva.pdf.p7m");
+        var signed = SignedFile.Sign("%PDF"u8.ToArray(), detached: false);
+        this.blobs.ReadFileBlob(file.Versions.Single().StoragePath).Returns(_ => new MemoryStream(signed, writable: false));
+
+        var signature = await this.Reader(new StubSignatureRevocation(SignatureRevocationStatus.NotRevoked)).ReadFileSignature(file.Id, version: null, CancellationToken.None);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(signature?.Problem, Is.EqualTo(FileSignatureProblem.NotDataMessage));
+            Assert.That(await this.StoredVerification(file.Versions.Single().Id), Is.EqualTo((default(DateTime?), default(bool?))), "a signed file's first verdict belongs to its signers");
+        }
+    }
+
+    private FileSignatureReader Reader(StubSignatureRevocation revocation, TimeProvider? time = null)
+    {
+        return new FileSignatureReader(this.Tenant.Session, this.blobs, this.pki.Trust, revocation, time ?? new TestTimeProvider(Now), this.cache, NullLogger<FileSignatureReader>.Instance);
+    }
+
+    private async Task<(DateTime?, bool?)> StoredVerification(Guid versionId)
+    {
+        var row = await this.Tenant.Context.FileVersions.AsNoTracking().SingleAsync(version => version.Id == versionId);
+
+        return (row.SignatureVerified, row.SignatureValid);
     }
 
     private async Task<FileAsset> AddSealedFile()

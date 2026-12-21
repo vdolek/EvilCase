@@ -187,6 +187,9 @@ internal sealed class TenantExporter(
                             UploaderEmail = row.UploaderEmail,
                             Path = entryPaths[row.FileVersionId],
                             Missing = entryPaths[row.FileVersionId] is null,
+                            FirstVerification = row is { SignatureVerified: { } verified, SignatureValid: { } valid }
+                                ? new ExportedFirstVerification { Verified = verified, Valid = valid }
+                                : null,
                         }),
                     ],
                 }),

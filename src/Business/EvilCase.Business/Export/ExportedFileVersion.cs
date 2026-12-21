@@ -20,4 +20,6 @@ internal sealed record ExportedFileVersion
     public required string? Path { get; init; }
 
     public required bool Missing { get; init; }
+
+    public required ExportedFirstVerification? FirstVerification { get; init; }
 }

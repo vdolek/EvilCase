@@ -58,8 +58,10 @@ internal sealed class FileSignerReader(
         // A rename, an upload or a new version that pairs the signature with other content makes another key.
         // The key holds no tenant: the cache is read only after the tenant-filtered row.
         var key = (file.Version.Id, signedVersion?.Id);
+        var first = FirstVerifications.Of(file.Version);
+
         if (cache.TryGetValue(CacheKey(key), out FileSignersResponse? cached))
-            return cached;
+            return cached! with { FirstVerification = first };
 
         var response = await this.ReadAndVerify(file.Version, signedVersion, signedFile, pairingProblem, token);
         if (response is null)
@@ -69,6 +71,18 @@ internal sealed class FileSignerReader(
             ?? string.Join(", ", response.Signers.Select(static signer => signer.Problem is { } problem ? $"{signer.State} {problem}" : $"{signer.State}"));
 
         logger.LogInformation("Signers of file {FileAssetId} verified against file {SignedFileAssetId} as {SignerVerdicts}", file.Version.FileAssetId, signedFile?.FileId, verdicts);
+
+        var conclusive = response.Problem is null
+            && response.Signers.Count > 0
+            && !response.Signers.Any(static signer => signer.State == FileSignatureState.Unverifiable);
+
+        if (first is null && conclusive)
+        {
+            var valid = response.Signers.All(static signer => signer.State == FileSignatureState.Valid);
+            first = await FirstVerifications.Record(dbSession.Current, file.Version.Id, valid, timeProvider.GetUtcNow().UtcDateTime, token);
+        }
+
+        response = response with { FirstVerification = first };
 
         // An unverifiable signer is asked for again on the next read.
         if (!response.Signers.Any(static signer => signer.State == FileSignatureState.Unverifiable))

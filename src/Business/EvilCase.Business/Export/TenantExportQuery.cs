@@ -129,6 +129,8 @@ internal static class TenantExportQuery
                 Created = version.Created,
                 UploaderEmail = user.Email,
                 StoragePath = version.StoragePath,
+                SignatureVerified = version.SignatureVerified,
+                SignatureValid = version.SignatureValid,
             });
     }
 

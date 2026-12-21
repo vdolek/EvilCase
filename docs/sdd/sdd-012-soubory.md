@@ -501,6 +501,9 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   znovu. Zpráva a přílohy jsou k dispozici, i než ověření doběhne. Chyba
   načtení výsledku se ukáže jako Podpis nelze ověřit.
 - Vnořená datová zpráva z přílohy štítek podpisu nemá.
+- První ověření verze, které podpis uzná platným nebo neplatným, se uloží s okamžikem ověření
+  a už se nezmění; „Podpis nelze ověřit“ se neukládá. Podrobnosti ho ukážou pod aktuálním
+  výsledkem jako „Ověřeno 12. 10. 2026: platný“ nebo „neplatný“.
 - Výsledek ověření vydává samostatná adresa, jen výsledek bez obsahu souboru. Soubor nad 150 MB
   nelze ověřit bez čtení.
 
@@ -579,6 +582,11 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   u podepisujícího.
 - Podepisující a dokument jsou vidět, i než ověření doběhne. Chyba načtení výsledku se ukáže
   jako Podpis nelze ověřit.
+- První ověření verze podpisu, u kterého žádný podepisující nevyšel jako „Podpis nelze ověřit“,
+  se uloží s okamžikem ověření a už se nezmění, ani když se později změní soubor samostatného
+  podpisu. Je platné, když jsou platní všichni podepisující. Pruh i karta ho po doběhnutí
+  ověření ukážou pod podepisujícími jako „Ověřeno 12. 10. 2026: platný“ nebo „neplatný“, u více
+  podepisujících „všechny platné“ nebo „některý neplatný“.
 - Výsledek ověření vydává samostatná adresa, bez obsahu souboru.
 
 ## Rozhodnutí
@@ -594,6 +602,8 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   s poznámkou „certifikát později odvolán“, u pečeti datové zprávy i u podepsaného souboru.
 - Limit náhledu podepsaného souboru: bez limitu / 30 MB. Platí 30 MB.
 - Limit podepisujících podepsaného souboru: bez limitu / 50. Platí 50.
+- Výsledek ověření podpisu: jen aktuální / i první uložený u verze. Platí i první uložený,
+  u pečeti datové zprávy i u podepsaného souboru.
 - Čtení podepisujících: v prohlížeči / na serveru. Platí na serveru.
 - Ověření podpisu podepsaného souboru: hned / později. Platí hned, na serveru.
 - Autority podepsaného souboru: jen PostSignum / české kvalifikované autority / evropský seznam

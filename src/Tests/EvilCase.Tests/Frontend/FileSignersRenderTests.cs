@@ -82,6 +82,31 @@ public class FileSignersRenderTests
         await client.Received(1).ListFileSigners(fileId, 2, Arg.Any<CancellationToken>());
     }
 
+    [Test]
+    public async Task TheFirstVerdictShowsOnceVerifiedAndJudgesAllSigners()
+    {
+        await using var ctx = NewContext(out var client);
+        var verification = new TaskCompletionSource<FileSignersResponse>();
+        client.ListFileSigners(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FileSignersResponse { Signers = [Person, Person] });
+        client.VerifyFileSigners(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(verification.Task);
+
+        var component = Render(ctx, Guid.CreateVersion7(), "Smlouva.pdf.p7m");
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-preview-signer"), Has.Count.EqualTo(2)));
+        var whileVerifying = component.FindAll(".ec-preview-signers-status").Count;
+
+        verification.SetResult(new FileSignersResponse
+        {
+            Signers = [Valid(Person), Person with { State = FileSignatureState.Invalid, Problem = FileSignerProblem.ContentMismatch }],
+            FirstVerification = new FirstSignatureVerification { Verified = Timestamped, Valid = false },
+        });
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(whileVerifying, Is.Zero, "the first verdict waits for the current one");
+            await component.WaitForAssertionAsync(() => Assert.That(component.Find(".ec-preview-signers-status").TextContent, Is.EqualTo("Ověřeno 12. 10. 2026: některý neplatný")));
+        }
+    }
+
     private static string Chip(IRenderedComponent<FileSigners> component)
     {
         return component.Find(".ec-preview-signer .ec-badge").TextContent.Trim();

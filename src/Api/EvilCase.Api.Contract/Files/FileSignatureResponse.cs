@@ -33,4 +33,9 @@ public sealed record FileSignatureResponse
     /// When the seal certificate was revoked; set on a Valid verdict whose certificate was revoked after the timestamp.
     /// </summary>
     public DateTime? CertificateRevoked { get; init; }
+
+    /// <summary>
+    /// The version's first conclusive verdict; null until one was reached.
+    /// </summary>
+    public FirstSignatureVerification? FirstVerification { get; init; }
 }

@@ -26,4 +26,8 @@ internal sealed record ExportedVersionRow
     public required string UploaderEmail { get; init; }
 
     public required string StoragePath { get; init; }
+
+    public required DateTime? SignatureVerified { get; init; }
+
+    public required bool? SignatureValid { get; init; }
 }
