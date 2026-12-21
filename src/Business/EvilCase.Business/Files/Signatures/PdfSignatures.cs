@@ -39,6 +39,21 @@ internal static class PdfSignatures
         return Signers(pdf, (cms, covered) => SignedFileSignature.Verify(cms, covered, trust, revocation, now));
     }
 
+    /// <summary>
+    /// The length of the earlier revision the signature numbered <paramref name="number"/> covers, numbered from 1 as the listing
+    /// numbers them; null where that signature does not exist or covers no earlier revision. The revision is the file's start.
+    /// </summary>
+    public static long? SignedRevisionLength(byte[] pdf, int number)
+    {
+        var signatures = Read(pdf);
+        if (signatures.Count > FileLimits.MaxSigners || number < 1 || number > signatures.Count)
+            return null;
+
+        var byteRange = signatures[number - 1].ByteRange;
+
+        return Split(pdf, byteRange) is null ? null : EarlierRevisionLength(pdf, byteRange);
+    }
+
     private static FileSignersResponse Signers(byte[] pdf, Func<byte[], byte[], FileSignersResponse> read)
     {
         var signatures = Read(pdf);
@@ -46,7 +61,7 @@ internal static class PdfSignatures
             return new FileSignersResponse { Problem = FileSignersProblem.TooManySigners, Signers = [] };
 
         var signers = new List<FileSigner>();
-        foreach (var signature in signatures)
+        foreach (var (index, signature) in signatures.Index())
         {
             var split = Split(pdf, signature.ByteRange);
 
@@ -55,9 +70,9 @@ internal static class PdfSignatures
             if (response.Problem is not null)
                 return response;
 
-            var changedAfterSigning = split is not null && signature.ByteRange[2] + signature.ByteRange[3] < pdf.Length;
+            int? signedRevision = split is not null && EarlierRevisionLength(pdf, signature.ByteRange) is not null ? index + 1 : null;
 
-            signers.AddRange(response.Signers.Select(signer => signer with { ChangedAfterSigning = changedAfterSigning }));
+            signers.AddRange(response.Signers.Select(signer => signer with { ChangedAfterSigning = signedRevision is not null, SignedRevision = signedRevision }));
         }
 
         return signers.Count > FileLimits.MaxSigners
@@ -103,6 +118,17 @@ internal static class PdfSignatures
         }
 
         return (cms, [.. pdf.AsSpan(0, (int)gapStart), .. pdf.AsSpan((int)gapEnd, (int)tail)]);
+    }
+
+    /// <summary>
+    /// The end of the bytes a byte range that passed <see cref="Split"/> covers, where it comes before the file's end; null where
+    /// the signature covers the file to its end.
+    /// </summary>
+    private static long? EarlierRevisionLength(byte[] pdf, long[] byteRange)
+    {
+        var end = byteRange[2] + byteRange[3];
+
+        return end < pdf.Length ? end : null;
     }
 
     /// <summary>

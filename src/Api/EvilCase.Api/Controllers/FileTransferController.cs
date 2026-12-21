@@ -72,6 +72,23 @@ public class FileTransferController : ControllerBase
             : this.FileContent(download);
     }
 
+    /// <summary>
+    /// The earlier revision of a PDF one of its signatures covers, served as the content is (SDD-012).
+    /// </summary>
+    [HttpGet("files/{fileId:guid}/signed-revisions/{number:int}/content")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult> DownloadFileSignedRevision(
+        [FromServices] IFileReader files, [FromRoute] Guid fileId, [FromRoute] int number, [FromQuery] int? version, CancellationToken token)
+    {
+        var download = await files.OpenFileSignedRevision(fileId, version, number, token);
+
+        return download is null
+            ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
+            : this.FileContent(download);
+    }
+
     [HttpGet("acts/{actId:guid}/files/archive")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [ProducesResponseType(StatusCodes.Status200OK)]

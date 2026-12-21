@@ -55,4 +55,10 @@ public sealed record FileSigner
     /// Set on a PDF signature that covers an earlier revision: the file carries content added after the signature.
     /// </summary>
     public bool ChangedAfterSigning { get; init; }
+
+    /// <summary>
+    /// Set on a PDF signature that covers an earlier revision: the signature's number, from 1 in the order of the PDF's
+    /// signature fields, under which /api/files/{id}/signed-revisions/{number}/content serves that revision.
+    /// </summary>
+    public int? SignedRevision { get; init; }
 }

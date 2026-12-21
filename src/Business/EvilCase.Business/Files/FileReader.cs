@@ -46,6 +46,24 @@ internal sealed class FileReader(IDbSession dbSession, IFileBlobStore blobStore)
         };
     }
 
+    public async Task<FileDownload?> OpenFileSignedRevision(Guid fileId, int? version, int number, CancellationToken token)
+    {
+        var fileVersion = await dbSession.Current.FileVersions.ReadFileVersion(fileId, version, token);
+        if (fileVersion is null || fileVersion.SizeBytes > FileLimits.MaxReadBytes)
+            return null;
+
+        var content = await blobStore.ReadFileBlobBytes(fileVersion.StoragePath, fileVersion.SizeBytes, token);
+        if (content is null || !PdfSignatures.IsPdf(content) || PdfSignatures.SignedRevisionLength(content, number) is not { } length)
+            return null;
+
+        return new FileDownload
+        {
+            FileName = fileVersion.FileAsset!.FileName,
+            MediaType = fileVersion.MediaType ?? DefaultMediaType,
+            Content = new MemoryStream(content, 0, (int)length, writable: false),
+        };
+    }
+
     public async Task<FileVersionListResponse?> ListFileVersions(Guid fileId, CancellationToken token)
     {
         var context = dbSession.Current;

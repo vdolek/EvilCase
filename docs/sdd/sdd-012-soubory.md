@@ -575,6 +575,14 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   (další podpis, úprava) jeho platnost nemění. Pruh u něj připojí „soubor po podpisu doplněn“
   a podrobnosti platného podpisu poznámku, že soubor byl po podpisu doplněn a podpis platí pro
   jeho podobu v okamžiku podpisu.
+- Podpis, který nepokrývá soubor do konce, nese v pruhu u podepisujícího Zobrazit podepsanou
+  podobu, ať ho ověření uzná, nebo ne. Podepsaná podoba je začátek souboru po konec části, kterou
+  podpis pokrývá: soubor, jak byl v okamžiku podpisu, bez obsahu doplněného po něm. Každý takový
+  podpis má svou podobu. Podpis, jehož pokrytá část neprojde kontrolou z ověření, podepsanou
+  podobu nemá.
+- Podepsanou podobu vydává vlastní adresa s pravidly adresy obsahu souboru, z verze, kterou
+  požadavek jmenuje, jinak z aktuální. Podpis bez podepsané podoby, neznámé číslo podpisu,
+  soubor, který není PDF, a soubor větší než 30 MB jsou 404.
 
 ### Ověření podepsaného souboru
 
@@ -645,6 +653,8 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   soubor.
 - Obsah přidaný do PDF po podpisu: podpis neplatný / platný s poznámkou. Platí platný
   s poznámkou.
+- Podepsaná podoba PDF doplněného po podpisu: jen poznámka / i zobrazení a stažení. Platí
+  i zobrazení a stažení.
 - Čtení podepisujících: v prohlížeči / na serveru. Platí na serveru.
 - Ověření podpisu podepsaného souboru: hned / později. Platí hned, na serveru.
 - Autority podepsaného souboru: jen PostSignum / české kvalifikované autority / evropský seznam

@@ -42,6 +42,14 @@ public class FileDownloadHeaderTests
 
                     return new FileDownload { FileName = fileName, MediaType = mediaType, Content = new MemoryStream("0123456789"u8.ToArray()) };
                 });
+            reader
+                .OpenFileSignedRevision(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+                .Returns(static call =>
+                {
+                    var (fileName, mediaType) = Files[call.Arg<Guid>()];
+
+                    return new FileDownload { FileName = fileName, MediaType = mediaType, Content = new MemoryStream("01234"u8.ToArray()) };
+                });
             services.AddSingleton(reader);
         });
         this.client = this.host.CreateClient();
@@ -154,6 +162,24 @@ public class FileDownloadHeaderTests
         using var response = await this.Get(fileName);
 
         Assert.That(response.Headers.CacheControl?.NoStore, Is.True, "an authenticated file never stays in a browser or shared cache");
+    }
+
+    [Test]
+    public async Task ASignedRevisionIsServedLikeTheContent()
+    {
+        var fileId = Files.Single(static file => string.Equals(file.Value.FileName, "smlouva.pdf", StringComparison.Ordinal)).Key;
+
+        using var response = await this.Send($"/api/files/{fileId}/signed-revisions/1/content");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Content.Headers.ContentDisposition?.DispositionType, Is.EqualTo("attachment"));
+            Assert.That(response.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/octet-stream"));
+            Assert.That(Header(response, "X-Content-Type-Options"), Is.EqualTo("nosniff"));
+            Assert.That(Header(response, "Content-Security-Policy"), Is.EqualTo("sandbox; frame-ancestors 'none'"), "a signed revision is file content and is sandboxed like it");
+            Assert.That(response.Headers.CacheControl?.NoStore, Is.True);
+        }
     }
 
     private static string? Header(HttpResponseMessage response, string name)
