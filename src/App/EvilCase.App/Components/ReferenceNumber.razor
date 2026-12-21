@@ -1,0 +1,20 @@
+@* A reference number wraps only after a slash. *@
+@{
+    var segments = this.Value.Split('/');
+}
+@for (var index = 0; index < segments.Length; index++)
+{
+    if (index < segments.Length - 1)
+    {
+        <span class="ec-reference-segment">@segments[index]/</span><wbr />
+    }
+    else
+    {
+        <span class="ec-reference-segment">@segments[index]</span>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Value { get; set; }
+}

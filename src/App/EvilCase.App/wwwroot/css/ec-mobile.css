@@ -80,6 +80,19 @@
         & .ec-page-header-row {
             row-gap: var(--ec-space-3);
         }
+
+        /* The status takes what the actions leave and wraps its badges; the actions stay on its first line. */
+        & .ec-page-status {
+            display: flex;
+            flex: 1 1 0;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--ec-space-2) var(--ec-space-3);
+        }
+
+        & .ec-page-actions {
+            align-self: flex-start;
+        }
     }
 
     .ec-text-wide {
