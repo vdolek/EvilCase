@@ -29,6 +29,10 @@ useknutý archiv jako celý.
 
 ```
 export.json
+schemas/
+  v1/
+    export.schema.json
+    …
 cases/
   2026-08-21 Přestupek/
     case.json
@@ -60,17 +64,19 @@ labels/
 - `contacts/<jméno>.json` je jeden kontakt; jméno se upraví jako název spisu, ale zkrátí se na
   80 znaků, prázdné nahradí `contact`.
 - `labels/labels.json` nese všechny štítky tenanta; tenant bez štítků ho nemá.
+- `schemas/v<verze>/` nese schémata JSON verze formátu z `export.json`, stejná jako
+  v `docs/export/`.
 - Jméno, které už ve složce je (bez ohledu na velikost písmen), dostane „ (2)“, „ (3)“ a další
   volné číslo, u souboru před příponou. Dokument JSON nese skutečný název i cestu v archivu.
 - Položky archivu nesou pražský čas, soubor okamžik nahrání své verze, dokument spisu, úkonu
   a kontaktu okamžik poslední změny záznamu, ostatní začátek exportu. Jména položek jsou v UTF-8.
 - Verze, jejíž obsah na disku chybí, export nezastaví: v archivu není, její dokument ji označí
   `missing: true` a zaloguje se varování.
-- Tenant bez dat vydá `export.json` a prázdné složky `cases`, `contacts` a `labels`.
+- Tenant bez dat vydá `export.json`, schémata a prázdné složky `cases`, `contacts` a `labels`.
 
 ### Dokumenty JSON
 
-Formát je verzovaný; přidané pole verzi nezvýší, každá jiná změna struktury zvýší verzi
+Formát je verzovaný; přidané pole ani položka archivu verzi nezvýší, každá jiná změna struktury zvýší verzi
 formátu i jejích schémat. Schéma JSON
 každého typu dokumentu leží v [`docs/export/v1/`](../export/v1/): `export.schema.json`,
 `case.schema.json`, `act.schema.json`, `contact.schema.json`, `labels.schema.json`

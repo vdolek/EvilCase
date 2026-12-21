@@ -86,6 +86,7 @@ internal sealed class TenantExporter(
         await using var zip = await ZipStreamWriter.Create(target, token);
 
         await this.WriteManifest(zip, export, tenantName, started, token);
+        await WriteSchemas(zip, started, token);
         await zip.WriteFolder(TenantExportLayout.CasesFolder, started, token);
         await zip.WriteFolder(TenantExportLayout.ContactsFolder, started, token);
         await zip.WriteFolder(TenantExportLayout.LabelsFolder, started, token);
@@ -126,6 +127,21 @@ internal sealed class TenantExporter(
     private static async Task WriteJson<TDocument>(ZipStreamWriter zip, string entryName, DateTimeOffset lastWriteTime, TDocument document, CancellationToken token)
     {
         await zip.WriteEntry(entryName, lastWriteTime, CompressionLevel.Optimal, async entryStream => await JsonSerializer.SerializeAsync(entryStream, document, Json, token), token);
+    }
+
+    private static async Task WriteSchemas(ZipStreamWriter zip, DateTimeOffset lastWriteTime, CancellationToken token)
+    {
+        var assembly = typeof(TenantExporter).Assembly;
+        var names = assembly.GetManifestResourceNames()
+            .Where(static name => name.StartsWith($"{TenantExportLayout.SchemasFolder}/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
+
+        foreach (var name in names)
+        {
+            await using var schema = assembly.GetManifestResourceStream(name)!;
+
+            await zip.WriteEntry(name, lastWriteTime, CompressionLevel.Optimal, async entryStream => await schema.CopyToAsync(entryStream, token), token);
+        }
     }
 
     private static async Task WriteContacts(ZipStreamWriter zip, List<ExportedContact> contacts, CancellationToken token)

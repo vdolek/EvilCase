@@ -39,6 +39,7 @@ COPY --from=projects /projects ./
 RUN dotnet restore EvilCase.Host/EvilCase.Host.csproj
 
 COPY src/ ./
+COPY docs/export/ ../docs/export/
 COPY --from=libs /libs/wwwroot/ ./App/EvilCase.App/wwwroot/
 
 ARG VERSION=0.0.0
