@@ -39,11 +39,11 @@ internal static class SignatureTools
         "Verifies every signer of a signed file (p7m, p7s): signature, certificate chain, qualification and revocation, which "
             + "asks the certificate authorities. Same limits as list_file_signers.")]
     public static async Task<FileSignersResponse> VerifyFileSigners(
-        IFileSignerVerifier verifier,
+        IFileSignerReader signers,
         [Description("The file.")] Guid fileId,
         [Description("The version; the current one where omitted.")] int? version,
         CancellationToken token)
     {
-        return await verifier.VerifyFileSigners(fileId, version, token) ?? throw McpProblem.Of(FileProblems.NotFound);
+        return await signers.VerifyFileSigners(fileId, version, token) ?? throw McpProblem.Of(FileProblems.NotFound);
     }
 }
