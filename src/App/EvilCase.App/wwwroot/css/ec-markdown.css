@@ -92,7 +92,7 @@
     & .column-resize-handle {
         position: absolute;
         top: 0;
-        right: -2px;
+        right: calc(var(--ec-space-1) / -2);
         bottom: 0;
         width: var(--ec-space-1);
         background: var(--ec-accent);
@@ -100,7 +100,7 @@
     }
 
     & .ProseMirror-selectednode {
-        outline: 2px solid var(--ec-accent-ring);
+        outline: var(--ec-ring-width) solid var(--ec-accent-ring);
     }
 
     /* The matches of the formatted editor's search; the selected match is drawn apart. */
@@ -332,62 +332,6 @@
     color: var(--ec-compare-format-text);
     outline: var(--ec-compare-format-outline);
     outline-offset: 1px;
-}
-
-/* The one tooltip bubble, which ec-tooltip.js places beside its host and points its arrow at; data-side names the
-   host's side the bubble stands on. */
-.ec-tooltip {
-    inset: auto;
-    box-sizing: border-box;
-    width: max-content;
-    max-width: var(--ec-tooltip-max-width);
-    min-height: var(--ec-tooltip-height);
-    margin: 0;
-    padding: var(--ec-space-1) var(--ec-space-4);
-    overflow: visible;
-    border: 0;
-    border-radius: var(--ec-radius-sm);
-    background: var(--ec-tooltip-bg);
-    box-shadow: var(--ec-shadow-overlay);
-    color: var(--ec-on-accent);
-    font-family: var(--ec-font);
-    font-size: var(--ec-text-xs);
-    font-style: normal;
-    font-weight: var(--ec-weight-medium);
-    text-align: start;
-    overflow-wrap: anywhere;
-    pointer-events: none;
-}
-
-.ec-tooltip:popover-open {
-    display: flex;
-    align-items: center;
-}
-
-.ec-tooltip-arrow {
-    position: absolute;
-    width: var(--ec-tooltip-arrow);
-    height: var(--ec-tooltip-arrow);
-    background: var(--ec-tooltip-bg);
-    transform: rotate(45deg);
-}
-
-.ec-tooltip {
-    &[data-side="bottom"] .ec-tooltip-arrow {
-        top: calc(var(--ec-tooltip-arrow) / -2);
-    }
-
-    &[data-side="top"] .ec-tooltip-arrow {
-        bottom: calc(var(--ec-tooltip-arrow) / -2);
-    }
-
-    &[data-side="left"] .ec-tooltip-arrow {
-        right: calc(var(--ec-tooltip-arrow) / -2);
-    }
-
-    &[data-side="right"] .ec-tooltip-arrow {
-        left: calc(var(--ec-tooltip-arrow) / -2);
-    }
 }
 
 .ec-markdown-compare-legend {

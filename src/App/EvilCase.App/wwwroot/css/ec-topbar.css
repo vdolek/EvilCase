@@ -124,7 +124,7 @@
     padding: var(--ec-space-4) var(--ec-space-6) var(--ec-space-1);
     font-size: var(--ec-text-2xs);
     font-weight: var(--ec-weight-semibold);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--ec-tracking-caps);
     text-transform: uppercase;
     color: var(--ec-text-muted);
 }
@@ -367,7 +367,7 @@
 .ec-sr-kbd {
     padding: 0 var(--ec-space-2);
     border: 1px solid var(--ec-border-strong);
-    border-bottom-width: 2px;
+    border-bottom-width: var(--ec-border-thick);
     border-radius: var(--ec-radius-sm);
     background: var(--ec-surface);
     font-family: var(--ec-font-mono);
@@ -420,10 +420,6 @@
         width: auto;
         min-width: 0;
         height: var(--ec-touch-min);
-    }
-
-    .ec-topsearch-input {
-        font-size: var(--ec-text-lg);
     }
 
     .ec-topsearch-clear {
@@ -505,19 +501,15 @@
     .ec-sr-footer {
         padding-bottom: calc(var(--ec-space-4) + env(safe-area-inset-bottom));
     }
-}
 
-.ec-menu-trigger {
-    display: flex;
-    padding: 0;
-    border: 0;
-    border-radius: var(--ec-radius-pill);
-    background: none;
-    font-family: var(--ec-font);
-    cursor: pointer;
+    /* A search result's labels take a line of their own below its details. */
+    .ec-sr-line {
+        display: contents;
+    }
 
-    &:focus-visible {
-        outline: none;
+    .ec-sr-body > .ec-chips {
+        order: 1;
+        max-width: none;
     }
 }
 
@@ -536,176 +528,6 @@
 
 .ec-menu-trigger:focus-visible > .ec-avatar {
     box-shadow: var(--ec-topbar-avatar-ring), var(--ec-topbar-focus-ring);
-}
-
-.ec-menu {
-    position: absolute;
-    top: calc(100% + var(--ec-space-2));
-    right: 0;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    padding: var(--ec-space-1);
-    border: 1px solid var(--ec-border);
-    border-radius: var(--ec-radius-xl);
-    background: var(--ec-surface);
-    box-shadow: var(--ec-shadow-overlay);
-}
-
-.ec-menu-item {
-    display: flex;
-    align-items: center;
-    gap: var(--ec-space-3);
-    height: var(--ec-control-md);
-    padding: 0 var(--ec-space-4);
-    border: 0;
-    border-radius: var(--ec-radius-md);
-    background: transparent;
-    font-family: var(--ec-font);
-    font-size: var(--ec-text-md);
-    color: var(--ec-text);
-    text-align: left;
-    cursor: pointer;
-
-    @media (hover: hover) {
-        &:hover {
-            background: var(--ec-surface-sunken);
-        }
-    }
-
-    &:focus-visible {
-        outline: none;
-        box-shadow: var(--ec-focus-ring);
-    }
-}
-
-.ec-menu-anchor {
-    position: relative;
-    flex: 0 0 auto;
-}
-
-.ec-menu.ec-menu-popup {
-    min-width: var(--ec-menu-width);
-}
-
-.ec-menu-popup .ec-menu-item {
-    white-space: nowrap;
-}
-
-.ec-menu .ec-menu-item-danger {
-    color: var(--ec-danger-text);
-}
-
-/* Only below lg: the line naming what the items act on. */
-.ec-menu-title {
-    display: none;
-}
-
-@media (hover: hover) {
-    .ec-menu .ec-menu-item-danger:hover {
-        background: var(--ec-danger-bg);
-    }
-}
-
-.ec-popover-anchor {
-    position: relative;
-    display: inline-flex;
-}
-
-.ec-popover-trigger {
-    display: inline-flex;
-    padding: 0;
-    border: 0;
-    border-radius: var(--ec-radius-pill);
-    background: transparent;
-    font: inherit;
-    cursor: pointer;
-}
-
-.ec-popover-trigger:focus-visible {
-    outline: none;
-    box-shadow: var(--ec-focus-ring);
-}
-
-.ec-popover {
-    position: absolute;
-    top: calc(100% + var(--ec-space-2));
-    left: 0;
-    z-index: 20;
-    box-sizing: border-box;
-    width: var(--ec-popover-width);
-    max-width: calc(100vw - 2 * var(--ec-space-5));
-    padding: var(--ec-space-4);
-    border: 1px solid var(--ec-border);
-    border-radius: var(--ec-radius-xl);
-    background: var(--ec-surface);
-    box-shadow: var(--ec-shadow-overlay);
-    font-family: var(--ec-font);
-    font-size: var(--ec-text-md);
-    color: var(--ec-text);
-}
-
-.ec-popover:focus-visible {
-    outline: none;
-}
-
-.ec-signature-loading .ec-icon {
-    animation: ec-spin 1s linear infinite;
-}
-
-.ec-popover-danger {
-    border-color: var(--ec-danger-border);
-}
-
-.ec-popover-waiting {
-    border-color: var(--ec-waiting-border);
-}
-
-.ec-signature-details {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--ec-space-2) var(--ec-space-4);
-    margin: 0;
-
-    & dt {
-        color: var(--ec-text-muted);
-    }
-
-    & dd {
-        margin: 0;
-    }
-}
-
-.ec-signature-note {
-    display: block;
-    font-size: var(--ec-text-sm);
-    color: var(--ec-text-muted);
-}
-
-.ec-signature-reason {
-    margin: 0;
-    font-weight: var(--ec-weight-semibold);
-    color: var(--ec-danger-text);
-}
-
-.ec-signature-unverifiable {
-    display: flex;
-    align-items: center;
-    gap: var(--ec-space-4);
-}
-
-.ec-signature-text {
-    flex: 1 1 auto;
-    margin: 0;
-}
-
-.ec-signature-unverifiable .ec-button {
-    flex: 0 0 auto;
-}
-
-.ec-menu-divider {
-    margin: var(--ec-space-1) 0;
-    border-top: 1px solid var(--ec-border-subtle);
 }
 
 /* The bottom tab bar exists only below lg (SDD-016). */
@@ -762,20 +584,8 @@
         }
     }
 
-    /* The brand stays small; its touch area grows to the minimum. */
     .ec-topbar > .ec-topbar-brand {
-        position: relative;
         flex: none;
-    }
-
-    .ec-topbar > .ec-topbar-brand::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: var(--ec-touch-min);
-        height: var(--ec-touch-min);
-        transform: translate(-50%, -50%);
     }
 
     .ec-topbar-nav {
@@ -786,34 +596,8 @@
         display: none;
     }
 
-    .ec-search {
-        flex: 1 1 auto;
-        width: auto;
-        min-width: 0;
-        height: var(--ec-touch-min);
-    }
-
-    .ec-avatar,
-    .ec-menu-item {
+    .ec-avatar {
         min-width: var(--ec-touch-min);
         height: var(--ec-touch-min);
-    }
-
-    .ec-menu.ec-menu-popup {
-        position: fixed;
-        top: auto;
-        min-width: 0;
-    }
-
-    .ec-popover {
-        position: fixed;
-        top: auto;
-        width: auto;
-        max-width: none;
-    }
-
-    .ec-popover-trigger {
-        min-height: var(--ec-touch-min);
-        align-items: center;
     }
 }

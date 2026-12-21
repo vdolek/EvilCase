@@ -380,15 +380,6 @@
     padding: 0;
 }
 
-.ec-tree-direction .ec-badge-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}
-
 .ec-tree-detail {
     display: contents;
 }
@@ -530,15 +521,6 @@
     /* Below lg a row carries no labels, and a status shows as its dot. */
     .ec-tree-row .ec-chips {
         display: none;
-    }
-
-    .ec-tree-status .ec-badge-text {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
     }
 
     .ec-tree-status .ec-badge {

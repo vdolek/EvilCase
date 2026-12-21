@@ -95,7 +95,7 @@
 
     &:focus-visible::after {
         border-radius: var(--ec-radius-xl);
-        box-shadow: inset 0 0 0 2px var(--ec-accent);
+        box-shadow: inset 0 0 0 var(--ec-ring-width) var(--ec-accent);
     }
 
     &:disabled {
@@ -273,7 +273,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--ec-space-3);
-    border: 2px dashed var(--ec-accent);
+    border: var(--ec-border-thick) dashed var(--ec-accent);
     border-radius: var(--ec-radius-card);
     background: var(--ec-drop-overlay);
     text-align: center;
@@ -305,7 +305,7 @@
 }
 
 .ec-act-files.ec-file-drop-hover .ec-file-list {
-    border: 2px dashed var(--ec-accent);
+    border: var(--ec-border-thick) dashed var(--ec-accent);
     background: var(--ec-drop-overlay);
 }
 

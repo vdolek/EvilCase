@@ -94,3 +94,11 @@
     justify-content: flex-end;
     gap: var(--ec-space-3);
 }
+
+@media (max-width: 991.98px) {
+    /* A quiet action has a 44 px touch area without growing its line. */
+    .ec-comment-action {
+        min-height: var(--ec-touch-min);
+        margin-block: calc((var(--ec-comment-action-height) - var(--ec-touch-min)) / 2);
+    }
+}

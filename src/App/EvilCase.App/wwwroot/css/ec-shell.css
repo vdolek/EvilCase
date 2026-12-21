@@ -48,7 +48,7 @@ html:has(.ec-gate) {
     flex-direction: column;
     gap: var(--ec-space-4);
     font-size: var(--ec-gate-brand-size);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ec-tracking-tight);
     color: var(--ec-login-panel-text);
 
     & .ec-brand-mark {
@@ -99,7 +99,7 @@ html:has(.ec-gate) {
     margin: 0;
     font-size: var(--ec-login-title-size);
     font-weight: var(--ec-weight-semibold);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ec-tracking-tight);
 }
 
 /* The app loading: steps 1/3 and 2/3 in index.html, 3/3 in LoadingPage. */
@@ -195,14 +195,14 @@ html:has(.ec-gate) {
     font-size: var(--ec-topbar-brand-size);
     color: var(--ec-topbar-text);
     text-decoration: none;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--ec-tracking-snug);
     white-space: nowrap;
 }
 
 /* The mark fills the brand's height and would cover an inset ring. */
 .ec-topbar-brand:focus-visible {
     border-radius: var(--ec-radius-md);
-    outline: 2px solid var(--ec-accent-on-dark);
+    outline: var(--ec-ring-width) solid var(--ec-accent-on-dark);
     outline-offset: var(--ec-space-1);
 }
 
@@ -273,39 +273,4 @@ html:has(.ec-gate) {
             box-shadow: var(--ec-topbar-nav-marker), var(--ec-topbar-focus-ring);
         }
     }
-}
-
-.ec-search {
-    display: flex;
-    align-items: center;
-    gap: var(--ec-space-3);
-    box-sizing: border-box;
-    width: var(--ec-search-width);
-    height: var(--ec-control-bar);
-    margin-left: auto;
-    padding: 0 var(--ec-space-4);
-    border: 1px solid var(--ec-border-strong);
-    border-radius: var(--ec-radius-lg);
-    background: var(--ec-surface-sunken);
-    color: var(--ec-text-muted);
-}
-
-.ec-search:focus-within {
-    box-shadow: var(--ec-focus-ring);
-}
-
-.ec-search-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    border: 0;
-    outline: none;
-    background: transparent;
-    font-family: var(--ec-font);
-    font-size: var(--ec-text-md);
-    color: var(--ec-text);
-    text-overflow: ellipsis;
-}
-
-.ec-search-input::placeholder {
-    color: var(--ec-text-subtle);
 }
