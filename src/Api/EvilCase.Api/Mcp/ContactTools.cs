@@ -23,9 +23,9 @@ internal static class ContactTools
 
     [McpServerTool(Name = "get_contact", ReadOnly = true, OpenWorld = false)]
     [Description("Reads one contact.")]
-    public static async Task<ContactDetail> GetContact(IContactReader contacts, [Description("The contact.")] Guid contactId, CancellationToken token)
+    public static async Task<ContactListItem> GetContact(IContactReader contacts, [Description("The contact.")] Guid contactId, CancellationToken token)
     {
-        return await contacts.GetContactDetail(contactId, token) ?? throw McpProblem.Of(ContactProblems.NotFound);
+        return await contacts.GetContact(contactId, token) ?? throw McpProblem.Of(ContactProblems.NotFound);
     }
 
     [McpServerTool(Name = "create_contact", Destructive = false, OpenWorld = false)]

@@ -28,14 +28,10 @@ internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter>
 
         logger.LogInformation("Contact {ContactId} was created", contact.Id);
 
-        return new ContactListItem
-        {
-            ContactId = contact.Id,
-            Kind = contact.Kind,
-            Name = contact.Name,
-            DataBoxId = contact.DataBoxId,
-            Address = contact.Address,
-        };
+        return await context.Contacts
+            .WithId(contact.Id)
+            .AsListItems()
+            .SingleAsync(token);
     }
 
     public async Task<ContactUpdateOutcome> UpdateContact(Guid contactId, ContactEditRequest request, CancellationToken token)
