@@ -25,7 +25,7 @@ internal static class FileLinkTools
         "Creates a one-time link that uploads a file: a new file onto an act (actId) or a new version of a file (fileId); "
             + "name exactly one of actId and fileId. fileName is the name the upload arrives under (at most 256 characters); a new "
             + "version keeps the extension of its file. Send the raw bytes as an HTTP PUT to the URL, as the curl example does; "
-            + "at most 100 MB. The link is valid 10 minutes and spent by its first use. The upload answers with the file; 200 "
+            + "at most 150 MB. The link is valid 10 minutes and spent by its first use. The upload answers with the file; 200 "
             + "where the content equals the current version and nothing was stored.")]
     public static async Task<FileLink> CreateFileUploadLink(
         IFileLinkWriter writer,

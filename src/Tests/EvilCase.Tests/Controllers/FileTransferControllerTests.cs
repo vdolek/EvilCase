@@ -116,11 +116,19 @@ public class FileTransferControllerTests
     {
         var method = typeof(FileTransferController).GetMethod(action)!;
         var attribute = method.GetCustomAttributes(typeof(RequestSizeLimitAttribute), inherit: false).Single();
+        var formLimits = method.GetCustomAttributes(typeof(RequestFormLimitsAttribute), inherit: false).Single();
 
-        Assert.That(
-            ((IRequestSizeLimitMetadata)attribute).MaxRequestBodySize,
-            Is.EqualTo(FileLimits.MaxUploadRequestBytes),
-            "Kestrel's 30 MB default would cap the upload below the product limit");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(
+                ((IRequestSizeLimitMetadata)attribute).MaxRequestBodySize,
+                Is.EqualTo(FileLimits.MaxUploadRequestBytes),
+                "Kestrel's 30 MB default would cap the upload below the product limit");
+            Assert.That(
+                ((RequestFormLimitsAttribute)formLimits).MultipartBodyLengthLimit,
+                Is.EqualTo(FileLimits.MaxUploadRequestBytes),
+                "the 128 MB multipart default would cap the upload below the product limit");
+        }
     }
 
     private static IFileWriter UploadingWriter(Action<FileUpload>? capture = null)

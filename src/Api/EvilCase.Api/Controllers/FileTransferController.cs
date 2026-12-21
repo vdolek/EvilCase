@@ -21,6 +21,7 @@ public class FileTransferController : ControllerBase
 {
     [HttpPost("acts/{actId:guid}/files")]
     [RequestSizeLimit(FileLimits.MaxUploadRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = FileLimits.MaxUploadRequestBytes)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -40,6 +41,7 @@ public class FileTransferController : ControllerBase
 
     [HttpPost("files/{fileId:guid}/versions")]
     [RequestSizeLimit(FileLimits.MaxUploadRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = FileLimits.MaxUploadRequestBytes)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

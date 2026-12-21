@@ -75,7 +75,7 @@ public class DataMessageSignatureRenderTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(component.Find("[role=dialog] .ec-signature-reason").TextContent, Does.Contain("30 MB"), "a too large message names its size limit, not the revocation check");
+            Assert.That(component.Find("[role=dialog] .ec-signature-reason").TextContent, Does.Contain("150 MB"), "a too large message names its size limit, not the revocation check");
             Assert.That(component.FindAll("[role=dialog] button"), Is.Empty, "a retry cannot change a size limit");
         }
     }
