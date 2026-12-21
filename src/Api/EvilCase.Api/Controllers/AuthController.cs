@@ -92,9 +92,9 @@ public class AuthController : ControllerBase
     [HttpPost("logout-all")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<ActionResult> LogoutAll([FromServices] IAuthService authService, CancellationToken token)
+    public async Task<ActionResult> LogoutAll([FromServices] IAuthService authService, [FromServices] IUserContext userContext, CancellationToken token)
     {
-        await authService.SignOutEverywhere(this.UserId(), token);
+        await authService.SignOutEverywhere(userContext.UserId, token);
 
         this.ClearCookies();
 
@@ -119,13 +119,6 @@ public class AuthController : ControllerBase
             Email = session.Email,
             Role = session.Role,
         };
-    }
-
-    private Guid UserId()
-    {
-        return Guid.TryParse(this.User.FindFirstValue(AuthClaims.Subject), CultureInfo.InvariantCulture, out var userId)
-            ? userId
-            : throw new InvalidOperationException("Authenticated user is missing the subject claim");
     }
 
     private UserRole Role()
