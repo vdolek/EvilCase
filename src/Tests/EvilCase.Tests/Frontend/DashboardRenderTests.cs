@@ -14,7 +14,7 @@ public class DashboardRenderTests
     [Test]
     public void TheDashboardRenders()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         Serve(ctx, new CaseStatusCounts { Active = 6, WaitingOnAuthority = 1, Closed = 9 });
 
@@ -26,7 +26,7 @@ public class DashboardRenderTests
     [Test]
     public void TheDashboardOfATenantWithNoCaseRenders()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         Serve(ctx, new CaseStatusCounts { Active = 0, WaitingOnAuthority = 0, Closed = 0 });
 
@@ -37,8 +37,6 @@ public class DashboardRenderTests
 
     private static void Serve(BunitContext ctx, CaseStatusCounts counts)
     {
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-
         var casesClient = Substitute.For<ICasesClient>();
         casesClient
             .CountCases(Arg.Any<CancellationToken>())

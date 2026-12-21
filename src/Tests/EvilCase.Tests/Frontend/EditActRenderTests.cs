@@ -18,7 +18,7 @@ public class EditActRenderTests
     [Test]
     public async Task TheEditFormRenders()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         Serve(ctx, out var actId);
 
@@ -31,7 +31,7 @@ public class EditActRenderTests
     [Test]
     public async Task AnEmptyTitleBlocksSaving()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
         var form = ctx.JSInterop.SetupModule("./js/ec-form.js");
         form.SetupVoid("focusFirstInvalid");
 

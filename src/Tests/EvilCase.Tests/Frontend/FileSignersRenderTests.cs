@@ -94,8 +94,7 @@ public class FileSignersRenderTests
 
     private static BunitContext NewContext(out IFileSignersClient client)
     {
-        var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        var ctx = FrontendContext.Create();
 
         client = Substitute.For<IFileSignersClient>();
         client.VerifyFileSigners(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new TaskCompletionSource<FileSignersResponse>().Task);

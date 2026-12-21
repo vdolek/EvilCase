@@ -12,8 +12,7 @@ public class ContactsRenderTests
     [Test]
     public void TheListRenders()
     {
-        using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        using var ctx = FrontendContext.Create();
 
         var contactsClient = Substitute.For<IContactsClient>();
         contactsClient
@@ -22,7 +21,9 @@ public class ContactsRenderTests
 
         ctx.Services.AddSingleton(contactsClient);
 
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("/contacts?q=urad");
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+
+        navigation.NavigateTo("/contacts?q=urad");
 
         var component = ctx.Render<App.Pages.Contacts>();
 

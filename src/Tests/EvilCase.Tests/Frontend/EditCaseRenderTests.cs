@@ -18,7 +18,7 @@ public class EditCaseRenderTests
     [Test]
     public void TheEditFormRenders()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         Serve(ctx, out var caseId);
 
@@ -37,7 +37,7 @@ public class EditCaseRenderTests
     [TestCase(HttpStatusCode.BadRequest, "not a problem", "Spis se nepodařilo uložit. Zkontrolujte zadané údaje a zkuste to znovu.")]
     public async Task ARejectedSaveSaysWhatTheProblemTitleNames(HttpStatusCode status, string body, string expected)
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         var casesClient = Serve(ctx, out var caseId);
         casesClient

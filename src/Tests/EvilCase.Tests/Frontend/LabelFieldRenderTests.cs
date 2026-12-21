@@ -24,7 +24,7 @@ public class LabelFieldRenderTests
     [Test]
     public async Task TheArrowsMoveAndEnterAddsTheHighlightedLabel()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         IReadOnlyList<LabelItem>? raised = null;
 
@@ -48,7 +48,7 @@ public class LabelFieldRenderTests
     [Test]
     public async Task AnExactNameMatchOffersNoFoundingAndAFilterFieldNeverDoes()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         var component = Render(ctx, out _);
 
@@ -72,7 +72,7 @@ public class LabelFieldRenderTests
     [Test]
     public async Task ATakenNameIsReportedAndNothingIsAssigned()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         var raised = false;
 
@@ -95,7 +95,7 @@ public class LabelFieldRenderTests
     [Test]
     public async Task TheEditSheetShowsEveryLabelWithItsStateAndTogglesWithoutClosing()
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
         IReadOnlyList<LabelItem>? raised = null;
 
@@ -130,8 +130,6 @@ public class LabelFieldRenderTests
         bool inline = false,
         bool create = true)
     {
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-
         labelsClient = Substitute.For<ILabelsClient>();
         labelsClient
             .ListLabels(Arg.Any<CancellationToken>())

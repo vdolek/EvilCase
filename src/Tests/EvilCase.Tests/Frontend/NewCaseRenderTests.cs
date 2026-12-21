@@ -19,11 +19,13 @@ public class NewCaseRenderTests
     [Test]
     public void TheFormForARootCaseRenders()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         Serve(ctx, Guid.CreateVersion7());
 
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("/cases/new");
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+
+        navigation.NavigateTo("/cases/new");
 
         var component = ctx.Render<NewCase>();
 
@@ -33,13 +35,15 @@ public class NewCaseRenderTests
     [Test]
     public void TheFormForAChildCaseRenders()
     {
-        using var ctx = new BunitContext();
+        using var ctx = FrontendContext.Create();
 
         var parentId = Guid.CreateVersion7();
 
         Serve(ctx, parentId);
 
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo($"/cases/new?parent={parentId}");
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+
+        navigation.NavigateTo($"/cases/new?parent={parentId}");
 
         var component = ctx.Render<NewCase>();
 

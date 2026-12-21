@@ -14,9 +14,7 @@ public class LoginRenderTests
     [Test]
     public async Task TheSignInFormRenders()
     {
-        await using var ctx = new BunitContext();
-
-        ctx.Services.AddSingleton<IAuthSession>(new StubAuthSession());
+        await using var ctx = FrontendContext.Create();
 
         var component = ctx.Render<Login>();
 
@@ -61,7 +59,8 @@ public class LoginRenderTests
     {
         await using var ctx = FrontendContext.Create();
 
-        ctx.Services.GetRequiredService<StubAuthSession>().Outcome = SignInOutcome.InvalidCredentials;
+        var session = ctx.Services.GetRequiredService<StubAuthSession>();
+        session.Outcome = SignInOutcome.InvalidCredentials;
 
         var component = ctx.Render<Login>();
 
@@ -84,9 +83,10 @@ public class LoginRenderTests
 
     private static async Task<(string Uri, string BaseUri)> SignInReturningTo(string returnUrl)
     {
-        await using var ctx = new BunitContext();
+        await using var ctx = FrontendContext.Create();
 
-        ctx.Services.AddSingleton<IAuthSession>(new StubAuthSession { Outcome = SignInOutcome.Success });
+        var session = ctx.Services.GetRequiredService<StubAuthSession>();
+        session.Outcome = SignInOutcome.Success;
 
         var navigation = ctx.Services.GetRequiredService<NavigationManager>();
 

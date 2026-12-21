@@ -13,8 +13,7 @@ public class CasesRenderTests
     [Test]
     public void TheListRenders()
     {
-        using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        using var ctx = FrontendContext.Create();
 
         var casesClient = Substitute.For<ICasesClient>();
         casesClient
@@ -27,7 +26,9 @@ public class CasesRenderTests
         ctx.Services.AddSingleton(casesClient);
         ctx.Services.AddSingleton(labelsClient);
 
-        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("/cases?q=rychlost&status=Closed&scope=All");
+        var navigation = ctx.Services.GetRequiredService<NavigationManager>();
+
+        navigation.NavigateTo("/cases?q=rychlost&status=Closed&scope=All");
 
         var component = ctx.Render<App.Pages.Cases>();
 

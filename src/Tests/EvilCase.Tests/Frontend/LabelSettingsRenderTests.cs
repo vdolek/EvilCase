@@ -13,8 +13,7 @@ public class LabelSettingsRenderTests
     [Test]
     public void TheLabelSettingsRender()
     {
-        using var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        using var ctx = FrontendContext.Create();
 
         var label = new LabelListItem { LabelId = Guid.CreateVersion7(), Name = "InfZ", Color = LabelColor.Blue, CaseCount = 4, ActCount = 1 };
 
