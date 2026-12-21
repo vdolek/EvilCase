@@ -1,6 +1,7 @@
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,7 @@ public class ActFilesController : ControllerBase
         var items = await files.ListActFiles(actId, token);
 
         return items is null
-            ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: ActProblems.NotFound)
+            ? this.Problem(ApiProblem.NotFound(ActProblems.NotFound))
             : this.Ok(new FileListResponse { Items = items });
     }
 }

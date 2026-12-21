@@ -1,11 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Acts;
-using EvilBrains.EvilCase.Api.Contract.Cases;
-using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.Api.Contract.Labels;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Acts;
-using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Labels;
 using ModelContextProtocol.Server;
 
@@ -48,9 +46,7 @@ internal static class ActTools
         return result switch
         {
             ActListItem created => created,
-            ActCreateFailure.CaseNotFound => throw McpProblem.Of(CaseProblems.UnknownCase, CaseProblems.UnknownCaseDetail),
-            ActCreateFailure.ContactNotFound => throw McpProblem.Of(ContactProblems.UnknownContact, ContactProblems.UnknownContactDetail),
-            ActCreateFailure.LabelNotFound => throw McpProblem.Of(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail),
+            ActCreateFailure failure => throw McpProblem.Of(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }
@@ -66,33 +62,14 @@ internal static class ActTools
     {
         McpProblem.Validate(request);
 
-        var outcome = await writer.UpdateAct(actId, request, token);
-
-        return outcome switch
-        {
-            ActUpdateOutcome.Updated => "The act was updated.",
-            ActUpdateOutcome.NotFound => throw McpProblem.Of(ActProblems.NotFound),
-            ActUpdateOutcome.ContactNotFound => throw McpProblem.Of(ContactProblems.UnknownContact, ContactProblems.UnknownContactDetail),
-            ActUpdateOutcome.ActNumberTaken => throw McpProblem.Of(ActProblems.NumberTaken, ActProblems.NumberTakenDetail),
-            ActUpdateOutcome.InvalidActNumber => throw McpProblem.Of(
-                McpProblem.ValidationTitle, $"{nameof(ActEditRequest.ActNumber)}: {ActProblems.InvalidNumberDetail}"),
-            ActUpdateOutcome.LabelNotFound => throw McpProblem.Of(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.UpdateAct(actId, request, token)), "The act was updated.");
     }
 
     [McpServerTool(Name = "delete_act", Destructive = true, OpenWorld = false)]
     [Description("Deletes an act with its files and comments. Cannot be undone.")]
     public static async Task<string> DeleteAct(IActWriter writer, [Description("The act.")] Guid actId, CancellationToken token)
     {
-        var outcome = await writer.DeleteAct(actId, token);
-
-        return outcome switch
-        {
-            DeleteOutcome.Deleted => "The act was deleted.",
-            DeleteOutcome.NotFound => throw McpProblem.Of(ActProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteAct(actId, token), ActProblems.NotFound), "The act was deleted.");
     }
 
     [McpServerTool(Name = "set_act_labels", Destructive = false, OpenWorld = false)]
@@ -102,12 +79,6 @@ internal static class ActTools
     {
         var outcome = await writer.SetActLabels(actId, request, token);
 
-        return outcome switch
-        {
-            LabelAssignmentOutcome.Assigned => "The labels of the act were set.",
-            LabelAssignmentOutcome.OwnerNotFound => throw McpProblem.Of(ActProblems.NotFound),
-            LabelAssignmentOutcome.LabelNotFound => throw McpProblem.Of(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(outcome, ActProblems.NotFound), "The labels of the act were set.");
     }
 }

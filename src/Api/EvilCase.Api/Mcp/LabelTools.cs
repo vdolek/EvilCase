@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Labels;
-using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Labels;
 using ModelContextProtocol.Server;
 
@@ -28,7 +28,7 @@ internal static class LabelTools
         return result switch
         {
             LabelItem created => created,
-            LabelCreateFailure.NameTaken => throw McpProblem.Of(LabelProblems.NameTaken, LabelProblems.NameTakenDetail),
+            LabelCreateFailure failure => throw McpProblem.Of(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }
@@ -40,28 +40,13 @@ internal static class LabelTools
     {
         McpProblem.Validate(request);
 
-        var outcome = await writer.UpdateLabel(labelId, request, token);
-
-        return outcome switch
-        {
-            LabelUpdateOutcome.Updated => "The label was updated.",
-            LabelUpdateOutcome.NotFound => throw McpProblem.Of(LabelProblems.NotFound),
-            LabelUpdateOutcome.NameTaken => throw McpProblem.Of(LabelProblems.NameTaken, LabelProblems.NameTakenDetail),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.UpdateLabel(labelId, request, token)), "The label was updated.");
     }
 
     [McpServerTool(Name = "delete_label", Destructive = true, OpenWorld = false)]
     [Description("Deletes a label and takes it off every case and act that carries it. Cannot be undone.")]
     public static async Task<string> DeleteLabel(ILabelWriter writer, [Description("The label.")] Guid labelId, CancellationToken token)
     {
-        var outcome = await writer.DeleteLabel(labelId, token);
-
-        return outcome switch
-        {
-            DeleteOutcome.Deleted => "The label was deleted.",
-            DeleteOutcome.NotFound => throw McpProblem.Of(LabelProblems.NotFound),
-            _ => throw new UnreachableException(),
-        };
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteLabel(labelId, token), LabelProblems.NotFound), "The label was deleted.");
     }
 }

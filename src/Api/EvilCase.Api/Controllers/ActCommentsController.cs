@@ -1,7 +1,7 @@
-using System.Diagnostics;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Contract.Comments;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Comments;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +22,7 @@ public class ActCommentsController : ControllerBase
         var items = await comments.ListActComments(actId, token);
 
         return items is null
-            ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: ActProblems.NotFound)
+            ? this.Problem(ApiProblem.NotFound(ActProblems.NotFound))
             : this.Ok(new CommentListResponse { Items = items });
     }
 
@@ -35,13 +35,7 @@ public class ActCommentsController : ControllerBase
     {
         var outcome = await writer.AddActComment(actId, request, token);
 
-        return outcome switch
-        {
-            CommentWriteOutcome.Written => this.NoContent(),
-            CommentWriteOutcome.NotFound => this.Problem(statusCode: StatusCodes.Status404NotFound, title: ActProblems.NotFound),
-            CommentWriteOutcome.NotAuthor => throw new UnreachableException(),
-            _ => throw new UnreachableException(),
-        };
+        return this.Answer(OutcomeProblems.Of(outcome, ActProblems.NotFound));
     }
 
     [HttpPut("{commentId:guid}")]
@@ -52,9 +46,7 @@ public class ActCommentsController : ControllerBase
     public async Task<ActionResult> EditActComment(
         [FromServices] ICommentWriter writer, [FromRoute] Guid actId, [FromRoute] Guid commentId, [FromBody] CommentEditRequest request, CancellationToken token)
     {
-        var outcome = await writer.UpdateActComment(actId, commentId, request, token);
-
-        return this.Answer(outcome);
+        return this.Answer(OutcomeProblems.Of(await writer.UpdateActComment(actId, commentId, request, token)));
     }
 
     [HttpDelete("{commentId:guid}")]
@@ -64,8 +56,6 @@ public class ActCommentsController : ControllerBase
     public async Task<ActionResult> DeleteActComment(
         [FromServices] ICommentWriter writer, [FromRoute] Guid actId, [FromRoute] Guid commentId, CancellationToken token)
     {
-        var outcome = await writer.DeleteActComment(actId, commentId, token);
-
-        return this.Answer(outcome);
+        return this.Answer(OutcomeProblems.Of(await writer.DeleteActComment(actId, commentId, token)));
     }
 }

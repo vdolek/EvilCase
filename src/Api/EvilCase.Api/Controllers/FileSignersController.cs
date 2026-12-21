@@ -1,5 +1,6 @@
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files.Signatures;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +21,7 @@ public class FileSignersController : ControllerBase
         var response = await signers.ListFileSigners(fileId, version, token);
 
         return response is null
-            ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound)
+            ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
             : this.Ok(response);
     }
 
@@ -33,7 +34,7 @@ public class FileSignersController : ControllerBase
         var response = await verifier.VerifyFileSigners(fileId, version, token);
 
         return response is null
-            ? this.Problem(statusCode: StatusCodes.Status404NotFound, title: FileProblems.NotFound)
+            ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
             : this.Ok(response);
     }
 }
