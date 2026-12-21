@@ -15,12 +15,8 @@
 
     /* The primary action stays at the right of the title row. */
     .ec-page-header-row {
+        flex-wrap: wrap;
         gap: var(--ec-space-3);
-    }
-
-    .ec-page-actions {
-        flex: none;
-        margin-left: auto;
     }
 
     /* One link back to the parent replaces the crumbs. */
