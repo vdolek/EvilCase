@@ -126,7 +126,7 @@ Mazání řídí matice v SDD-007; potvrzení jmenuje, co kaskáda bere.
 
 ## Rozhodnutí
 
-- Kontakty úkonu: odesílatel a příjemce / jeden kontakt protistrany. Platí jeden.
+- Kontakty úkonu: odesílatel a příjemce / jeden kontakt podle směru. Platí jeden.
 - Směr a kontakt: nezávislé / jen spolu. Platí jen spolu.
 - Stav a směr: jen u odchozích / nezávislé. Platí nezávislé; odchozí směr stav jen předvyplní.
 - Kontakt odlišný od spisu: zákaz / upozornění. Platí upozornění.

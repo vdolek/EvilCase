@@ -33,13 +33,13 @@ Názvy v kódu jsou anglické: spis = `Case`, úkon = `Act`, soubor = `FileAsset
 [SDD-007](../sdd/sdd-007-domenovy-model.md).
 
 **Spis** — jedno řízení. Nese explicitní datum, název, popis, status (`Active`,
-`WaitingOnAuthority`, `Closed`), externí spisovou značku, nepovinný kontakt protistrany, štítky
+`WaitingOnAuthority`, `Closed`), externí spisovou značku, nepovinný kontakt spisu (úřad, soud nebo protistrana), štítky
 a komentáře; soubory nese jen přes své úkony. Spisy tvoří hierarchii: volitelný rodič, libovolná hloubka, UI ukazuje jen
 ploché seznamy.
 ([SDD-009](../sdd/sdd-009-spisy.md))
 
 **Úkon** — jednotka práce ve spisu: jedno podání, rozhodnutí, vyrozumění nebo výzva. Má nepovinný
-kontakt protistrany a nepovinný směr (příchozí/odchozí); platí buď obojí, nebo nic. Dále explicitní
+kontakt (odesílatel příchozího, adresát odchozího úkonu) a nepovinný směr (příchozí/odchozí); platí buď obojí, nebo nic. Dále explicitní
 datum, název, externí číslo jednací, popis, štítky, komentáře a soubory.
 ([SDD-010](../sdd/sdd-010-ukony.md))
 
