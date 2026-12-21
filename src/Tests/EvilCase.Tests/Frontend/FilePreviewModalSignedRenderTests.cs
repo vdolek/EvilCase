@@ -174,6 +174,49 @@ public class FilePreviewModalSignedRenderTests
         await signers.Received(1).ListFileSigners(file.FileId, version: null, Arg.Any<CancellationToken>());
     }
 
+    [Test]
+    public async Task AnEarlierSignatureShowsAndDownloadsTheRevisionItSigned()
+    {
+        await using var ctx = NewContext(out var previews, out var files, out var signers);
+        var signer = new FileSigner { Name = "Jan Testovací", Kind = FileSignerKind.QualifiedSignature, ChangedAfterSigning = true, SignedRevision = 1 };
+        signers.ListFileSigners(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FileSignersResponse { Signers = [signer] });
+
+        var file = File("Smlouva.pdf");
+        var component = Render(ctx, [file], file.FileId, static _ => PdfBytes);
+        var content = $"/api/files/{file.FileId}/content";
+        var signed = $"/api/files/{file.FileId}/signed-revisions/1/content";
+
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-preview-signer-revision"), Has.Count.EqualTo(1)));
+        await component.Find(".ec-preview-signer-revision").ClickAsync(new());
+        await component.WaitForAssertionAsync(() => Assert.That(previews.RenderedPdfs, Is.EqualTo([content, signed])));
+        await component.Find(".ec-preview-actions button[aria-label='Stáhnout']").ClickAsync(new());
+        await component.Find(".ec-preview-signer-revision").ClickAsync(new());
+        await component.WaitForAssertionAsync(() => Assert.That(previews.RenderedPdfs, Is.EqualTo([content, signed, content]), "the signer's button toggles back to the whole file"));
+
+        Assert.That(files.DownloadedSignedRevisions, Is.EqualTo([(file.FileId, (int?)null, 1, "Smlouva.pdf")]), "Stáhnout saves the form the preview shows");
+    }
+
+    [Test]
+    public async Task AnotherFileShowsWholeAfterASignedRevision()
+    {
+        await using var ctx = NewContext(out var previews, out _, out var signers);
+        var signer = new FileSigner { Name = "Jan Testovací", Kind = FileSignerKind.QualifiedSignature, ChangedAfterSigning = true, SignedRevision = 1 };
+        signers.ListFileSigners(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FileSignersResponse { Signers = [signer] });
+
+        var first = File("Smlouva.pdf");
+        var second = File("Dodatek.pdf");
+        var component = Render(ctx, [first, second], first.FileId, static _ => PdfBytes);
+
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-preview-signer-revision"), Has.Count.EqualTo(1)));
+        await component.Find(".ec-preview-signer-revision").ClickAsync(new());
+        await component.WaitForAssertionAsync(() => Assert.That(previews.RenderedPdfs, Has.Count.EqualTo(2)));
+        component.Render(parameters => parameters.Add(static modal => modal.FileId, second.FileId));
+
+        await component.WaitForAssertionAsync(() =>
+            Assert.That(previews.RenderedPdfs[^1], Is.EqualTo($"/api/files/{second.FileId}/content"), "another file shows whole, not the revision shown before"));
+        Assert.That(component.FindAll(".ec-preview-signed-revision"), Is.Empty, "the signed revision bar leaves with the revision");
+    }
+
     private static FileListItem File(string name, long size = 4096)
     {
         return new FileListItem

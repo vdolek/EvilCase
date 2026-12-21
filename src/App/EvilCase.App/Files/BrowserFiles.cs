@@ -13,6 +13,13 @@ internal sealed class BrowserFiles(IJSRuntime jsRuntime, IAuthSession session) :
         await this.InvokeVoid("downloadFile", token, FileUrl.Content(fileId, version), fileName);
     }
 
+    public async Task DownloadFileSignedRevision(Guid fileId, int? version, int number, string fileName, CancellationToken token)
+    {
+        await session.EnsureFresh(token);
+
+        await this.InvokeVoid("downloadFile", token, FileUrl.SignedRevision(fileId, version, number), fileName);
+    }
+
     public async Task DownloadArchive(string archiveUrl, CancellationToken token)
     {
         await session.EnsureFresh(token);

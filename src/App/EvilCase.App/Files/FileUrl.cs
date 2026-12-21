@@ -13,6 +13,16 @@ internal static class FileUrl
     }
 
     /// <summary>
+    /// The earlier revision of a stored PDF the numbered signature signed; a version number names an older version.
+    /// </summary>
+    public static string SignedRevision(Guid fileId, int? version, int number)
+    {
+        var path = $"/api/files/{fileId}/signed-revisions/{number.ToString(CultureInfo.InvariantCulture)}/content";
+
+        return version is null ? path : $"{path}?version={version.Value.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    /// <summary>
     /// The archive of the act's files, current versions only.
     /// </summary>
     public static string ActArchive(Guid actId)

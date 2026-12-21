@@ -139,7 +139,7 @@
 }
 
 /* The version bar, a notice and a signed document's signers sit between the header and the preview. */
-.ec-modal-large .ec-modal-body:has(> :is(.ec-preview-signers, .ec-preview-versions, .ec-preview-alert)) {
+.ec-modal-large .ec-modal-body:has(> :is(.ec-preview-signers, .ec-preview-signed-revision, .ec-preview-versions, .ec-preview-alert)) {
     flex-direction: column;
 }
 
@@ -349,6 +349,24 @@
 .ec-preview-signer-summary,
 .ec-preview-signature-note {
     color: var(--ec-text-muted);
+}
+
+.ec-preview-signer .ec-preview-signer-revision {
+    color: var(--ec-accent-text);
+    font-weight: var(--ec-weight-semibold);
+}
+
+/* The signed revision of a PDF shown in place of the whole file. */
+.ec-preview-signed-revision {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--ec-space-3);
+    padding: var(--ec-space-3) var(--ec-space-6);
+    border-bottom: 1px solid var(--ec-preview-version-old-border);
+    background: var(--ec-preview-version-old-bg);
+    color: var(--ec-preview-version-old-text);
+    font-size: var(--ec-text-sm);
 }
 
 .ec-preview-signers-status {

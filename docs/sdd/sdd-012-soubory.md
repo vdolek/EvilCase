@@ -580,6 +580,11 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   podpis pokrývá: soubor, jak byl v okamžiku podpisu, bez obsahu doplněného po něm. Každý takový
   podpis má svou podobu. Podpis, jehož pokrytá část neprojde kontrolou z ověření, podepsanou
   podobu nemá.
+- Podepsaná podoba se ukáže v témže náhledu jako PDF místo celého souboru, pod pruhem Podpisy
+  s pruhem v barvě upozornění „Podepsaná podoba souboru bez obsahu doplněného po podpisu.
+  Stáhnout stáhne tuto podobu.“, na mobilu „Podepsaná podoba“. Tlačítko u podepisujícího pak
+  nese Zobrazit celý soubor a vrátí celý soubor. Stáhnout stáhne podepsanou podobu pod jménem
+  souboru. Jiný soubor nebo jiná verze se ukáže celá.
 - Podepsanou podobu vydává vlastní adresa s pravidly adresy obsahu souboru, z verze, kterou
   požadavek jmenuje, jinak z aktuální. Podpis bez podepsané podoby, neznámé číslo podpisu,
   soubor, který není PDF, a soubor větší než 30 MB jsou 404.

@@ -166,6 +166,13 @@ else if (this.Optional
                         <FileSignerVerdict Signer="signer" Verifying="this.verifying" SignatureFileName="@this.FileName" OnRetry="this.Verify" />
                         <span class="ec-preview-signer-name">@FileSignerDisplay.Name(signer)</span>
                         <span class="ec-preview-signer-summary">@FileSignerDisplay.Summary(signer)@(signer.ChangedAfterSigning ? " · soubor po podpisu doplněn" : "")</span>
+                        @if (signer.SignedRevision is { } revision && this.ShownSignedRevisionChanged.HasDelegate)
+                        {
+                            var shown = revision == this.ShownSignedRevision;
+
+                            <EcButton Variant="EcButtonVariant.Quiet" Size="EcButtonSize.Compact" Class="ec-preview-signer-revision"
+                                      OnClick="() => this.ShownSignedRevisionChanged.InvokeAsync(shown ? null : revision)">@(shown ? "Zobrazit celý soubor" : "Zobrazit podepsanou podobu")</EcButton>
+                        }
                     </li>
                 }
             </ul>
@@ -230,6 +237,18 @@ else if (this.Optional
     /// </summary>
     [Parameter]
     public EventCallback<Guid> OnOpenFile { get; set; }
+
+    /// <summary>
+    /// The signature whose signed revision of the PDF the preview shows instead of the whole file; null shows the whole file.
+    /// </summary>
+    [Parameter]
+    public int? ShownSignedRevision { get; set; }
+
+    /// <summary>
+    /// Shows the signed revision of the numbered signature, or with null the whole file; without it the strip offers neither.
+    /// </summary>
+    [Parameter]
+    public EventCallback<int?> ShownSignedRevisionChanged { get; set; }
 
     private RenderFragment FirstVerificationNote => @<text>
         @if (!this.verifying && this.firstVerification is { } first && this.signers is { } listed)
