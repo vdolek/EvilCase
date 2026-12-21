@@ -79,7 +79,7 @@ jobs:
 
       # Upload test results
       - name: Test Report
-        uses: dorny/test-reporter@v3
+        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         if: success() || failure()
         with:
           name: Tests Results
