@@ -82,6 +82,22 @@ public class FileArchiveLayoutTests
     }
 
     [Test]
+    public void ALongFileNameIsCutToAHundredCharactersKeepingItsExtensionAndStaysUnique()
+    {
+        var stem = new string('a', 95) + "." + new string('b', 10);
+        var longExtension = "c." + new string('d', 120);
+
+        var entries = FileArchiveLayout.Entries(
+            [Version(Guid.NewGuid(), stem + "1.pdf", 1), Version(Guid.NewGuid(), stem + "2.pdf", 1), Version(Guid.NewGuid(), longExtension, 1)],
+            includeVersions: false);
+
+        Assert.That(
+            entries.Select(static entry => entry.EntryName),
+            Is.EqualTo([new string('a', 95) + ".pdf", new string('a', 95) + " (2).pdf", "c." + new string('d', 98)]),
+            "the cut drops a trailing dot; names that meet once cut take the next free number; an extension longer than half is cut with the rest");
+    }
+
+    [Test]
     [TestCase("Přestupek Novák", false, "Přestupek Novák.zip")]
     [TestCase("Přestupek Novák", true, "Přestupek Novák (with versions).zip")]
     [TestCase("Odvolání: 1/2026?", false, "Odvolání_ 1_2026_.zip")]
