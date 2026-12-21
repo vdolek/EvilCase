@@ -204,6 +204,7 @@ public class TopSearchRenderTests
                 SizeBytes = 421_888,
                 ActId = ActId,
                 ActTitle = "Výzva pojišťovně k plnění",
+                CaseTitle = "Uplatnění pojištění právní ochrany",
             });
     }
 
