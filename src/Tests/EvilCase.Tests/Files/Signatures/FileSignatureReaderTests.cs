@@ -129,7 +129,7 @@ public class FileSignatureReaderTests : TenantFixture
     public async Task AFileOverTheLimitIsUnverifiableWithoutReadingItsBlob()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
-        var file = await this.Tenant.AddActFile(act, "zprava.zfo", sizeBytes: FileLimits.MaxReadBytes + 1);
+        var file = await this.Tenant.AddActFile(act, "zprava.zfo", sizeBytes: FileLimits.MaxDataMessageBytes + 1);
 
         var signature = await this.Reader(new StubSignatureRevocation(SignatureRevocationStatus.NotRevoked)).ReadFileSignature(file.Id, version: null, CancellationToken.None);
 

@@ -56,7 +56,7 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 - Použití běží bez přihlášení jako uživatel odkazu v jeho tenantu. Cíl musí patřit tenantu při
   vydání i při použití.
 - Zrušení tokenu, smazání uživatele nebo tenantu zruší jeho odkazy.
-- Upload je PUT surových bajtů. Drží pravidla uploadu (SDD-012): 100 MB, jméno, `MediaType`
+- Upload je PUT surových bajtů. Drží pravidla uploadu (SDD-012): 150 MB, jméno, `MediaType`
   z `Content-Type`, 200 beze změny, 201 se souborem; neplatné jméno odmítne dřív, než odkaz
   spotřebuje.
 - Download je GET a odpovídá jako download obsahu s `Cache-Control: no-store`.

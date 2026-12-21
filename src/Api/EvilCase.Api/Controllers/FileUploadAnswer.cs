@@ -43,7 +43,7 @@ internal static class FileUploadAnswer
 
     public static ActionResult FileTooLargeProblem(this ControllerBase controller)
     {
-        return controller.Problem(new ApiProblem(StatusCodes.Status413PayloadTooLarge, "File too large", "The file exceeds the 100 MB upload limit."));
+        return controller.Problem(new ApiProblem(StatusCodes.Status413PayloadTooLarge, "File too large", "The file exceeds the 150 MB upload limit."));
     }
 
     public static ApiProblem? MediaTypeProblem(string? mediaType)

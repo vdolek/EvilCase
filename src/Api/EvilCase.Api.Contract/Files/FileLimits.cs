@@ -2,7 +2,7 @@ namespace EvilBrains.EvilCase.Api.Contract.Files;
 
 public static class FileLimits
 {
-    public const long MaxUploadBytes = 100L * 1024 * 1024;
+    public const long MaxUploadBytes = 150L * 1024 * 1024;
 
     /// <summary>
     /// The whole multipart request, the envelope around the file included. Kestrel's default caps a
@@ -21,8 +21,13 @@ public static class FileLimits
     public const int MaxMediaTypeLength = 128;
 
     /// <summary>
-    /// The largest file whose content the server reads: a ZFO (a standard message of 20 MB of attachments, in base64), a
-    /// signed file (p7m, p7s) and the file a detached signature is verified against, a file whose text is read.
+    /// The largest data message (ZFO) whose content is read: previewed and its signature verified.
+    /// </summary>
+    public const long MaxDataMessageBytes = 150L * 1024 * 1024;
+
+    /// <summary>
+    /// The largest other file whose content the server reads: a signed file (p7m, p7s) and the file a detached
+    /// signature is verified against, a file whose text is read.
     /// </summary>
     public const long MaxReadBytes = 30 * 1024 * 1024;
 

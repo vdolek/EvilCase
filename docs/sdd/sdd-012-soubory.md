@@ -31,7 +31,7 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 
 - SHA-256 je uložený kontrolní součet, ne deduplikace; porovnává se jen s aktuální verzí téhož
   souboru.
-- Limit velikosti souboru je 100 MB; větší upload vrací 413 a prohlížeč ho odmítne dřív, než
+- Limit velikosti souboru je 150 MB; větší upload vrací 413 a prohlížeč ho odmítne dřív, než
   ho odešle.
 - Název souboru je povinný, nejvýše 256 znaků; ukládá se jen jeho poslední část, cesta se
   zahazuje. Rozložený a složený zápis diakritiky (z macOS, ze zipu) dává tentýž název.
@@ -264,7 +264,7 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   popisem bez kódu události. Prázdný údaj obálky ukáže pomlčku, prázdné K rukám, číslo jednací,
   spisová značka a zmocnění se vynechají.
 - Soubor zfo, který není datovou zprávou ani doručenkou ISDS (třeba formulář Software602), nebo
-  je větší než 30 MB, nabídne jen stažení.
+  je větší než 150 MB, nabídne jen stažení.
 - Klik na přílohu ukáže v tomtéž náhledu její náhled podle přípony, stejně jako u souboru karty,
   vnořenou datovou zprávu nevyjímaje. Hlavička pak nese návrat na zprávu, ikonu, jméno a velikost
   přílohy s textem „příloha zprávy“ a jménem zprávy, Stáhnout přílohu, u víc příloh přechod mezi
@@ -495,7 +495,7 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   znovu. Zpráva a přílohy jsou k dispozici, i než ověření doběhne. Chyba
   načtení výsledku se ukáže jako Podpis nelze ověřit.
 - Vnořená datová zpráva z přílohy štítek podpisu nemá.
-- Výsledek ověření vydává samostatná adresa, jen výsledek bez obsahu souboru. Soubor nad 30 MB
+- Výsledek ověření vydává samostatná adresa, jen výsledek bez obsahu souboru. Soubor nad 150 MB
   nelze ověřit bez čtení.
 
 ### Podepsaný soubor
@@ -576,10 +576,10 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 ## Rozhodnutí
 
 - Deduplikace hashem: ano / ne. Ne.
-- Limit velikosti: bez limitu / 100 MB. Platí 100 MB.
+- Limit velikosti: bez limitu / 150 MB. Platí 150 MB.
 - Úložiště: databáze / souborový systém. Platí souborový systém, metadata v databázi.
 - Smazání blobu: fyzické / žádné. Platí žádné — bajty přežívají smazaný záznam.
-- Limit náhledu datové zprávy: bez limitu / 30 MB. Platí 30 MB.
+- Limit náhledu datové zprávy: bez limitu / 150 MB. Platí 150 MB.
 - Zneplatnění certifikátu podpisu: neověřovat / ověřit online. Platí online; bez odpovědi
   PostSignum podpis nelze ověřit.
 - Limit náhledu podepsaného souboru: bez limitu / 30 MB. Platí 30 MB.

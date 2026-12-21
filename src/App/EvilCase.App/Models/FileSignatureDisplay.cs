@@ -10,7 +10,7 @@ public static class FileSignatureDisplay
         return problem switch
         {
             FileSignatureProblem.NotDataMessage => "Soubor není podepsaná datová zpráva ani doručenka.",
-            FileSignatureProblem.TooLarge => "Soubor je větší než 30 MB, podpis se neověřuje.",
+            FileSignatureProblem.TooLarge => "Soubor je větší než 150 MB, podpis se neověřuje.",
             FileSignatureProblem.ContentMismatch => "Obsah zprávy neodpovídá podpisu, zpráva byla po podpisu změněna.",
             FileSignatureProblem.NotPostSignum => "Certifikát podpisu nevydala certifikační autorita PostSignum.",
             FileSignatureProblem.NotIsdsSigner => "Zprávu nepodepsal Informační systém datových schránek.",
