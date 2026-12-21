@@ -27,8 +27,10 @@
         border-bottom-right-radius: var(--ec-radius-xl);
     }
 
-    &:hover {
-        background: var(--ec-surface-sunken);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+        }
     }
 }
 
@@ -80,8 +82,10 @@
     inset: 0;
 }
 
-.ec-file-row:hover .ec-file-name:enabled {
-    color: var(--ec-accent-text);
+@media (hover: hover) {
+    .ec-file-row:hover .ec-file-name:enabled {
+        color: var(--ec-accent-text);
+    }
 }
 
 .ec-file-name {
@@ -157,14 +161,18 @@
     color: var(--ec-text-subtle);
 }
 
-.ec-main-star:hover:enabled {
-    background: var(--ec-surface-sunken);
-    color: var(--ec-text);
+@media (hover: hover) {
+    .ec-main-star:hover:enabled {
+        background: var(--ec-surface-sunken);
+        color: var(--ec-text);
+    }
 }
 
 /* A hovered file row is already surface-sunken, so the star hovers a shade darker. */
-.ec-file-row .ec-main-star:hover:enabled {
-    background: var(--ec-surface-track);
+@media (hover: hover) {
+    .ec-file-row .ec-main-star:hover:enabled {
+        background: var(--ec-surface-track);
+    }
 }
 
 .ec-main-star-on {

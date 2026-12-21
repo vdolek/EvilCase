@@ -50,8 +50,10 @@
         box-shadow: var(--ec-focus-ring);
     }
 
-    &:hover .ec-case-files-tile {
-        background-image: linear-gradient(var(--ec-main-file-hover-shade), var(--ec-main-file-hover-shade));
+    @media (hover: hover) {
+        &:hover .ec-case-files-tile {
+            background-image: linear-gradient(var(--ec-main-file-hover-shade), var(--ec-main-file-hover-shade));
+        }
     }
 }
 
@@ -171,9 +173,11 @@
     color: var(--ec-text-muted);
     cursor: pointer;
 
-    &:hover {
-        background: var(--ec-surface-track);
-        color: var(--ec-text);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-track);
+            color: var(--ec-text);
+        }
     }
 }
 
@@ -212,8 +216,10 @@
         border-bottom: 0;
     }
 
-    &:hover {
-        background: var(--ec-surface-sunken);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-sunken);
+        }
     }
 }
 
@@ -265,9 +271,11 @@
     color: var(--ec-text-muted);
     cursor: pointer;
 
-    &:hover {
-        background: var(--ec-surface-track);
-        color: var(--ec-text);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--ec-surface-track);
+            color: var(--ec-text);
+        }
     }
 
     &:focus-visible {
@@ -313,8 +321,10 @@
     text-align: left;
     cursor: pointer;
 
-    &:hover {
-        color: var(--ec-accent-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--ec-accent-text);
+        }
     }
 
     &:focus-visible {
