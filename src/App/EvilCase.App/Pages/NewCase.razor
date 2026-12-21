@@ -14,13 +14,9 @@
 <div class="ec-page">
     <EcPageHeader Title="@this.Heading" Breadcrumbs="this.Crumbs" />
 
-    @if (this.parentNotFound)
+    @if (this.ParentCaseId is not null && this.parentCase is null)
     {
-        <NotFoundCard Text="Nadřízený spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" />
-    }
-    else if (this.failure is not null)
-    {
-        <EcCard><p class="ec-state">@this.failure</p></EcCard>
+        <DetailStatus NotFound="this.parentNotFound" NotFoundText="Nadřízený spis nenalezen." BackHref="/cases" BackText="Zpět na spisy" Failure="@this.failure" Retry="this.LoadParent" />
     }
     else
     {
@@ -135,7 +131,12 @@
         this.editContext = new EditContext(this.model);
     }
 
-    protected override async Task OnParametersSetAsync()
+    protected override Task OnParametersSetAsync()
+    {
+        return this.LoadParent();
+    }
+
+    private async Task LoadParent()
     {
         this.parentCase = null;
         this.parentNotFound = false;
@@ -199,9 +200,9 @@
 
             this.Navigation.NavigateTo($"/cases/{created.CaseId}");
         }
-        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        catch (ApiException exception) when (CreateError(ProblemReply.Of(exception)) is { } message)
         {
-            this.error = "Nadřízený spis, kontakt nebo štítek už neexistuje.";
+            this.error = message;
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -213,5 +214,15 @@
         {
             this.busy = false;
         }
+    }
+
+    private static string? CreateError(ProblemReply problem)
+    {
+        return problem.Title switch
+        {
+            CaseProblems.InvalidParent => "Nadřízený spis už neexistuje.",
+            ContactProblems.UnknownContact or LabelProblems.UnknownLabel => "Vybraný kontakt nebo štítek už neexistuje.",
+            _ => null,
+        };
     }
 }
