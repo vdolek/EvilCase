@@ -1,6 +1,8 @@
 using System.Data.Common;
+using System.Threading.Channels;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files.Signatures;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -11,7 +13,7 @@ using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Files;
 
-internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore, IUserContext userContext, ILogger<FileWriter> logger) : IFileWriter
+internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore, IUserContext userContext, Channel<FileSignatureCheck> signatureChecks, ILogger<FileWriter> logger) : IFileWriter
 {
     /// <summary>
     /// The unique indexes settle a race for a file name, a version number or the main file; a loser retries.
@@ -51,6 +53,8 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
                     await context.SaveChangesAsync(token);
 
                     logger.LogInformation("File {FileAssetId} was stored on act {ActId}, {SizeBytes} bytes", file.Id, actId, blob.SizeBytes);
+
+                    await this.QueueSignatureChecks(actId, file.Id, upload.FileName, number: 1, token);
 
                     return new UploadedFile { Kind = UploadKind.Uploaded, File = await this.ReadListItem(file.Id, token) };
                 }
@@ -351,7 +355,43 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
 
         logger.LogInformation("File version {FileVersionNumber} of {FileAssetId} was stored, {SizeBytes} bytes", version.Number, fileId, version.SizeBytes);
 
+        await this.QueueSignatureChecks(current.FileAsset!.ActId, fileId, current.FileAsset.FileName, version.Number, token);
+
         return UploadKind.VersionAdded;
+    }
+
+    /// <summary>
+    /// Queues the background verification of the stored version where its name is of a signed type, and of the current version
+    /// of the detached signature (p7s) that signs the file by its name.
+    /// </summary>
+    private async Task QueueSignatureChecks(Guid actId, Guid fileId, string fileName, int number, CancellationToken token)
+    {
+        FileSignatureCheckKind? kind = Path.GetExtension(fileName).ToLowerInvariant() switch
+        {
+            ".zfo" => FileSignatureCheckKind.DataMessage,
+            ".p7m" or ".p7s" or ".pdf" => FileSignatureCheckKind.Signers,
+            _ => null,
+        };
+
+        if (kind is { } signedKind)
+            this.QueueSignatureCheck(fileId, number, signedKind);
+
+        var signature = await dbSession.Current.FileAssets
+            .OfAct(actId)
+            .Named(fileName + ".p7s")
+            .Select(static file => new { file.Id, file.FileName, Version = file.Versions.Max(static version => version.Number) })
+            .SingleOrDefaultAsync(token);
+
+        if (signature is not null && string.Equals(DetachedSignatures.SignedFileName(signature.FileName), fileName, StringComparison.Ordinal))
+            this.QueueSignatureCheck(signature.Id, signature.Version, FileSignatureCheckKind.Signers);
+    }
+
+    private void QueueSignatureCheck(Guid fileId, int version, FileSignatureCheckKind kind)
+    {
+        var check = new FileSignatureCheck { TenantId = userContext.TenantId, UserId = userContext.UserId, FileId = fileId, Version = version, Kind = kind };
+
+        // The unbounded channel is never completed, so it takes every check.
+        _ = signatureChecks.Writer.TryWrite(check);
     }
 
     private void ForgetLostRace()

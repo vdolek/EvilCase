@@ -614,6 +614,16 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   podepisujících „všechny platné“ nebo „některý neplatný“.
 - Výsledek ověření vydává samostatná adresa, bez obsahu souboru.
 
+### Ověření po nahrání
+
+- Nahrání souboru s příponou zfo, p7m, p7s nebo pdf, jeho nové verze i vrácení starší verze
+  ověří podpis nové verze na pozadí stejně jako náhled, takže první ověření verze vznikne, i když
+  náhled nikdo neotevře. Nahrání souboru, ke kterému patří samostatný podpis, ověří na pozadí
+  i aktuální verzi podpisu.
+- Upload na ověření nečeká a selhání ověření upload nemění. Ověření na pozadí proběhne jednou:
+  „Podpis nelze ověřit“ se nezkouší znovu a první ověření pak uloží až náhled. Ověření, které
+  nedoběhne do zastavení aplikace, se ztratí.
+
 ## Rozhodnutí
 
 - Deduplikace hashem: ano / ne. Ne.
@@ -629,6 +639,8 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 - Limit podepisujících podepsaného souboru: bez limitu / 50. Platí 50.
 - Výsledek ověření podpisu: jen aktuální / i první uložený u verze. Platí i první uložený,
   u pečeti datové zprávy i u podepsaného souboru.
+- Ověření podpisu nahrané verze: až v náhledu / hned na pozadí. Platí hned na pozadí, jednou;
+  neověřitelný výsledek se neopakuje.
 - Podpisy v PDF: nečíst / ověřit na serveru. Platí ověřit na serveru, stejně jako podepsaný
   soubor.
 - Obsah přidaný do PDF po podpisu: podpis neplatný / platný s poznámkou. Platí platný
