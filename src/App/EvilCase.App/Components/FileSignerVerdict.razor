@@ -28,6 +28,10 @@
             {
                 <p class="ec-signature-note">Bez časového razítka. Čas uvádí podepisující, podpis je ověřen k dnešku.</p>
             }
+            @if (this.Signer.ChangedAfterSigning)
+            {
+                <p class="ec-signature-note">Soubor byl po podpisu doplněn. Podpis platí pro jeho podobu v okamžiku podpisu.</p>
+            }
         }
         else if (this.Signer is { State: FileSignatureState.Invalid, Problem: { } invalid })
         {

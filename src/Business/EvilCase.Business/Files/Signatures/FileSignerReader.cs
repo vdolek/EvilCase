@@ -32,6 +32,9 @@ internal sealed class FileSignerReader(
         if (content is null)
             return null;
 
+        if (PdfSignatures.IsPdf(content))
+            return PdfSignatures.List(content);
+
         var response = CmsSigners.Read(content);
         if (response.Problem is not null || !DetachedSignatures.IsDetached(content))
             return response;
@@ -131,6 +134,9 @@ internal sealed class FileSignerReader(
             return null;
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
+
+        if (PdfSignatures.IsPdf(cms))
+            return PdfSignatures.Verify(cms, trust, revocation, now);
 
         if (!DetachedSignatures.IsDetached(cms))
             return SignedFileSignature.Verify(cms, signedContent: null, trust, revocation, now);

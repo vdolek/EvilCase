@@ -1,4 +1,6 @@
 using Bunit;
+using EvilBrains.EvilCase.Api.Client;
+using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.App.Auth;
 using EvilBrains.EvilCase.App.Clipboard;
 using EvilBrains.EvilCase.App.Components;
@@ -29,11 +31,23 @@ internal static class FrontendContext
         AddStub<IBrowserHistory, StubBrowserHistory>(ctx);
         AddStub<IClipboardWriter, StubClipboardWriter>(ctx);
         AddStub<IAuthSession, StubAuthSession>(ctx);
+        ctx.Services.AddSingleton(UnsignedFiles());
         ctx.Services.AddSingleton<LazyAssemblyLoader>();
         ctx.Services.AddTransient<IFilesStates, FilesStates>();
         ctx.Services.AddSingleton<IActFileHandoff, ActFileHandoff>();
 
         return ctx;
+    }
+
+    /// <summary>
+    /// Every file without signers, as a PDF preview asks.
+    /// </summary>
+    private static IFileSignersClient UnsignedFiles()
+    {
+        var signers = Substitute.For<IFileSignersClient>();
+        signers.ListFileSigners(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FileSignersResponse { Signers = [] });
+
+        return signers;
     }
 
     private static void AddStub<TService, TStub>(BunitContext ctx)

@@ -202,11 +202,12 @@ public static class FileTypeDisplay
     }
 
     /// <summary>
-    /// The name of the document a signed file (p7m, p7s) carries: its own name without the signature suffix.
+    /// The name of the document a signed file (p7m, p7s) carries: its own name without the signature suffix; a file that
+    /// carries its signatures inside (PDF) is the document itself.
     /// </summary>
     public static string SignedContentName(string fileName)
     {
-        return Path.GetFileNameWithoutExtension(fileName);
+        return Preview(fileName) == FilePreviewKind.SignedDocument ? Path.GetFileNameWithoutExtension(fileName) : fileName;
     }
 
     private static string Extension(string fileName)

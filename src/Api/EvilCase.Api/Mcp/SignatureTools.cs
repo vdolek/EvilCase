@@ -25,7 +25,7 @@ internal static class SignatureTools
 
     [McpServerTool(Name = "list_file_signers", ReadOnly = true, OpenWorld = false)]
     [Description(
-        "Lists the signers of a signed file (p7m, p7s, at most 50, files up to 30 MB) without verifying them; a detached "
+        "Lists the signers of a signed file (p7m, p7s, a signed PDF, at most 50, files up to 30 MB) without verifying them; a detached "
             + "signature also names the file it signs.")]
     public static async Task<FileSignersResponse> ListFileSigners(
         IFileSignerReader signers,
@@ -38,7 +38,7 @@ internal static class SignatureTools
 
     [McpServerTool(Name = "verify_file_signers", ReadOnly = true, OpenWorld = true)]
     [Description(
-        "Verifies every signer of a signed file (p7m, p7s): signature, certificate chain, qualification and revocation, which "
+        "Verifies every signer of a signed file (p7m, p7s, a signed PDF): signature, certificate chain, qualification and revocation, which "
             + "asks the certificate authorities; a certificate revoked after the timestamp stays valid with certificateRevoked set. "
             + "firstVerification is the version's first verdict without an unverifiable signer, stored and never changed. "
             + "Same limits as list_file_signers.")]

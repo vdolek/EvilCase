@@ -161,6 +161,19 @@ public class FilePreviewModalSignedRenderTests
         await signers.Received(1).ListFileSigners(file.FileId, 2, Arg.Any<CancellationToken>());
     }
 
+    [Test]
+    public async Task APdfShowsTheSignersItCarries()
+    {
+        await using var ctx = NewContext(out _, out _, out var signers);
+
+        var file = File("Smlouva.pdf");
+        var component = Render(ctx, [file], file.FileId, static _ => PdfBytes);
+
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll(".ec-preview-signer-name"), Has.Count.EqualTo(1)));
+
+        await signers.Received(1).ListFileSigners(file.FileId, version: null, Arg.Any<CancellationToken>());
+    }
+
     private static FileListItem File(string name, long size = 4096)
     {
         return new FileListItem

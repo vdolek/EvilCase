@@ -50,4 +50,9 @@ public sealed record FileSigner
     /// When the certificate was revoked; set on a Valid verdict whose certificate was revoked after the timestamp.
     /// </summary>
     public DateTime? CertificateRevoked { get; init; }
+
+    /// <summary>
+    /// Set on a PDF signature that covers an earlier revision: the file carries content added after the signature.
+    /// </summary>
+    public bool ChangedAfterSigning { get; init; }
 }

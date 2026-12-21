@@ -551,6 +551,21 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   „Podepsáno samostatným podpisem“ a tlačítkem se jménem podpisu, které podpis ukáže v témže
   náhledu, a s podepisujícími jako u podepsaného dokumentu.
 
+### Podpisy v PDF
+
+- PDF nese podpisy v podpisových polích. Čtou se podpisy ve formátu CMS (adbe.pkcs7.detached,
+  ETSI.CAdES.detached); časové razítko dokumentu a starší formáty se nečtou.
+- PDF s podpisem ukáže pod hlavičkou pruh Podpisy jako podepsaný dokument, u aktuální i starší
+  verze. PDF bez podpisu, větší než 30 MB, nečitelné nebo v příloze datové zprávy pruh nemá.
+  Podpis, který nejde přečíst, a PDF s více než 50 podpisy pruh ohlásí.
+- Každý podpis se ověří zvlášť nad částí souboru, kterou pokrývá, stejně jako podepsaný soubor.
+  Pokrytá část musí začínat na začátku souboru a vynechat jen hodnotu podpisu; jinak je podpis
+  neplatný, protože obsah neodpovídá podpisu.
+- Podpis, který nepokrývá soubor do konce, patří dřívější podobě souboru; obsah přidaný po něm
+  (další podpis, úprava) jeho platnost nemění. Pruh u něj připojí „soubor po podpisu doplněn“
+  a podrobnosti platného podpisu poznámku, že soubor byl po podpisu doplněn a podpis platí pro
+  jeho podobu v okamžiku podpisu.
+
 ### Ověření podepsaného souboru
 
 - Server ověří každý podpis podepsaného souboru zvlášť, nad dokumentem uvnitř, u samostatného
@@ -604,6 +619,10 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 - Limit podepisujících podepsaného souboru: bez limitu / 50. Platí 50.
 - Výsledek ověření podpisu: jen aktuální / i první uložený u verze. Platí i první uložený,
   u pečeti datové zprávy i u podepsaného souboru.
+- Podpisy v PDF: nečíst / ověřit na serveru. Platí ověřit na serveru, stejně jako podepsaný
+  soubor.
+- Obsah přidaný do PDF po podpisu: podpis neplatný / platný s poznámkou. Platí platný
+  s poznámkou.
 - Čtení podepisujících: v prohlížeči / na serveru. Platí na serveru.
 - Ověření podpisu podepsaného souboru: hned / později. Platí hned, na serveru.
 - Autority podepsaného souboru: jen PostSignum / české kvalifikované autority / evropský seznam

@@ -6,6 +6,7 @@ public class FileTypeDisplayTests
 {
     [TestCase("Smlouva o dílo.pdf.p7m", "Smlouva o dílo.pdf")]
     [TestCase("Podpis.P7S", "Podpis")]
+    [TestCase("Smlouva.pdf", "Smlouva.pdf")]
     public void TheSignedContentDropsTheSignatureSuffix(string fileName, string contentName)
     {
         Assert.That(FileTypeDisplay.SignedContentName(fileName), Is.EqualTo(contentName));

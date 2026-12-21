@@ -163,6 +163,18 @@ public class FileSignerReaderTests : TenantFixture
     }
 
     [Test]
+    public async Task APdfIsVerifiedByTheSignaturesItCarries()
+    {
+        var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
+        var file = await this.Tenant.AddActFile(act, "Smlouva.pdf");
+        this.Serve(file, SignedPdf.Build(covered => this.Sign(covered, detached: true)));
+
+        var response = await this.Reader().VerifyFileSigners(file.Id, version: null, CancellationToken.None);
+
+        Assert.That(response?.Signers.Single().State, Is.EqualTo(FileSignatureState.Valid));
+    }
+
+    [Test]
     public async Task ADetachedSignatureIsVerifiedAgainstTheFileOfItsName()
     {
         var (pdf, signature) = await this.AddDetachedPair();
