@@ -43,7 +43,7 @@ Menu nese Přehled, Spisy, Úkony, Kontakty a Nastavení a zvýrazňuje položku
 routách; menu je ve vodorovné liště nad obsahem. Na mobilu je menu ve spodní liště: pět
 položek s ikonou nad popiskem, aktivní v barvě akcentu, a horní lišta nese jen značku,
 hledání a uživatelské menu. Vizuální jazyk drží [SDD-020](sdd-020-vzhled.md):
-tokeny, primitiva `Ec*` a předlohy obrazovek v [`docs/design/`](../design/README.md).
+tokeny a primitiva `Ec*`.
 Desktop je primární, každá denně používaná obrazovka je plnohodnotná
 i na mobilu a seznam se na mobilu nikdy neposouvá vodorovně. Datum se všude píše `d. M. yyyy`,
 okamžik `d. M. yyyy H:mm` v časovém pásmu prohlížeče. Přehled píše dnešní a včerejší okamžik

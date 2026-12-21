@@ -1,4 +1,4 @@
-/* A list per SDD-016 (docs/design/spisy.html): a row is a full-width link, the footer of a list of more pages
+/* A list per SDD-016: a row is a full-width link, the footer of a list of more pages
    carries the range, the count and the paging. Carries the card header and footer (ec-card-*, ec-card-header-actions). */
 .ec-search {
     display: flex;
@@ -468,7 +468,7 @@
         height: var(--ec-touch-min);
     }
 
-    /* The previous page is an icon button, the next one keeps its text (docs/design/detail-spisu-mobil.html). */
+    /* The previous page is an icon button, the next one keeps its text. */
     .ec-table .ec-card-footer .ec-button:has(> .ec-text-wide) {
         justify-content: center;
         width: var(--ec-touch-min);
@@ -480,7 +480,7 @@
     }
 }
 
-/* The dashboard (docs/design/prehled.html): the case count tiles. */
+/* The dashboard: the case count tiles. */
 .ec-tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -639,7 +639,7 @@
     }
 }
 
-/* Kontakty (docs/design/kontakty.html, docs/design/detail-kontaktu.html). */
+/* Kontakty. */
 .ec-contact-name {
     display: flex;
     align-items: center;
@@ -728,7 +728,7 @@
     }
 }
 
-/* The contact and case details (docs/design/detail-kontaktu.html, detail-spisu.html): two lists at half width. */
+/* The contact and case details: two lists at half width. */
 .ec-detail-halves {
     --ec-list-badge-height: var(--ec-case-act-badge-height);
     --ec-list-badge-pad: var(--ec-space-3);

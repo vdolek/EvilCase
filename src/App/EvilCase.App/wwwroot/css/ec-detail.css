@@ -1,4 +1,4 @@
-/* The act detail (docs/design/detail-ukonu.html). */
+/* The act detail. */
 .ec-detail {
     display: flex;
     flex-direction: column;
@@ -206,7 +206,7 @@
     min-width: 0;
 }
 
-/* A card in the 380 px side column has a smaller title (docs/design/detail-ukonu.html). */
+/* A card in the 380 px side column has a smaller title. */
 .ec-detail-aside .ec-card-title,
 .ec-form-aside .ec-card-title {
     font-size: var(--ec-text-lg);

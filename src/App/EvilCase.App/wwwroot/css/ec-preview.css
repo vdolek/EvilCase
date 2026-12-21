@@ -1,4 +1,4 @@
-/* The file preview (docs/design/detail-ukonu.html). */
+/* The file preview. */
 .ec-modal-large {
     width: min(var(--ec-preview-width), calc(100vw - 2 * var(--ec-space-8)));
     height: min(var(--ec-preview-height), calc(100vh - 2 * var(--ec-space-8)));

@@ -11,9 +11,6 @@ Vizuální jazyk aplikace a jeho stavební kameny: tokeny, primitiva, stavy a pr
 se řídí každá obrazovka. Routy, menu a obsah stránek patří SDD-016 a SDD jednotlivých agend;
 tohle SDD říká, jak ty stránky vypadají a z čeho se skládají.
 
-Vizuální předloha každé obrazovky žije v [`docs/design/`](../design/README.md) a je závazná na
-hodnoty. Co předloha neukazuje, řídí tenhle dokument.
-
 ## Popis
 
 ### Tokeny
@@ -80,9 +77,8 @@ v tlačítku, 18 px v menu. Ikona vždy doprovází text; samostatná stojí jen
 
 ### Skladba obrazovky
 
-Nad obsahem je tmavá vodorovná lišta s logem, menu, hledáním napříč entitami ([SDD-021](sdd-021-vyhledavani.md), předloha
-[`hledani.html`](../design/hledani.html)) a uživatelským menu; aktivní
-položka menu je zvýrazněná po celé výšce lišty. Lišta se vejde do každé desktopové šířky bez
+Nad obsahem je tmavá vodorovná lišta s logem, menu, hledáním napříč entitami ([SDD-021](sdd-021-vyhledavani.md)) a
+uživatelským menu; aktivní položka menu je zvýrazněná po celé výšce lišty. Lišta se vejde do každé desktopové šířky bez
 vodorovného posuvu: v úzkém okně se zúží hledání a zmizí nápověda Ctrl K. Obsah leží na
 šedém podkladu v bílých kartách; karta nikdy neleží v jiné kartě. Obsah stránky je nejvýše
 1680 px široký a zbytek okna zůstane prázdný; roste přitom hlavní sloupec, boční zůstává 380 px.

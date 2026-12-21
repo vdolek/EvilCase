@@ -1,7 +1,6 @@
 /*
  * The EvilCase design tokens, the one source of colours, fonts and sizes (SDD-020).
  * A component never writes a value itself; it always uses a variable from here.
- * The screen references: docs/design/.
  */
 
 :root,
@@ -112,7 +111,7 @@
     --ec-label-gray-soft: #EAECF0;
     --ec-label-gray-strong: #454B57;
 
-    /* Typ souboru — EcFileIcon (docs/design/detail-ukonu.html) */
+    /* Typ souboru — EcFileIcon */
     --ec-file-pdf-bg: #FDE4E1;
     --ec-file-pdf-text: #B42318;
     --ec-file-document-bg: #E3EBFD;
@@ -258,7 +257,7 @@
     --ec-list-title-mobile: 15px;
     --ec-chip-mobile-height: 20px;
 
-    /* Kontakty (docs/design/kontakty.html, docs/design/detail-kontaktu.html) */
+    /* Kontakty */
     --ec-monogram-sm: 30px;
     --ec-monogram-lg: 52px;
     --ec-monogram-radius-sm: 8px;
@@ -268,7 +267,7 @@
     --ec-monogram-mobile: 40px;
     --ec-monogram-text-mobile: 13px;
 
-    /* Act detail (docs/design/detail-ukonu.html) */
+    /* Act detail */
     --ec-act-pager-text: 92px;
     --ec-copy-size: 26px;
     --ec-fact-line: 20px;
@@ -284,13 +283,13 @@
     --ec-timeline-radius: 8px;
     --ec-timeline-leading: 1.4;
 
-    /* Settings (docs/design/nastaveni.html) */
+    /* Settings */
     --ec-settings-col-color: 150px;
     --ec-settings-col-count: 90px;
     --ec-settings-col-actions: 96px;
     --ec-settings-nav-gap: 10px;
 
-    /* API tokeny (docs/design/nastaveni-api-tokeny.html) */
+    /* API tokeny */
     --ec-token-col-scope: 140px;
     --ec-token-col-created: 120px;
     --ec-token-col-expires: 130px;
@@ -309,7 +308,7 @@
     --ec-token-unused-text: #9AA0AB;
     --ec-token-option-checked-bg: #F5F7FD;
 
-    /* Detail spisu (docs/design/detail-spisu.html) */
+    /* Detail spisu */
     --ec-case-act-badge-height: 22px;
     --ec-filter-label-width: 360px;
     --ec-chip-sm-height: 18px;
@@ -323,7 +322,7 @@
     --ec-drop-badge: 48px;
     --ec-drop-overlay: rgba(233, 237, 249, 0.92);
 
-    /* Soubory spisu (docs/design/soubory-spisu.html, docs/design/soubory-spisu-mobil.html) */
+    /* Soubory spisu */
     --ec-case-files-tile: var(--ec-file-icon-compact-size);
     --ec-case-files-tile-glyph: var(--ec-file-icon-compact-glyph);
     --ec-case-files-tile-radius: var(--ec-radius-md);
@@ -335,7 +334,7 @@
     --ec-tree-tile-mobile: 32px;
     --ec-tree-tile-glyph-mobile: 16px;
 
-    /* File preview (docs/design/detail-ukonu.html) */
+    /* File preview */
     --ec-preview-width: 1320px;
     --ec-modal-sheet-width: 680px;
     --ec-preview-height: 920px;
@@ -424,7 +423,7 @@
     --ec-overlay-strong: rgba(20, 22, 27, 0.6);
     --ec-comment-action-height: 24px;
 
-    /* Dashboard (docs/design/prehled.html) */
+    /* Dashboard */
     --ec-stat-icon: 46px;
     --ec-stat-glyph: 22px;
     --ec-stat-pad-x: 22px;
@@ -433,7 +432,7 @@
     --ec-stat-gap: 4px;
     --ec-recent-col-contact: 240px;
 
-    /* Brand and gate: the sign-in and the loading (docs/design/prihlaseni.html, nacitani.html) */
+    /* Brand and gate: the sign-in and the loading */
     --ec-brand-size: 19px;
     --ec-brand-mark: 36px;
     --ec-brand-mark-fill: linear-gradient(135deg, #4470f2, #1d37a3);
@@ -483,7 +482,7 @@
     --ec-topbar-kbd-border: #3A3F49;
     --ec-topbar-clear-bg: rgba(255, 255, 255, 0.08);
 
-    /* Top bar search (docs/design/hledani.html) */
+    /* Top bar search */
     --ec-search-width-open: 440px;
     --ec-topsearch-clear: 24px;
     --ec-accent-ring: #C9D3F3;

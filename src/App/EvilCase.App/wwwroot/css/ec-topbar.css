@@ -1,4 +1,4 @@
-/* The top bar search (docs/design/hledani.html, SDD-021). */
+/* The top bar search (SDD-021). */
 .ec-topsearch {
     position: relative;
     z-index: 11;
