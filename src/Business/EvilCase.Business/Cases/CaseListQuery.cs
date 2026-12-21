@@ -114,7 +114,6 @@ internal static class CaseListQuery
                 .Select(LabelQuery.AsAssignedItem)
                 .ToList(),
 
-            // The database function cases_with_files is no longer called; a later migration drops it.
             HasFiles = DatabaseFunctions.CaseTree(@case.Id).Any(static tree => tree.Acts.Any(static act => act.Files.Count > 0)),
         });
     }
