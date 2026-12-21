@@ -416,8 +416,14 @@
     }
 
     .ec-table .ec-card-footer .ec-button {
-        flex: 1 1 0;
         height: var(--ec-touch-min);
+    }
+
+    /* The previous page is an icon button, the next one keeps its text (docs/design/detail-spisu-mobil.html). */
+    .ec-table .ec-card-footer .ec-button:has(> .ec-text-wide) {
+        justify-content: center;
+        width: var(--ec-touch-min);
+        padding: 0;
     }
 
     .ec-table .ec-card-error .ec-button {
