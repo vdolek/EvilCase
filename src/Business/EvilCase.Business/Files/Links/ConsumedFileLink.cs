@@ -16,4 +16,9 @@ public sealed record ConsumedFileLink
     public required Guid TargetId { get; init; }
 
     public int? Version { get; init; }
+
+    /// <summary>
+    /// The signature whose signed revision a <see cref="FileLinkKind.SignedRevisionDownload"/> serves.
+    /// </summary>
+    public int? Signature { get; init; }
 }

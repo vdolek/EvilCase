@@ -60,6 +60,8 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
   z `Content-Type`, 200 beze změny, 201 se souborem; neplatné jméno odmítne dřív, než odkaz
   spotřebuje.
 - Download je GET a odpovídá jako download obsahu s `Cache-Control: no-store`.
+- Odkaz ke stažení může jmenovat podpis PDF číslem, které u podepisujícího uvádí výpis
+  podepisujících, a pak vydá podepsanou podobu PDF (SDD-012); podpis bez podepsané podoby je 404.
 - Neznámý, použitý, prošlý nebo jinému účelu vydaný odkaz je 404.
 - Adresa odkazu se nedostane do logu (SDD-002).
 
@@ -82,6 +84,7 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 - Odkaz na stažení: nástroj zápisu / nástroj pro čtení. Platí nástroj pro čtení; token jen pro
   čtení soubor stáhne.
 - Text datové zprávy, e-mailu a podepsaného souboru: číst / nečíst. Platí nečíst.
+- Podepsaná podoba PDF v MCP: ne / jednorázovým odkazem. Platí jednorázovým odkazem.
 
 ## Dopady
 

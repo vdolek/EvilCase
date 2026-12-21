@@ -31,12 +31,14 @@ public class FileLinksController : ControllerBase
         [FromQuery(Name = FileLinkRoute.SecretParameter)] string secret,
         CancellationToken token)
     {
-        if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: FileLinkKind.Download } link)
+        if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: FileLinkKind.Download or FileLinkKind.SignedRevisionDownload } link)
             return this.LinkNotFoundProblem();
 
         using var entered = userContext.Enter(link.TenantId, link.UserId);
 
-        var download = await files.OpenFileContent(link.TargetId, link.Version, token);
+        var download = link.Signature is { } signature
+            ? await files.OpenFileSignedRevision(link.TargetId, link.Version, signature, token)
+            : await files.OpenFileContent(link.TargetId, link.Version, token);
 
         return download is null
             ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
@@ -67,7 +69,7 @@ public class FileLinksController : ControllerBase
         if ((problem ?? FileUploadAnswer.MediaTypeProblem(mediaType)) is { } invalid)
             return this.Problem(invalid);
 
-        if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: not FileLinkKind.Download } link)
+        if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: FileLinkKind.ActUpload or FileLinkKind.VersionUpload } link)
             return this.LinkNotFoundProblem();
 
         using var entered = userContext.Enter(link.TenantId, link.UserId);
@@ -78,7 +80,7 @@ public class FileLinksController : ControllerBase
         {
             FileLinkKind.ActUpload => this.Answer(await writer.UploadActFile(link.TargetId, upload, token)),
             FileLinkKind.VersionUpload => this.Answer(await writer.UploadFileVersion(link.TargetId, upload, token)),
-            FileLinkKind.Download => throw new UnreachableException(),
+            FileLinkKind.Download or FileLinkKind.SignedRevisionDownload => throw new UnreachableException(),
             _ => throw new UnreachableException(),
         };
     }

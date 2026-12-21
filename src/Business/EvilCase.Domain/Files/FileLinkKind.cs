@@ -23,4 +23,9 @@ public enum FileLinkKind
     /// Uploads a new version of a file.
     /// </summary>
     VersionUpload = 2,
+
+    /// <summary>
+    /// Downloads the earlier revision of a PDF file version one of its signatures covers; the target is the file.
+    /// </summary>
+    SignedRevisionDownload = 3,
 }

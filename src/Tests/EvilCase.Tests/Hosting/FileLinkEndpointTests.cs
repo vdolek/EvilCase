@@ -78,6 +78,11 @@ public class FileLinkEndpointTests
                     .Returns(_ => userContext.TenantIdOrDefault == this.tenantId
                         ? new FileDownload { FileName = "zapis.txt", MediaType = "text/plain", Content = new MemoryStream("obsah"u8.ToArray()) }
                         : null);
+                reader
+                    .OpenFileSignedRevision(this.targetId, 1, 2, Arg.Any<CancellationToken>())
+                    .Returns(_ => userContext.TenantIdOrDefault == this.tenantId
+                        ? new FileDownload { FileName = "smlouva.pdf", MediaType = "application/pdf", Content = new MemoryStream("podoba"u8.ToArray()) }
+                        : null);
 
                 return reader;
             });
@@ -129,10 +134,11 @@ public class FileLinkEndpointTests
         }
     }
 
-    [Test]
-    public async Task ADownloadLinkDoesNotUpload()
+    [TestCase(FileLinkKind.Download)]
+    [TestCase(FileLinkKind.SignedRevisionDownload)]
+    public async Task ADownloadLinkDoesNotUpload(FileLinkKind kind)
     {
-        this.link = this.Link(FileLinkKind.Download);
+        this.link = this.Link(kind);
 
         using var response = await this.Upload("zapis.txt", "obsah");
 
@@ -173,6 +179,20 @@ public class FileLinkEndpointTests
                 response.Headers.GetValues("Content-Security-Policy").Single(),
                 Is.EqualTo("sandbox; frame-ancestors 'none'"),
                 "a linked file runs no script on the app's origin");
+        }
+    }
+
+    [Test]
+    public async Task ASignedRevisionLinkServesTheRevisionOfTheVersionAndSignatureItNames()
+    {
+        this.link = this.Link(FileLinkKind.SignedRevisionDownload) with { Version = 1, Signature = 2 };
+
+        using var response = await this.client.GetAsync(new Uri($"{FileLinkRoute.Path}?{FileLinkRoute.SecretParameter}={Secret}", UriKind.Relative));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "the download runs in the link's tenant");
+            Assert.That(await response.Content.ReadAsStringAsync(), Is.EqualTo("podoba"), "the link serves the signed revision, not the whole file");
         }
     }
 

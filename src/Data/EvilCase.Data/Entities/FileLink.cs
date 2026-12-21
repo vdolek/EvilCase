@@ -39,6 +39,11 @@ public sealed record FileLink : IEntity
     /// </summary>
     public int? Version { get; init; }
 
+    /// <summary>
+    /// The signature whose signed revision a download names, numbered from 1 as the signers listing numbers them.
+    /// </summary>
+    public int? Signature { get; init; }
+
     public DateTime Created { get; init; }
 
     public DateTime? Updated { get; init; }

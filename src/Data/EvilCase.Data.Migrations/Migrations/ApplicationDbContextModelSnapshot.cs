@@ -23,7 +23,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261221140440_DropCasesWithFiles";
+        public override string LastMigrationId => "20261221144927_FileLinkSignedRevision";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -37,7 +37,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ApiTokenScope", new[] { "ReadOnly", "ReadWrite" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileLinkKind", new[] { "Download", "ActUpload", "VersionUpload" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileLinkKind", new[] { "Download", "ActUpload", "VersionUpload", "SignedRevisionDownload" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "LabelColor", new[] { "Blue", "Azure", "Indigo", "Purple", "Pink", "Red", "Orange", "Yellow", "Lime", "Green", "Teal", "Cyan", "Gray" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "UserRole", new[] { "User", "Admin" });
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -413,6 +413,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<int?>("Signature")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("TargetId")
                         .HasColumnType("uuid");
