@@ -70,7 +70,7 @@
 
                             <EcField Label="Externí spisová značka" ControlId="case-external-number">
                                 <ChildContent>
-                                    <InputText id="case-external-number" class="ec-input ec-input-mono" placeholder="Značka, kterou spisu dal jiný úřad" @bind-Value="this.model.ExternalCaseNumber" />
+                                    <InputText id="case-external-number" class="ec-input ec-input-mono" placeholder="Spisová značka u úřadu nebo soudu" @bind-Value="this.model.ExternalCaseNumber" />
                                 </ChildContent>
                                 <Error><ValidationMessage For="() => this.model.ExternalCaseNumber" /></Error>
                             </EcField>

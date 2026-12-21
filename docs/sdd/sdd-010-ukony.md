@@ -15,10 +15,12 @@ patří SDD-012, komentáře SDD-013.
 ### Entita
 
 Act: `CaseId`, `ActNumber` (SDD-008), `ExternalActNumber?`, název, explicitní datum (`DateOnly`),
-popis, štítky (SDD-019), nepovinný kontakt protistrany a nepovinný směr `Incoming` / `Outgoing`.
-Směr a kontakt platí jen spolu: buď je vyplněné obojí, nebo nic; jinak 400 s chybami u polí
-(SDD-004). Nepovinný stav `InProgress` (Rozpracováno) / `Sent` (Odesláno) na směru ani kontaktu
-nezávisí; bez stavu ukazuje aplikace „—“. Nový úkon vzniká bez stavu, pokud ho založení nenese.
+popis, štítky (SDD-019), nepovinný kontakt (odesílatel příchozího, adresát odchozího úkonu)
+a nepovinný směr `Incoming` / `Outgoing`. Směr a kontakt platí jen spolu: buď je vyplněné obojí,
+nebo nic; jinak 400 s chybami u polí (SDD-004). Formulář i detail úkonu pojmenují kontakt podle
+směru Odesílatel / Adresát, bez směru Kontakt. Nepovinný stav `InProgress` (Rozpracováno) /
+`Sent` (Odesláno) na směru ani kontaktu nezávisí; bez stavu ukazuje aplikace „—“. Nový úkon vzniká
+bez stavu, pokud ho založení nenese.
 
 Délky: název nejvýše 256 znaků, popis 4000, externí číslo 128, číslo jednací 128. Povinné jsou
 název a datum, v editaci i číslo jednací; ostatní pole jsou nepovinná. Nový úkon vzniká s dnešním
@@ -64,8 +66,8 @@ v kartě souborů jmenuje chybou, aby šel nahrát znovu.
 
 ### Externí číslo jednací
 
-Úkon nese nejvýše jedno číslo, které mu dal jiný úřad: nepovinný volný text bez vazby na
-kontakt. Zadává se na editaci úkonu.
+Úkon nese nejvýše jedno číslo jednací nebo spisovou značku, kterou mu dal úřad nebo soud:
+nepovinný volný text bez vazby na kontakt. Zadává se na editaci úkonu.
 
 ### Stránky a řazení
 
@@ -78,9 +80,10 @@ kontakt. Zadává se na editaci úkonu.
   co adresa nezmiňuje, má výchozí hodnotu.
 - `/acts/new?case={id}` — založení, včetně štítků a souborů. Bez spisu v adrese formulář vyžaduje výběr spisu.
 - `/acts/{actId}` — detail: štítky, údaje, komentáře (SDD-013), soubory (SDD-012). Záhlaví
-  nese vedle směru stav; úkon bez stavu ho nenese. Nabídka vedle Upravit úkon nese u úkonu, který
-  není odeslaný, Označit jako odesláno: nastaví stav Odesláno bez potvrzení a ostatní údaje
-  nechá být.
+  nese vedle směru stav; úkon bez stavu ho nenese. Nabídka vedle Upravit úkon nese
+  Označit jako odesláno (jen u neodeslaného úkonu), Nový úkon ve spisu, Zkopírovat odkaz na úkon
+  a Smazat úkon. Označit jako odesláno nastaví stav Odesláno bez potvrzení a ostatní údaje nechá
+  být.
   Nese pořadí úkonu ve spisu s přechodem na předchozí a další úkon a průběh spisu: nejvýše dva
   úkony před ním a dva po něm v pořadí výchozího řazení. Upozornění na odlišný kontakt spisu
   stojí v záhlaví kontaktu úkonu jako „Jiný než ve spisu“; kontakt spisu jmenuje po najetí myší.
@@ -97,9 +100,9 @@ kontakt. Zadává se na editaci úkonu.
   hlavního souboru se všemi jeho akcemi, bez listování ostatními soubory úkonu, a do detailu
   úkonu nevede. Změna v náhledu (přejmenování, nová verze, zrušení hlavního souboru, smazání) se
   v seznamu hned projeví. Úkon bez hlavního souboru má buňku prázdnou. Na mobilu stojí ikona
-  vpravo vedle názvu. Výchozí řazení je
-  podle data úkonu vzestupně; záhlaví sloupce řadí podle sebe a druhý klik otočí směr. Seznam je
-  stránkovaný podle SDD-005 a nese celkový počet.
+  vpravo vedle názvu. V detailu spisu je výchozí
+  řazení podle data úkonu vzestupně, jinde sestupně; záhlaví sloupce řadí podle sebe a druhý klik
+  otočí směr. Seznam je stránkovaný podle SDD-005 a nese celkový počet.
 
 ### Mazání
 

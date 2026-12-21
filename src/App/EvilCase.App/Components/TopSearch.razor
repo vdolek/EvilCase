@@ -144,7 +144,7 @@
                                               Active="@(row == this.active)" OnActivate="() => this.Activate(row)" OnOpen="this.Close">
                                     <Icon><EcIcon Paths="@AppIcons.User" /></Icon>
                                     <Details>
-                                        <EcBadge Tone="ContactKindDisplay.Tone(item.Kind)" Text="@ContactKindDisplay.Text(item.Kind)" />
+                                        <EcBadge Tone="ContactKindDisplay.Tone(item.Kind)" Text="@ContactKindDisplay.ShortText(item.Kind)" />
                                         @if (!string.IsNullOrWhiteSpace(item.Address))
                                         {
                                             <span class="ec-sr-grow-text"><SearchMark Text="@item.Address" Term="@this.resultTerm" /></span>

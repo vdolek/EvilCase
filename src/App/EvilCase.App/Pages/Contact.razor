@@ -34,7 +34,7 @@
                     </span>
                     <div class="ec-contact-header-name">
                         <h1 class="ec-page-title">@this.Detail.Name</h1>
-                        <EcBadge Tone="ContactKindDisplay.Tone(this.Detail.Kind)" Text="@ContactKindDisplay.Text(this.Detail.Kind)" />
+                        <EcBadge Tone="ContactKindDisplay.Tone(this.Detail.Kind)" Text="@ContactKindDisplay.ShortText(this.Detail.Kind)" />
                     </div>
                     <div class="ec-page-actions">
                         <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Pencil" id="contact-edit" OnClick="this.StartEditing">Upravit<span class="ec-text-wide"> kontakt</span></EcButton>
