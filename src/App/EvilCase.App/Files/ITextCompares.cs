@@ -18,7 +18,7 @@ internal interface ITextCompares
     /// one-column text; <paramref name="owner"/> hears of the search matches and of Ctrl+F. A library that does not load
     /// throws a <c>JSException</c>.
     /// </summary>
-    public Task<CompareView> OpenCompare(ElementReference host, string older, string newer, CodeLanguage? language, bool format, IReadOnlyList<string> labels, DotNetObjectReference<TextCompare> owner);
+    public Task<CompareView> OpenCompare(ElementReference host, string older, string newer, CodeLanguage? language, bool format, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner);
 
     /// <summary>
     /// Opens the compare of the Markdown texts <paramref name="older"/> and <paramref name="newer"/> formatted in
@@ -26,7 +26,7 @@ internal interface ITextCompares
     /// one-column text; <paramref name="owner"/> hears of the search matches and of Ctrl+F. A library that does not load
     /// throws a <c>JSException</c>.
     /// </summary>
-    public Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<MarkdownCompare> owner);
+    public Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner);
 
     /// <summary>
     /// Compares the formatted or the original texts; an open search runs again. Answers the changes of the texts shown.

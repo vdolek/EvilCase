@@ -1,7 +1,5 @@
 @using Microsoft.JSInterop
-@implements IAsyncDisposable
-@inject ITextCompares Compares
-@inject ILogger<MarkdownCompare> Logger
+@inherits CompareComponent
 
 @* The read-only compare of two Markdown texts formatted: side by side or in one column, below a toolbar with the layout,
    the modes, the steps between the changes, their summary in blocks and the search, above a legend of its marks.
@@ -13,13 +11,13 @@
         <div class="ec-editor-changes-bar" role="group" aria-label="Změny">
             @this.Versions
             <div class="ec-text-compare-changes">
-                <CompareChanges View="@(this.ready ? this.view : null)" Blocks IconsOnly OnStep="this.Step" />
+                <CompareChanges View="this.View" Blocks IconsOnly OnStep="this.Step" />
             </div>
             @Legend
         </div>
         <div class="ec-preview-stage ec-text-editor-stage ec-text-compare-stage">
             <div class="ec-text-compare-card">
-                <div @ref="this.host" class="ec-markdown-compare"></div>
+                <div @ref="this.Host" class="ec-markdown-compare"></div>
             </div>
         </div>
     </div>
@@ -36,14 +34,14 @@ else
             @this.Modes
             <span class="ec-preview-toolbar-separator" aria-hidden="true"></span>
             <div class="ec-text-compare-changes" role="group" aria-label="Změny">
-                <CompareChanges View="@(this.ready ? this.view : null)" Blocks OnStep="this.Step" />
+                <CompareChanges View="this.View" Blocks OnStep="this.Step" />
             </div>
-            <ToolbarSearch @ref="this.search" Label="Hledat v dokumentu" Disabled="@(!this.ready)" OnSearch="this.Search" />
+            <ToolbarSearch @ref="this.SearchBox" Label="Hledat v dokumentu" Disabled="@(!this.Ready)" OnSearch="this.Search" />
         </div>
         <div class="ec-preview-stage ec-text-editor-stage ec-text-compare-stage">
             <div class="ec-text-compare-card">
                 @this.Versions
-                <div @ref="this.host" class="ec-markdown-compare"></div>
+                <div @ref="this.Host" class="ec-markdown-compare"></div>
                 @Legend
             </div>
         </div>
@@ -58,55 +56,11 @@ else
             <span class="ec-markdown-compare-legend-item"><span class="ec-markdown-compare-format">text</span>změna formátu</span>
         </div>;
 
-    private readonly CancellationTokenSource cancel = new();
-
-    private ElementReference host;
-
-    private DotNetObjectReference<MarkdownCompare>? self;
-
-    private ToolbarSearch? search;
-
-    private bool ready;
-
-    private bool opened;
-
-    private CompareView view = new(Formatted: true, Formattable: true, Added: 0, Removed: 0, Changes: 0);
-
-    /// <summary>
-    /// The older text, the left one side by side.
-    /// </summary>
-    [Parameter, EditorRequired]
-    public required string Older { get; set; }
-
-    [Parameter, EditorRequired]
-    public required string Newer { get; set; }
-
-    /// <summary>
-    /// The names of the older, the newer and the one-column text for assistive technology. Fixed for the compare's life.
-    /// </summary>
-    [Parameter, EditorRequired]
-    public required IReadOnlyList<string> Labels { get; set; }
-
-    /// <summary>
-    /// Whether the texts show in one column; a narrow screen always shows them so.
-    /// </summary>
-    [Parameter]
-    public bool Unified { get; set; }
-
-    [Parameter]
-    public EventCallback<bool> UnifiedChanged { get; set; }
-
     /// <summary>
     /// The switch between the formatted texts and their source, after the layout.
     /// </summary>
     [Parameter]
     public RenderFragment? Modes { get; set; }
-
-    /// <summary>
-    /// What stands above the texts, such as the choice of the versions.
-    /// </summary>
-    [Parameter]
-    public RenderFragment? Versions { get; set; }
 
     /// <summary>
     /// Raised when the texts formatted do not differ.
@@ -115,109 +69,27 @@ else
     public EventCallback OnSame { get; set; }
 
     /// <summary>
-    /// Raised when the compare's script did not start.
-    /// </summary>
-    [Parameter]
-    public EventCallback OnUnavailable { get; set; }
-
-    /// <summary>
-    /// The search of the editor's toolbar, which searches the compare through <see cref="Search"/>; set, the compare
-    /// stands in the editor without a toolbar of its own. Fixed for the compare's life.
+    /// The search of the editor's toolbar, which searches the compare through
+    /// <see cref="CompareComponent.Search"/>; set, the compare stands in the editor without a toolbar of its own. Fixed
+    /// for the compare's life.
     /// </summary>
     [Parameter]
     public ToolbarSearch? EditorSearch { get; set; }
 
-    private ToolbarSearch? Searching => this.EditorSearch ?? this.search;
+    protected override ToolbarSearch? Searching => this.EditorSearch ?? this.SearchBox;
 
-    [JSInvokable]
-    public void NotifyMatches(int current, int total)
+    protected override async Task<CompareView> Open(DotNetObjectReference<CompareComponent> owner)
     {
-        this.Searching?.MatchesChanged(current, total, pending: false);
+        return await this.Compares.OpenMarkdownCompare(this.Host, this.Older, this.Newer, this.Labels, owner);
     }
 
-    /// <summary>
-    /// Ctrl+F or Cmd+F in a text.
-    /// </summary>
-    [JSInvokable]
-    public async Task NotifyFind()
+    protected override async Task OnOpened(CompareView shown)
     {
-        if (this.Searching is { } searching)
-            await searching.Focus();
-    }
+        // The editor's search carries its query over to the compare.
+        if (this.EditorSearch is { } search)
+            await search.Repeat();
 
-    public async ValueTask DisposeAsync()
-    {
-        await this.cancel.CancelAsync();
-
-        if (this.opened)
-        {
-            try
-            {
-                await this.Compares.CloseCompare(this.host);
-            }
-            catch (JSException exception)
-            {
-                this.Logger.LogInformation(exception, "The compare was already gone");
-            }
-        }
-
-        this.self?.Dispose();
-        this.cancel.Dispose();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender)
-            return;
-
-        this.self = DotNetObjectReference.Create(this);
-        this.opened = true;
-
-        try
-        {
-            var shown = await this.Compares.OpenMarkdownCompare(this.host, this.Older, this.Newer, this.Labels, this.self);
-
-            if (this.cancel.IsCancellationRequested)
-            {
-                await this.Compares.CloseCompare(this.host);
-
-                return;
-            }
-
-            (this.view, this.ready) = (shown, true);
-            this.StateHasChanged();
-
-            // The editor's search carries its query over to the compare.
-            if (this.EditorSearch is { } search)
-                await search.Repeat();
-
-            if (shown.Changes == 0)
-                await this.OnSame.InvokeAsync();
-        }
-        catch (JSException exception)
-        {
-            this.Logger.LogWarning(exception, "The Markdown compare did not start");
-
-            if (!this.cancel.IsCancellationRequested)
-                await this.OnUnavailable.InvokeAsync();
-        }
-    }
-
-    private async Task Step(bool previous)
-    {
-        await this.Compares.StepCompareChange(this.host, previous);
-    }
-
-    /// <summary>
-    /// Highlights every match of the query in the texts shown and scrolls to the one the search names.
-    /// </summary>
-    public async Task Search(PreviewSearch search)
-    {
-        await this.Compares.FindInCompare(this.host, search.Query, search.Find);
-    }
-
-    private static string Pressed(bool value)
-    {
-        return value ? "true" : "false";
+        if (shown.Changes == 0)
+            await this.OnSame.InvokeAsync();
     }
 }
