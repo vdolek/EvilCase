@@ -26,8 +26,6 @@ internal sealed class CaseReader(IDbSession dbSession) : ICaseReader
             .AsListItems()
             .ToListAsync(token);
 
-        items = await dbSession.Current.WithFileFlags(items, token);
-
         return new CaseListResponse { Items = items, TotalCount = total };
     }
 
