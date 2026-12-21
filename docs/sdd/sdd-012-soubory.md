@@ -180,10 +180,12 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 
 - Rastrové obrázky (jpg, jpeg, png, gif, webp, avif, bmp), zvuk a video zobrazí
   prohlížeč sám z adresy obsahu; ostatní typy zobrazí aplikace. Typ se pozná podle přípony,
-  uložený `MediaType` se nepoužije. Příloha datové zprávy se ukáže ze zprávy samé.
+  uložený `MediaType` se nepoužije. Příloha datové zprávy se ukáže ze zprávy samé, soubor archivu
+  z archivu samého.
 - Zobrazí se PDF, obrázky (jpg, jpeg, png, gif, webp, avif, bmp, svg, heic, heif),
   text (txt, csv, tsv, log), kód (json, xml, isdoc, yaml, yml, html), Markdown (md, markdown), dokument Word
-  (docx), sešit (xlsx, xls), e-mail (eml, msg), datovou zprávu a doručenku ISDS (zfo), podepsaný soubor (p7m, p7s), zvuk (mp3, m4a, wav, ogg, oga) a video
+  (docx), sešit (xlsx, xls), e-mail (eml, msg), datovou zprávu a doručenku ISDS (zfo), podepsaný soubor (p7m, p7s), archiv ZIP
+  a ASiC (zip, asice, sce, asics, scs), zvuk (mp3, m4a, wav, ogg, oga) a video
   (mp4, webm, m4v, mov). Jiný typ nabídne jen stažení. Soubor, který se nepodaří přečíst, nabídne
   také jen stažení.
 - PDF, text, kód, Markdown, e-mail, datová zpráva a dokument Word mají nad obsahem stejnou lištu se zvětšením
@@ -272,6 +274,14 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   nabídne jen své stažení.
 - Příloha se stáhne pod svým jménem bez
   cesty a bez znaků, které jméno souboru nesmí obsahovat; prázdné jméno nahradí „příloha“.
+- Archiv ukáže seznam svých souborů s ikonou, cestou v archivu, velikostí a stažením, složky
+  vynechá; u ASiC i soubory podpisu a manifestu v META-INF, podpis se neověřuje. Cesta ztratí
+  znaky, které jméno souboru nesmí obsahovat, a úsek bez jména (prázdný nebo jen z teček) nahradí „soubor“.
+  Archiv, který nejde přečíst, je větší než 30 MB, má víc než 1 000 položek nebo se rozbalí na
+  víc než 100 MB, nabídne jen stažení; archiv uvnitř podepsaného souboru také.
+- Klik na soubor archivu ukáže v tomtéž náhledu jeho náhled jako u přílohy zprávy, vnořený archiv
+  nevyjímaje. Hlavička nese návrat Archiv, text „soubor archivu“ a jméno archivu, Stáhnout
+  a u víc souborů pořadí „Soubor 2 z 5“. Soubor archivu se stáhne pod svým jménem bez cesty.
 - HEIC a HEIF se ukážou jako obrázek.
 - Náhled listuje mezi soubory karty, ze které se otevřel, vždy v jejich aktuální verzi; hlavička
   ukáže pořadí „Soubor 2 z 5“. Náhled hlavního souboru otevřený ze seznamu úkonů (SDD-010) ukáže

@@ -4,12 +4,12 @@ namespace EvilBrains.EvilCase.App.Components;
 
 public partial class FilePreviewModal
 {
-    // The attachments opened, outermost first; empty shows the stored file.
-    private readonly List<(byte[] Content, string MessageName, DataMessage Message, int Index)> trail = [];
+    // The files opened from inside a data message or an archive, outermost first; empty shows the stored file.
+    private readonly List<OpenedInnerFile> trail = [];
 
-    private DataMessageAttachment? ShownAttachment => this.trail.Count == 0 ? null : this.trail[^1].Message.Attachments[this.trail[^1].Index];
+    private InnerFile? ShownAttachment => this.trail.Count == 0 ? null : this.trail[^1].Shown;
 
-    private void OpenAttachment((byte[] Content, string MessageName, DataMessage Message, int Index) opened)
+    private void OpenAttachment(OpenedInnerFile opened)
     {
         this.renaming = false;
         this.trail.Add(opened);
@@ -18,24 +18,23 @@ public partial class FilePreviewModal
 
     private void StepAttachment(int direction)
     {
-        var (content, messageName, message, index) = this.trail[^1];
-        var count = message.Attachments.Count;
-        var next = (((index + direction) % count) + count) % count;
+        var opened = this.trail[^1];
+        var count = opened.Files.Count;
 
-        this.trail[^1] = (content, messageName, message, next);
+        this.trail[^1] = opened with { Index = (((opened.Index + direction) % count) + count) % count };
         this.Reset();
     }
 
-    // The message's bytes were kept when it was opened, so it shows again without a load.
-    private void BackToMessage()
+    // The outer file's bytes were kept when it was opened, so it shows again without a load.
+    private void BackToOuter()
     {
-        var message = this.trail[^1].Content;
+        var outer = this.trail[^1].OuterContent;
 
         this.trail.RemoveAt(this.trail.Count - 1);
-        this.Reset(this.trail.Count == 0 ? message : null);
+        this.Reset(this.trail.Count == 0 ? outer : null);
     }
 
-    private async Task DownloadAttachment(DataMessageAttachment attachment)
+    private async Task DownloadAttachment(InnerFile attachment)
     {
         await using var content = new MemoryStream(attachment.Content, writable: false);
 

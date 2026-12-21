@@ -65,6 +65,10 @@ public static class FileTypeDisplay
         ["yaml"] = FileKind.Code,
         ["yml"] = FileKind.Code,
         ["zip"] = FileKind.Archive,
+        ["asice"] = FileKind.Archive,
+        ["sce"] = FileKind.Archive,
+        ["asics"] = FileKind.Archive,
+        ["scs"] = FileKind.Archive,
         ["7z"] = FileKind.Archive,
         ["rar"] = FileKind.Archive,
         ["gz"] = FileKind.Archive,
@@ -113,6 +117,11 @@ public static class FileTypeDisplay
         ["webm"] = FilePreviewKind.Video,
         ["m4v"] = FilePreviewKind.Video,
         ["mov"] = FilePreviewKind.Video,
+        ["zip"] = FilePreviewKind.Archive,
+        ["asice"] = FilePreviewKind.Archive,
+        ["sce"] = FilePreviewKind.Archive,
+        ["asics"] = FilePreviewKind.Archive,
+        ["scs"] = FilePreviewKind.Archive,
     };
 
     private static readonly Dictionary<string, CodeLanguage> Languages = new(StringComparer.OrdinalIgnoreCase)

@@ -1,0 +1,80 @@
+@inject IBrowserFiles BrowserFiles
+
+@* A ZIP or ASiC archive: the list of its files, each opened in the preview or downloaded on its own. *@
+@if (this.entries is { } entries)
+{
+    <div class="ec-preview-stage ec-preview-stage-text">
+        <article class="ec-preview-email ec-preview-data-message" aria-label="Obsah archivu @this.FileName">
+            <section aria-label="Soubory archivu">
+                <h3 class="ec-preview-email-attachments-title">Soubory (@entries.Count)</h3>
+                @if (entries.Count == 0)
+                {
+                    <p class="ec-preview-message-text">Archiv neobsahuje žádné soubory.</p>
+                }
+                else
+                {
+                    <ul class="ec-preview-data-message-attachments">
+                        @for (var index = 0; index < entries.Count; index++)
+                        {
+                            var entryIndex = index;
+                            var item = entries[index];
+
+                            <li class="ec-preview-data-message-attachment">
+                                <EcFileIcon FileName="@item.Name" Size="EcFileIconSize.Compact" />
+                                @if (this.OnOpenEntry.HasDelegate)
+                                {
+                                    <button type="button" class="ec-preview-data-message-attachment-open" data-tooltip="Otevřít náhled"
+                                            @onclick="() => this.OnOpenEntry.InvokeAsync((entries, entryIndex))">@item.Path</button>
+                                }
+                                else
+                                {
+                                    <span class="ec-preview-data-message-attachment-name">@item.Path</span>
+                                }
+                                <span class="ec-preview-data-message-attachment-size">@FileSizeDisplay.Text(item.Content.Length)</span>
+                                <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Download"
+                                          AriaLabel="@($"Stáhnout {item.Name}")" data-tooltip="Stáhnout" OnClick="() => this.DownloadEntry(item)" />
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </article>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<ArchiveEntry>? entries;
+
+    [Parameter, EditorRequired]
+    public required byte[] Content { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string FileName { get; set; }
+
+    /// <summary>
+    /// Raised with the files read and the index of the one to preview; without it the files do not open.
+    /// </summary>
+    [Parameter]
+    public EventCallback<(IReadOnlyList<ArchiveEntry> Entries, int Index)> OnOpenEntry { get; set; }
+
+    /// <summary>
+    /// Raised when the file is no readable archive or exceeds a limit of the preview.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnUnreadable { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        this.entries = ArchiveFile.ReadOrDefault(this.Content);
+
+        if (this.entries is null)
+            await this.OnUnreadable.InvokeAsync();
+    }
+
+    private async Task DownloadEntry(ArchiveEntry entry)
+    {
+        await using var content = new MemoryStream(entry.Content, writable: false);
+
+        await this.BrowserFiles.DownloadContent(entry.Name, content, CancellationToken.None);
+    }
+}
