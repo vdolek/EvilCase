@@ -126,7 +126,9 @@
         </article>
     </div>
 }
-else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not null && this.signedFile?.FileId == this.SignedFileId))
+else if (this.Optional
+             ? this.signers is { Count: > 0 } || this.problem is FileSignersProblem.NotSigned or FileSignersProblem.TooManySigners
+             : this.SignedFileId is null || this.LoadFailed || (this.signers is not null && this.signedFile?.FileId == this.SignedFileId))
 {
     <section class="ec-preview-signers" aria-label="Podpisy">
         @if (this.SignedFileId is not null)
@@ -163,7 +165,7 @@ else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not nu
                     <li class="ec-preview-signer">
                         <FileSignerVerdict Signer="signer" Verifying="this.verifying" SignatureFileName="@this.FileName" OnRetry="this.Verify" />
                         <span class="ec-preview-signer-name">@FileSignerDisplay.Name(signer)</span>
-                        <span class="ec-preview-signer-summary">@FileSignerDisplay.Summary(signer)</span>
+                        <span class="ec-preview-signer-summary">@FileSignerDisplay.Summary(signer)@(signer.ChangedAfterSigning ? " · soubor po podpisu doplněn" : "")</span>
                     </li>
                 }
             </ul>
@@ -209,6 +211,12 @@ else if (this.SignedFileId is null || this.LoadFailed || (this.signers is not nu
     /// </summary>
     [Parameter]
     public bool Detached { get; set; }
+
+    /// <summary>
+    /// Shows the strip only where the file carries signers or they do not read: a PDF need not be signed.
+    /// </summary>
+    [Parameter]
+    public bool Optional { get; set; }
 
     /// <summary>
     /// For the strip above a file this detached signature signs: that file; the strip shows where the server pairs them or

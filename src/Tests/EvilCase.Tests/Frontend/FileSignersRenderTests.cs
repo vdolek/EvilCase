@@ -107,6 +107,29 @@ public class FileSignersRenderTests
         }
     }
 
+    [Test]
+    public async Task APdfShowsTheStripOnlyWhereItCarriesSigners()
+    {
+        await using var ctx = NewContext(out var client);
+        var (unsigned, signed) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+        client.ListFileSigners(unsigned, Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FileSignersResponse { Signers = [] });
+        client.ListFileSigners(signed, Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FileSignersResponse { Signers = [Person] });
+
+        var withoutSigners = RenderPdf(ctx, unsigned);
+        var withSigners = RenderPdf(ctx, signed);
+
+        await withSigners.WaitForAssertionAsync(() => Assert.That(withSigners.FindAll(".ec-preview-signer"), Has.Count.EqualTo(1)));
+        Assert.That(withoutSigners.FindAll("[aria-label=Podpisy]"), Is.Empty, "an unsigned PDF shows no strip");
+    }
+
+    private static IRenderedComponent<FileSigners> RenderPdf(BunitContext ctx, Guid fileId)
+    {
+        return ctx.Render<FileSigners>(parameters => parameters
+            .Add(static signers => signers.FileId, fileId)
+            .Add(static signers => signers.FileName, "Smlouva.pdf")
+            .Add(static signers => signers.Optional, value: true));
+    }
+
     private static string Chip(IRenderedComponent<FileSigners> component)
     {
         return component.Find(".ec-preview-signer .ec-badge").TextContent.Trim();
