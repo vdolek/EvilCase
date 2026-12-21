@@ -2,31 +2,21 @@
 
 @if (this.Href is not null)
 {
-    <a href="@this.Href" class="@this.CssClass" aria-label="@this.AriaLabel" @attributes="this.AdditionalAttributes">
-        @if (this.Icon.Length > 0)
-        {
-            <EcIcon Paths="@this.Icon" />
-        }
-        @this.ChildContent
-        @if (this.IconEnd.Length > 0)
-        {
-            <EcIcon Paths="@this.IconEnd" />
-        }
+    <a href="@this.Href" class="@this.CssClass" aria-label="@this.AriaLabel" @ref="this.element" @attributes="this.AdditionalAttributes">
+        @this.Content
     </a>
+}
+else if (this.AsLabel)
+{
+    <label class="@this.CssClass" @ref="this.element" @attributes="this.AdditionalAttributes">
+        @this.Content
+    </label>
 }
 else
 {
     <button type="@(this.Submit ? "submit" : "button")" class="@this.CssClass" disabled="@this.Disabled"
-            aria-label="@this.AriaLabel" @onclick="this.OnClick" @attributes="this.AdditionalAttributes">
-        @if (this.Icon.Length > 0)
-        {
-            <EcIcon Paths="@this.Icon" />
-        }
-        @this.ChildContent
-        @if (this.IconEnd.Length > 0)
-        {
-            <EcIcon Paths="@this.IconEnd" />
-        }
+            aria-label="@this.AriaLabel" @onclick="this.OnClick" @ref="this.element" @attributes="this.AdditionalAttributes">
+        @this.Content
     </button>
 }
 
@@ -57,6 +47,14 @@ else
     [Parameter]
     public bool Submit { get; set; }
 
+    /// <summary>Renders as a label, which opens the picker of the file input it wraps or names in <c>for</c>.</summary>
+    [Parameter]
+    public bool AsLabel { get; set; }
+
+    /// <summary>Classes added after the button's own.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
     [Parameter]
     public EventCallback OnClick { get; set; }
 
@@ -66,6 +64,11 @@ else
     /// <summary>Passed through to the rendered element, e.g. an id a test or a screenshot targets.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private ElementReference element;
+
+    /// <summary>The rendered element, e.g. to return the focus to.</summary>
+    public ElementReference Element => this.element;
 
     private string CssClass
     {
@@ -90,9 +93,23 @@ else
                 _ => throw new UnreachableException(),
             };
 
-            return this.ChildContent is null ? $"ec-button {variant} {size} ec-button-icon" : $"ec-button {variant} {size}";
+            var css = this.ChildContent is null ? $"ec-button {variant} {size} ec-button-icon" : $"ec-button {variant} {size}";
+
+            return this.Class is null ? css : $"{css} {this.Class}";
         }
     }
+
+    private RenderFragment Content => @<text>
+        @if (this.Icon.Length > 0)
+        {
+            <EcIcon Paths="@this.Icon" />
+        }
+        @this.ChildContent
+        @if (this.IconEnd.Length > 0)
+        {
+            <EcIcon Paths="@this.IconEnd" />
+        }
+    </text>;
 
     protected override void OnParametersSet()
     {

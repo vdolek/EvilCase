@@ -1,6 +1,6 @@
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Files;
-using Microsoft.AspNetCore.Components;
+using EvilBrains.EvilCase.App.Components.Ec;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace EvilBrains.EvilCase.App.Components;
@@ -17,7 +17,7 @@ public partial class FilePreviewModal
 
     private string? versionFailure;
 
-    private ElementReference versionsToggle;
+    private EcButton? versionsToggle;
 
     private InputFile? versionInput;
 
