@@ -1,6 +1,5 @@
 // The e-mail bodies and pictures read here for a preview drawn in .NET.
 import { loadScript } from './preview-shared.js';
-import { release } from './preview-view.js';
 
 const maxPixels = 64 * 1024 * 1024;
 
@@ -52,8 +51,6 @@ async function decodeHeic(buffer: ArrayBuffer) {
 
 // The picture the browser cannot show becomes a PNG blob; the caller revokes the URL.
 export async function createPngUrl(contentStream: DotNetStream) {
-    release();
-
     const buffer = await contentStream.arrayBuffer();
     const image = await decodeHeic(buffer);
     const canvas = document.createElement('canvas');

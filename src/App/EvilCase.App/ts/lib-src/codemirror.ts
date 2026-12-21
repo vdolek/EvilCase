@@ -18,9 +18,7 @@ import type { Extension, Range, StateEffectType } from '@codemirror/state';
 import type { DecorationSet } from '@codemirror/view';
 import type { Change } from '@codemirror/merge';
 import { StyleModule } from 'style-mod';
-
-// [from, to] positions of a text.
-export type Match = [number, number];
+import type { Match } from '../js/text-search.js';
 
 // The lines a compare adds and removes, and its count of changes.
 export interface Summary {

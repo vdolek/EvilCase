@@ -1,24 +1,13 @@
-let handler: ((event: KeyboardEvent) => void) | null = null;
+import { onShortcut } from './ec-shortcut.js';
+
+export { scrollActiveIntoView } from './ec-scroll.js';
 
 // L opens the label box of the page unless a field, a menu or a dialog already has the keys.
 export function listen(owner: DotNetObject) {
-    stop();
-    handler = (event) => {
-        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.key?.toLowerCase() !== 'l') return;
-        const target = event.target;
-        if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) return;
-        if (document.querySelector('dialog[open]')) return;
-        event.preventDefault();
-        owner.invokeMethodAsync('OpenFromShortcut');
-    };
-    document.addEventListener('keydown', handler);
-}
-
-export function stop() {
-    if (handler) document.removeEventListener('keydown', handler);
-    handler = null;
-}
-
-export function scrollActiveIntoView(list: Element | null) {
-    list?.querySelector('.ec-label-option-active')?.scrollIntoView({ block: 'nearest' });
+    return onShortcut(document, {
+        key: 'l',
+        when: (event) => !event.defaultPrevented
+            && !(event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))
+            && !document.querySelector('dialog[open]'),
+    }, () => owner.invokeMethodAsync('NotifyShortcut'));
 }

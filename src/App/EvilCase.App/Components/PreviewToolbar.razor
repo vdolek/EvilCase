@@ -182,7 +182,7 @@
     public DotNetObjectReference<PreviewToolbar> View => this.view ??= DotNetObjectReference.Create(this);
 
     [JSInvokable]
-    public Task PageChanged(int number)
+    public Task NotifyPage(int number)
     {
         return this.InvokeAsync(() =>
         {
@@ -193,7 +193,7 @@
     }
 
     [JSInvokable]
-    public Task ZoomChanged(int percent, string preset)
+    public Task NotifyZoom(int percent, string preset)
     {
         return this.InvokeAsync(() =>
         {
@@ -204,7 +204,7 @@
     }
 
     [JSInvokable]
-    public Task MatchesChanged(int current, int total, bool pending)
+    public Task NotifyMatches(int current, int total, bool pending)
     {
         return this.InvokeAsync(() => this.search?.MatchesChanged(current, total, pending));
     }
@@ -213,7 +213,7 @@
     /// Opens the search and puts the focus in its field, as Ctrl+F in a text does.
     /// </summary>
     [JSInvokable]
-    public Task FocusSearch()
+    public Task NotifyFind()
     {
         return this.InvokeAsync(() => this.search?.Focus() ?? Task.CompletedTask);
     }

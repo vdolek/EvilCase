@@ -1,5 +1,6 @@
 // The Markdown view and editor of a file preview. Milkdown is loaded from ../lib the first time one opens; the text leaves
 // the browser only as what a save reads.
+import { onSave } from './ec-shortcut.js';
 import { loadStylesheet } from './preview-shared.js';
 import { findMatches, foldText } from './text-search.js';
 
@@ -71,12 +72,7 @@ export async function openMarkdown(host: HTMLElement, text: string, editable: bo
     }
 
     entry.markdown = markdown;
-    host.closest('dialog')?.addEventListener('keydown', (event) => {
-        if (markdown.editable() && (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's') {
-            event.preventDefault();
-            owner.invokeMethodAsync('NotifySave');
-        }
-    }, { signal: entry.stop.signal });
+    onSave(host, owner, entry.stop.signal, () => markdown.editable());
 
     if (editable) markdown.focus();
     if (entry.query) markdown.find(entry.query, false, false);

@@ -6,13 +6,14 @@ import { Plugin, PluginKey, Selection, TextSelection } from '@milkdown/kit/prose
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { keymap } from '@milkdown/kit/prose/keymap';
 import { redo, undo, undoDepth } from '@milkdown/kit/prose/history';
-import { checks, code, heading, linkAt, list, mark, markBox, markdownEditor, matchesIn, quote, reveal, safeLink, within } from './shared.js';
+import { checks, code, heading, linkAt, list, mark, markBox, markdownEditor, matchesIn, quote, reveal, within } from './shared.js';
+import { safeLink } from '../../js/preview-shared.js';
 import type { CommandManager } from '@milkdown/kit/core';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
-import type { Command, EditorState } from '@milkdown/kit/prose/state';
+import type { Command } from '@milkdown/kit/prose/state';
 import type { EditorView } from '@milkdown/kit/prose/view';
 import { showProperties } from './properties.js';
-import type { Match } from './shared.js';
+import type { Match } from '../../js/text-search.js';
 
 interface SearchState {
     query: string;

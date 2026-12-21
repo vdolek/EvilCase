@@ -250,7 +250,7 @@
     accent-color: var(--ec-accent);
 }
 
-/* files.js puts "hover" on the card while a drag is over it; the acts card of a case takes files for a new act. */
+/* files.js puts ec-file-drop-hover on the card while a drag is over it; the acts card of a case takes files for a new act. */
 .ec-file-card,
 .ec-act-drop {
     position: relative;
@@ -272,7 +272,7 @@
     pointer-events: none;
 }
 
-:is(.ec-file-card, .ec-act-drop).hover .ec-file-drop-overlay {
+:is(.ec-file-card, .ec-act-drop).ec-file-drop-hover .ec-file-drop-overlay {
     display: flex;
 }
 
@@ -296,7 +296,7 @@
     border-top-right-radius: 0;
 }
 
-.ec-act-files.hover .ec-file-list {
+.ec-act-files.ec-file-drop-hover .ec-file-list {
     border: 2px dashed var(--ec-accent);
     background: var(--ec-drop-overlay);
 }

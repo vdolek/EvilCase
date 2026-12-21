@@ -14,16 +14,15 @@ function requestClose(event: Event) {
     owners.get(dialog)?.invokeMethodAsync('NotifyCloseRequested');
 }
 
-// On desktop a double-click on the header of a dialog marked data-ec-maximizable, outside its controls, toggles its size.
-const desktop = matchMedia('(min-width: 992px)');
-
+// While the maximize button shows, a double-click on the header of a dialog marked data-ec-maximizable, outside its
+// controls, toggles its size.
 function toggleSize(event: MouseEvent) {
     const dialog = event.currentTarget as HTMLDialogElement;
     const target = event.target as Element;
-    if (!dialog.hasAttribute('data-ec-maximizable') || !desktop.matches) return;
+    if (!dialog.hasAttribute('data-ec-maximizable')) return;
     // A dialog standing in this one's content is not the window to resize.
     if (target.closest('dialog') !== dialog) return;
-    if (!target.closest('.ec-modal-header')) return;
+    if (!target.closest('.ec-modal-header')?.querySelector('.ec-modal-maximize button')?.getClientRects().length) return;
     if (target.closest('a, button, input, select, textarea, [contenteditable], .ec-file-rename, .ec-menu-anchor, .ec-popover-anchor')) return;
     // The double-click selected a word of the title.
     window.getSelection()?.removeAllRanges();
