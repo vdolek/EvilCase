@@ -10,7 +10,7 @@ else
     <div class="@(this.Class is null ? "ec-split-button" : $"ec-split-button {this.Class}")">
         <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="Stáhnout vše"
                   OnClick="() => this.Download(this.Url)"><span class="ec-split-button-text">Stáhnout vše</span></EcButton>
-        <EcMenu AriaLabel="Další možnosti stažení" Icon="@AppIcons.ChevronDown" Items="this.Actions(withPlain: false)" />
+        <EcMenu AriaLabel="Další možnosti stažení" Icon="@AppIcons.ChevronDown" Title="Stáhnout vše" Items="this.Actions(withPlain: false)" />
     </div>
 }
 
