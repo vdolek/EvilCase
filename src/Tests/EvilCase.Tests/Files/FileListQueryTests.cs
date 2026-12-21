@@ -26,7 +26,7 @@ public class FileListQueryTests : TenantFixture
         await this.Tenant.AddActFile(act, "druhy.txt");
         await this.Tenant.AddActFile(act, "treti.txt");
 
-        var items = await this.reader.ListActFiles(act.Id, CancellationToken.None);
+        var items = (await this.reader.ListActFiles(act.Id, CancellationToken.None))?.Items;
 
         Assert.That(items!.Select(static item => item.FileName), Is.EqualTo(["prvni.txt", "druhy.txt", "treti.txt"]), "the files of an act come back oldest first");
     }
@@ -41,7 +41,7 @@ public class FileListQueryTests : TenantFixture
         await this.Tenant.AddActFile(actA, "a.txt");
         await this.Tenant.AddActFile(actB, "b.txt");
 
-        var items = await this.reader.ListActFiles(actA.Id, CancellationToken.None);
+        var items = (await this.reader.ListActFiles(actA.Id, CancellationToken.None))?.Items;
 
         Assert.That(items!.Select(static item => item.FileName), Is.EqualTo(["a.txt"]), "a file of another act must not be listed");
     }
@@ -49,7 +49,7 @@ public class FileListQueryTests : TenantFixture
     [Test]
     public async Task ListingTheFilesOfAMissingActAnswersWithNothing()
     {
-        var items = await this.reader.ListActFiles(Guid.CreateVersion7(), CancellationToken.None);
+        var items = (await this.reader.ListActFiles(Guid.CreateVersion7(), CancellationToken.None))?.Items;
 
         Assert.That(items, Is.Null, "a tenant with no such act must get nothing rather than an empty list");
     }
@@ -62,7 +62,7 @@ public class FileListQueryTests : TenantFixture
         var otherAct = await other.AddAct(otherCase, Day);
         await other.AddActFile(otherAct, "cizi.txt");
 
-        var items = await this.reader.ListActFiles(otherAct.Id, CancellationToken.None);
+        var items = (await this.reader.ListActFiles(otherAct.Id, CancellationToken.None))?.Items;
 
         Assert.That(items, Is.Null, "the act id alone never reaches another tenant's files");
     }
@@ -76,7 +76,7 @@ public class FileListQueryTests : TenantFixture
         var signature = await this.Tenant.AddActFile(act, "Smlouva.pdf.p7s");
         await this.Tenant.AddActFile(act, "Jiny.pdf");
 
-        var items = await this.reader.ListActFiles(act.Id, CancellationToken.None);
+        var items = (await this.reader.ListActFiles(act.Id, CancellationToken.None))?.Items;
 
         Assert.That(items!.Select(static item => item.SignatureFileId), Is.EqualTo(new Guid?[] { signature.Id, null, null }), "only the file of the signed name carries the signature");
     }
@@ -88,7 +88,7 @@ public class FileListQueryTests : TenantFixture
         var file = await this.Tenant.AddActFile(act, "Smlouva.pdf", sizeBytes: 3);
         var second = await this.Tenant.AddFileVersion(file, sizeBytes: 5);
 
-        var items = await this.reader.ListActFiles(act.Id, CancellationToken.None);
+        var items = (await this.reader.ListActFiles(act.Id, CancellationToken.None))?.Items;
 
         var item = items!.Single();
 
@@ -109,7 +109,7 @@ public class FileListQueryTests : TenantFixture
         await this.Tenant.AddActFile(act, "B.txt");
         await this.Tenant.AddFileVersion(first);
 
-        var items = await this.reader.ListActFiles(act.Id, CancellationToken.None);
+        var items = (await this.reader.ListActFiles(act.Id, CancellationToken.None))?.Items;
 
         Assert.That(items!.Select(static item => item.FileName), Is.EqualTo(["A.txt", "B.txt"]), "the list stays in the order of the first uploads");
     }
@@ -123,7 +123,7 @@ public class FileListQueryTests : TenantFixture
         await this.Tenant.AddActFile(actA, "Smlouva.pdf");
         await this.Tenant.AddActFile(actB, "Smlouva.pdf.p7s");
 
-        var items = await this.reader.ListActFiles(actA.Id, CancellationToken.None);
+        var items = (await this.reader.ListActFiles(actA.Id, CancellationToken.None))?.Items;
 
         Assert.That(items!.Single().SignatureFileId, Is.Null, "a signature pairs only within its own act");
     }

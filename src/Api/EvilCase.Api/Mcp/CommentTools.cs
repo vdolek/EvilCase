@@ -17,18 +17,14 @@ internal static class CommentTools
     [Description("Lists the comments of a case, oldest first; isAuthor says which ones the token's user wrote.")]
     public static async Task<CommentListResponse> ListCaseComments(ICommentReader comments, [Description("The case.")] Guid caseId, CancellationToken token)
     {
-        var items = await comments.ListCaseComments(caseId, token) ?? throw McpProblem.Of(CaseProblems.NotFound);
-
-        return new CommentListResponse { Items = items };
+        return await comments.ListCaseComments(caseId, token) ?? throw McpProblem.Of(CaseProblems.NotFound);
     }
 
     [McpServerTool(Name = "list_act_comments", ReadOnly = true, OpenWorld = false)]
     [Description("Lists the comments of an act, oldest first; isAuthor says which ones the token's user wrote.")]
     public static async Task<CommentListResponse> ListActComments(ICommentReader comments, [Description("The act.")] Guid actId, CancellationToken token)
     {
-        var items = await comments.ListActComments(actId, token) ?? throw McpProblem.Of(ActProblems.NotFound);
-
-        return new CommentListResponse { Items = items };
+        return await comments.ListActComments(actId, token) ?? throw McpProblem.Of(ActProblems.NotFound);
     }
 
     [McpServerTool(Name = "add_case_comment", Destructive = false, OpenWorld = false)]

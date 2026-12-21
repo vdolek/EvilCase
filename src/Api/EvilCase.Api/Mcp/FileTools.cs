@@ -16,18 +16,14 @@ internal static class FileTools
     [Description("Lists the files of an act in upload order, each with its current version, whether it is the main file and the signature file that signs it.")]
     public static async Task<FileListResponse> ListActFiles(IFileReader files, [Description("The act.")] Guid actId, CancellationToken token)
     {
-        var items = await files.ListActFiles(actId, token) ?? throw McpProblem.Of(ActProblems.NotFound);
-
-        return new FileListResponse { Items = items };
+        return await files.ListActFiles(actId, token) ?? throw McpProblem.Of(ActProblems.NotFound);
     }
 
     [McpServerTool(Name = "list_file_versions", ReadOnly = true, OpenWorld = false)]
     [Description("Lists the versions of a file, newest first, with size, upload time and uploader.")]
     public static async Task<FileVersionListResponse> ListFileVersions(IFileReader files, [Description("The file.")] Guid fileId, CancellationToken token)
     {
-        var items = await files.ListFileVersions(fileId, token) ?? throw McpProblem.Of(FileProblems.NotFound);
-
-        return new FileVersionListResponse { Items = items };
+        return await files.ListFileVersions(fileId, token) ?? throw McpProblem.Of(FileProblems.NotFound);
     }
 
     [McpServerTool(Name = "read_file_text", ReadOnly = true, OpenWorld = false)]
@@ -118,13 +114,13 @@ internal static class FileTools
         return McpProblem.Answer(OutcomeProblems.Of(await writer.DeleteFileVersion(fileId, number, token)), "The version was deleted.");
     }
 
-    private static string ValidFileName(string fileName)
+    /// <summary>
+    /// The name an upload or a rename stores; a tool error where it breaks the rules.
+    /// </summary>
+    public static string ValidFileName(string fileName)
     {
-        var storedName = FileNameRules.StoredName(fileName);
+        var (storedName, problem) = FileNameProblem.Check(fileName);
 
-        if (FileNameRules.Violation(storedName) is { } violation)
-            throw McpProblem.Of(ApiProblem.ValidationTitle, $"fileName: {violation}");
-
-        return storedName;
+        return problem is null ? storedName : throw McpProblem.Of(problem);
     }
 }
