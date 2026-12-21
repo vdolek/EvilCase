@@ -63,6 +63,12 @@
                                     </ChildContent>
                                     <Error><ValidationMessage For="() => this.model.Date" /></Error>
                                 </EcField>
+                                <EcField Label="Externí číslo jednací" ControlId="act-external-number">
+                                    <ChildContent>
+                                        <InputText id="act-external-number" class="ec-input ec-input-mono" placeholder="Číslo jednací nebo spisová značka u úřadu nebo soudu" @bind-Value="this.model.ExternalActNumber" />
+                                    </ChildContent>
+                                    <Error><ValidationMessage For="() => this.model.ExternalActNumber" /></Error>
+                                </EcField>
                             </div>
 
                             <EcField Label="Štítky" ControlId="act-labels">
@@ -347,6 +353,7 @@
             var request = new CreateActRequest
             {
                 CaseId = this.caseDetail!.CaseId,
+                ExternalActNumber = this.model.ExternalActNumber,
                 Direction = this.model.Direction,
                 Status = this.model.Status,
                 Date = this.model.Date,

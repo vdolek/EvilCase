@@ -259,6 +259,7 @@ public class NewActRenderTests
         {
             Assert.That(Title(component), Is.EqualTo("Rozhodnutí o přestupku"), "the title comes from the message's subject");
             Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-03"), "the date is the day the message was delivered, not dropped in the box");
+            Assert.That(component.Find("#act-external-number").GetAttribute("value"), Is.EqualTo("ČJ-1/2026"), "the external reference number is the sender's");
             Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-incoming"]), "a received message is incoming");
             Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Testovací úřad"), "the contact is the one whose data box sent the message");
         }
@@ -299,6 +300,7 @@ public class NewActRenderTests
             Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-02"), "a sent message dates the act by its dispatch to the recipient's box");
             Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-outgoing"]), "only the recipient's data box has a contact, so the message was sent");
             Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Jan Testovací"), "the contact is the recipient's");
+            Assert.That(component.Find("#act-external-number").GetAttribute("value"), Is.Empty, "a sent message's reference number is our own");
         }
     }
 
@@ -316,6 +318,24 @@ public class NewActRenderTests
             Assert.That(PressedDirection(component), Is.Empty, "the form takes a direction only together with a contact");
             Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.Empty);
         }
+    }
+
+    [Test]
+    public async Task AnUntouchedExternalNumberFollowsTheMainDataMessage()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        ServeContacts(ctx);
+
+        var component = RenderWithFiles(ctx, Held(1, "Zpráva.zfo"), Held(2, "Bez čísla.zfo"));
+
+        var withoutNumber = SyntheticZfo.MessageXml(SyntheticZfo.Namespace, [])
+            .Replace("<p:dmSenderRefNumber>ČJ-1/2026</p:dmSenderRefNumber>", "<p:dmSenderRefNumber/>", StringComparison.Ordinal);
+        ctx.Services.GetRequiredService<StubBrowserFiles>().HeldContents[2] = SyntheticZfo.Sign(withoutNumber);
+
+        await Star(component, "Bez čísla.zfo").ClickAsync(new MouseEventArgs());
+
+        Assert.That(component.Find("#act-external-number").GetAttribute("value"), Is.Empty, "the prefilled number goes with the message that had it");
     }
 
     [Test]

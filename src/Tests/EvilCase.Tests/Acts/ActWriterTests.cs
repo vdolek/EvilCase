@@ -154,6 +154,22 @@ public class ActWriterTests : TenantFixture
         }
     }
 
+    [Test]
+    public async Task AFiledActStoresTheExternalReferenceNumber()
+    {
+        var @case = await this.Tenant.AddCase(new DateOnly(2026, 8, 21));
+        var writer = new ActWriter(this.Tenant.Session, new QueuedActNumberIssuer(["EC/20260821-001/20260825-001"]), TimeProvider.System, NullLogger<ActWriter>.Instance);
+
+        var request = Request(@case.Id) with { ExternalActNumber = "  MUVZ/2026/117  " };
+
+        var result = await writer.CreateAct(request, CancellationToken.None);
+
+        var created = UnionAssert.Holds<ActListItem>(result);
+        var reloaded = await this.Tenant.Context.Acts.SingleAsync(act => act.Id == created.ActId);
+
+        Assert.That(reloaded.ExternalActNumber, Is.EqualTo("MUVZ/2026/117"), "the number is stored without its surrounding space");
+    }
+
     private static CreateActRequest Request(Guid? caseId = null)
     {
         return new CreateActRequest { CaseId = caseId ?? Guid.CreateVersion7(), Date = new DateOnly(2026, 8, 25), Title = "Podání" };

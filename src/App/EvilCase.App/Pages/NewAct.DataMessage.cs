@@ -9,10 +9,10 @@ using Microsoft.JSInterop;
 namespace EvilBrains.EvilCase.App.Pages;
 
 /// <summary>
-/// A data message as the main file prefills the act (SDD-010): its subject, and as received the delivery day, incoming
-/// direction and the contact of the sender's data box, without one the case's; as sent, known by a contact of the
-/// recipient's data box only, the day of dispatch, outgoing direction and that contact. A field the user changed keeps
-/// the user's value.
+/// A data message as the main file prefills the act (SDD-010): its subject, and as received the delivery day, the
+/// sender's reference number, incoming direction and the contact of the sender's data box, without one the case's; as
+/// sent, known by a contact of the recipient's data box only, the day of dispatch, outgoing direction and that contact.
+/// A field the user changed keeps the user's value.
 /// </summary>
 public partial class NewAct
 {
@@ -20,6 +20,8 @@ public partial class NewAct
 
     // The values the form last prefilled; a field that differs from its value is the user's own.
     private DateOnly prefilledDate;
+
+    private string prefilledExternalActNumber = "";
 
     private ActDirection? prefilledDirection;
 
@@ -53,12 +55,16 @@ public partial class NewAct
             return null;
 
         if (await this.BoxContact(message.Sender.BoxId) is { } sender)
-            return new DataMessagePrefill(message.Subject, message.Accepted ?? message.Delivered, ActDirection.Incoming, sender);
+        {
+            return new DataMessagePrefill(
+                message.Subject, message.Accepted ?? message.Delivered, message.SenderRefNumber, ActDirection.Incoming, sender);
+        }
 
         if (await this.BoxContact(message.Recipient.BoxId) is { } recipient)
-            return new DataMessagePrefill(message.Subject, message.Delivered, ActDirection.Outgoing, recipient);
+            return new DataMessagePrefill(message.Subject, message.Delivered, ExternalActNumber: "", ActDirection.Outgoing, recipient);
 
-        return new DataMessagePrefill(message.Subject, message.Accepted ?? message.Delivered, ActDirection.Incoming, Contact: null);
+        return new DataMessagePrefill(
+            message.Subject, message.Accepted ?? message.Delivered, message.SenderRefNumber, ActDirection.Incoming, Contact: null);
     }
 
     private async Task<ContactListItem?> BoxContact(string boxId)
@@ -89,6 +95,13 @@ public partial class NewAct
             this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.Date));
         }
 
+        if (string.Equals(this.model.ExternalActNumber ?? "", this.prefilledExternalActNumber, StringComparison.Ordinal))
+        {
+            this.prefilledExternalActNumber = message.ExternalActNumber;
+            this.model.ExternalActNumber = this.prefilledExternalActNumber;
+            this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.ExternalActNumber));
+        }
+
         var contact = message.Contact ?? this.caseDetail?.Contact;
 
         // The form takes a direction only together with a contact.
@@ -105,5 +118,5 @@ public partial class NewAct
         }
     }
 
-    private sealed record DataMessagePrefill(string Subject, DateTimeOffset? Date, ActDirection Direction, ContactListItem? Contact);
+    private sealed record DataMessagePrefill(string Subject, DateTimeOffset? Date, string ExternalActNumber, ActDirection Direction, ContactListItem? Contact);
 }

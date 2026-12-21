@@ -7,6 +7,9 @@ namespace EvilBrains.EvilCase.App.Models;
 
 internal sealed class NewActModel : IValidatableObject
 {
+    [StringLength(128, ErrorMessage = "Externí číslo jednací může mít nejvýše 128 znaků.")]
+    public string? ExternalActNumber { get; set; }
+
     public ActDirection? Direction { get; set; }
 
     public ActStatus? Status { get; set; }
