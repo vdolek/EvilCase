@@ -1,0 +1,30 @@
+@using EvilBrains.ApiClient
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Hosting
+@inject IEnvironmentClient EnvironmentClient
+@inject ILogger<EnvironmentBadge> Logger
+
+@* Warns that this is not production; nothing shows in production or before the environment is read. *@
+@if (this.environment is { IsProduction: false } shown)
+{
+    <span class="ec-topbar-environment">
+        <span class="ec-visually-hidden">Prostředí: </span>
+        <EcBadge Text="@shown.Name" Tone="EcBadgeTone.Waiting" Icon="@AppIcons.AlertTriangle" />
+    </span>
+}
+
+@code {
+    private EnvironmentInfo? environment;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            this.environment = await this.EnvironmentClient.GetEnvironment();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            this.Logger.LogWarning(exception, "Loading the environment failed");
+        }
+    }
+}

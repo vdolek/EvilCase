@@ -8,7 +8,7 @@ services:
       # Every interface, for a reverse proxy on another machine.
       - "${EVILCASE_PORT:-8080}:8080"
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: ${EVILCASE_ENVIRONMENT:-Production}
       EvilBrains__EvilCase__ConnectionString: ${EVILCASE_CONNECTION_STRING:?}
       EvilBrains__EvilCase__Auth__Jwt__Key: ${EVILCASE_JWT_KEY:?}
       # Registration is closed, so an empty database gets its first administrator from here. Optional:

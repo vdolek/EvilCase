@@ -216,6 +216,11 @@ html:has(.ec-gate) {
     height: var(--ec-topbar-icon);
 }
 
+.ec-topbar-environment {
+    display: flex;
+    flex: none;
+}
+
 .ec-topbar-nav {
     display: flex;
     align-items: stretch;

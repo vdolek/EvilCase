@@ -2,7 +2,7 @@
 
 - **Stav:** platí
 - **Milníky:** průřez
-- **Související SDD:** [008](sdd-008-cislovani.md), [012](sdd-012-soubory.md),
+- **Související SDD:** [001](sdd-001-architektura.md), [008](sdd-008-cislovani.md), [012](sdd-012-soubory.md),
   [017](sdd-017-seed-vzorovych-dat.md)
 
 ## Rozsah
@@ -17,6 +17,9 @@ Logování jde přes `EvilBrains.Logging.*` na serveru i ve WebAssembly. Seq zap
 z prostředí; bez ní se loguje jen do konzole. Logují se požadavky na `/api/**` a `/mcp` kromě
 úspěšného uploadu klientských logů — ten by se sám sebou zalogoval do dalšího uploadu. Mimo ně se
 nikde neloguje nic, health checks včetně; výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy.
+
+Každý záznam v Seq, i z prohlížeče, nese prostředí, ve kterém aplikace běží (SDD-001);
+do konzole se prostředí zapíše při startu.
 
 ### Co loguje každá agenda
 

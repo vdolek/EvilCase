@@ -83,6 +83,10 @@ migrace a seedu — jsou v `appsettings.json` a přepisují se proměnnými pros
 `EvilBrains__EvilCase__`. Secrets přicházejí jen z proměnných prostředí; Development je navíc
 čte z `src/EvilCase.Host/.env`. Repozitář nenese žádný secret.
 
+Aplikace běží v prostředí Production, Staging nebo Development; určuje ho
+`ASPNETCORE_ENVIRONMENT` a bez něj platí Production. Staging se chová jako Production,
+Development je jen pro vývoj. Mimo Production ho aplikace ukazuje v horní liště (SDD-020).
+
 ## Rozhodnutí
 
 - Tvar: samostatné služby / monolit. Platí monolit; hranice drží projekty a testy vrstvení.
