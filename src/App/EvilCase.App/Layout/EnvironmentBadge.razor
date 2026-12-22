@@ -1,0 +1,57 @@
+@using EvilBrains.ApiClient
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Hosting
+@implements IDisposable
+@inject IEnvironmentClient EnvironmentClient
+@inject NavigationManager Navigation
+@inject ILogger<EnvironmentBadge> Logger
+
+@* Warns that this is not production; nothing shows in production or before the environment is read. *@
+@if (this.environment is { IsProduction: false } shown)
+{
+    <span class="ec-topbar-environment">
+        <span class="ec-visually-hidden">Prostředí: </span>
+        <EcBadge Text="@shown.Name" Tone="EcBadgeTone.Waiting" />
+    </span>
+}
+
+@code {
+    private EnvironmentInfo? environment;
+
+    public void Dispose()
+    {
+        this.Navigation.LocationChanged -= this.OnLocationChanged;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        this.Navigation.LocationChanged += this.OnLocationChanged;
+
+        await this.LoadEnvironment();
+    }
+
+    // A failed read would pass for production, so the next page reads again.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (this.environment is null)
+        {
+            _ = this.InvokeAsync(async () =>
+            {
+                await this.LoadEnvironment();
+                this.StateHasChanged();
+            });
+        }
+    }
+
+    private async Task LoadEnvironment()
+    {
+        try
+        {
+            this.environment = await this.EnvironmentClient.GetEnvironment();
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            this.Logger.LogWarning(exception, "Loading the environment failed");
+        }
+    }
+}

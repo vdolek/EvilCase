@@ -481,6 +481,8 @@
     --ec-topbar-search-ring: 0 0 0 3px rgba(157, 176, 242, 0.25);
     --ec-topbar-kbd-border: #3A3F49;
     --ec-topbar-clear-bg: rgba(255, 255, 255, 0.08);
+    --ec-topbar-environment-bg: #2A2210;
+    --ec-topbar-environment-text: #F5B544;
 
     /* Top bar search */
     --ec-search-width-open: 440px;

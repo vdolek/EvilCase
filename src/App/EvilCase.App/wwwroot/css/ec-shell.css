@@ -216,6 +216,25 @@ html:has(.ec-gate) {
     height: var(--ec-topbar-icon);
 }
 
+.ec-topbar-environment {
+    display: flex;
+    flex: none;
+
+    & .ec-badge {
+        padding: var(--ec-space-1) var(--ec-space-2);
+        background: var(--ec-topbar-environment-bg);
+        font-size: var(--ec-text-2xs);
+        color: var(--ec-topbar-environment-text);
+    }
+}
+
+/* Close to the brand it belongs to. */
+@media (min-width: 992px) {
+    .ec-topbar-environment {
+        margin-left: calc(var(--ec-space-3) - var(--ec-topbar-gap));
+    }
+}
+
 .ec-topbar-nav {
     display: flex;
     align-items: stretch;
