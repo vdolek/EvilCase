@@ -384,6 +384,11 @@
     .ec-topsearch-kbd {
         display: none;
     }
+
+    /* The environment takes the place of the brand's text, so the search keeps its width. */
+    .ec-topbar:has(.ec-topbar-environment) .ec-topbar-brand-text {
+        display: none;
+    }
 }
 
 @media (max-width: 991.98px) {
