@@ -126,8 +126,6 @@ EvilBrains__EvilCase__Auth__Jwt__Key=dev-only-local-signing-key-not-a-secret-012
 
 EvilBrains__EvilCase__Auth__Seed__Email=admin@evilcase.local
 EvilBrains__EvilCase__Auth__Seed__Password=DevPassword123!
-
-EvilBrains__EvilCase__Logging__Seq__ApiKey=
 ENV
 fi
 
