@@ -1,6 +1,6 @@
-﻿namespace EvilBrains.Collections;
+namespace EvilBrains.EvilCase.Business;
 
-public static class StringTrimExtensions
+internal static class StringTrimExtensions
 {
     public static string? TrimEmptyToNull(this string str)
     {

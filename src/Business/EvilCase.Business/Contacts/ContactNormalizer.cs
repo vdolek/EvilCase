@@ -1,4 +1,3 @@
-using EvilBrains.Collections;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
 
 namespace EvilBrains.EvilCase.Business.Contacts;
