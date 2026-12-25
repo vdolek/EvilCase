@@ -22,6 +22,7 @@ public class UserSeederConfigurationTests
             Substitute.For<IDbSession>(),
             new FakeUserStore(),
             new StubUserContext(),
+            AuthTestHarness.PasswordHasher,
             Options.Create(settings),
             NullLogger<UserSeeder>.Instance);
 

@@ -19,7 +19,7 @@ public sealed record User : ITenantEntity
     [MaxLength(256)]
     public required string Email { get; init; }
 
-    // The current PBKDF2 encoding is 111 characters; the headroom is for a longer key or another algorithm.
+    // The Identity V3 encoding is 84 characters; the headroom is for another format.
     [MaxLength(256)]
     public required string PasswordHash { get; init; }
 
