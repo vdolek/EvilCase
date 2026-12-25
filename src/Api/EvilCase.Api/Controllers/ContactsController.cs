@@ -1,4 +1,3 @@
-using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Contacts;

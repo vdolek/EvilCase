@@ -37,6 +37,7 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 | `Api/EvilCase.Api` | kontrolery a HTTP pipeline, jako knihovna |
 | `Api/EvilCase.Api.Contract` | DTO sdílená serverem i klientem |
 | `Api/EvilCase.Api.Client` | typovaný klient generovaný ze zdrojů kontrolerů |
+| `Api/EvilCase.Api.Client.Generator` | generátor klienta a analyzéry tvaru kontrolerů |
 | `App/EvilCase.App` | Blazor WebAssembly frontend |
 | `Business/EvilCase.Business` | business logika |
 | `Business/EvilCase.Domain` | doménové jádro bez závislostí |
@@ -44,8 +45,8 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 | `Data/EvilCase.Data.Migrations` | migrace |
 | `Common/EvilCase.Auth` | autentizace; uzavřený modul za `IAuthService` a `IApiTokenService` |
 | `Common/EvilCase.Files` | souborové úložiště; uzavřený modul za `IFileBlobStore` |
+| `Common/EvilCase.Analyzers` | analyzéry konvencí kódu |
 | `Tests/EvilCase.Tests` | testy aplikace (SDD-003) |
-| `Utils/EvilBrains.*` | sdílené knihovny nezávislé na EvilCase, s vlastními testy |
 
 ### Vrstvy
 

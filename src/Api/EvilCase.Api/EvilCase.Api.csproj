@@ -16,8 +16,7 @@
     <ProjectReference Include="..\..\Business\EvilCase.Business\EvilCase.Business.csproj" />
     <ProjectReference Include="..\..\Common\EvilCase.Auth\EvilCase.Auth.csproj" />
     <ProjectReference Include="..\..\Business\EvilCase.Domain\EvilCase.Domain.csproj" />
-    <ProjectReference Include="..\..\Utils\EvilBrains.ApiClient\EvilBrains.ApiClient.csproj" />
-    <ProjectReference Include="..\..\Utils\EvilBrains.ApiClient.Generator\EvilBrains.ApiClient.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <ProjectReference Include="..\EvilCase.Api.Client.Generator\EvilCase.Api.Client.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

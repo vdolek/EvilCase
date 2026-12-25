@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Domain.Users;

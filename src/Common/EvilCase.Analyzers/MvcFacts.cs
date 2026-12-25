@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 namespace EvilBrains.EvilCase.Analyzers;
 
 /// <summary>
-/// Public: EvilBrains.ApiClient.Generator shares this definition.
+/// Public: EvilCase.Api.Client.Generator shares this definition.
 /// </summary>
 public static class MvcFacts
 {

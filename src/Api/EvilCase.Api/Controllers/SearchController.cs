@@ -1,4 +1,3 @@
-using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Search;
 using EvilBrains.EvilCase.Business.Search;
 using Microsoft.AspNetCore.Mvc;

@@ -1,4 +1,4 @@
-using EvilBrains.ApiClient;
+using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Lists;
 using EvilBrains.EvilCase.App.Search;
 using Microsoft.AspNetCore.Components;

@@ -1111,7 +1111,7 @@ roslynator_compiler_diagnostic_fix.cs8765.enabled = true
 roslynator_compiler_diagnostic_fix.cs8767.enabled = true
 
 # Generator tests compile C# fixture sources held in raw string literals; their line endings are irrelevant
-[Utils/Tests/EvilBrains.Utils.Tests/ApiClient/*.cs]
+[Tests/EvilCase.Tests/ApiClient/*.cs]
 
 # The app has a named entry point: a second top-level Program would collide with the host's in the test project
 [App/EvilCase.App/Program.cs]

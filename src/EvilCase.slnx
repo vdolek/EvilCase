@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Api/">
+    <Project Path="Api/EvilCase.Api.Client.Generator/EvilCase.Api.Client.Generator.csproj" />
     <Project Path="Api/EvilCase.Api.Client/EvilCase.Api.Client.csproj" />
     <Project Path="Api/EvilCase.Api.Contract/EvilCase.Api.Contract.csproj" />
     <Project Path="Api/EvilCase.Api/EvilCase.Api.csproj" />
@@ -23,12 +24,5 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/EvilCase.Tests/EvilCase.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Utils/">
-    <Project Path="Utils/EvilBrains.ApiClient.Generator/EvilBrains.ApiClient.Generator.csproj" />
-    <Project Path="Utils/EvilBrains.ApiClient/EvilBrains.ApiClient.csproj" />
-  </Folder>
-  <Folder Name="/Utils/Tests/">
-    <Project Path="Utils/Tests/EvilBrains.Utils.Tests/EvilBrains.Utils.Tests.csproj" />
   </Folder>
 </Solution>

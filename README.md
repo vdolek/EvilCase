@@ -12,7 +12,7 @@ One process serves everything: `/api/*` goes to the API, every other path return
 
 ## Repository layout
 
-All code lives in `src/` (solution `EvilCase.slnx`): `EvilCase.Host` is the only runnable project, `Api/` holds the API, its shared contracts and the generated client, `App/` the frontend, `Data/` the EF Core model and migrations, `Common/` and `Utils/` the shared libraries.
+All code lives in `src/` (solution `EvilCase.slnx`): `EvilCase.Host` is the only runnable project, `Api/` holds the API, its shared contracts and the generated client, `App/` the frontend, `Data/` the EF Core model and migrations, `Common/` authentication, file storage and the code analyzers.
 
 Full project map: [CLAUDE.md](CLAUDE.md); conventions: `.claude/rules/`. Deployment: [deploy/README.md](deploy/README.md).
 

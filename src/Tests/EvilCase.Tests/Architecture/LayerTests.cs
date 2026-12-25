@@ -38,7 +38,7 @@ public class LayerTests
             .Select(static reference => reference.Name)
             .ToList();
 
-        Assert.That(ours, Is.Empty, "the domain is the shared kernel and references nothing, the Utils included");
+        Assert.That(ours, Is.Empty, "the domain is the shared kernel and references nothing");
     }
 
     [TestCaseSource(nameof(Assemblies))]
