@@ -91,7 +91,7 @@ Development je jen pro vývoj. Mimo Production ho aplikace ukazuje v horní liš
 
 `GET /version` vrací komukoli verzi, commit, jeho datum a datum sestavení. Release nese verzi
 svého tagu, jiné publikované sestavení poslední release a počet commitů od něj, například
-`1.2.3-edge.4`; místní sestavení je `0.0.0` a data nezná. Tytéž údaje ukazuje uživatelské menu
+`1.2.3-edge.4`; místní sestavení je `0.0.0` a data nezná. Tytéž údaje ukazuje aplikace
 (SDD-016).
 
 ## Rozhodnutí

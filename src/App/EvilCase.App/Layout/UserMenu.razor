@@ -1,4 +1,3 @@
-@using EvilBrains.EvilCase.Api.Contract.Hosting
 @inject IAuthSession Session
 @inject NavigationManager Navigation
 
@@ -9,30 +8,13 @@
             <span class="ec-avatar">@AuthorInitialsDisplay.Text(authenticationState.User.Identity?.Name ?? "")</span>
         </Trigger>
     </EcMenu>
-    <EcModal Title="O aplikaci" @bind-Open="this.aboutOpen">
-        <dl class="ec-about">
-            <dt>Verze</dt>
-            <dd>@Build.Version</dd>
-            <dt>Commit</dt>
-            <dd>@(Build.Commit?[..7] ?? "—")</dd>
-            <dt>Datum commitu</dt>
-            <dd>@MomentDisplay.Text(Build.CommittedAt)</dd>
-            <dt>Sestaveno</dt>
-            <dd>@MomentDisplay.Text(Build.BuiltAt)</dd>
-        </dl>
-    </EcModal>
 </AuthorizeView>
 
 @code {
-    private static readonly BuildInfo Build = BuildInfo.Current;
-
-    private bool aboutOpen;
-
     private EcMenuItem[] Items =>
     [
         new EcMenuItem { Text = "Odhlásit se", Icon = AppIcons.Logout, OnSelect = EventCallback.Factory.Create(this, () => this.SignOut(everywhere: false)) },
         new EcMenuItem { Text = "Odhlásit všechna zařízení", Icon = AppIcons.Logout, OnSelect = EventCallback.Factory.Create(this, () => this.SignOut(everywhere: true)) },
-        new EcMenuItem { Text = $"Verze {Build.Version}", Icon = AppIcons.InfoCircle, OnSelect = EventCallback.Factory.Create(this, () => this.aboutOpen = true), DividerBefore = true },
     ];
 
     private async Task SignOut(bool everywhere)

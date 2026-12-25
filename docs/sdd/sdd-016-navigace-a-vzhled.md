@@ -44,8 +44,9 @@ routách; menu je ve vodorovné liště nad obsahem. Na mobilu je menu ve spodn�
 položek s ikonou nad popiskem, aktivní v barvě akcentu, a horní lišta nese jen značku,
 hledání a uživatelské menu, mimo produkci i odznak prostředí (SDD-020). Vizuální jazyk drží [SDD-020](sdd-020-vzhled.md):
 tokeny a primitiva `Ec*`.
-Poslední položka uživatelského menu je verze aplikace; otevře okno s verzí, commitem, jeho datem
-a datem sestavení (SDD-001).
+V pravém dolním rohu okna je nad obsahem každé stránky drobným tlumeným textem verze aplikace,
+pod `lg` jen vpravo na konci Přehledu. Otevře okno s logem, názvem a verzí v záhlaví, commitem,
+jeho datem a datem sestavení (SDD-001).
 Desktop je primární, každá denně používaná obrazovka je plnohodnotná
 i na mobilu a seznam se na mobilu nikdy neposouvá vodorovně. Datum se všude píše `d. M. yyyy`,
 okamžik `d. M. yyyy H:mm` v časovém pásmu prohlížeče. Přehled píše dnešní a včerejší okamžik

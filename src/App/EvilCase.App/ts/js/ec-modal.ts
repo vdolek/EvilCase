@@ -29,6 +29,32 @@ function toggleSize(event: MouseEvent) {
     owners.get(dialog)?.invokeMethodAsync('ToggleMaximized');
 }
 
+// Below lg a sheet with a grip follows a drag of the grip or the header, and closes when let go this many pixels down.
+const closeDistance = 48;
+
+function startDrag(event: PointerEvent) {
+    const dialog = event.currentTarget as HTMLDialogElement;
+    const target = event.target as Element;
+    if (!dialog.querySelector('.ec-modal-grip')?.getClientRects().length) return;
+    if (!target.closest('.ec-modal-grip, .ec-modal-header') || target.closest('a, button')) return;
+
+    const start = event.clientY;
+    const drag = new AbortController();
+    const move = (moved: PointerEvent) => {
+        dialog.style.translate = `0 ${Math.max(0, moved.clientY - start)}px`;
+    };
+    const end = (ended: PointerEvent) => {
+        drag.abort();
+        dialog.style.translate = '';
+        if (ended.type === 'pointerup' && ended.clientY - start > closeDistance) dialog.close();
+    };
+
+    dialog.setPointerCapture(event.pointerId);
+    dialog.addEventListener('pointermove', move, { signal: drag.signal });
+    dialog.addEventListener('pointerup', end, { signal: drag.signal });
+    dialog.addEventListener('pointercancel', end, { signal: drag.signal });
+}
+
 // The page does not scroll while any dialog is open; the last one to close returns it to where it stood.
 const locks = new Set<HTMLDialogElement>();
 let page: { href: string; x: number; y: number } | null = null;
@@ -61,6 +87,7 @@ export function openModal(dialog: HTMLDialogElement, owner: DotNetObject) {
         dialog.addEventListener('cancel', requestClose);
         dialog.addEventListener('keydown', keepEscape);
         dialog.addEventListener('dblclick', toggleSize);
+        dialog.addEventListener('pointerdown', startDrag);
         dialog.addEventListener('close', () => {
             unlockScroll(dialog);
             owner.invokeMethodAsync('NotifyClosed');
