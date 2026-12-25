@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <AssemblyName Condition="!$(MSBuildProjectName.StartsWith('EvilBrains'))">EvilBrains.$(MSBuildProjectName)</AssemblyName>
-    <RootNamespace Condition="!$(MSBuildProjectName.StartsWith('EvilBrains'))">EvilBrains.$(MSBuildProjectName)</RootNamespace>
+    <AssemblyName>EvilBrains.$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>EvilBrains.$(MSBuildProjectName)</RootNamespace>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>15</LangVersion>
     <Version>0.0.0</Version>
@@ -15,7 +15,7 @@
     <Authors>Martin Volek</Authors>
     <Copyright>Copyright (c) 2025-2026 Martin Volek. All rights reserved.</Copyright>
     <!-- The generator's analyzers and the analyzer tests use the analyzer assembly's types; every other project only loads it. -->
-    <ReferenceAnalyzersAssembly Condition="'$(MSBuildProjectName)' == 'EvilBrains.Utils.Tests' or '$(MSBuildProjectName)' == 'EvilBrains.ApiClient.Generator'">true</ReferenceAnalyzersAssembly>
+    <ReferenceAnalyzersAssembly Condition="'$(MSBuildProjectName)' == 'EvilCase.Tests' or '$(MSBuildProjectName)' == 'EvilCase.Api.Client.Generator'">true</ReferenceAnalyzersAssembly>
     <ReferenceAnalyzersAssembly Condition="'$(ReferenceAnalyzersAssembly)' == ''">false</ReferenceAnalyzersAssembly>
   </PropertyGroup>
 
@@ -42,7 +42,7 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'EvilBrains.Analyzers'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)Utils\EvilBrains.Analyzers\EvilBrains.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="$(ReferenceAnalyzersAssembly)" PrivateAssets="all" />
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'EvilCase.Analyzers'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Common\EvilCase.Analyzers\EvilCase.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="$(ReferenceAnalyzersAssembly)" PrivateAssets="all" />
   </ItemGroup>
 </Project>

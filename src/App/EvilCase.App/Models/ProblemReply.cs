@@ -1,5 +1,5 @@
 using System.Text.Json;
-using EvilBrains.ApiClient;
+using EvilBrains.EvilCase.Api.Client;
 
 namespace EvilBrains.EvilCase.App.Models;
 

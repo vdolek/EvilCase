@@ -7,8 +7,8 @@
     "scripts": {
         "build": "dotnet build --configuration Release -p:TreatWarningsAsErrors=true",
         "test": "dotnet test --configuration Release",
-        "format": "dotnet build Utils/EvilBrains.ApiClient.Generator/EvilBrains.ApiClient.Generator.csproj && dotnet format",
-        "format-check": "dotnet build Utils/EvilBrains.ApiClient.Generator/EvilBrains.ApiClient.Generator.csproj && dotnet format --verify-no-changes",
+        "format": "dotnet build Api/EvilCase.Api.Client.Generator/EvilCase.Api.Client.Generator.csproj && dotnet format",
+        "format-check": "dotnet build Api/EvilCase.Api.Client.Generator/EvilCase.Api.Client.Generator.csproj && dotnet format --verify-no-changes",
         "ai-check": "../.github/scripts/Check-InstructionLimits.ps1",
         "ci": "dotnet r ai-check && dotnet r format-check && dotnet r build && dotnet r test",
 

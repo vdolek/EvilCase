@@ -1,5 +1,5 @@
 using System.Net;
-using EvilBrains.ApiClient;
+using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.App.Clipboard;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;

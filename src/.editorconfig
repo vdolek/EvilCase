@@ -187,7 +187,7 @@ dotnet_naming_rule.types_and_members_are_pascal_case.severity = error
 
 ########################################################################################################################
 
-# EvilBrains.Analyzers
+# EvilCase.Analyzers
 dotnet_diagnostic.EB0001.severity = warning    # Single-line comment should begin with a space (SA1005)
 dotnet_diagnostic.EB0002.severity = warning    # Single-line comment should be preceded by a blank line (SA1515)
 dotnet_diagnostic.EB0003.severity = warning    # Single-line comment should not be followed by a blank line (SA1512)
@@ -1111,7 +1111,7 @@ roslynator_compiler_diagnostic_fix.cs8765.enabled = true
 roslynator_compiler_diagnostic_fix.cs8767.enabled = true
 
 # Generator tests compile C# fixture sources held in raw string literals; their line endings are irrelevant
-[Utils/Tests/EvilBrains.Utils.Tests/ApiClient/*.cs]
+[Tests/EvilCase.Tests/ApiClient/*.cs]
 
 # The app has a named entry point: a second top-level Program would collide with the host's in the test project
 [App/EvilCase.App/Program.cs]

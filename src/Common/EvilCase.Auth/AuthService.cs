@@ -1,4 +1,3 @@
-using EvilBrains.Cryptography;
 using EvilBrains.EvilCase.Data.Entities;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

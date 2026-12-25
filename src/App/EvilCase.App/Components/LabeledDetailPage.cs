@@ -1,5 +1,5 @@
 using System.Net;
-using EvilBrains.ApiClient;
+using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using Microsoft.AspNetCore.Components;
 

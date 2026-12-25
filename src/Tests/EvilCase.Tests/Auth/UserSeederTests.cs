@@ -1,4 +1,3 @@
-using EvilBrains.Cryptography;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;

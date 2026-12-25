@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Api/">
+    <Project Path="Api/EvilCase.Api.Client.Generator/EvilCase.Api.Client.Generator.csproj" />
     <Project Path="Api/EvilCase.Api.Client/EvilCase.Api.Client.csproj" />
     <Project Path="Api/EvilCase.Api.Contract/EvilCase.Api.Contract.csproj" />
     <Project Path="Api/EvilCase.Api/EvilCase.Api.csproj" />
@@ -12,6 +13,7 @@
     <Project Path="Business/EvilCase.Domain/EvilCase.Domain.csproj" />
   </Folder>
   <Folder Name="/Common/">
+    <Project Path="Common/EvilCase.Analyzers/EvilCase.Analyzers.csproj" />
     <Project Path="Common/EvilCase.Auth/EvilCase.Auth.csproj" />
     <Project Path="Common/EvilCase.Files/EvilCase.Files.csproj" />
   </Folder>
@@ -22,17 +24,5 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/EvilCase.Tests/EvilCase.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Utils/">
-    <Project Path="Utils/EvilBrains.Analyzers/EvilBrains.Analyzers.csproj" />
-    <Project Path="Utils/EvilBrains.ApiClient.Generator/EvilBrains.ApiClient.Generator.csproj" />
-    <Project Path="Utils/EvilBrains.ApiClient/EvilBrains.ApiClient.csproj" />
-    <Project Path="Utils/EvilBrains.Collections/EvilBrains.Collections.csproj" />
-    <Project Path="Utils/EvilBrains.Cryptography/EvilBrains.Cryptography.csproj" />
-    <Project Path="Utils/EvilBrains.Dispose/EvilBrains.Dispose.csproj" />
-    <Project Path="Utils/EvilBrains.EntityFramework/EvilBrains.EntityFramework.csproj" />
-  </Folder>
-  <Folder Name="/Utils/Tests/">
-    <Project Path="Utils/Tests/EvilBrains.Utils.Tests/EvilBrains.Utils.Tests.csproj" />
   </Folder>
 </Solution>

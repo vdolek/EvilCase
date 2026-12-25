@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Acts;

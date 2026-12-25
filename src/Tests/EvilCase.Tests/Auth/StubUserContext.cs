@@ -1,4 +1,4 @@
-using EvilBrains.Dispose;
+using EvilBrains.EvilCase.Api.Auth;
 using EvilBrains.EvilCase.Domain.Users;
 
 namespace EvilBrains.EvilCase.Tests.Auth;

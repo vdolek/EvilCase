@@ -1,4 +1,3 @@
-using EvilBrains.Collections;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Labels;

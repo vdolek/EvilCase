@@ -1,4 +1,4 @@
-using EvilBrains.ApiClient;
+using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Models;
 using Microsoft.AspNetCore.Components;

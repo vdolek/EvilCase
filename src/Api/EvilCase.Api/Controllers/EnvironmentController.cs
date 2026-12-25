@@ -1,4 +1,3 @@
-using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;

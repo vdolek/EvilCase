@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="bunit" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="NJsonSchema" />
@@ -30,6 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Api\EvilCase.Api.Client.Generator\EvilCase.Api.Client.Generator.csproj" />
     <ProjectReference Include="..\..\Api\EvilCase.Api.Client\EvilCase.Api.Client.csproj" />
     <ProjectReference Include="..\..\Api\EvilCase.Api\EvilCase.Api.csproj" />
     <ProjectReference Include="..\..\Business\EvilCase.Business\EvilCase.Business.csproj" />
