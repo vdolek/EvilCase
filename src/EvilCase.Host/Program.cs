@@ -33,6 +33,15 @@ var builder = WebApplication.CreateBuilder(args);
 if (!builder.Environment.IsDevelopment())
     builder.Services.Configure<ConsoleLoggerOptions>(static options => options.FormatterName = ConsoleFormatterNames.Json);
 
+builder.Services.Configure<JsonConsoleFormatterOptions>(
+    static options =>
+    {
+        options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+        options.UseUtcTimestamp = true;
+    });
+
+builder.Services.Configure<SimpleConsoleFormatterOptions>(static options => options.TimestampFormat = "HH:mm:ss ");
+
 // Pinned over the configuration: below Warning, hosting logs the query string a file link's secret travels in,
 // and the MCP server the tool results that carry the link.
 string[] pinnedCategories = ["Microsoft.AspNetCore.Hosting.Diagnostics", "ModelContextProtocol"];
@@ -92,7 +101,8 @@ builder.Services
                 .AddSource("Microsoft.AspNetCore")
                 .AddSource(Spans.SourceName)
                 .AddSource("System.Net.Http")
-                .AddNpgsql();
+                .AddNpgsql()
+                .AddProcessor<QueryStringRedaction>();
 
             if (otlp)
                 tracing.AddOtlpExporter();

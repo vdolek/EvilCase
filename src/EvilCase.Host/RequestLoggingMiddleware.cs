@@ -72,9 +72,6 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
         activity?.SetTag("url.scheme", request.Scheme);
         activity?.SetTag("enduser.id", userId);
 
-        // The secret of a file link and search text travel in the query string.
-        activity?.SetTag("url.query", value: null);
-
         // The exception handler clears the endpoint and the route values before it answers.
         var failure = context.Features.Get<IExceptionHandlerFeature>();
         var endpoint = failure?.Endpoint ?? context.GetEndpoint();
@@ -91,8 +88,16 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
 
         foreach (var (key, value) in routeValues)
         {
-            if (key is not ("controller" or "action"))
-                properties[char.ToUpperInvariant(key[0]) + key[1..]] = value is string text ? Cap(text) : value;
+            if (key is "controller" or "action")
+                continue;
+
+            var name = char.ToUpperInvariant(key[0]) + key[1..];
+
+            // The token or user a route names is not the caller.
+            if (name is "UserId" or "ApiTokenId")
+                name = "Target" + name;
+
+            properties[name] = value is string text ? Cap(text) : value;
         }
 
         using var scope = logger.BeginScope(properties);

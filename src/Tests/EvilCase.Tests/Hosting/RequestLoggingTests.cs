@@ -1,11 +1,17 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
+using System.Security.Claims;
+using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Host;
+using Microsoft.AspNetCore.HostFiltering;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
 
 namespace EvilBrains.EvilCase.Tests.Hosting;
 
@@ -31,35 +37,58 @@ public class RequestLoggingTests
     [Test]
     public async Task TheQueryStringReachesNeitherTheLogNorTheSpan()
     {
-        var path = $"/api/{Guid.NewGuid()}";
-        var spans = new ConcurrentQueue<Activity>();
+        using var spans = new SpanCollector();
 
-        using var listener = new ActivityListener();
-        listener.ShouldListenTo = static source => string.Equals(source.Name, "Microsoft.AspNetCore", StringComparison.Ordinal);
-        listener.Sample = static (ref _) => ActivitySamplingResult.AllDataAndRecorded;
-        listener.ActivityStopped = spans.Enqueue;
-        ActivitySource.AddActivityListener(listener);
+        await using var host = new EvilCaseHost(configureServices: services =>
+        {
+            services.Configure<HostFilteringOptions>(static options => options.AllowedHosts = ["localhost"]);
+            services.AddLogging(static logging => logging.AddFakeLogging());
+            services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(spans));
+        });
 
-        await using var host = new EvilCaseHost(configureServices: static services => services.AddLogging(static logging => logging.AddFakeLogging()));
         using var client = host.CreateClient();
-        using var response = await client.GetAsync(new Uri($"{path}?secret=s3cr3t", UriKind.Relative));
+        using var answered = await client.GetAsync(new Uri("/api/nope?secret=s3cr3t", UriKind.Relative));
 
-        // The span stops after the client has its response.
-        Assert.That(() => spans.Any(span => string.Equals(span.GetTagItem("url.path") as string, path, StringComparison.Ordinal)), Is.True.After(5000, 20));
+        using var foreign = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/nope?secret=s3cr3t", UriKind.Relative));
+        foreign.Headers.Host = "other.example.com";
+        using var rejected = await client.SendAsync(foreign);
 
-        var span = spans.Single(span => string.Equals(span.GetTagItem("url.path") as string, path, StringComparison.Ordinal));
+        // A span ends after the client has its response.
+        Assert.That(() => spans.Ended, Has.Count.EqualTo(2).After(5000, 20), "a request rejected ahead of the pipeline is traced too");
+
         var collector = host.Services.GetRequiredService<FakeLogCollector>();
         var records = collector.GetSnapshot();
         var logged = records
             .Select(static record => record.Message)
             .Concat(records.SelectMany(static record => record.StructuredState ?? []).Select(static pair => pair.Value))
-            .Concat(records.SelectMany(static record => record.Scopes).OfType<IEnumerable<KeyValuePair<string, object?>>>().SelectMany(static scope => scope).Select(static pair => pair.Value?.ToString()));
+            .Concat(records.SelectMany(Scope).Select(static pair => pair.Value?.ToString()));
 
         using (Assert.EnterMultipleScope())
         {
+            Assert.That(rejected.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
             Assert.That(records.Select(static record => record.Category), Does.Contain(typeof(RequestLoggingMiddleware).FullName), "the request is logged");
             Assert.That(logged.Where(static text => text?.Contains("s3cr3t", StringComparison.Ordinal) == true), Is.Empty);
-            Assert.That(span.TagObjects.Select(static tag => tag.Value?.ToString()).Where(static text => text?.Contains("s3cr3t", StringComparison.Ordinal) == true), Is.Empty);
+            Assert.That(spans.Ended.SelectMany(static span => span.TagObjects).Select(static tag => tag.Value?.ToString()).Where(static text => text?.Contains("s3cr3t", StringComparison.Ordinal) == true), Is.Empty);
+        }
+    }
+
+    [Test]
+    public async Task TheTokenARouteNamesIsNotLoggedAsTheCaller()
+    {
+        var logger = new FakeLogger<RequestLoggingMiddleware>();
+        var middleware = new RequestLoggingMiddleware(static _ => Task.CompletedTask, TimeProvider.System, logger);
+        var context = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(AuthClaims.ApiTokenId, "caller")])) };
+        context.Request.Path = "/api/tokens/target";
+        context.Request.RouteValues["apiTokenId"] = "target";
+
+        await middleware.Invoke(context);
+
+        var scope = Scope(logger.LatestRecord).ToDictionary(StringComparer.Ordinal);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(scope["ApiTokenId"], Is.EqualTo("caller"));
+            Assert.That(scope["TargetApiTokenId"], Is.EqualTo("target"));
         }
     }
 
@@ -86,8 +115,25 @@ public class RequestLoggingTests
         }
     }
 
+    private static IEnumerable<KeyValuePair<string, object?>> Scope(FakeLogRecord record)
+    {
+        return record.Scopes
+            .OfType<IEnumerable<KeyValuePair<string, object?>>>()
+            .SelectMany(static scope => scope);
+    }
+
     private static LogLevel Level(string path, int statusCode, string? method = null)
     {
         return RequestLoggingMiddleware.Level(method ?? HttpMethods.Get, path, statusCode);
+    }
+
+    private sealed class SpanCollector : BaseProcessor<Activity>
+    {
+        public ConcurrentQueue<Activity> Ended { get; } = [];
+
+        public override void OnEnd(Activity data)
+        {
+            this.Ended.Enqueue(data);
+        }
     }
 }

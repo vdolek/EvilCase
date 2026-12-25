@@ -8,6 +8,8 @@ public class TraceSamplerTests
 {
     private static readonly ActivityContext Parent = new(ActivityTraceId.CreateRandom(), ActivitySpanId.CreateRandom(), ActivityTraceFlags.Recorded);
 
+    private static readonly ActivityContext Unsampled = new(ActivityTraceId.CreateRandom(), ActivitySpanId.CreateRandom(), ActivityTraceFlags.None, traceState: null, isRemote: true);
+
     [Test]
     public void OnlyApplicationCallsRunsAndWhatTheyCallAreTraced()
     {
@@ -21,6 +23,7 @@ public class TraceSamplerTests
             Assert.That(Decide(default, ActivityKind.Internal, path: null), Is.EqualTo(SamplingDecision.RecordAndSample), "a background run starts a trace");
             Assert.That(Decide(default, ActivityKind.Client, path: null), Is.EqualTo(SamplingDecision.Drop), "a query outside a request or a run is not traced");
             Assert.That(Decide(Parent, ActivityKind.Client, path: null), Is.EqualTo(SamplingDecision.RecordAndSample));
+            Assert.That(Decide(Unsampled, ActivityKind.Server, "/api/cases"), Is.EqualTo(SamplingDecision.RecordAndSample), "a caller does not switch the trace off");
         }
     }
 

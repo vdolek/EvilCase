@@ -10,7 +10,8 @@ namespace EvilBrains.EvilCase.Host;
 /// </summary>
 internal sealed class TraceSampler : Sampler
 {
-    private readonly ParentBasedSampler inner = new(new AlwaysOnSampler());
+    // A caller's traceparent must not switch the trace off.
+    private readonly ParentBasedSampler inner = new(new AlwaysOnSampler(), remoteParentNotSampled: new AlwaysOnSampler());
 
     public override SamplingResult ShouldSample(in SamplingParameters samplingParameters)
     {
