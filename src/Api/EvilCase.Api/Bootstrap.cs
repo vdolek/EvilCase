@@ -1,5 +1,6 @@
 using EvilBrains.EvilCase.Api.Auth;
 using EvilBrains.EvilCase.Api.Binding;
+using EvilBrains.EvilCase.Api.Contract.Hosting;
 using EvilBrains.EvilCase.Api.Contract.Mcp;
 using EvilBrains.EvilCase.Api.HealthChecks;
 using EvilBrains.EvilCase.Api.Mcp;
@@ -129,6 +130,11 @@ public static class Bootstrap
                     // Degraded is 200 by default, which would keep an instance in rotation on a partial failure.
                     ResultStatusCodes = { [HealthStatus.Degraded] = StatusCodes.Status503ServiceUnavailable },
                 })
+            .AllowAnonymous();
+
+        // Anonymous, so a deployment is checked without an account.
+        endpoints
+            .MapGet("/version", static () => BuildInfo.Current)
             .AllowAnonymous();
 
         // The literal segment outranks the host's index.html fallback.

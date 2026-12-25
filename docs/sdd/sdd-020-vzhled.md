@@ -56,7 +56,8 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
   s tečkou.
 - `EcModal` — nad nativním `dialog`, se správou fokusu; zavře ho Esc i klik mimo okno. Stránka pod
   otevřeným oknem se neposouvá ani na mobilu a po zavření zůstane, kde byla. Okno se seznamem
-  verzí je pod `lg` vysunuté od spodního okraje přes celou šířku.
+  verzí a okno o aplikaci jsou pod `lg` vysunutá od spodního okraje přes celou šířku; okno o aplikaci
+  tam zavře i tažení dolů.
 - `EcMenu` — tlačítko s nabídkou akcí; Esc i klik mimo ji zavřou, šipky chodí mezi položkami
   a fokus se vrací na tlačítko.
 - `EcPopover` — prvek, který po kliku ukáže panel s podrobnostmi; Esc, klik mimo i Tab ven z panelu

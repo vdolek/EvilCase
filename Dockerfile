@@ -44,13 +44,17 @@ COPY --from=libs /libs/wwwroot/ ./App/EvilCase.App/wwwroot/
 
 ARG VERSION=0.0.0
 ARG SOURCE_REVISION=
+ARG SOURCE_DATE=
+ARG BUILD_DATE=
 RUN dotnet publish EvilCase.Host/EvilCase.Host.csproj \
         --configuration Release \
         --no-restore \
         --output /app \
         -p:SkipFrontendLibs=true \
         -p:Version=${VERSION} \
-        -p:SourceRevisionId=${SOURCE_REVISION}
+        -p:SourceRevisionId=${SOURCE_REVISION} \
+        -p:SourceDate=${SOURCE_DATE} \
+        -p:BuildDate=${BUILD_DATE}
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-alpine AS final
 

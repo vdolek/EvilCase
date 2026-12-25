@@ -66,6 +66,7 @@ public class AuthorizationFallbackTests
             "PUT api/file-links",
             "* /health/live",
             "* /health/ready",
+            "GET /version",
             "GET /openapi/{documentName}.json",
             "* /api/{**path}",
             "GET {*path:nonfile}",
