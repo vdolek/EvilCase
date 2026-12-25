@@ -6,7 +6,6 @@ using EvilBrains.EvilCase.Api.Mcp;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Business;
 using EvilBrains.EvilCase.Domain.Users;
-using EvilBrains.Logging.AspNetCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
@@ -22,9 +21,6 @@ namespace EvilBrains.EvilCase.Api;
 
 public static class Bootstrap
 {
-    // The category browser logs are recorded under; it identifies the deployment, not the library.
-    private const string ClientLogCategory = "EvilBrains.EvilCase.App.Client";
-
     private const string BearerSecurityScheme = "Bearer";
 
     // IEnumerable, not an array: WithTools would take an array as the target instance of WithTools<T>.
@@ -83,8 +79,6 @@ public static class Bootstrap
                 document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(BearerSecurityScheme, document)] = [] }];
             });
         });
-
-        services.AddClientLogWriter(ClientLogCategory);
 
         services.AddEvilCaseBusiness();
 

@@ -60,7 +60,7 @@ certificate: OCSP and CRL over plain HTTP at the URLs the PostSignum certificate
 
 ## Telemetry
 
-Logs go to the console always: JSON outside `Development`. Logs and traces are exported over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; every exporter setting comes from the standard `OTEL_*` variables. Requests to `/api/**` and `/mcp` are traced and logged one entry each, the successful upload of browser logs excepted; the signature check after an upload is traced from its start. The service name is `evilcase`; `deployment.environment.name` of every exported log and trace carries the ASP.NET Core environment and `host.name` the container or pod; the console prints the environment once, at start. Logs from the browser carry `AppSource = Client`.
+Logs go to the console always: JSON outside `Development`. Logs and traces are exported over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; every exporter setting comes from the standard `OTEL_*` variables. Requests to `/api/**` and `/mcp` are traced and logged one entry each; the signature check after an upload is traced from its start. The service name is `evilcase`; `deployment.environment.name` of every exported log and trace carries the ASP.NET Core environment and `host.name` the container or pod; the console prints the environment once, at start. The browser logs to its own console only.
 
 For Seq:
 

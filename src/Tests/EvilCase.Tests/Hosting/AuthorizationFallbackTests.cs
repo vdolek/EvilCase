@@ -1,8 +1,6 @@
 using System.Net;
 using EvilBrains.EvilCase.Api.Contract.Cases;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using EvilBrains.EvilCase.Api.Contract.User;
-using EvilBrains.Logging.Contract;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticAssets;
@@ -64,7 +62,6 @@ public class AuthorizationFallbackTests
             "POST api/auth/login",
             "POST api/auth/refresh",
             "POST api/auth/logout",
-            "POST api/logs",
             "GET api/file-links",
             "PUT api/file-links",
             "* /health/live",
@@ -89,16 +86,6 @@ public class AuthorizationFallbackTests
             Assert.That(live.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(ready.StatusCode, Is.Not.EqualTo(HttpStatusCode.Unauthorized));
         }
-    }
-
-    [Test]
-    public async Task TheClientLogUploadStaysAnonymous()
-    {
-        using var response = await this.client.PostAsJsonAsync(
-            new Uri(ClientLogRoute.Path, UriKind.Relative),
-            new ClientLogBatch { Entries = [] });
-
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "the frontend uploads its logs from the sign-in page too, where there is nothing to authenticate with");
     }
 
     [Test]

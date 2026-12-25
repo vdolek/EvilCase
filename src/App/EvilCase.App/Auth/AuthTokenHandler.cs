@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using EvilBrains.EvilCase.Api.Contract.User;
 using Microsoft.AspNetCore.Components.WebAssembly.Http;
 
@@ -46,14 +45,13 @@ internal sealed class AuthTokenHandler(ISessionStore store, IServiceProvider ser
     }
 
     /// <summary>
-    /// Mirrors the server's [AllowAnonymous] list; the log upload renewing through this handler would loop.
+    /// Mirrors the server's [AllowAnonymous] list.
     /// </summary>
     private static bool IsExemptFromRenewal(HttpRequestMessage request)
     {
         return IsUnder(request, AuthRoute.LoginPath)
             || IsUnder(request, AuthRoute.RefreshPath)
-            || IsUnder(request, AuthRoute.LogoutPath)
-            || IsUnder(request, ClientLogRoute.Path);
+            || IsUnder(request, AuthRoute.LogoutPath);
     }
 
     // By segment rather than by characters, the way the host partitions the same paths: a plain prefix

@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Security.Claims;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using EvilBrains.EvilCase.Api.Contract.Mcp;
 using EvilBrains.EvilCase.Api.Contract.User;
 using Microsoft.AspNetCore.Diagnostics;
@@ -22,8 +21,7 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
     }
 
     /// <summary>
-    /// None leaves no entry. A successful upload of client logs is never logged: the next upload would ship that
-    /// entry and log again.
+    /// None leaves no entry.
     /// </summary>
     public static LogLevel Level(string method, PathString path, int statusCode)
     {
@@ -33,10 +31,7 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
         if (HttpMethods.IsOptions(method) || !IsApplicationCall(path))
             return LogLevel.None;
 
-        if (statusCode >= 400)
-            return LogLevel.Warning;
-
-        return path.StartsWithSegments(ClientLogRoute.Path, StringComparison.OrdinalIgnoreCase) ? LogLevel.None : LogLevel.Information;
+        return statusCode >= 400 ? LogLevel.Warning : LogLevel.Information;
     }
 
     public async Task Invoke(HttpContext context)

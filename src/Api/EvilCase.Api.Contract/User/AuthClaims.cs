@@ -12,7 +12,7 @@ public static class AuthClaims
     public const string Role = "role";
 
     /// <summary>
-    /// The refresh chain, not the browser session logging carries as XSessionId.
+    /// The refresh chain.
     /// </summary>
     public const string AuthSessionId = "sid";
 

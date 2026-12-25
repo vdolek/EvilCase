@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using EvilBrains.ApiClient;
 using EvilBrains.EvilCase.Api.Contract.Files;
-using EvilBrains.Logging.Contract;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace EvilBrains.EvilCase.App.Files;
@@ -32,7 +31,6 @@ internal sealed class FileTransferClient(HttpClient httpClient) : IFileTransferC
         content.Add(part, "file", file.Name);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, route) { Content = content };
-        CallerCancellation.Attach(request, token);
         using var response = await httpClient.SendAsync(request, token);
         await EnsureSuccess(response, token);
 
@@ -46,7 +44,6 @@ internal sealed class FileTransferClient(HttpClient httpClient) : IFileTransferC
     public async Task<Stream> DownloadFileContent(Guid fileId, int? version, CancellationToken token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(FileUrl.Content(fileId, version), UriKind.Relative));
-        CallerCancellation.Attach(request, token);
         using var response = await httpClient.SendAsync(request, token);
         await EnsureSuccess(response, token);
 

@@ -1,15 +1,11 @@
 using System.Net;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using EvilBrains.EvilCase.Api.Contract.User;
-using EvilBrains.Logging.Contract;
 
 namespace EvilBrains.EvilCase.Tests.Hosting;
 
 public class RateLimitingTests
 {
     private const int PastTheLimit = 200;
-
-    private const int WithinTheLimit = 100;
 
     private const int AuthPermitLimit = 10;
 
@@ -46,28 +42,6 @@ public class RateLimitingTests
         }
 
         Assert.That(statusCodes, Is.All.EqualTo(HttpStatusCode.OK));
-    }
-
-    [Test]
-    public async Task ClientLogUploadIsLimited()
-    {
-        var statusCodes = new List<HttpStatusCode>();
-        string? retryAfter = null;
-
-        for (var i = 0; i < PastTheLimit; i++)
-        {
-            using var response = await this.PostBatch();
-
-            statusCodes.Add(response.StatusCode);
-            retryAfter ??= response.Headers.RetryAfter?.ToString();
-        }
-
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(statusCodes.Take(WithinTheLimit), Is.All.EqualTo(HttpStatusCode.OK));
-            Assert.That(statusCodes, Does.Contain(HttpStatusCode.TooManyRequests));
-            Assert.That(retryAfter, Is.Not.Null);
-        }
     }
 
     [Test]
@@ -109,12 +83,5 @@ public class RateLimitingTests
             Assert.That(statusCodes[^1], Is.EqualTo(HttpStatusCode.TooManyRequests));
             Assert.That(afterwards.StatusCode, Is.Not.EqualTo(HttpStatusCode.TooManyRequests), "sign-in has a partition of its own, and this bodyless call reaches binding rather than the limiter");
         }
-    }
-
-    private async Task<HttpResponseMessage> PostBatch()
-    {
-        return await this.client.PostAsJsonAsync(
-            new Uri(ClientLogRoute.Path, UriKind.Relative),
-            new ClientLogBatch { Entries = [] });
     }
 }

@@ -24,8 +24,6 @@
          EF loads it by the name UseEvilCaseMigrations configures. -->
     <ProjectReference Include="..\Data\EvilCase.Data.Migrations\EvilCase.Data.Migrations.csproj" />
     <ProjectReference Include="..\Utils\EvilBrains.Collections\EvilBrains.Collections.csproj" />
-    <ProjectReference Include="..\Utils\EvilBrains.Logging.AspNetCore\EvilBrains.Logging.AspNetCore.csproj" />
-    <ProjectReference Include="..\Utils\EvilBrains.Logging.Contract\EvilBrains.Logging.Contract.csproj" />
   </ItemGroup>
 
 </Project>

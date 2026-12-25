@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Threading.RateLimiting;
 using DotNetEnv;
 using EvilBrains.EvilCase.Api;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Api.HealthChecks;
 using EvilBrains.EvilCase.Auth;
@@ -11,7 +10,6 @@ using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Files;
 using EvilBrains.EvilCase.Host;
-using EvilBrains.Logging.AspNetCore;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
@@ -140,11 +138,8 @@ var refreshWindow = new FixedWindowRateLimiterOptions { PermitLimit = 60, Window
 
 var authWindow = new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) };
 
-// Tied to the browser sink's one-upload-per-second cadence.
-var clientLogWindow = new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) };
-
-// What a caller can make expensive: all of /api/auth, its signed-in endpoints included, and the
-// client log upload. Nothing else, health probes included.
+// What a caller can make expensive: all of /api/auth, its signed-in endpoints included. Nothing else,
+// health probes included.
 builder.Services.AddRateLimiter(
     options =>
     {
@@ -162,9 +157,6 @@ builder.Services.AddRateLimiter(
 
                 if (context.Request.Path.StartsWithSegments(AuthRoute.Path, StringComparison.OrdinalIgnoreCase))
                     return RateLimitPartition.GetFixedWindowLimiter("auth|" + ClientAddress(context), _ => authWindow);
-
-                if (context.Request.Path.StartsWithSegments(ClientLogRoute.Path, StringComparison.OrdinalIgnoreCase))
-                    return RateLimitPartition.GetFixedWindowLimiter("client-logs|" + ClientAddress(context), _ => clientLogWindow);
 
                 return RateLimitPartition.GetNoLimiter("unlimited");
             });
@@ -214,8 +206,6 @@ if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:SeedSampleData", de
 
 if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy", defaultValue: false))
     app.UseForwardedHeaders();
-
-app.UseRequestContextLogging();
 
 // Outside the exception handler, so a failed request logs the status the handler answered with.
 app.UseMiddleware<RequestLoggingMiddleware>();

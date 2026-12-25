@@ -31,9 +31,6 @@
     <Project Path="Utils/EvilBrains.Cryptography/EvilBrains.Cryptography.csproj" />
     <Project Path="Utils/EvilBrains.Dispose/EvilBrains.Dispose.csproj" />
     <Project Path="Utils/EvilBrains.EntityFramework/EvilBrains.EntityFramework.csproj" />
-    <Project Path="Utils/EvilBrains.Logging.AspNetCore/EvilBrains.Logging.AspNetCore.csproj" />
-    <Project Path="Utils/EvilBrains.Logging.Contract/EvilBrains.Logging.Contract.csproj" />
-    <Project Path="Utils/EvilBrains.Logging.WebAssembly/EvilBrains.Logging.WebAssembly.csproj" />
   </Folder>
   <Folder Name="/Utils/Tests/">
     <Project Path="Utils/Tests/EvilBrains.Utils.Tests/EvilBrains.Utils.Tests.csproj" />
