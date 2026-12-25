@@ -4,4 +4,10 @@
     <ProjectReference Include="..\..\Business\EvilCase.Domain\EvilCase.Domain.csproj" />
   </ItemGroup>
 
+  <!-- Read by BuildInfo; the image build passes the dates. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="CommittedAt" Value="$(SourceDate)" Condition="'$(SourceDate)' != ''" />
+    <AssemblyMetadata Include="BuiltAt" Value="$(BuildDate)" Condition="'$(BuildDate)' != ''" />
+  </ItemGroup>
+
 </Project>

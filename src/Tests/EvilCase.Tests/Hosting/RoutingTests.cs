@@ -1,5 +1,6 @@
 using System.Net;
 using EvilBrains.EvilCase.Api.Contract.Cases;
+using EvilBrains.EvilCase.Api.Contract.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EvilBrains.EvilCase.Tests.Hosting;
@@ -79,6 +80,16 @@ public class RoutingTests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "a client-side route has to survive a reload, so anything outside the API is the app's entry point");
             Assert.That(response.Content.Headers.ContentType?.MediaType, Is.EqualTo("text/html"), "a client-side route has to survive a reload, so anything outside the API is the app's entry point");
         }
+    }
+
+    [Test]
+    public async Task TheVersionIsAnsweredRatherThanTheApp()
+    {
+        using var response = await this.client.GetAsync(new Uri("/version", UriKind.Relative));
+
+        var body = await response.Content.ReadFromJsonAsync<BuildInfo>();
+
+        Assert.That(body, Is.EqualTo(BuildInfo.Current));
     }
 
     [Test]

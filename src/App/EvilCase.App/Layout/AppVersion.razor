@@ -1,0 +1,38 @@
+@using EvilBrains.EvilCase.Api.Contract.Hosting
+
+<button type="button" class="ec-version @(this.OnOverview ? "ec-version-overview" : null)" aria-haspopup="dialog"
+        aria-label="Verze @Build.Version" @onclick="() => this.open = true">@Build.Version</button>
+
+<EcModal Title="EvilCase" Sheet Draggable @bind-Open="this.open">
+    <Heading>
+        <div class="ec-about-heading">
+            <span class="ec-brand-mark"><EcIcon Paths="@AppIcons.Scale" /></span>
+            <div>
+                <h2 class="ec-modal-title">EvilCase</h2>
+                <div class="ec-about-version">Verze @Build.Version</div>
+            </div>
+        </div>
+    </Heading>
+    <ChildContent>
+        <dl class="ec-about">
+            <dt>Commit</dt>
+            <dd>@(Build.Commit?[..7] ?? "—")</dd>
+            <dt>Datum commitu</dt>
+            <dd>@MomentDisplay.Text(Build.CommittedAt)</dd>
+            <dt>Sestaveno</dt>
+            <dd>@MomentDisplay.Text(Build.BuiltAt)</dd>
+        </dl>
+    </ChildContent>
+</EcModal>
+
+@code {
+    private static readonly BuildInfo Build = BuildInfo.Current;
+
+    /// <summary>
+    /// The overview is shown, the only page with the version below lg.
+    /// </summary>
+    [Parameter]
+    public bool OnOverview { get; set; }
+
+    private bool open;
+}
