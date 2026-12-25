@@ -13,13 +13,17 @@ Co se loguje a co nikdy.
 
 ### Pipeline
 
-Logování jde přes `EvilBrains.Logging.*` na serveru i ve WebAssembly. Seq zapíná URL
-z prostředí; bez ní se loguje jen do konzole. Logují se požadavky na `/api/**` a `/mcp` kromě
-úspěšného uploadu klientských logů — ten by se sám sebou zalogoval do dalšího uploadu. Mimo ně se
-nikde neloguje nic, health checks včetně; výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy.
+Server loguje do konzole vždy; logy a trasy vyváží přes OTLP, například do Seq, jen když
+prostředí určí cíl. Logy z prohlížeče přijímá server a vyváží je se svými. Logují se a trasují
+požadavky na `/api/**` a `/mcp` kromě úspěšného uploadu klientských logů — ten by se sám sebou
+zalogoval do dalšího uploadu. Mimo ně se nikde neloguje nic, health checks včetně; výjimka je
+výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je varování.
 
-Každý záznam v Seq, i z prohlížeče, nese prostředí, ve kterém aplikace běží (SDD-001);
-do konzole se prostředí zapíše při startu.
+Trasa požadavku obsahuje jeho databázové dotazy a odchozí volání; ověření podpisu na pozadí má
+trasu vlastní.
+
+Každý vyvezený záznam i trasa, i z prohlížeče, nese prostředí, ve kterém aplikace běží
+(SDD-001); do konzole se prostředí zapíše při startu.
 
 ### Co loguje každá agenda
 
@@ -46,7 +50,7 @@ entit, v každé agendě stejně. Výjimkou je seed vzorových dat, který loguj
 ### Nikdy
 
 Obsah souborů, těla komentářů, obsah reálných spisů, adresa jednorázového odkazu na soubor
-(SDD-023). Log nese identifikátory, ne obsah.
+(SDD-023), query string požadavku. Log i trasa nesou identifikátory, ne obsah.
 
 ## Rozhodnutí
 

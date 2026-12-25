@@ -18,13 +18,8 @@ public class LogsController : ControllerBase
 
     [HttpPost("")]
     [RequestSizeLimit(MaxRequestBodyBytes)]
-    public void WriteClientLogs([FromServices] IClientLogWriter writer, [FromBody] ClientLogBatch batch)
+    public async Task WriteClientLogs([FromServices] IClientLogWriter writer, [FromBody] ClientLogBatch batch)
     {
-        foreach (var entry in batch.Entries)
-        {
-            // A null element passes validation, which covers properties and never collection elements.
-            if (entry is not null)
-                writer.Write(entry);
-        }
+        await writer.Write(batch, this.HttpContext);
     }
 }

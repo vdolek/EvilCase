@@ -73,8 +73,9 @@ App, Api.Client, Api, Business, Auth, Data, Data.Migrations, Api.Contract → Do
 ### Technologie
 
 .NET 11, ASP.NET Core, EF Core nad PostgreSQL, Blazor WebAssembly s vlastními primitivy a
-vlastním CSS (SDD-020), NUnit. Logování jde přes `EvilBrains.Logging.*` na serveru i ve
-WebAssembly; Seq je volitelný a zapíná ho URL z prostředí (SDD-002).
+vlastním CSS (SDD-020), NUnit. Logy a trasy serveru jdou přes `ILogger` a OpenTelemetry, logy
+prohlížeče přes `EvilBrains.Logging.*`; export přes OTLP je volitelný a zapíná ho prostředí
+(SDD-002).
 
 ### Konfigurace
 

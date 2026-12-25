@@ -58,6 +58,18 @@ certificate: OCSP and CRL over plain HTTP at the URLs the PostSignum certificate
 (`ocsp.postsignum.cz`, `crl.postsignum.cz`, `crl2.postsignum.cz`, `crl.postsignum.eu`), with a
 10 s timeout per request. Without that egress every seal reads as unverifiable.
 
+## Telemetry
+
+Logs go to the console always: JSON outside `Development`. Logs and traces are exported over OTLP only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set; every exporter setting comes from the standard `OTEL_*` variables. Requests to `/api/**` and `/mcp` are traced and logged one entry each, the successful upload of browser logs excepted; the signature check after an upload is traced from its start. The service name is `evilcase`; `deployment.environment.name` of every exported log and trace carries the ASP.NET Core environment and `host.name` the container or pod; the console prints the environment once, at start. Logs from the browser carry `AppSource = Client`.
+
+For Seq:
+
+```
+OTEL_EXPORTER_OTLP_ENDPOINT=https://<seq>/ingest/otlp
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_HEADERS=X-Seq-ApiKey=<key>
+```
+
 ## Compose stack
 
 `docker-compose.yml` runs the application; `.env` next to it (gitignored, `.env.example` documents the keys) holds the variables.
@@ -66,9 +78,9 @@ The database is not part of the stack — `EVILCASE_CONNECTION_STRING` points at
 
 The service is published over plain HTTP for a reverse proxy that terminates TLS, so it sets `BehindReverseProxy=true` and `HttpsRedirection=false`. `EVILCASE_HOST` is the public host name; the stack sets `AllowedHosts` to it and `localhost`. The port is published on every interface (`EVILCASE_PORT` picks the host port) for a proxy on another machine. `EVILCASE_PROXY_NETWORK` (required) is the single `KnownProxyNetworks` entry: the range the proxy connects from, such as its address with `/32`. Forwarded headers from any other address are ignored. A wrong range makes the application see the proxy as the client: all users share one sign-in rate-limit partition and no response carries `Strict-Transport-Security`. The proxy redirects HTTP to HTTPS, forwards the original `Host` and sends `X-Forwarded-For` and `X-Forwarded-Proto`. It accepts a request body of 151 MB, the 150 MB upload limit with its multipart envelope, such as nginx's `client_max_body_size 151m`. Everything that reaches the port reaches the service over plain HTTP; Docker's published ports bypass `ufw` and `firewalld`, so only a `DOCKER-USER` rule limits them to the proxy.
 
-`EVILCASE_ENVIRONMENT` is the ASP.NET Core environment, `Production` unless set; a staging stack sets `Staging` and, on the Docker host of another stack, a `COMPOSE_PROJECT_NAME` of its own such as `evilcase-staging`, without which it replaces that stack, which behaves as `Production` and shows its name in the top bar. `Development` is for local runs only: it maps Scalar and lets EF Core log sensitive data. Every log event in Seq carries it as `Environment`; the console prints it once, at start.
+`EVILCASE_ENVIRONMENT` is the ASP.NET Core environment, `Production` unless set; a staging stack sets `Staging` and, on the Docker host of another stack, a `COMPOSE_PROJECT_NAME` of its own such as `evilcase-staging`, without which it replaces that stack, which behaves as `Production` and shows its name in the top bar. `Development` is for local runs only: it maps Scalar and lets EF Core log sensitive data.
 
-Seq is driven by `EVILCASE_SEQ_URL` alone — an empty one logs to the console only.
+The `OTEL_EXPORTER_OTLP_*` variables pass through to the container.
 
 File bytes live on the `files` named volume, mounted at `/var/lib/evilcase/files`; the path is fixed in the image, and nothing in `.env` configures it. Without the mount, the files die with the container. A file's bytes are never deleted, so the volume only grows.
 
@@ -99,7 +111,7 @@ The application answers on `http://localhost:8080` (`EVILCASE_PORT` picks anothe
 
 The image is the deployed one, the configuration is not: it runs as `Development`, which maps
 Scalar at `/scalar` and lets EF Core log sensitive data. `EVILCASE_PORT` is the only variable it
-takes from that `.env` — `EVILCASE_SEQ_URL` does not reach it, so it logs to the console only.
+takes from that `.env` — the `OTEL_*` variables do not reach it, so it logs to the console only.
 
 The database publishes no port: the application reaches it over the compose network, and
 publishing would collide with the development stack below. Like it, it is throwaway — constant

@@ -6,7 +6,7 @@ A case-file system for administrative and legal proceedings: a case holds acts, 
 
 ## Stack
 
-.NET 11, PostgreSQL, Serilog. The frontend is Blazor WebAssembly on the application's own `Ec` components and stylesheet; the browser libraries and fonts are installed by npm at build time and served by the app — no CDN.
+.NET 11, PostgreSQL, OpenTelemetry. The frontend is Blazor WebAssembly on the application's own `Ec` components and stylesheet; the browser libraries and fonts are installed by npm at build time and served by the app — no CDN.
 
 One process serves everything: `/api/*` goes to the API, every other path returns the WebAssembly app.
 
@@ -68,7 +68,7 @@ dotnet r ci                  # ai-check + format-check + build + test
 
 ### Logging
 
-A clone logs to the console and ships nothing anywhere. The server URL is the only switch: set `EvilBrains__EvilCase__Logging__Seq__ServerUrl` in your `.env` to ship to a Seq server of your own, and `EvilBrains__EvilCase__Logging__Seq__ApiKey` where that server requires one.
+A clone logs to the console and ships nothing anywhere. Logs and traces go over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set in your `.env`; [deploy/README.md](deploy/README.md#telemetry) has the variables for Seq.
 
 ## Frontend–API communication
 

@@ -1,23 +1,24 @@
-using System.Security.Claims;
+using System.Reflection;
 using System.Threading.RateLimiting;
 using DotNetEnv;
-using EvilBrains.Collections;
 using EvilBrains.EvilCase.Api;
 using EvilBrains.EvilCase.Api.Contract.Logging;
-using EvilBrains.EvilCase.Api.Contract.Mcp;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Api.HealthChecks;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Business;
+using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Files;
 using EvilBrains.EvilCase.Host;
 using EvilBrains.Logging.AspNetCore;
-using EvilBrains.Logging.Contract;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
-using Serilog;
-using Serilog.Events;
+using Npgsql;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
@@ -29,35 +30,83 @@ if (string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), 
 
 var builder = WebApplication.CreateBuilder(args);
 
-var loggerConfiguration = new LoggerConfiguration()
-    .ReadFrom
-    .Configuration(builder.Configuration)
-    .Enrich
-    .FromLogContext()
-    .Enrich
-    .WithProperty(AppSource.PropertyName, AppSource.Server)
-    .Enrich
-    .WithProperty("Environment", builder.Environment.EnvironmentName)
+if (!builder.Environment.IsDevelopment())
+    builder.Services.Configure<ConsoleLoggerOptions>(static options => options.FormatterName = ConsoleFormatterNames.Json);
 
-    // In Kubernetes the pod name.
-    .Enrich
-    .WithProperty("MachineName", Environment.MachineName)
+builder.Services.Configure<JsonConsoleFormatterOptions>(
+    static options =>
+    {
+        options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+        options.UseUtcTimestamp = true;
+    });
 
-    // Pinned over the configuration: below Warning, hosting logs the query string a file link's secret travels in,
-    // and the MCP server the tool results that carry the link.
-    .MinimumLevel
-    .Override("Microsoft.AspNetCore.Hosting.Diagnostics", LogEventLevel.Warning)
-    .MinimumLevel
-    .Override("ModelContextProtocol", LogEventLevel.Warning);
+builder.Services.Configure<SimpleConsoleFormatterOptions>(static options => options.TimestampFormat = "HH:mm:ss ");
 
-// In code: the Serilog section cannot leave a sink out when no ServerUrl is set.
-var seq = builder.Configuration.GetSection("EvilBrains:EvilCase:Logging:Seq");
-var seqServerUrl = seq["ServerUrl"].NullIfEmpty();
+// Pinned over the configuration: below Warning, hosting logs the query string a file link's secret travels in,
+// and the MCP server the tool results that carry the link.
+string[] pinnedCategories = ["Microsoft.AspNetCore.Hosting.Diagnostics", "ModelContextProtocol"];
 
-if (seqServerUrl is not null)
-    loggerConfiguration.WriteTo.Seq(seqServerUrl, apiKey: seq["ApiKey"].NullIfEmpty(), formatProvider: CultureInfo.InvariantCulture);
+builder.Services.PostConfigure<LoggerFilterOptions>(
+    options =>
+    {
+        // A rule of one provider beats a rule of all, so each provider named gets its own.
+        var providers = options.Rules
+            .Select(static rule => rule.ProviderName)
+            .Append(element: null)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
 
-Log.Logger = loggerConfiguration.CreateLogger();
+        foreach (var category in pinnedCategories)
+        {
+            foreach (var rule in options.Rules.Where(rule => rule.CategoryName?.StartsWith(category, StringComparison.OrdinalIgnoreCase) == true).ToList())
+                options.Rules.Remove(rule);
+
+            foreach (var provider in providers)
+                options.Rules.Add(new LoggerFilterRule(provider, category, LogLevel.Warning, filter: null));
+        }
+    });
+
+// The exporter reads every setting from the standard OTEL_* variables.
+var otlp = !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
+var version = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+
+builder.Services
+    .AddOpenTelemetry()
+    .ConfigureResource(
+        resource => resource
+            .AddService("evilcase", serviceVersion: version)
+            .AddAttributes(
+            [
+                new("deployment.environment.name", builder.Environment.EnvironmentName),
+
+                // In Kubernetes the pod name.
+                new("host.name", Environment.MachineName),
+            ]))
+    .WithLogging(
+        logging =>
+        {
+            if (otlp)
+                logging.AddOtlpExporter();
+        },
+        static options =>
+        {
+            options.IncludeFormattedMessage = true;
+            options.IncludeScopes = true;
+        })
+    .WithTracing(
+        tracing =>
+        {
+            tracing
+                .SetSampler(new TraceSampler())
+                .AddSource("Microsoft.AspNetCore")
+                .AddSource(Spans.SourceName)
+                .AddSource("System.Net.Http")
+                .AddNpgsql()
+                .AddProcessor<QueryStringRedaction>();
+
+            if (otlp)
+                tracing.AddOtlpExporter();
+        });
 
 builder.Services.Configure<ForwardedHeadersOptions>(
     options =>
@@ -131,9 +180,6 @@ builder.Services.AddRateLimiter(
 builder.Services.AddEvilCaseAuth();
 builder.Services.AddEvilCaseFiles();
 
-// The logger is passed explicitly: the parameterless overload does not register Serilog.ILogger.
-builder.Host.UseSerilog(Log.Logger);
-
 builder.Services.AddEvilCaseApi();
 
 var app = builder.Build();
@@ -150,9 +196,10 @@ if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:MigrateOnStartup", 
     }
     catch (Exception exception)
     {
-        // Flushed here: the batching sinks would never ship this before the process dies.
-        Log.Fatal(exception, "Database migration failed, the application will not start");
-        await Log.CloseAndFlushAsync();
+        app.Logger.LogCritical(exception, "Database migration failed, the application will not start");
+
+        // Flushes the batching log exporter, which would not ship the entry before the process dies.
+        await app.DisposeAsync();
 
         throw;
     }
@@ -168,7 +215,10 @@ if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:SeedSampleData", de
 if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy", defaultValue: false))
     app.UseForwardedHeaders();
 
-// Above the request logging, which logs the exception and rethrows.
+app.UseRequestContextLogging();
+
+// Outside the exception handler, so a failed request logs the status the handler answered with.
+app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseExceptionHandler();
 
 // A response that ends with a bare status, such as the 401 challenge or the 429 rejection, gets Problem Details.
@@ -183,9 +233,6 @@ app.UseWhen(
     context => !app.Environment.IsDevelopment()
         || !context.Request.Path.StartsWithSegments(apiReferencePath, StringComparison.OrdinalIgnoreCase),
     static branch => branch.UseMiddleware<SecurityHeadersMiddleware>());
-
-// Quiet on the log upload: logging it would be shipped by the next upload.
-app.UseRequestLogging(loggedPaths: ["/api", McpRoute.Path], quietPaths: [ClientLogRoute.Path]);
 
 if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:HttpsRedirection", defaultValue: true))
 {
@@ -214,23 +261,8 @@ app.UseRouting();
 app.UseRateLimiter();
 
 // Explicit: the builder's implicit UseAuthentication runs ahead of the whole pipeline,
-// before forwarded headers and request logging.
+// before forwarded headers.
 app.UseAuthentication();
-
-// The request completion event is written outside the token's log scope, so it takes the token here.
-app.Use(
-    static async (context, next) =>
-    {
-        if (context.User.FindFirstValue(AuthClaims.ApiTokenId) is { } apiTokenId)
-        {
-            var diagnosticContext = context.RequestServices.GetRequiredService<IDiagnosticContext>();
-
-            diagnosticContext.Set("ApiTokenId", apiTokenId);
-            diagnosticContext.Set("ApiTokenName", context.User.FindFirstValue(AuthClaims.ApiTokenName));
-        }
-
-        await next(context);
-    });
 
 app.UseEvilCaseApiTokenBoundary();
 app.UseAuthorization();
@@ -247,9 +279,6 @@ if (app.Environment.IsDevelopment())
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
 await app.RunAsync();
-
-// UseSerilog was handed a logger it does not own, so nothing else flushes it on a normal shutdown.
-await Log.CloseAndFlushAsync();
 
 static string ClientAddress(HttpContext context)
 {

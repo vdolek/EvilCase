@@ -1,7 +1,7 @@
 namespace EvilBrains.EvilCase.Api.Contract.Logging;
 
 /// <summary>
-/// Named by the controller, the host's quiet paths and the browser sink; a mismatch makes the upload log an
+/// Named by the controller, the host's request logging and the browser sink; a mismatch makes the upload log an
 /// event the next upload ships.
 /// </summary>
 public static class ClientLogRoute
