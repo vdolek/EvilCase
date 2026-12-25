@@ -14,15 +14,14 @@ Co se loguje a co nikdy.
 ### Pipeline
 
 Server loguje do konzole vždy; logy a trasy vyváží přes OTLP, například do Seq, jen když
-prostředí určí cíl. Logy z prohlížeče přijímá server a vyváží je se svými. Logují se a trasují
-požadavky na `/api/**` a `/mcp` kromě úspěšného uploadu klientských logů — ten by se sám sebou
-zalogoval do dalšího uploadu. Mimo ně se nikde neloguje nic, health checks včetně; výjimka je
-výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je varování.
+prostředí určí cíl. Prohlížeč loguje jen do své konzole, na server nic neposílá. Logují se
+a trasují požadavky na `/api/**` a `/mcp`. Mimo ně se nikde neloguje nic, health checks včetně;
+výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je varování.
 
 Trasa požadavku obsahuje jeho databázové dotazy a odchozí volání; ověření podpisu na pozadí má
 trasu vlastní.
 
-Každý vyvezený záznam i trasa, i z prohlížeče, nese prostředí, ve kterém aplikace běží
+Každý vyvezený záznam i trasa nese prostředí, ve kterém aplikace běží
 (SDD-001); do konzole se prostředí zapíše při startu.
 
 ### Co loguje každá agenda

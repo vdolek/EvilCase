@@ -40,11 +40,6 @@ updates:
           - "OpenTelemetry*"
         update-types:
           - "major"
-      serilog:
-        patterns:
-          - "Serilog*"
-        update-types:
-          - "major"
       analyzers:
         patterns:
           - "Roslynator.*"

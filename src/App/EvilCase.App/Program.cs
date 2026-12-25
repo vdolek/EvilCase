@@ -1,12 +1,9 @@
 using EvilBrains.EvilCase.Api.Client;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using EvilBrains.EvilCase.App.Auth;
 using EvilBrains.EvilCase.App.Clipboard;
 using EvilBrains.EvilCase.App.Components;
 using EvilBrains.EvilCase.App.Files;
-using EvilBrains.EvilCase.App.Logging;
 using EvilBrains.EvilCase.App.Navigation;
-using EvilBrains.Logging.WebAssembly;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
@@ -23,7 +20,8 @@ internal static class Program
         builder.RootComponents.Add<App>("#app");
         builder.RootComponents.Add<HeadOutlet>("head::after");
 
-        builder.AddClientLogging("ClientLogging", "evilcase.machine-id", ClientLogRoute.Path);
+        // Below Warning the factory logs four events a request.
+        builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 
         // One instance behind all three registrations.
         builder.Services.AddSingleton<ISessionStore, SessionStore>();
@@ -36,12 +34,10 @@ internal static class Program
         builder.Services.AddAuthorizationCore();
         builder.Services.AddCascadingAuthenticationState();
 
-        builder.Services.AddSingleton<IClientLogUploader, ApiLogUploader>();
-
         // The app is served by the API host, so the API is same-origin.
         builder.Services.AddEvilCaseApiClient(
             new Uri(builder.HostEnvironment.BaseAddress),
-            static client => client.AddRequestContextHeaders().AddRequestLogging().AddHttpMessageHandler<AuthTokenHandler>());
+            static client => client.AddHttpMessageHandler<AuthTokenHandler>());
 
         builder.Services.AddSingleton<IBrowserFiles, BrowserFiles>();
         builder.Services.AddSingleton<IFilePreviews, FilePreviews>();
@@ -61,13 +57,8 @@ internal static class Program
                 client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
                 client.Timeout = Timeout.InfiniteTimeSpan;
             })
-            .AddRequestContextHeaders()
-            .AddRequestLogging()
             .AddHttpMessageHandler<AuthTokenHandler>();
 
-        var host = builder.Build();
-        host.StartClientLogging();
-
-        await host.RunAsync();
+        await builder.Build().RunAsync();
     }
 }

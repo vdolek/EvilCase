@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text;
 using EvilBrains.EvilCase.Api.Client;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using EvilBrains.EvilCase.App.Auth;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Components.WebAssembly.Http;
@@ -81,16 +80,6 @@ public class AuthTokenHandlerTests
             Assert.That(inner.Sent, Has.Count.EqualTo(1), "nothing is retried on a session the server refused");
             Assert.That(store.Current, Is.Null, "a tab whose cookies were cleared elsewhere signs out");
         }
-    }
-
-    [Test]
-    public async Task AClientLogUploadNeverRenews()
-    {
-        var refresh = new StubEarlyRefresh(refreshed: new EarlyRefreshResult(500, Body: null));
-
-        using var response = await Send(refresh, ExpiringSession.Store(), new OkHandler(), ClientLogRoute.Path);
-
-        Assert.That(refresh.Refreshes, Is.Zero, "a renewal logs when it fails, and that log is what the next upload ships");
     }
 
     private static StubEarlyRefresh Renewing()

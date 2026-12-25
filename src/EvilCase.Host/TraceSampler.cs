@@ -1,12 +1,10 @@
 using System.Diagnostics;
-using EvilBrains.EvilCase.Api.Contract.Logging;
 using OpenTelemetry.Trace;
 
 namespace EvilBrains.EvilCase.Host;
 
 /// <summary>
-/// Keeps the server spans of <c>/api/**</c> and <c>/mcp</c> except the client log upload, our own spans and what runs
-/// inside them; ASP.NET Core sets <c>url.path</c> before sampling.
+/// Keeps the server spans of <c>/api/**</c> and <c>/mcp</c>, our own spans and what runs inside them; ASP.NET Core sets <c>url.path</c> before sampling.
 /// </summary>
 internal sealed class TraceSampler : Sampler
 {
@@ -23,8 +21,7 @@ internal sealed class TraceSampler : Sampler
         {
             if (string.Equals(tag.Key, "url.path", StringComparison.Ordinal)
                 && tag.Value is string value
-                && new PathString(value) is var path
-                && (!RequestLoggingMiddleware.IsApplicationCall(path) || path.StartsWithSegments(ClientLogRoute.Path, StringComparison.OrdinalIgnoreCase)))
+                && !RequestLoggingMiddleware.IsApplicationCall(new PathString(value)))
             {
                 return new SamplingResult(SamplingDecision.Drop);
             }

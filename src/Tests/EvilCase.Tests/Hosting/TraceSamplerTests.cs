@@ -17,7 +17,6 @@ public class TraceSamplerTests
         {
             Assert.That(Decide(default, ActivityKind.Server, "/api/cases"), Is.EqualTo(SamplingDecision.RecordAndSample));
             Assert.That(Decide(default, ActivityKind.Server, "/mcp"), Is.EqualTo(SamplingDecision.RecordAndSample));
-            Assert.That(Decide(default, ActivityKind.Server, "/api/logs"), Is.EqualTo(SamplingDecision.Drop), "the client log upload is not traced");
             Assert.That(Decide(default, ActivityKind.Server, "/_framework/blazor.webassembly.js"), Is.EqualTo(SamplingDecision.Drop), "a static file is not traced");
             Assert.That(Decide(default, ActivityKind.Server, "/health/live"), Is.EqualTo(SamplingDecision.Drop), "a probe is not traced");
             Assert.That(Decide(default, ActivityKind.Internal, path: null), Is.EqualTo(SamplingDecision.RecordAndSample), "a background run starts a trace");

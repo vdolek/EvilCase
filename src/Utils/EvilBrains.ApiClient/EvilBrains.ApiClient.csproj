@@ -1,7 +1,3 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <ItemGroup>
-    <ProjectReference Include="..\EvilBrains.Logging.Contract\EvilBrains.Logging.Contract.csproj" />
-  </ItemGroup>
-
 </Project>

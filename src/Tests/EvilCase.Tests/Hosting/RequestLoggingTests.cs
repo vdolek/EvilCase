@@ -29,8 +29,6 @@ public class RequestLoggingTests
             Assert.That(Level("/apiary/items", StatusCodes.Status200OK), Is.EqualTo(LogLevel.None), "a path matches on segment boundaries");
             Assert.That(Level("/health/ready", StatusCodes.Status200OK), Is.EqualTo(LogLevel.None), "a health probe");
             Assert.That(Level("/health/ready", StatusCodes.Status503ServiceUnavailable), Is.EqualTo(LogLevel.Error), "a server error is logged wherever it happens");
-            Assert.That(Level("/api/logs", StatusCodes.Status200OK), Is.EqualTo(LogLevel.None), "a logged upload would ship itself with the next upload");
-            Assert.That(Level("/api/logs", StatusCodes.Status400BadRequest), Is.EqualTo(LogLevel.Warning), "a rejected batch is dropped, so logging it settles");
         }
     }
 

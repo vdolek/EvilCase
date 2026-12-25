@@ -11,7 +11,7 @@ paths:
 
 - Same-origin only. No CORS anywhere.
 - Security headers including the CSP come from `SecurityHeadersMiddleware`.
-- Rate limiting covers `/api/auth/**` and the client log upload, nothing else. `UseRateLimiter`
+- Rate limiting covers `/api/auth/**`, nothing else. `UseRateLimiter`
   stays after `UseForwardedHeaders` and before `UseAuthentication`.
 - Health responses carry no description or exception detail; `/health/live` checks no dependency.
 - `EvilBrains:EvilCase:Hosting` adapts the pipeline to what fronts it; see `deploy/README.md`.
@@ -30,5 +30,5 @@ binding attribute, in order: `[FromServices]`, `[FromRoute]`, `[FromQuery]` and 
 Secrets come from environment variables in every environment; Development additionally loads
 `src/EvilCase.Host/.env` through DotNetEnv. Three constraints must not change: it runs before
 `CreateBuilder`, `NoClobber()`, `TraversePath()`. Set `ASPNETCORE_ENVIRONMENT` in the environment;
-`dotnet run --environment` has no effect. Read the two READMEs under
-`src/Utils/EvilBrains.Logging.*` before changing the logging pipeline.
+`dotnet run --environment` has no effect. Logging and tracing are described in
+`deploy/README.md`.
