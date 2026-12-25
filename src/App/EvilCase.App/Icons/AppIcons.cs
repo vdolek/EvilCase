@@ -246,6 +246,11 @@ public static class AppIcons
         + "<path d='M12 10V4a1.5 1.5 0 0 1 3 0v6' />"
         + "<path d='M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.5 1.5 0 0 1 2.4-1.8L9 14' />";
 
+    public const string InfoCircle = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
+        + "<path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0' />"
+        + "<path d='M12 9h.01' />"
+        + "<path d='M11 12h1v4h1' />";
+
     public const string Italic = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M11 5l6 0' />"
         + "<path d='M7 19l6 0' />"

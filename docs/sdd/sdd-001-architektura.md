@@ -87,6 +87,13 @@ Aplikace běží v prostředí Production, Staging nebo Development; určuje ho
 `ASPNETCORE_ENVIRONMENT` a bez něj platí Production. Staging se chová jako Production,
 Development je jen pro vývoj. Mimo Production ho aplikace ukazuje v horní liště (SDD-020).
 
+### Verze
+
+`GET /version` vrací komukoli verzi, commit, jeho datum a datum sestavení. Release nese verzi
+svého tagu, jiné publikované sestavení poslední release a počet commitů od něj, například
+`1.2.3-edge.4`; místní sestavení je `0.0.0` a data nezná. Tytéž údaje ukazuje uživatelské menu
+(SDD-016).
+
 ## Rozhodnutí
 
 - Tvar: samostatné služby / monolit. Platí monolit; hranice drží projekty a testy vrstvení.
