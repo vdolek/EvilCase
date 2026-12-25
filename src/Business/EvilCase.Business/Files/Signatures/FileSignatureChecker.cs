@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Threading.Channels;
+using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -17,6 +18,8 @@ internal sealed class FileSignatureChecker(Channel<FileSignatureCheck> checks, I
     {
         await foreach (var check in checks.Reader.ReadAllAsync(stoppingToken))
         {
+            using var span = Spans.Source.StartActivity("Verify uploaded signature");
+
             try
             {
                 await using var scope = scopeFactory.CreateAsyncScope();
@@ -38,6 +41,9 @@ internal sealed class FileSignatureChecker(Channel<FileSignatureCheck> checks, I
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
             {
+                span?.AddException(exception);
+                span?.SetStatus(ActivityStatusCode.Error, exception.Message);
+
                 // A failed check must not stop the checks after it; the preview verifies the version again.
                 logger.LogWarning(exception, "Signature of file {FileAssetId} version {FileVersionNumber} was not verified after its upload", check.FileId, check.Version);
             }

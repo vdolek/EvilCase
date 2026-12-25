@@ -22,8 +22,8 @@ namespace EvilBrains.EvilCase.Api;
 
 public static class Bootstrap
 {
-    // The name browser logs are recorded under; it identifies the deployment, not the library.
-    private const string ClientSourceContext = "EvilBrains.EvilCase.App.Client";
+    // The category browser logs are recorded under; it identifies the deployment, not the library.
+    private const string ClientLogCategory = "EvilBrains.EvilCase.App.Client";
 
     private const string BearerSecurityScheme = "Bearer";
 
@@ -84,7 +84,7 @@ public static class Bootstrap
             });
         });
 
-        services.AddClientLogWriter(ClientSourceContext);
+        services.AddClientLogWriter(ClientLogCategory);
 
         services.AddEvilCaseBusiness();
 
