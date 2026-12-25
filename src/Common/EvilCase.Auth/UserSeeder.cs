@@ -1,6 +1,7 @@
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -10,6 +11,7 @@ internal sealed class UserSeeder(
     IDbSession dbSession,
     IUserStore userStore,
     IUserContext userContext,
+    IPasswordHasher<User> passwordHasher,
     IOptions<AuthSettings> options,
     ILogger<UserSeeder> logger) : IUserSeeder
 {
@@ -35,7 +37,7 @@ internal sealed class UserSeeder(
         var user = new User
         {
             Email = normalizedEmail,
-            PasswordHash = PasswordHasher.Hash(seed.Password!),
+            PasswordHash = passwordHasher.HashPassword(null!, seed.Password!),
             Role = UserRole.Admin,
         };
 

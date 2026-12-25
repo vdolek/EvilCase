@@ -27,7 +27,7 @@ public class RefreshCookieTests
         {
             TenantId = Guid.CreateVersion7(),
             Email = AuthTestHarness.Email,
-            PasswordHash = PasswordHasher.Hash(AuthTestHarness.Password),
+            PasswordHash = AuthTestHarness.PasswordHash,
             Role = UserRole.User,
         });
 

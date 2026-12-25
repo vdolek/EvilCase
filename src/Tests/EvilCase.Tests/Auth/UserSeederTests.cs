@@ -5,6 +5,7 @@ using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Data.Interceptors;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Tests.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -75,7 +76,7 @@ public class UserSeederTests
         {
             Assert.That(user.Email, Is.EqualTo("admin@evilcase.test"), "the seed goes through the same normalisation as a sign-in");
             Assert.That(user.Role, Is.EqualTo(UserRole.Admin));
-            Assert.That(PasswordHasher.Verify(SeedPassword, user.PasswordHash), Is.True);
+            Assert.That(AuthTestHarness.PasswordHasher.VerifyHashedPassword(user, user.PasswordHash, SeedPassword), Is.EqualTo(PasswordVerificationResult.Success));
             Assert.That(user.TenantId, Is.EqualTo(tenant.Id), "the administrator is written under the tenant the seed created");
             Assert.That(tenant.AccountId, Is.EqualTo(account.Id));
         }
@@ -115,7 +116,7 @@ public class UserSeederTests
         var settings = AuthTestHarness.CreateSettings() with { Seed = new() { Email = email, Password = password } };
         var session = new FixedDbSession(this.context);
 
-        return new UserSeeder(session, new UserStore(session), this.userContext, Options.Create(settings), NullLogger<UserSeeder>.Instance);
+        return new UserSeeder(session, new UserStore(session), this.userContext, AuthTestHarness.PasswordHasher, Options.Create(settings), NullLogger<UserSeeder>.Instance);
     }
 
     private ApplicationDbContext CreateContext(StubUserContext stubUserContext)

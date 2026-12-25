@@ -1,4 +1,5 @@
 using EvilBrains.EvilCase.Data.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -8,6 +9,7 @@ internal sealed class AuthService(
     IUserStore userStore,
     IRefreshTokenStore refreshTokenStore,
     IAuthTokenService authTokenService,
+    IPasswordHasher<User> passwordHasher,
     IOptions<AuthSettings> options,
     TimeProvider timeProvider,
     ILogger<AuthService> logger) : IAuthService
@@ -18,6 +20,11 @@ internal sealed class AuthService(
     /// </summary>
     private static readonly TimeSpan ReplayGracePeriod = TimeSpan.FromSeconds(30);
 
+    /// <summary>
+    /// A hash of the configured hasher, verified for an unknown e-mail.
+    /// </summary>
+    private static string? decoyHash;
+
     public async Task<LoginResult> Login(string email, string password, ClientInfo client, CancellationToken token)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -27,7 +34,8 @@ internal sealed class AuthService(
         {
             // The same work a real verification costs, so response time does not sort known e-mails
             // from unknown ones.
-            PasswordHasher.FakeVerify();
+            decoyHash ??= passwordHasher.HashPassword(null!, "");
+            passwordHasher.VerifyHashedPassword(null!, decoyHash, password);
             return LoginFailure.InvalidCredentials;
         }
 
@@ -38,7 +46,8 @@ internal sealed class AuthService(
         if (attempt == LoginAttempt.Refused)
             return LoginFailure.LockedOut;
 
-        if (!PasswordHasher.Verify(password, user.PasswordHash))
+        // SuccessRehashNeeded is a success; nothing rehashes.
+        if (passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password) == PasswordVerificationResult.Failed)
         {
             if (attempt != LoginAttempt.LockedOut)
                 return LoginFailure.InvalidCredentials;

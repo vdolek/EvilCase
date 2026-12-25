@@ -1,6 +1,7 @@
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Users;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
@@ -16,10 +17,12 @@ internal sealed class AuthTestHarness
 
     public static readonly Guid Tenant = Guid.CreateVersion7();
 
+    public static readonly IPasswordHasher<User> PasswordHasher = new PasswordHasher<User>();
+
     /// <summary>
-    /// Hashed once: PBKDF2 is deliberately slow and every test would otherwise pay for it again.
+    /// Hashed once: the hash is deliberately slow and every test would otherwise pay for it again.
     /// </summary>
-    private static readonly string PasswordHash = PasswordHasher.Hash(Password);
+    public static readonly string PasswordHash = PasswordHasher.HashPassword(null!, Password);
 
     private static readonly DateTime Start = new(2026, 8, 1, 12, 0, 0, DateTimeKind.Utc);
 
@@ -42,6 +45,7 @@ internal sealed class AuthTestHarness
             this.Users,
             this.RefreshTokens,
             new AuthTokenService(Options.Create(this.Settings), this.Time),
+            PasswordHasher,
             Options.Create(this.Settings),
             this.Time,
             NullLogger<AuthService>.Instance);

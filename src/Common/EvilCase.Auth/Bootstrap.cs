@@ -1,10 +1,12 @@
 using System.Text;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Data.DbContexts;
+using EvilBrains.EvilCase.Data.Entities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -27,6 +29,10 @@ public static class Bootstrap
         services.AddSingleton<IValidateOptions<AuthSettings>, AuthSettingsValidator>();
 
         services.TryAddSingleton(TimeProvider.System);
+
+        // OWASP's count for PBKDF2-HMAC-SHA512; the default is lower.
+        services.Configure<PasswordHasherOptions>(static options => options.IterationCount = 210_000);
+        services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IAuthTokenService, AuthTokenService>();
