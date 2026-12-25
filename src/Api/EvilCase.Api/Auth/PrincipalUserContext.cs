@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using EvilBrains.Dispose;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Http;

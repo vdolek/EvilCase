@@ -1,4 +1,3 @@
-using EvilBrains.Cryptography;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Users;

@@ -1,6 +1,6 @@
-using EvilBrains.Cryptography;
+using EvilBrains.EvilCase.Auth;
 
-namespace EvilBrains.Utils.Tests.Cryptography;
+namespace EvilBrains.EvilCase.Tests.Auth;
 
 public class PasswordHasherTests
 {

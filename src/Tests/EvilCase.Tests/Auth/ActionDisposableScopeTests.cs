@@ -1,6 +1,6 @@
-using EvilBrains.Dispose;
+using EvilBrains.EvilCase.Api.Auth;
 
-namespace EvilBrains.Utils.Tests.Dispose;
+namespace EvilBrains.EvilCase.Tests.Auth;
 
 public sealed class ActionDisposableScopeTests
 {

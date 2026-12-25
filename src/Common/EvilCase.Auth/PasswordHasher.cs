@@ -1,8 +1,8 @@
 ﻿using System.Security.Cryptography;
 
-namespace EvilBrains.Cryptography;
+namespace EvilBrains.EvilCase.Auth;
 
-public static class PasswordHasher
+internal static class PasswordHasher
 {
     private const int SaltSize = 16;
 

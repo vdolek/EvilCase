@@ -1,6 +1,6 @@
-namespace EvilBrains.Dispose;
+namespace EvilBrains.EvilCase.Api.Auth;
 
-public sealed class ActionDisposableScope(Action dispose) : IDisposable
+internal sealed class ActionDisposableScope(Action dispose) : IDisposable
 {
     private Action? pending = dispose;
 

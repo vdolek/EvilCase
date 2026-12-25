@@ -27,8 +27,6 @@
     <Project Path="Utils/EvilBrains.Analyzers/EvilBrains.Analyzers.csproj" />
     <Project Path="Utils/EvilBrains.ApiClient.Generator/EvilBrains.ApiClient.Generator.csproj" />
     <Project Path="Utils/EvilBrains.ApiClient/EvilBrains.ApiClient.csproj" />
-    <Project Path="Utils/EvilBrains.Cryptography/EvilBrains.Cryptography.csproj" />
-    <Project Path="Utils/EvilBrains.Dispose/EvilBrains.Dispose.csproj" />
   </Folder>
   <Folder Name="/Utils/Tests/">
     <Project Path="Utils/Tests/EvilBrains.Utils.Tests/EvilBrains.Utils.Tests.csproj" />
