@@ -43,6 +43,9 @@ jobs:
       # Checkout the repository
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # The version counts the commits since the last release tag
+          fetch-depth: 0
 
       # Set up Buildx, needed for the GitHub Actions build cache
       - name: Set up Docker Buildx
@@ -77,15 +80,24 @@ jobs:
             org.opencontainers.image.licenses=LicenseRef-Proprietary
             org.opencontainers.image.vendor=Martin Volek
 
-      # The release tag is the assembly version; anything else is unversioned
-      - name: Resolve assembly version
-        id: version
+      # A release is versioned by its tag, any other build as <last release>-edge.<commits since>
+      - name: Resolve build info
+        id: info
         run: |
-          if [ "${{ github.event_name }}" = "release" ]; then
-            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            version=${GITHUB_REF_NAME#v}
           else
-            echo "value=0.0.0" >> "$GITHUB_OUTPUT"
+            # v1.2.3-4-gabcdef0 becomes 1.2.3-edge.4
+            described=$(git describe --tags --long --match 'v*')
+            described=${described#v}
+            described=${described%-g*}
+            version=${described%-*}-edge.${described##*-}
           fi
+          {
+            echo "version=$version"
+            echo "source-date=$(TZ=UTC git show --no-patch --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd)"
+            echo "build-date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_OUTPUT"
 
       # Build and push the image
       - name: Build and push
@@ -97,8 +109,10 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            VERSION=${{ steps.version.outputs.value }}
+            VERSION=${{ steps.info.outputs.version }}
             SOURCE_REVISION=${{ github.sha }}
+            SOURCE_DATE=${{ steps.info.outputs.source-date }}
+            BUILD_DATE=${{ steps.info.outputs.build-date }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

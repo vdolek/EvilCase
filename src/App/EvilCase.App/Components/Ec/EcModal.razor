@@ -50,6 +50,12 @@ else
     public bool Sheet { get; set; }
 
     /// <summary>
+    /// A <see cref="Sheet"/> shows a grip below lg and closes when dragged down by it or by the header.
+    /// </summary>
+    [Parameter]
+    public bool Draggable { get; set; }
+
+    /// <summary>
     /// A <see cref="Large"/> dialog offers on desktop to fill the whole window; every opening starts at the normal size.
     /// </summary>
     [Parameter]
@@ -274,6 +280,10 @@ else
     private RenderFragment Frame()
     {
         return @<text>
+            @if (this.Draggable)
+            {
+                <div class="ec-modal-grip" aria-hidden="true"></div>
+            }
             <div class="ec-modal-header">
                 @if (this.Heading is null)
                 {

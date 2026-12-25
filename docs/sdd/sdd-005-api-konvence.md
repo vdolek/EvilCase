@@ -19,7 +19,7 @@ Tvary API a klienta.
   Neznámá cesta pod `/api` je 404 jako Problem Details, nikdy `index.html` frontendu.
 - Business služba vrací kontraktní DTO; žádná druhá sada modelů.
 - Endpoint bez výslovné výjimky vyžaduje přihlášení. Anonymní jsou přihlášení, obnova tokenu,
-  odhlášení, health checks, upload klientských logů, upload a download jednorázovým odkazem
+  odhlášení, health checks, `/version`, upload klientských logů, upload a download jednorázovým odkazem
   `/api/file-links` (přihlášením je odkaz sám, SDD-023), 404 pod `/api`, v každém prostředí
   `/openapi/v1.json` a v Development `/scalar`.
 - Přihlášení nese cookie, nebo API token v hlavičce `Authorization: Bearer` (SDD-006). OpenAPI

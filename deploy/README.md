@@ -28,7 +28,7 @@ After it publishes an image from `master` or a release, `.github/workflows/docke
 
 The manual-run rule exists so such a run matches at least one tag: an empty tag list pushes nothing and leaves the provenance attestation without a digest to sign.
 
-The release tag also becomes the assembly version, through the `VERSION` build argument; `SOURCE_REVISION` carries the commit. Anything else builds as `0.0.0`. No MinVer or GitVersion — `.git` is not in the build context.
+The release tag also becomes the assembly version, through the `VERSION` build argument; any other published build is `<last release>-edge.<commits since>`. `SOURCE_REVISION` and `SOURCE_DATE` carry the commit and its date, `BUILD_DATE` the date of the build. A build without the arguments is `0.0.0`. `GET /version` answers with all four, to anyone. No MinVer or GitVersion — `.git` is not in the build context.
 
 The provenance statement is stored on GitHub, not in the registry. Verify with `gh attestation verify oci://ghcr.io/vdolek/evilcase --repo <owner>/<repo>`.
 

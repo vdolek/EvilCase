@@ -293,3 +293,119 @@ html:has(.ec-gate) {
         }
     }
 }
+
+/* The version of the application (SDD-016): a quiet text in the corner of the window over the content. */
+.ec-version {
+    position: fixed;
+    right: var(--ec-space-3);
+    bottom: var(--ec-space-3);
+    padding: var(--ec-space-1);
+    border: 0;
+    background: none;
+    font-size: var(--ec-text-xs);
+    line-height: var(--ec-leading-title);
+    color: var(--ec-text-subtle);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--ec-text);
+    }
+}
+
+.ec-modal-sheet:has(.ec-about) {
+    width: var(--ec-about-width);
+
+    & .ec-modal-header {
+        justify-content: space-between;
+        padding: var(--ec-space-6) var(--ec-space-7) var(--ec-space-5);
+        border-bottom: 0;
+    }
+
+    & .ec-modal-body {
+        padding: 0 var(--ec-space-7) var(--ec-space-7);
+    }
+}
+
+.ec-about-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--ec-space-4);
+
+    & .ec-brand-mark {
+        width: var(--ec-about-mark);
+        height: var(--ec-about-mark);
+    }
+
+    & .ec-brand-mark .ec-icon {
+        width: var(--ec-about-mark-icon);
+        height: var(--ec-about-mark-icon);
+    }
+}
+
+.ec-about-version,
+.ec-about dt {
+    color: var(--ec-text-muted);
+}
+
+.ec-about {
+    display: grid;
+    grid-template-columns: var(--ec-about-label) minmax(0, 1fr);
+    gap: var(--ec-space-3) var(--ec-space-4);
+    margin: 0;
+
+    & dd {
+        margin: 0;
+    }
+}
+
+.ec-modal-grip {
+    display: none;
+}
+
+/* Below lg the version is the last line of the overview, and the window a sheet dragged down by its grip. */
+@media (max-width: 991.98px) {
+    .ec-version {
+        display: none;
+    }
+
+    .ec-shell-body:has(> .ec-version-overview) {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        grid-template-columns: minmax(0, 1fr);
+
+        & > .ec-page {
+            width: 100%;
+        }
+    }
+
+    .ec-version-overview {
+        position: static;
+        display: block;
+        justify-self: end;
+        min-height: var(--ec-touch-min);
+        padding: 0 var(--ec-space-5);
+    }
+
+    .ec-modal-sheet:has(.ec-modal-grip) {
+        width: auto;
+
+        & .ec-modal-header {
+            padding: var(--ec-space-5) var(--ec-space-6);
+            touch-action: none;
+        }
+
+        & .ec-modal-body {
+            padding: 0 var(--ec-space-6) max(var(--ec-space-8), env(safe-area-inset-bottom));
+        }
+    }
+
+    .ec-modal-grip {
+        display: block;
+        width: var(--ec-grip-width);
+        height: var(--ec-space-1);
+        margin: var(--ec-space-3) auto 0;
+        border-radius: var(--ec-radius-pill);
+        background: var(--ec-border-strong);
+        touch-action: none;
+    }
+}

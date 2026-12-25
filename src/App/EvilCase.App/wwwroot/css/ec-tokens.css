@@ -337,6 +337,11 @@
     /* File preview */
     --ec-preview-width: 1320px;
     --ec-modal-sheet-width: 680px;
+    --ec-about-width: 400px;
+    --ec-about-label: 120px;
+    --ec-about-mark: 44px;
+    --ec-about-mark-icon: 32px;
+    --ec-grip-width: 36px;
     --ec-preview-height: 920px;
     --ec-preview-header-height: 68px;
     --ec-preview-stage: #E6E8EC;
