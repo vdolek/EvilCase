@@ -23,7 +23,6 @@
     <!-- Not used from code: the reference is what puts the migrations assembly next to the host, where
          EF loads it by the name UseEvilCaseMigrations configures. -->
     <ProjectReference Include="..\Data\EvilCase.Data.Migrations\EvilCase.Data.Migrations.csproj" />
-    <ProjectReference Include="..\Utils\EvilBrains.Collections\EvilBrains.Collections.csproj" />
   </ItemGroup>
 
 </Project>
