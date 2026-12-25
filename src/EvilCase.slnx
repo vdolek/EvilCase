@@ -12,6 +12,7 @@
     <Project Path="Business/EvilCase.Domain/EvilCase.Domain.csproj" />
   </Folder>
   <Folder Name="/Common/">
+    <Project Path="Common/EvilCase.Analyzers/EvilCase.Analyzers.csproj" />
     <Project Path="Common/EvilCase.Auth/EvilCase.Auth.csproj" />
     <Project Path="Common/EvilCase.Files/EvilCase.Files.csproj" />
   </Folder>
@@ -24,7 +25,6 @@
     <Project Path="Tests/EvilCase.Tests/EvilCase.Tests.csproj" />
   </Folder>
   <Folder Name="/Utils/">
-    <Project Path="Utils/EvilBrains.Analyzers/EvilBrains.Analyzers.csproj" />
     <Project Path="Utils/EvilBrains.ApiClient.Generator/EvilBrains.ApiClient.Generator.csproj" />
     <Project Path="Utils/EvilBrains.ApiClient/EvilBrains.ApiClient.csproj" />
   </Folder>

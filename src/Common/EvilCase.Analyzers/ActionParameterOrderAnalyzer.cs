@@ -5,7 +5,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace EvilBrains.Analyzers;
+namespace EvilBrains.EvilCase.Analyzers;
 
 /// <summary>
 /// An unattributed parameter ranks with the CancellationToken; EB1005 keeps every other one attributed.

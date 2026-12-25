@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
-namespace EvilBrains.Analyzers;
+namespace EvilBrains.EvilCase.Analyzers;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ArgumentNullGuardAnalyzer : DiagnosticAnalyzer

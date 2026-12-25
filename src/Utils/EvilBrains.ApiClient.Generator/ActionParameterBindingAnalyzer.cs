@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using System.Linq;
-using EvilBrains.Analyzers;
+using EvilBrains.EvilCase.Analyzers;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 

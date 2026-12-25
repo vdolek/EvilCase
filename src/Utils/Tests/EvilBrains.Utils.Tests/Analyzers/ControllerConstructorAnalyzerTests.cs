@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using EvilBrains.Analyzers;
+using EvilBrains.EvilCase.Analyzers;
 using EvilBrains.Utils.Tests.ApiClient;
 using Microsoft.CodeAnalysis;
 
