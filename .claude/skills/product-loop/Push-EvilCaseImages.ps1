@@ -2,7 +2,8 @@
 <#
     Puts a pull request's screenshots on the docs/images orphan branch under pull-request/<number>/,
     and prints the finished markdown image block on stdout, one line per pushed image sorted by file
-    name, ready to paste into the body's Screenshots section. The commit sha goes to stderr.
+    name, ready to paste into the body's Screenshots section. The URLs name the branch; the commit sha
+    goes to stderr.
 
         ./.claude/skills/product-loop/Push-EvilCaseImages.ps1 -PullRequest <number> -Path /tmp/shots/<issue>
 
@@ -12,8 +13,7 @@
 
     Plumbing throughout: nothing is checked out, and the checkout's own index and working tree are
     untouched, so a run costs a worktree nothing. A path the branch already holds is replaced
-    silently — a body pinned to the earlier commit goes on showing what it showed, because a raw
-    URL resolves against the commit it names.
+    silently, and every body linking it shows the new image.
 
     A rejected push means another round pushed first, and the wording says when. Already
     advertised: `! [rejected] … (fetch first)` for a tip this checkout has no object for,
@@ -135,7 +135,7 @@ try {
             [Console]::Error.WriteLine($sha)
             foreach ($image in $images) {
                 $basename = [System.IO.Path]::GetFileNameWithoutExtension($image.Name)
-                Write-Output "![$basename](https://raw.githubusercontent.com/$ownerRepo/$sha/pull-request/$PullRequest/$basename.png)"
+                Write-Output "![$basename](https://raw.githubusercontent.com/$ownerRepo/$Branch/pull-request/$PullRequest/$basename.png)"
             }
             return
         }

@@ -25,7 +25,7 @@ The images never enter the slice's diff. They live on `docs/images`, an orphan b
 2. The pull request is open, its body without images.
 3. `./.claude/skills/product-loop/Push-EvilCaseImages.ps1 -PullRequest <n> -Path /tmp/shots/<issue>`
    pushes them and prints the body's Screenshots block on stdout, one markdown image line per
-   pushed file, pinned to the commit it just made.
+   pushed file, linked through the `docs/images` branch.
 4. Paste that block verbatim under a `## Screenshots` heading, the last section before
    `Closes #`. Nothing else in that section: no `<img>`, no bare URL, no caption line, no bullet,
    no indentation.
