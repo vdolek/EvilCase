@@ -17,12 +17,19 @@ prostředí určí cíl. Prohlížeč loguje jen do své konzole, na server nic 
 a trasují požadavky na `/api/**` a `/mcp`. Mimo ně se nikde neloguje nic, health checks včetně;
 výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je varování.
 
+Záznam požadavku nese metodu, trasu, hodnoty trasy, stav, trvání, uživatele a u tokenu jeho id
+a název; span nese navíc adresu klienta. Co trasa neukáže, doplní požadavek sám:
+
+- přes jednorázový odkaz na soubor id souboru nebo úkonu, verzi a uživatele, za kterého odkaz
+  jedná,
+- na `/mcp` jméno registrovaného nástroje a id spisu, úkonu, souboru, komentáře, kontaktu nebo
+  štítku z jeho argumentů; jiné argumenty nikdy.
+
 Trasa požadavku obsahuje jeho databázové dotazy a odchozí volání; ověření podpisu na pozadí
 a úklid prošlých odkazů mají trasu vlastní. Span databázového příkazu se jmenuje po operaci
-a tabulce (`SELECT FileAssets`),
-nikdy po hodnotách. Span odchozího požadavku se jmenuje po metodě, hostiteli a cestě. Cesta
-zůstává jen u zveřejněného seznamu zneplatněných certifikátů a certifikátu (`.crl`, `.crt`,
-`.cer`); jinou cestu v názvu i v URL nahrazuje `/…`. Odchozí požadavek nenese
+a tabulce (`SELECT FileAssets`), nikdy po hodnotách. Span odchozího požadavku se jmenuje po metodě,
+hostiteli a cestě. Cesta zůstává jen u zveřejněného seznamu zneplatněných certifikátů a certifikátu
+(`.crl`, `.crt`, `.cer`); jinou cestu v názvu i v URL nahrazuje `/…`. Odchozí požadavek nenese
 kontext trasy (`traceparent`, `tracestate`).
 
 Krok, který stojí za měření, je vlastní span s počty v atributech, ne stopky ve zprávě logu:
@@ -57,7 +64,8 @@ jen id souboru a číslo verze, ne výjimka.
 ### Nikdy
 
 Obsah souborů, těla komentářů, obsah reálných spisů, adresa jednorázového odkazu na soubor
-(SDD-023), query string požadavku. Log i trasa nesou identifikátory, ne obsah.
+(SDD-023), query string požadavku, těla požadavků a odpovědí, argumenty MCP nástroje, klíče
+a osobní údaje jiné než volajícího. Log i trasa nesou identifikátory, ne obsah.
 
 ## Rozhodnutí
 

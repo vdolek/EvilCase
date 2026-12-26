@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.Net;
 using System.Security.Claims;
 using EvilBrains.EvilCase.Api.Contract.User;
@@ -10,7 +8,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
-using OpenTelemetry;
 using OpenTelemetry.Trace;
 
 namespace EvilBrains.EvilCase.Tests.Hosting;
@@ -123,15 +120,5 @@ public class RequestLoggingTests
     private static LogLevel Level(string path, int statusCode, string? method = null)
     {
         return RequestLoggingMiddleware.Level(method ?? HttpMethods.Get, path, statusCode);
-    }
-
-    private sealed class SpanCollector : BaseProcessor<Activity>
-    {
-        public ConcurrentQueue<Activity> Ended { get; } = [];
-
-        public override void OnEnd(Activity data)
-        {
-            this.Ended.Enqueue(data);
-        }
     }
 }

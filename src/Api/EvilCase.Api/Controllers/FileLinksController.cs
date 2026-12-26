@@ -34,6 +34,8 @@ public class FileLinksController : ControllerBase
         if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: FileLinkKind.Download or FileLinkKind.SignedRevisionDownload } link)
             return this.LinkNotFoundProblem();
 
+        this.LogLink(link);
+
         using var entered = userContext.Enter(link.TenantId, link.UserId);
 
         var download = link.Signature is { } signature
@@ -72,6 +74,8 @@ public class FileLinksController : ControllerBase
         if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: FileLinkKind.ActUpload or FileLinkKind.VersionUpload } link)
             return this.LinkNotFoundProblem();
 
+        this.LogLink(link);
+
         using var entered = userContext.Enter(link.TenantId, link.UserId);
 
         var upload = new FileUpload { FileName = storedName, MediaType = mediaType, Content = this.Request.Body };
@@ -83,6 +87,24 @@ public class FileLinksController : ControllerBase
             FileLinkKind.Download or FileLinkKind.SignedRevisionDownload => throw new UnreachableException(),
             _ => throw new UnreachableException(),
         };
+    }
+
+    /// <summary>
+    /// The route shows neither the target of a link nor the user it acts for.
+    /// </summary>
+    private void LogLink(ConsumedFileLink link)
+    {
+        var context = this.HttpContext;
+
+        context.SetRequestLogValue("UserId", link.UserId);
+        context.SetRequestLogValue("FileLinkKind", link.Kind);
+        context.SetRequestLogValue(link.Kind == FileLinkKind.ActUpload ? "ActId" : "FileId", link.TargetId);
+
+        if (link.Version is { } version)
+            context.SetRequestLogValue("Version", version);
+
+        if (link.Signature is { } signature)
+            context.SetRequestLogValue("Signature", signature);
     }
 
     private ActionResult LinkNotFoundProblem()

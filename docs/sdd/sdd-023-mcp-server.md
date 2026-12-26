@@ -62,7 +62,7 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 - Odkaz ke stažení může jmenovat podpis PDF číslem, které u podepisujícího uvádí výpis
   podepisujících, a pak vydá podepsanou podobu PDF (SDD-012); podpis bez podepsané podoby je 404.
 - Neznámý, použitý, prošlý nebo jinému účelu vydaný odkaz je 404.
-- Adresa odkazu se nedostane do logu (SDD-002).
+- Adresa odkazu se nedostane do logu; použití odkazu nese v záznamu cíl a uživatele (SDD-002).
 
 ### Text souboru
 

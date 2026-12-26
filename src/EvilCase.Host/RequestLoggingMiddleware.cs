@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Claims;
+using EvilBrains.EvilCase.Api;
 using EvilBrains.EvilCase.Api.Contract.Mcp;
 using EvilBrains.EvilCase.Api.Contract.User;
 using Microsoft.AspNetCore.Diagnostics;
@@ -59,7 +60,12 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
     private void Log(HttpContext context, PathString path, int statusCode, TimeSpan elapsed)
     {
         var request = context.Request;
-        var userId = context.User.FindFirstValue(AuthClaims.Subject);
+        var targets = context.GetRequestLogValues();
+
+        // A request through a file link is anonymous and acts for the link's user.
+        var userId = targets.TryGetValue("UserId", out var linkUserId)
+            ? Convert.ToString(linkUserId, CultureInfo.InvariantCulture)
+            : context.User.FindFirstValue(AuthClaims.Subject);
 
         // The server span takes these tags before the forwarded headers apply and before sign-in.
         var activity = Activity.Current;
@@ -77,6 +83,7 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
 
         if (context.User.FindFirstValue(AuthClaims.ApiTokenId) is { } apiTokenId)
         {
+            activity?.SetTag("evilcase.ApiTokenId", apiTokenId);
             properties["ApiTokenId"] = apiTokenId;
             properties["ApiTokenName"] = context.User.FindFirstValue(AuthClaims.ApiTokenName);
         }
@@ -95,6 +102,8 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
             properties[name] = value is string text ? Cap(text) : value;
         }
 
+        AddTargets(properties, activity, targets);
+
         using var scope = logger.BeginScope(properties);
 
         logger.Log(
@@ -104,6 +113,18 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
             route,
             statusCode,
             (long)elapsed.TotalMilliseconds);
+    }
+
+    private static void AddTargets(Dictionary<string, object?> properties, Activity? activity, IReadOnlyDictionary<string, object> targets)
+    {
+        foreach (var (name, value) in targets)
+        {
+            if (string.Equals(name, "UserId", StringComparison.Ordinal))
+                continue;
+
+            properties[name] = value;
+            activity?.SetTag("evilcase." + name, Convert.ToString(value, CultureInfo.InvariantCulture));
+        }
     }
 
     private static string? Cap(string? value)
