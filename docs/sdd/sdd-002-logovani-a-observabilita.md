@@ -18,7 +18,8 @@ a trasují požadavky na `/api/**` a `/mcp`. Mimo ně se nikde neloguje nic, hea
 výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je varování.
 
 Záznam požadavku nese metodu, trasu, hodnoty trasy, stav, trvání, uživatele a u tokenu jeho id
-a název; span nese navíc adresu klienta. Co trasa neukáže, doplní požadavek sám:
+a název; span nese navíc adresu klienta. Z metody, z cesty bez trasy a z hodnot trasy záznam
+vypouští řídicí a formátovací znaky. Co trasa neukáže, doplní požadavek sám:
 
 - přes jednorázový odkaz na soubor id souboru nebo úkonu, verzi a uživatele, za kterého odkaz
   jedná,

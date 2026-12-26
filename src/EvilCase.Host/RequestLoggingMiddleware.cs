@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using EvilBrains.EvilCase.Api;
 using EvilBrains.EvilCase.Api.Contract.Mcp;
 using EvilBrains.EvilCase.Api.Contract.User;
@@ -10,7 +11,7 @@ namespace EvilBrains.EvilCase.Host;
 /// <summary>
 /// Logs a request once it is answered and adds the caller to its server span.
 /// </summary>
-internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvider clock, ILogger<RequestLoggingMiddleware> logger)
+internal sealed partial class RequestLoggingMiddleware(RequestDelegate next, TimeProvider clock, ILogger<RequestLoggingMiddleware> logger)
 {
     // A signed-out caller picks the path and the route values; an entry keeps their start only.
     private const int MaxValueLength = 200;
@@ -77,7 +78,7 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
         var failure = context.Features.Get<IExceptionHandlerFeature>();
         var endpoint = failure?.Endpoint ?? context.GetEndpoint();
         var routeValues = failure?.RouteValues ?? request.RouteValues;
-        var route = (endpoint as RouteEndpoint)?.RoutePattern.RawText ?? Cap(path.Value);
+        var route = (endpoint as RouteEndpoint)?.RoutePattern.RawText ?? Cap(Printable(path.Value ?? ""));
 
         var properties = new Dictionary<string, object?>(StringComparer.Ordinal) { ["UserId"] = userId };
 
@@ -99,7 +100,7 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
             if (name is "UserId" or "ApiTokenId")
                 name = "Target" + name;
 
-            properties[name] = value is string text ? Cap(text) : value;
+            properties[name] = value is string text ? Cap(Printable(text)) : value;
         }
 
         AddTargets(properties, activity, targets);
@@ -109,7 +110,7 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
         logger.Log(
             Level(request.Method, path, statusCode),
             "HTTP {Method} {Route} responded {StatusCode} in {ElapsedMs} ms",
-            request.Method,
+            Printable(request.Method),
             route,
             statusCode,
             (long)elapsed.TotalMilliseconds);
@@ -131,4 +132,13 @@ internal sealed class RequestLoggingMiddleware(RequestDelegate next, TimeProvide
     {
         return value is { Length: > MaxValueLength } ? value[..MaxValueLength] : value;
     }
+
+    // A decoded path can hold a line break that would forge a log line.
+    private static string Printable(string value)
+    {
+        return ControlCharacters.Replace(value, "");
+    }
+
+    [GeneratedRegex(@"[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]", RegexOptions.None, matchTimeoutMilliseconds: 100)]
+    private static partial Regex ControlCharacters { get; }
 }
