@@ -52,8 +52,8 @@ a refresh tokeny filtr nemají a jmenují řádku jejím id.
 
 Migrace nejsou přístup k datům aplikace: běží ve vlastním rozsahu dřív, než se obslouží první
 požadavek. Přepínač `EvilBrains__EvilCase__Database__MigrateOnStartup` je zapnutý a vypíná se
-tam, kde se schéma vydává zvlášť nebo kde startuje víc instancí najednou. Neúspěšná migrace
-aplikaci nespustí.
+tam, kde se schéma vydává zvlášť. Instance startující najednou na sebe při migraci čekají.
+Neúspěšná migrace aplikaci nespustí.
 
 ## Rozhodnutí
 
