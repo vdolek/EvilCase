@@ -1,6 +1,6 @@
 # EvilCase
 
-A case-file system for administrative and legal proceedings, built towards `docs/product/vision.md`.
+A case-file system for administrative and legal proceedings.
 
 .NET 11, PostgreSQL, secrets from environment variables. `src/global.json` pins the SDK version
 and `.claude/hooks/session-start.sh` hardcodes its image tag — a major-version bump changes both.
@@ -19,9 +19,9 @@ analyzers. `Data/EvilCase.Data` is the EF Core model (PostgreSQL) and the way to
 `Data.Migrations` its migrations. `Tests/EvilCase.Tests` holds the tests (NUnit).
 
 The rules are in `.claude/rules/` and load themselves — always, or when a file in their area is
-read. Detail sits next to what it describes: `docs/product/vision.md`, `docs/sdd/`, `docs/adr/`,
-`deploy/README.md` and the `run-app` skill. A new or changed significant
-decision carries its ADR under `docs/adr/` in the same pull request.
+read. Detail sits next to what it describes: `docs/sdd/`, `docs/adr/`, `deploy/README.md` and the
+`run-app` skill. A new or changed significant decision carries its ADR under `docs/adr/` in the
+same pull request.
 
 ## Commands
 

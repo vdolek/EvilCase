@@ -1,7 +1,6 @@
 # SDD-013 — Komentáře
 
 - **Stav:** platí
-- **Milníky:** M3, M4
 - **Související SDD:** [004](sdd-004-validace-a-chyby.md), [007](sdd-007-domenovy-model.md),
   [009](sdd-009-spisy.md), [010](sdd-010-ukony.md)
 

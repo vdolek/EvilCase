@@ -1,7 +1,6 @@
 # SDD-008 — Číslování
 
 - **Stav:** platí
-- **Milníky:** M2
 - **Související SDD:** [004](sdd-004-validace-a-chyby.md), [009](sdd-009-spisy.md),
   [010](sdd-010-ukony.md), [016](sdd-016-navigace-a-vzhled.md)
 

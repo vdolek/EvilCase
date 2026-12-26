@@ -1,7 +1,6 @@
 # SDD-009 — Spisy
 
 - **Stav:** platí
-- **Milníky:** M3
 - **Související SDD:** [007](sdd-007-domenovy-model.md), [008](sdd-008-cislovani.md),
   [011](sdd-011-kontakty.md), [012](sdd-012-soubory.md), [013](sdd-013-komentare.md),
   [019](sdd-019-stitky.md)

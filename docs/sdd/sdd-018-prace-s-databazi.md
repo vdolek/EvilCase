@@ -1,7 +1,6 @@
 # SDD-018 — Práce s databází
 
 - **Stav:** platí
-- **Milníky:** průřez
 - **Související SDD:** [003](sdd-003-testovani.md), [006](sdd-006-tenance-a-ucty.md),
   [007](sdd-007-domenovy-model.md), [017](sdd-017-seed-vzorovych-dat.md)
 

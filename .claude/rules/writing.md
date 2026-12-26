@@ -17,7 +17,7 @@ pull requests, comments, issues, chat.
 - An SDD states a product rule or a product limit, never how the code implements it.
 - English: code with its comments, commit messages, pull request titles, script output, workflow
   step names and the AI instructions (`CLAUDE.md`, `.claude/**`). Czech: documentation, ADRs,
-  SDDs, the vision and UI strings. Chat follows the user's language.
+  SDDs and UI strings. Chat follows the user's language.
 - A pull request description, a comment, an issue and every other GitHub text is English, then
   the same in Czech below a `---` line; a description's Czech part opens with its Czech title as
   a heading.

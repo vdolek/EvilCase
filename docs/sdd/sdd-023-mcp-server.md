@@ -1,7 +1,6 @@
 # SDD-023 — MCP server
 
 - **Stav:** platí
-- **Milníky:** průřez
 - **Související SDD:** [002](sdd-002-logovani-a-observabilita.md), [004](sdd-004-validace-a-chyby.md),
   [005](sdd-005-api-konvence.md), [006](sdd-006-tenance-a-ucty.md), [012](sdd-012-soubory.md)
 

@@ -1,7 +1,6 @@
 # SDD-019 — Štítky a nastavení
 
 - **Stav:** platí
-- **Milníky:** M8
 - **Související SDD:** [006](sdd-006-tenance-a-ucty.md), [007](sdd-007-domenovy-model.md),
   [009](sdd-009-spisy.md), [010](sdd-010-ukony.md), [016](sdd-016-navigace-a-vzhled.md),
   [022](sdd-022-export.md)

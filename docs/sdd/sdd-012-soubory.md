@@ -1,7 +1,6 @@
 # SDD-012 — Soubory
 
 - **Stav:** platí
-- **Milníky:** M2, M5
 - **Související SDD:** [001](sdd-001-architektura.md),
   [002](sdd-002-logovani-a-observabilita.md), [007](sdd-007-domenovy-model.md)
 

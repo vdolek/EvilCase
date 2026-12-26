@@ -1,7 +1,6 @@
 # SDD-010 — Úkony
 
 - **Stav:** platí
-- **Milníky:** M4
 - **Související SDD:** [008](sdd-008-cislovani.md), [009](sdd-009-spisy.md),
   [011](sdd-011-kontakty.md), [013](sdd-013-komentare.md), [019](sdd-019-stitky.md)
 

@@ -1,7 +1,6 @@
 # SDD-015 — Dashboard
 
 - **Stav:** platí
-- **Milníky:** M7
 - **Související SDD:** [005](sdd-005-api-konvence.md), [009](sdd-009-spisy.md),
   [010](sdd-010-ukony.md)
 

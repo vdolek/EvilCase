@@ -1,7 +1,6 @@
 # SDD-NNN — Název
 
 - **Stav:** platí | nahrazeno SDD-NNN
-- **Milníky:** milníky z vize, které SDD řídí
 - **Související SDD:** odkazy na SDD, s nimiž tohle sdílí hranici
 
 Každé SDD má tuto strukturu: hlavičku výše a čtyři sekce níže. Sekce bez obsahu nese `—`.

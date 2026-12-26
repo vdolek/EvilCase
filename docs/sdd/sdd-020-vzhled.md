@@ -1,7 +1,6 @@
 # SDD-020 — Vzhled
 
 - **Stav:** platí
-- **Milníky:** M9
 - **Související SDD:** [009](sdd-009-spisy.md), [010](sdd-010-ukony.md),
   [015](sdd-015-dashboard.md), [016](sdd-016-navigace-a-vzhled.md), [019](sdd-019-stitky.md)
 

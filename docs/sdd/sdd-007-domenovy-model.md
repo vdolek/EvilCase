@@ -1,7 +1,6 @@
 # SDD-007 — Doménový model
 
 - **Stav:** platí
-- **Milníky:** M2
 - **Související SDD:** [006](sdd-006-tenance-a-ucty.md), [009](sdd-009-spisy.md) až
   [013](sdd-013-komentare.md), [017](sdd-017-seed-vzorovych-dat.md), [019](sdd-019-stitky.md)
 
@@ -16,15 +15,19 @@ SDD-009 až 013 a SDD-019.
 
 Account → Tenant → User (SDD-006). Tenantová data:
 
-- **Case** — spis, volitelný rodič `ParentCaseId`, nepovinný kontakt (SDD-009).
-- **Act** — úkon spisu, nepovinný kontakt se směrem (SDD-010).
-- **Contact** — kontakt (SDD-011).
+- **Case** — spis, jedno řízení; volitelný rodič `ParentCaseId`, nepovinný kontakt (SDD-009).
+- **Act** — úkon spisu: jedno podání, rozhodnutí, vyrozumění nebo výzva; nepovinný kontakt se
+  směrem (SDD-010).
+- **Contact** — kontakt: úřad, úřední osoba nebo člověk (SDD-011).
 - **FileAsset** — soubor úkonu, jméno jedinečné v úkonu, v úkonu nejvýše jeden hlavní
   (SDD-012).
 - **FileVersion** — verze souboru: obsah, velikost, hash a kdo ji nahrál (SDD-012).
 - **Comment** — komentář spisu XOR úkonu (SDD-013).
 - **Label** — štítek tenantu (SDD-019).
 - **LabelAssignment** — štítek na spisu XOR úkonu (SDD-019).
+
+Spisová značka je `CaseNumber`, číslo jednací `ActNumber`; cizí, přidělené někým jiným, jsou
+`ExternalCaseNumber` a `ExternalActNumber` (SDD-008).
 
 ### Společné vlastnosti
 

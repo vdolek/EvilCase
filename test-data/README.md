@@ -21,7 +21,7 @@ Two kinds of fact went in:
 ## Pseudonymised, deliberately
 
 Every person, authority, address, identifier and file mark is replaced by a stable placeholder.
-`docs/product/vision.md` keeps real case content out of this repository, which is public, and the real
+`.claude/rules/github.md` keeps real case content out of this repository, which is public, and the real
 folder carries more than the owner's own data — officials and a lawyer are named in it, and they did
 not consent to anything.
 

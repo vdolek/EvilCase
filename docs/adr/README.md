@@ -1,8 +1,7 @@
 # ADR — záznamy rozhodnutí
 
 ADR (architecture decision record) zaznamenává jedno významné rozhodnutí, které dnes platí, a jeho
-důvod. [Vize](../product/vision.md) říká co, [SDD](../sdd/README.md) jak, ADR proč; na vizi, SDD a
-kód ADR odkazuje a neopisuje je.
+důvod. [SDD](../sdd/README.md) říká jak, ADR proč; na SDD a kód ADR odkazuje a neopisuje je.
 
 ## Pravidla
 
@@ -75,14 +74,14 @@ Pole **Důvod** říká, odkud důvod rozhodnutí pochází:
 | [0028](0028-prostredi-a-automaticke-nasazeni.md) | Master se nasazuje na staging jako edge, vydání do produkce; nasazení spouští publikace image | Nasazení a provoz | 2026-12-24 | potvrzený vlastníkem |
 | [0029](0029-telemetrie-pres-opentelemetry.md) | Telemetrie jde přes OpenTelemetry a OTLP a nese identifikátory, ne obsah | Telemetrie | 2026-12-25 | potvrzený vlastníkem |
 | [0030](0030-instrukce-pro-ai.md) | Instrukce pro AI jsou krátké, načítají se podle oblasti a jejich délku hlídá CI | Práce s AI | 2026-08-04 | doložený |
-| [0031](0031-chranene-soubory-meni-jen-vlastnik.md) | CLAUDE.md, .claude/** a vizi mění jen vlastník; SDD mění agent se změnou chování | Práce s AI | 2026-12-16 | potvrzený vlastníkem |
+| [0031](0031-chranene-soubory-meni-jen-vlastnik.md) | CLAUDE.md a .claude/** mění jen vlastník; SDD mění agent se změnou chování | Práce s AI | 2026-12-16 | potvrzený vlastníkem |
 | [0032](0032-delegace-do-subagentu-ve-worktree.md) | Hlavní vlákno orchestruje; každou změnu repozitáře dělá subagent ve vlastním worktree | Práce s AI | 2026-08-07 | doložený |
 | [0033](0033-pipeline-pojmenovanych-agentu.md) | Slice prochází agenty architect, coder a reviewer s připnutými modely; malá změna jde rychlou cestou (zrušeno) | Práce s AI | 2026-10-30 | doložený |
 | [0034](0034-code-review-pred-predanim.md) | Pull request měnící chování jde vlastníkovi až po jednom code review s opravenými nálezy | Práce s AI | 2026-10-21 | potvrzený vlastníkem |
 | [0035](0035-agent-nemerguje-stav-nesou-stitky.md) | Agent nikdy nemerguje ani neuzavírá konverzace; stav pull requestu nesou štítky | Práce s AI | 2026-10-27 | potvrzený vlastníkem |
 | [0036](0036-otazky-vlastnikovi-v-konverzaci.md) | Nejasnost je otázka vlastníkovi v konverzaci, ne issue; dotčený úkol čeká na odpověď | Práce s AI | 2026-10-30 | potvrzený vlastníkem |
 | [0037](0037-produktova-smycka.md) | Produktová smyčka staví vizi po jednom slice z issues označených loop (zrušeno) | Práce s AI | 2026-08-25 | doložený |
-| [0038](0038-vize-sdd-a-adr.md) | Vize říká co, SDD jak a ADR proč | Dokumentace a pravidla repozitáře | 2026-12-26 | odvozený |
+| [0038](0038-sdd-a-adr.md) | SDD říká jak a ADR proč | Dokumentace a pravidla repozitáře | 2026-12-26 | odvozený |
 | [0039](0039-jazyk-a-styl-textu.md) | Dokumentace je česky, kód a historie gitu anglicky, texty na GitHubu anglicky i česky; text říká jen to, co platí | Dokumentace a pravidla repozitáře | 2026-12-26 | potvrzený vlastníkem |
 | [0040](0040-prace-pres-pull-requesty.md) | Každá změna jde přes pull request z větve: jedno téma, commit po logických celcích | Dokumentace a pravidla repozitáře | 2026-08-04 | doložený |
 | [0041](0041-navrh-predem-navazujici-pr-a-opravy-v-commitech.md) | Návrh se schvaluje předem, velká změna jde navazujícími pull requesty a opravy z review patří do původních commitů | Práce s AI | 2026-12-26 | odvozený |

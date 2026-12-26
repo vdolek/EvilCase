@@ -1,7 +1,6 @@
 # SDD-016 — Navigace a vzhled
 
 - **Stav:** platí
-- **Milníky:** M1
 - **Související SDD:** [008](sdd-008-cislovani.md), [015](sdd-015-dashboard.md),
   [019](sdd-019-stitky.md), [020](sdd-020-vzhled.md)
 
