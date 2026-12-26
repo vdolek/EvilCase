@@ -17,7 +17,7 @@ Built from the repository root `Dockerfile`; the build context is the root and t
 
 `.github/workflows/Docker.yml` calls `CI.yml` as a reusable workflow and only builds if it passes, so nothing is published from a commit that fails lint, build or tests.
 
-After it publishes an image from `master` or a release, `.github/workflows/docker-home.yml` starts the `update-app` workflow in `docker-home`, which deploys `edge` to staging and a release to production. It needs the secret `DOCKER_HOME_TOKEN`, a fine-grained token with *Actions: Read and write* on `docker-home` only; when it is missing or expired, the workflow fails and Renovate deploys the image later.
+After it publishes an image from `master` or a release, `.github/workflows/docker-home.yml` starts the `update-app` workflow in `docker-home`, which deploys `edge` to staging and a release to production. It needs the secret `DOCKER_HOME_TOKEN`, a fine-grained token with *Actions: Read and write* on `docker-home` only; when it is missing or expired, the workflow fails and nothing deploys the image until `Update docker-home` is run by hand with `edge` or the released version.
 
 | Trigger | Tags |
 | --- | --- |
@@ -53,10 +53,17 @@ The one-time file links the MCP server hands out are absolute URLs built from th
 
 ## Outbound network
 
-Verifying the seal of an ISDS data message asks PostSignum for the revocation status of its
-certificate: OCSP and CRL over plain HTTP at the URLs the PostSignum certificates name
-(`ocsp.postsignum.cz`, `crl.postsignum.cz`, `crl2.postsignum.cz`, `crl.postsignum.eu`), with a
-10 s timeout per request. Without that egress every seal reads as unverifiable.
+Verifying the seal of an ISDS data message or a signature in a PDF, P7M or P7S file asks the
+issuers for the revocation status of the signing certificate and the intermediates above it: OCSP
+and CRL over plain HTTP at the URLs the certificates name, with a 10 s timeout per request. The
+bundled certificates name these hosts:
+
+- PostSignum: `ocsp.postsignum.cz`, `crl.postsignum.cz`, `crl2.postsignum.cz`, `crl.postsignum.eu`;
+  the retired hierarchy `www.postsignum.cz`, `www2.postsignum.cz`, `postsignum.ttc.cz`.
+- I.CA: `ocsp.ica.cz`, `qcrldp1.ica.cz`, `qcrldp2.ica.cz`, `qcrldp3.ica.cz`.
+- eIdentity: `ocsp.eidentity.cz`, `www.acaeid.cz`, `pub1.acaeid.cz`, `pub2.acaeid.cz`.
+
+Without that egress every such signature reads as unverifiable.
 
 ## Telemetry
 
