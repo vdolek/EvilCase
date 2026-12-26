@@ -1,34 +1,33 @@
-# Visual proof
+# Snímky obrazovky
 
-Only a pull request that changes a screen carries screenshots. One width, 1440×900, signed in as
-the seeded administrator, with the app started per the run-app skill. All data is synthetic.
+Snímky nese jen pull request, který mění obrazovku. Jedna šířka 1440×900, přihlášený seedovaný
+administrátor, aplikace spuštěná podle skillu run-app. Všechna data jsou syntetická.
 
-- `.claude/skills/run-app/screenshots.mjs` takes them and exits non-zero when a page threw.
-  `EVILCASE_WIDTHS=1440,390` adds the mobile side where a change is about responsive layout.
+- `.claude/skills/run-app/screenshots.mjs` je pořídí a skončí nenulovým kódem, když stránka vyhodila
+  chybu. `EVILCASE_WIDTHS=1440,390` přidá mobilní šířku tam, kde se změna týká responzivního
+  rozložení.
 
   ```bash
   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers /opt/node22/bin/node \
     .claude/skills/run-app/screenshots.mjs /tmp/shots/<issue> targets.json
   ```
 
-  `targets.json` is a list of `{ name, path, file, wait?, steps?, fullPage? }`; a step is
-  `{ click?, fill?: [selector, value], wait? }`. `EVILCASE_URL`, `EVILCASE_EMAIL` and
-  `EVILCASE_PASSWORD` override the defaults. Extend the script rather than write a second one.
-- Playwright is at `/opt/node22/lib/node_modules/playwright`, its browsers at `/opt/pw-browsers`.
-  Never run `playwright install`.
+  `targets.json` je seznam `{ name, path, file, wait?, steps?, fullPage? }`; krok je
+  `{ click?, fill?: [selector, value], wait? }`. `EVILCASE_URL`, `EVILCASE_EMAIL`
+  a `EVILCASE_PASSWORD` přepíšou výchozí hodnoty. Skript se rozšiřuje, druhý se nepíše.
+- Playwright je v `/opt/node22/lib/node_modules/playwright`, jeho prohlížeče v `/opt/pw-browsers`.
+  Nikdy nespouštět `playwright install`.
 
-The images never enter the pull request's diff. They live on `docs/images`, an orphan branch, under
-`pull-request/<number>/`, filed in this order:
+Obrázky nikdy nevstupují do diffu pull requestu. Leží na osiřelé větvi `docs/images` pod
+`pull-request/<number>/` a ukládají se v tomto pořadí:
 
-1. Take the screenshots into `/tmp/shots/<issue>`. A non-zero exit means the screen is fixed
-   first.
-2. The pull request is open, its body without images.
+1. Snímky do `/tmp/shots/<issue>`. Nenulový kód znamená, že se nejdřív opraví obrazovka.
+2. Pull request je otevřený, jeho popis bez obrázků.
 3. `./.claude/skills/run-app/Push-EvilCaseImages.ps1 -PullRequest <n> -Path /tmp/shots/<issue>`
-   pushes them and prints the body's Screenshots block on stdout, one markdown image line per
-   pushed file, linked through the `docs/images` branch.
-4. Paste that block verbatim under a `## Screenshots` heading, the last section before
-   `Closes #`. Nothing else in that section: no `<img>`, no bare URL, no caption line, no bullet,
-   no indentation.
-5. Read the body back and fetch each URL. A URL that does not answer 200, or a line GitHub did
-   not render as an image, means the body is written again from a file with
-   `gh pr edit --body-file`; never left as it is.
+   je pushne a na stdout vypíše blok snímků do popisu, jeden řádek obrázku v markdownu na každý
+   pushnutý soubor, s odkazem přes větev `docs/images`.
+4. Blok se vloží beze změny pod nadpis `## Screenshots` v anglické části popisu, poslední oddíl
+   před `Closes #`. Nic jiného v oddílu: žádné `<img>`, holá URL, popisek, odrážka ani odsazení.
+5. Popis se přečte zpět a každá URL se stáhne. URL, která neodpoví 200, nebo řádek, který GitHub
+   nevykreslil jako obrázek, znamenají, že se popis zapíše znovu ze souboru přes
+   `gh pr edit --body-file`; nikdy nezůstane, jak je.

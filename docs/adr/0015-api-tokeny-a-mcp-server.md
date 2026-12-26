@@ -42,4 +42,4 @@ přihlášení. Agent k tomu potřebuje nástroje nad daty a cestu k obsahu soub
 - PR #682, #686
 - [SDD-006](../sdd/sdd-006-tenance-a-ucty.md), oddíly API tokeny a Rozhodnutí
 - [SDD-023](../sdd/sdd-023-mcp-server.md), [SDD-005](../sdd/sdd-005-api-konvence.md)
-- [`README.md`](../../README.md), oddíly Integrations over REST a AI agents over MCP
+- [`README.md`](../../README.md), oddíly Integrace přes REST a AI agenti přes MCP

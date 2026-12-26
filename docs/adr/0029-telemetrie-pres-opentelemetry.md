@@ -46,5 +46,5 @@ nesly.
 
 - PR #20, #32, #189, #885, #886
 - [SDD-002](../sdd/sdd-002-logovani-a-observabilita.md)
-- [`deploy/README.md`](../../deploy/README.md), oddíl Telemetry
+- [`deploy/README.md`](../../deploy/README.md), oddíl Telemetrie
 - [`src/EvilCase.Host/Program.cs`](../../src/EvilCase.Host/Program.cs)

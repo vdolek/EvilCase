@@ -42,4 +42,4 @@ prvního commitu.
 - [SDD-018](../sdd/sdd-018-prace-s-databazi.md), oddíly Přístup ke kontextu, Migrace a Rozhodnutí
 - [SDD-007](../sdd/sdd-007-domenovy-model.md), oddíl Migrace
 - [`.claude/rules/data.md`](../../.claude/rules/data.md)
-- [`deploy/README.md`](../../deploy/README.md), oddíly Several replicas a Compose stack
+- [`deploy/README.md`](../../deploy/README.md), oddíly Více replik a Stack Compose

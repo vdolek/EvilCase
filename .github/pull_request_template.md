@@ -1,4 +1,4 @@
-<!-- Whole body at most 1500 characters. Comments are instructions and stay out of the body. -->
+<!-- English first, then the same in Czech below the separator; the Czech part starts with the Czech title as its heading. Each part at most 1500 characters. Comments are instructions and stay out of the body. -->
 
 ## Summary
 <!-- One or two sentences. State the assumption where one was made. -->
@@ -14,3 +14,14 @@
 
 <!-- Remove where there is no issue. -->
 Closes #
+
+---
+
+# <!-- Český název pull requestu -->
+
+## Shrnutí
+
+## Změny
+-
+
+<!-- Přidejte „## Rizika“, kde je má anglická část. -->

@@ -40,6 +40,6 @@ Důvod uvádí README: klient a server se tak nemohou rozejít.
 ## Zdroje
 
 - PR #17, #18, #26, #890
-- [README.md](../../README.md), oddíl Frontend–API communication
+- [README.md](../../README.md), oddíl Komunikace frontendu s API
 - [SDD-001](../sdd/sdd-001-architektura.md), [SDD-005](../sdd/sdd-005-api-konvence.md)
 - [`.claude/rules/api.md`](../../.claude/rules/api.md)
