@@ -18,11 +18,15 @@ request čeká na schválení nebo má červené CI; neukáže, zda na něm agen
   `agent-done` (čeká na vlastníka), `waiting-for-agent` (čeká na agenta). Nastavení jednoho
   ostatní odebere.
 - Session přepne na `agent-in-progress` před prací a na `agent-done`, když skončí.
+- Issue, na kterém agent pracuje, nese tentýž štítek, dokud nevznikne pull request; pak ho nese pull
+  request. Issue, které skončí bez pull requestu, dostane `agent-done`.
 - `ci-failed` je příznak vedle stavu: červené CI ho přidá, zelené odebere.
-- Workflow `pr-state.yml` štítky dorovnává: nový pull request z větve `claude/` nebo `review/`
-  dostane `agent-in-progress`, komentář `## Code Review` přepne na `agent-done`,
-  vlastníkův komentář nebo červené CI přepnou `agent-done` na `waiting-for-agent`, zavření
-  štítky odebere.
+- Workflow `pr-state.yml` štítky dorovnává: nový pull request z větve `claude/` dostane
+  `agent-in-progress`, komentář `## Code review` přepne na `agent-done`, vlastníkův komentář nebo červené CI přepnou `agent-done` na `waiting-for-agent`, zavření
+  štítky odebere. Na issue drží jeden stavový štítek, vlastníkův komentář přepne `agent-done` na
+  `waiting-for-agent`, zavření štítek odebere a znovuotevření nastaví `waiting-for-agent`, pokud
+  na něm agent nepracuje. První štítek dává issue agent nebo vlastník; issue, které ho nikdy
+  nemělo, se nedotkne.
 - Na odpověď čeká jen komentář vlastníka.
 
 Důvod potvrdil vlastník: merge a uzavření konverzace jsou jeho přijetí změny. Důvod štítků
@@ -35,6 +39,7 @@ uvádí PR #176.
   stavové štítky.
 - **Štítky jen pro autonomní práci.** Platilo od PR #253; PR #647 je dal každému pull requestu
   agenta. Důvod neuvádí.
+- **Automatické štítky jen na pull requestech.** Platilo do 2026-12-26; vlastník je chce i na issues.
 - **Poznat komentář agenta podle účtu.** Agent píše z více účtů nebo jen s patičkou, proto
   pravidlo stojí na účtu vlastníka (PR #264).
 
