@@ -19,7 +19,10 @@ výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je va
 
 Trasa požadavku obsahuje jeho databázové dotazy a odchozí volání; ověření podpisu na pozadí má
 trasu vlastní. Span databázového příkazu se jmenuje po operaci a tabulce (`SELECT FileAssets`),
-nikdy po hodnotách.
+nikdy po hodnotách. Span odchozího požadavku se jmenuje po metodě, hostiteli a cestě. Cesta
+zůstává jen u zveřejněného seznamu zneplatněných certifikátů a certifikátu (`.crl`, `.crt`,
+`.cer`); jinou cestu v názvu i v URL nahrazuje `/…`. Odchozí požadavek nenese
+kontext trasy (`traceparent`, `tracestate`).
 
 Každý vyvezený záznam i trasa nese prostředí, ve kterém aplikace běží
 (SDD-001); do konzole se prostředí zapíše při startu.
