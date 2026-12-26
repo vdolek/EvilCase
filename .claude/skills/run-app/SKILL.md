@@ -17,9 +17,9 @@ beside it reach another server. `src/EvilCase.Host/.env` needs a JWT key of at l
 administrator is the only way into an empty database; the script supplies neither. The file
 storage root comes from `appsettings.Development.json`, not `.env`.
 
-In Claude Code on the web `.claude/hooks/session-start.sh` does all of it at session start and
-restates the connection string, the seed and the JWT keys; a change to any of them changes the
-hook in the same commit. The `.env` lands in the main checkout only, and a worktree copies it:
+In Claude Code on the web `.claude/hooks/session-start.sh` does all of it at session start, and
+`session-start.project.sh` beside it restates the connection string, the seed and the JWT keys; a
+change to any of them changes that hook in the same commit. The `.env` lands in the main checkout only, and a worktree copies it:
 
 ```bash
 cp "$(git rev-parse --path-format=absolute --git-common-dir)/../src/EvilCase.Host/.env" src/EvilCase.Host/.env
