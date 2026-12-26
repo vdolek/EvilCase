@@ -5,7 +5,8 @@ using System.Text;
 namespace EvilBrains.EvilCase.Auth;
 
 /// <summary>
-/// SHA-256, not a KDF: 256 random bits cannot be guessed, but a dump must not hand out sessions.
+/// The value of a refresh token and of a known device. SHA-256, not a KDF: 256 random bits cannot be guessed, but
+/// a dump must not hand out sessions.
 /// </summary>
 internal static class RefreshTokenValue
 {

@@ -153,17 +153,6 @@ public class ApiTokenAuthenticationTests
         }
     }
 
-    [Test]
-    public async Task ALockedOutUserKeepsTheirToken()
-    {
-        var locked = this.user with { Id = Guid.CreateVersion7(), Email = "locked@evilcase.test", LockoutEnd = DateTime.UtcNow.AddMinutes(15) };
-        var secret = this.store.Issue(locked, ApiTokenScope.ReadOnly);
-
-        using var response = await this.Send(HttpMethod.Get, CasesPath, secret);
-
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), "the lockout blocks the password sign-in alone");
-    }
-
     [TestCase("GET", "/api/api-tokens")]
     [TestCase("POST", "/api/api-tokens")]
     [TestCase("DELETE", "/api/api-tokens/0199a1b2-0000-7000-8000-000000000000")]

@@ -15,4 +15,11 @@ public sealed record AuthSession
     public required string Email { get; init; }
 
     public required UserRole Role { get; init; }
+
+    /// <summary>
+    /// The token of the known device a sign-in issues; a refresh issues none.
+    /// </summary>
+    public string? KnownDevice { get; init; }
+
+    public DateTime? KnownDeviceExpires { get; init; }
 }

@@ -16,12 +16,11 @@ popisuje SDD-007.
 
 - **Account** — id a název. Zastřešuje N tenantů.
 - **Tenant** — id, název, `AccountId`. Hranice izolace dat.
-- **User** — tenantová entita, patří právě jednomu tenantu: e-mail, hash hesla, role, lockout
-  a `TenantId`.
+- **User** — tenantová entita, patří právě jednomu tenantu: e-mail, hash hesla, role a
+  `TenantId`.
 
-Mimo tenant stojí jen Account, Tenant, refresh token, API token a jednorázový odkaz na soubor
-(SDD-023); každá jiná entita nese
-`TenantId`.
+Mimo tenant stojí jen Account, Tenant, refresh token, API token, jednorázový odkaz na soubor
+(SDD-023), počítadlo chybných přihlášení a známé zařízení; každá jiná entita nese `TenantId`.
 Vlastníka `UserId` nese každá kromě kontaktu; kontakt patří tenantu (SDD-011). Obojí plní
 zápis, ne volající. Tenanta ani uživatele nelze smazat, dokud drží řádky.
 
@@ -39,7 +38,8 @@ Data nesmí utéct mezi tenanty; únik je kritická chyba.
 
 - Čtení nikdy nevidí řádek cizího tenantu; tenanta i uživatele dodává kontext požadavku.
   Výjimka je hledání uživatele, které tenanta ještě znát nemůže — přihlášení, obnova tokenu,
-  ověření API tokenu, použití jednorázového odkazu a oba seedy.
+  ověření API tokenu, použití jednorázového odkazu a oba seedy. Přihlášení tak hledá i známé
+  zařízení.
 - Access token nese tenant claim i subject claim.
 - Zápis doplní `TenantId` a `UserId` nové entity z kontextu a odmítne řádek, který jmenuje
   cizího tenanta nebo cizího uživatele.
@@ -49,7 +49,8 @@ Data nesmí utéct mezi tenanty; únik je kritická chyba.
   přes celé nasazení a ukládá se oříznutý a malými písmeny, takže přihlášení nerozlišuje
   velikost písmen.
 - Konvenční test hlídá, že žádná tenantová entita filtr nepostrádá a že mimo tenant stojí jen
-  Account, Tenant, refresh token, API token a jednorázový odkaz na soubor (SDD-003).
+  Account, Tenant, refresh token, API token, jednorázový odkaz na soubor, počítadlo chybných
+  přihlášení a známé zařízení (SDD-003).
 
 ### Autentizace
 
@@ -65,9 +66,22 @@ Přihlášení vydrží 30 dní od posledního použití a nejdéle 90 dní od p
 platí 15 minut a aplikace ho obnovuje sama; obnova z více záložek téhož prohlížeče uživatele
 neodhlásí.
 
-Pět po sobě jdoucích neúspěšných přihlášení účet na 15 minut uzamkne; uzamčený účet odpovídá
-423 (SDD-004) a úspěšné přihlášení počitadlo vynuluje. Uzamčení blokuje jen přihlášení heslem;
-živá přihlášení neukončí a jejich obnova běží dál.
+### Zámek přihlášení
+
+Po pěti chybných heslech k jednomu e-mailu z jedné adresy je přihlášení k tomu e-mailu z té
+adresy na 15 minut zamčené, i pro správné heslo. Po 100 chybných heslech k jednomu e-mailu za
+hodinu od první chyby, ze všech adres dohromady, je k tomu e-mailu zamčené na hodinu ze všech
+adres. Zamčené přihlášení odpovídá 423 (SDD-004). Neznámý e-mail se zamyká stejně jako e-mail
+uživatele. Správné heslo počítadlo adresy vynuluje; chyby starší než doba zámku se zapomenou.
+Adresa je adresa IPv4, u IPv6 celá síť /64.
+
+Prohlížeč, ze kterého se uživatel přihlásil, je 365 dní od posledního přihlášení známé
+zařízení: strop na e-mail ho nezastaví ani nepočítá. Zámek adresy platí i pro něj a po pěti
+chybných heslech z něj je na 15 minut zamčený z každé adresy. Uživatel má nejvýš deset
+posledních známých zařízení. Zařízení drží cookie `__Host-evilcase-device` s náhodným tokenem,
+uložený je jen jeho otisk; odhlášení ji nechává.
+
+Zámek blokuje jen přihlášení heslem; živá přihlášení neukončí a jejich obnova běží dál.
 
 ### API tokeny
 
@@ -85,7 +99,7 @@ token smaže a platí od dalšího požadavku, nic token necachuje.
   a volá jen nástroje pro čtení (SDD-023).
 - `/mcp` přijme jen API token; cookie ani access token tam neplatí (SDD-023).
 - Na `/api/auth/**` a na správu tokenů odpoví token 403; obojí zůstává přihlášení v prohlížeči.
-- Uzamčení účtu token nezastaví, stejně jako živé přihlášení.
+- Zámek přihlášení token nezastaví, stejně jako živé přihlášení.
 - Požadavky s tokenem limit požadavků nemají (SDD-005).
 - „Naposledy použit“ se zapíše nejvýše jednou za minutu.
 - Logovací scope požadavku s tokenem nese id a název tokenu (SDD-002); jiný záznam o změnách
@@ -102,6 +116,12 @@ Tokeny spravuje sekce nastavení API tokeny (SDD-019).
 - Vznik účtů: registrace v UI / jen seed. Platí jen seed.
 - Access token v prohlížeči: v paměti stránky / v HttpOnly cookie. Platí cookie; soubor se
   otevře i prostým odkazem.
+- Zámek po chybných heslech: celý účet / e-mail a adresa. Platí e-mail a adresa; cizí pokusy
+  nezamknou uživatele a zámek neprozradí, který e-mail patří uživateli.
+- Strop na e-mail: žádný / 100 chyb za hodinu ze všech adres. Platí strop; hádání z mnoha adres
+  má horní mez.
+- Známé zařízení a strop na e-mail: platí pro všechny / známé zařízení ho obejde. Platí obejde;
+  kdo zná e-mail, uživatele strop nezamkne.
 - Plnění `TenantId` a `UserId`: volající / zápis sám. Platí zápis sám, jen na nové řádce.
 - Změna a smazání cizího záznamu uvnitř tenantu: jen vlastník / kdokoli z tenantu. Platí kdokoli
   z tenantu, komentář jen jeho autor (SDD-013).

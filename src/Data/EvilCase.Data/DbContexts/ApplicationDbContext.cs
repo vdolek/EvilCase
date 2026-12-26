@@ -20,6 +20,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<ApiToken> ApiTokens => this.Set<ApiToken>();
 
+    public DbSet<KnownDevice> KnownDevices => this.Set<KnownDevice>();
+
+    public DbSet<LoginFailure> LoginFailures => this.Set<LoginFailure>();
+
     public DbSet<FileLink> FileLinks => this.Set<FileLink>();
 
     public DbSet<Contact> Contacts => this.Set<Contact>();
@@ -194,6 +198,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasOne(static token => token.User)
             .WithMany()
             .HasForeignKey(static token => token.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<KnownDevice>()
+            .HasOne(static device => device.User)
+            .WithMany()
+            .HasForeignKey(static device => device.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // A link lives ten minutes; whatever it hangs on takes it along.

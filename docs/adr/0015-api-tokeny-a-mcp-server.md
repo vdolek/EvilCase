@@ -33,7 +33,7 @@ přihlášení. Agent k tomu potřebuje nástroje nad daty a cestu k obsahu soub
 ## Důsledky
 
 - Token jen pro čtení vidí a volá jen nástroje pro čtení; soubor přesto stáhne.
-- Požadavky s tokenem nemají limit požadavků a uzamčení účtu token nezastaví.
+- Požadavky s tokenem nemají limit požadavků a zámek přihlášení token nezastaví.
 - O změnách agenta svědčí jen log s id a názvem tokenu.
 - Nový zdroj REST API nese i nástroj MCP, pokud ho SDD-023 nevyjímá.
 

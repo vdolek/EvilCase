@@ -23,7 +23,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261221144927_FileLinkSignedRevision";
+        public override string LastMigrationId => "20261226212938_LoginLockout";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -509,6 +509,40 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.ToTable("FileVersions");
                 });
 
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.KnownDevice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Created")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("Expires")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("Updated")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("KnownDevices");
+                });
+
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.Label", b =>
                 {
                     b.Property<Guid>("Id")
@@ -584,6 +618,32 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         {
                             t.HasCheckConstraint("CK_LabelAssignments_OnACaseOrAnAct", "(\"CaseId\" IS NULL) <> (\"ActId\" IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.LoginFailure", b =>
+                {
+                    b.Property<string>("EmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Client")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LastFailure")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("EmailHash", "Client");
+
+                    b.HasIndex("LastFailure");
+
+                    b.ToTable("LoginFailures");
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.RefreshToken", b =>
@@ -683,12 +743,6 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
-
-                    b.Property<int>("FailedLoginAttempts")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -989,6 +1043,17 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileAsset", b =>
                 {
                     b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.KnownDevice", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.Label", b =>

@@ -44,6 +44,8 @@ internal sealed class AuthTestHarness
         this.Service = new AuthService(
             this.Users,
             this.RefreshTokens,
+            new FakeKnownDeviceStore(),
+            new FakeLoginLockout(),
             new AuthTokenService(Options.Create(this.Settings), this.Time),
             PasswordHasher,
             Options.Create(this.Settings),
@@ -83,6 +85,8 @@ internal sealed class AuthTestHarness
             {
                 MaxFailedAttempts = MaxFailedAttempts,
                 Duration = TimeSpan.FromMinutes(15),
+                MaxFailedAttemptsPerEmail = 100,
+                EmailDuration = TimeSpan.FromHours(1),
             },
         };
     }

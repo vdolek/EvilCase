@@ -87,7 +87,7 @@
         {
             SignInOutcome.Success => throw new UnreachableException(),
             SignInOutcome.InvalidCredentials => "Nesprávný e-mail nebo heslo.",
-            SignInOutcome.LockedOut => "Účet je dočasně zablokován po několika neúspěšných pokusech. Zkuste to za chvíli znovu.",
+            SignInOutcome.LockedOut => "Po několika neúspěšných pokusech je přihlášení z tohoto zařízení dočasně zamčené. Zkuste to znovu později.",
             SignInOutcome.TooManyAttempts => "Příliš mnoho pokusů o přihlášení. Zkuste to za chvíli znovu.",
             SignInOutcome.Unreachable => "Server je nedostupný. Zkontrolujte připojení a zkuste to znovu.",
             _ => throw new UnreachableException(),

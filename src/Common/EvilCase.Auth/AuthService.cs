@@ -8,6 +8,8 @@ namespace EvilBrains.EvilCase.Auth;
 internal sealed class AuthService(
     IUserStore userStore,
     IRefreshTokenStore refreshTokenStore,
+    IKnownDeviceStore knownDeviceStore,
+    ILoginLockout loginLockout,
     IAuthTokenService authTokenService,
     IPasswordHasher<User> passwordHasher,
     IOptions<AuthSettings> options,
@@ -20,6 +22,10 @@ internal sealed class AuthService(
     /// </summary>
     private static readonly TimeSpan ReplayGracePeriod = TimeSpan.FromSeconds(30);
 
+    private static readonly TimeSpan KnownDeviceExpiration = TimeSpan.FromDays(365);
+
+    private const int MaxKnownDevices = 10;
+
     /// <summary>
     /// A hash of the configured hasher, verified for an unknown e-mail.
     /// </summary>
@@ -28,7 +34,21 @@ internal sealed class AuthService(
     public async Task<LoginResult> Login(string email, string password, ClientInfo client, CancellationToken token)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        var user = await userStore.FindByEmail(email, token);
+        var normalized = EmailNormalizer.Normalize(email);
+        var user = await userStore.FindByEmail(normalized, token);
+        var presentedDeviceHash = client.KnownDevice is { } presented ? RefreshTokenValue.Hash(presented) : null;
+
+        // A known device skips the e-mail's ceiling, so nobody else can lock the user out with it. Its client's
+        // lockout holds, and one of the device itself from every address, should the cookie leak.
+        var knownDeviceId = presentedDeviceHash is null
+            ? null
+            : await knownDeviceStore.FindKnownDevice(normalized, presentedDeviceHash, now, token);
+
+        // An unknown e-mail is counted and locked like a known one, so no answer tells them apart.
+        var attempt = await loginLockout.CountLoginAttempt(normalized, client.Partition, knownDeviceId, token);
+
+        if (attempt is null)
+            return LoginFailure.LockedOut;
 
         if (user is null)
         {
@@ -36,37 +56,32 @@ internal sealed class AuthService(
             // from unknown ones.
             decoyHash ??= passwordHasher.HashPassword(null!, "");
             passwordHasher.VerifyHashedPassword(null!, decoyHash, password);
-            return LoginFailure.InvalidCredentials;
         }
-
-        var lockout = options.Value.Lockout;
-
-        var attempt = await userStore.CountLoginAttempt(user.Id, lockout.MaxFailedAttempts, now, now.Add(lockout.Duration), token);
-
-        if (attempt == LoginAttempt.Refused)
-            return LoginFailure.LockedOut;
 
         // SuccessRehashNeeded is a success; nothing rehashes.
-        if (passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password) == PasswordVerificationResult.Failed)
-        {
-            if (attempt != LoginAttempt.LockedOut)
-                return LoginFailure.InvalidCredentials;
+        if (user is null || passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password) == PasswordVerificationResult.Failed)
+            return await loginLockout.IsLockedOut(attempt, token) ? LoginFailure.LockedOut : LoginFailure.InvalidCredentials;
 
-            logger.LogWarning("User {UserId} was locked out after {Attempts} failed sign-in attempts", user.Id, lockout.MaxFailedAttempts);
-
-            return LoginFailure.LockedOut;
-        }
-
-        await userStore.RecordSuccessfulLogin(user.Id, token);
+        await loginLockout.ForgetLoginAttempt(attempt, token);
 
         var sessionExpires = now.Add(options.Value.RefreshToken.SessionExpiration);
         var (stored, session) = this.NewSession(user, Guid.NewGuid(), sessionExpires, client, now);
 
         await refreshTokenStore.AddRefreshToken(stored, token);
 
+        var device = RefreshTokenValue.Create();
+        var deviceExpires = now.Add(KnownDeviceExpiration);
+
+        await knownDeviceStore.RenewKnownDevice(
+            new() { UserId = user.Id, TokenHash = RefreshTokenValue.Hash(device), Expires = deviceExpires },
+            presentedDeviceHash,
+            MaxKnownDevices,
+            now,
+            token);
+
         logger.LogInformation("User {UserId} signed in", user.Id);
 
-        return session;
+        return session with { KnownDevice = device, KnownDeviceExpires = deviceExpires };
     }
 
     public async Task<RefreshResult> Refresh(string refreshToken, ClientInfo client, CancellationToken token)

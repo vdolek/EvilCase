@@ -132,6 +132,7 @@ public class AuthController : ControllerBase
         return new()
         {
             IpAddress = this.HttpContext.Connection.RemoteIpAddress?.ToString(),
+            KnownDevice = AuthCookies.ReadKnownDevice(this.Request),
             UserAgent = userAgent.Length switch
             {
                 0 => null,
