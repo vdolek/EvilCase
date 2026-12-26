@@ -1,10 +1,9 @@
 using EvilBrains.EvilCase.Api.Contract.ApiTokens;
 using EvilBrains.EvilCase.Data.Entities;
-using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Auth;
 
-internal sealed class ApiTokenService(IApiTokenStore apiTokenStore, TimeProvider timeProvider, ILogger<ApiTokenService> logger) : IApiTokenService
+internal sealed class ApiTokenService(IApiTokenStore apiTokenStore, TimeProvider timeProvider) : IApiTokenService
 {
     public async Task<IReadOnlyList<ApiTokenItem>> ListApiTokens(Guid userId, CancellationToken token)
     {
@@ -30,8 +29,6 @@ internal sealed class ApiTokenService(IApiTokenStore apiTokenStore, TimeProvider
         if (!await apiTokenStore.AddApiToken(apiToken, now, ApiTokenLimits.MaxActive, token))
             return ApiTokenCreateFailure.LimitReached;
 
-        logger.LogInformation("API token {ApiTokenId} was created for user {UserId} with scope {ApiTokenScope}", apiToken.Id, userId, apiToken.Scope);
-
         return new ApiTokenCreated { Token = Describe(apiToken), Secret = secret };
     }
 
@@ -39,8 +36,6 @@ internal sealed class ApiTokenService(IApiTokenStore apiTokenStore, TimeProvider
     {
         if (!await apiTokenStore.DeleteApiToken(userId, apiTokenId, token))
             return ApiTokenRevokeOutcome.NotFound;
-
-        logger.LogInformation("API token {ApiTokenId} of user {UserId} was revoked", apiTokenId, userId);
 
         return ApiTokenRevokeOutcome.Revoked;
     }

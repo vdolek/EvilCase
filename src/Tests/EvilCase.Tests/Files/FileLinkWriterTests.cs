@@ -7,7 +7,6 @@ using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EvilBrains.EvilCase.Tests.Files;
 
@@ -190,6 +189,6 @@ public class FileLinkWriterTests : TenantFixture
 
     private FileLinkWriter WriterOn(ApplicationDbContext context)
     {
-        return new FileLinkWriter(new FixedDbSession(context), this.Tenant.UserContext, this.time, NullLogger<FileLinkWriter>.Instance);
+        return new FileLinkWriter(new FixedDbSession(context), this.Tenant.UserContext, this.time);
     }
 }

@@ -2,7 +2,6 @@ using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Tests.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EvilBrains.EvilCase.Tests.Labels;
 
@@ -15,7 +14,7 @@ public class LabelAssignmentWriterTests : TenantFixture
     [SetUp]
     public void SetUpWriter()
     {
-        this.writer = new LabelAssignmentWriter(this.Tenant.Session, NullLogger<LabelAssignmentWriter>.Instance);
+        this.writer = new LabelAssignmentWriter(this.Tenant.Session);
     }
 
     [Test]

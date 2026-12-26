@@ -3,11 +3,10 @@ using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Contacts;
 
-internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter> logger) : IContactWriter
+internal sealed class ContactWriter(IDbSession dbSession) : IContactWriter
 {
     public async Task<ContactListItem> CreateContact(ContactEditRequest request, CancellationToken token)
     {
@@ -25,8 +24,6 @@ internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter>
         context.Contacts.Add(contact);
 
         await context.SaveChangesAsync(token);
-
-        logger.LogInformation("Contact {ContactId} was created", contact.Id);
 
         return await context.Contacts
             .WithId(contact.Id)
@@ -51,8 +48,6 @@ internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter>
         if (rows == 0)
             return ContactUpdateOutcome.NotFound;
 
-        logger.LogInformation("Contact {ContactId} was edited", contactId);
-
         return ContactUpdateOutcome.Updated;
     }
 
@@ -68,8 +63,6 @@ internal sealed class ContactWriter(IDbSession dbSession, ILogger<ContactWriter>
 
         if (rows == 0)
             return ContactDeleteOutcome.NotFound;
-
-        logger.LogInformation("Contact {ContactId} was deleted", contactId);
 
         return ContactDeleteOutcome.Deleted;
     }

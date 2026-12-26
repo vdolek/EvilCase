@@ -54,8 +54,6 @@ internal sealed class TenantExporter(
         var context = dbSession.Current;
         var tenantId = userContext.TenantId;
 
-        logger.LogInformation("Export of tenant {TenantId} started", tenantId);
-
         await using var snapshot = await dbSession.BeginSnapshot(token);
 
         var tenantName = await context.Tenants

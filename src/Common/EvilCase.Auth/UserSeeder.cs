@@ -45,6 +45,6 @@ internal sealed class UserSeeder(
 
         await userStore.AddUser(user, token);
 
-        logger.LogInformation("No user existed, so the configured administrator {Email} was created in tenant {TenantId}", user.Email, tenant.Id);
+        logger.LogInformation("No user existed, so the configured administrator {UserId} was created in tenant {TenantId}", user.Id, tenant.Id);
     }
 }

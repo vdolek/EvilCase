@@ -4,11 +4,10 @@ using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Comments;
 
-internal sealed class CommentWriter(IDbSession dbSession, IUserContext userContext, ILogger<CommentWriter> logger) : ICommentWriter
+internal sealed class CommentWriter(IDbSession dbSession, IUserContext userContext) : ICommentWriter
 {
     public async Task<CommentWriteOutcome> AddCaseComment(Guid caseId, CommentEditRequest request, CancellationToken token)
     {
@@ -21,7 +20,6 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
 
         context.Comments.Add(comment);
         await context.SaveChangesAsync(token);
-        logger.LogInformation("Comment {CommentId} was written on case {CaseId}", comment.Id, caseId);
         return CommentWriteOutcome.Written;
     }
 
@@ -29,22 +27,14 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
     {
         var comments = dbSession.Current.Comments.OnCase(caseId).WithId(commentId);
 
-        var outcome = await this.UpdateComment(comments, request.Body.Trim(), token);
-        if (outcome == CommentWriteOutcome.Written)
-            logger.LogInformation("Comment {CommentId} was edited on case {CaseId}", commentId, caseId);
-
-        return outcome;
+        return await this.UpdateComment(comments, request.Body.Trim(), token);
     }
 
     public async Task<CommentWriteOutcome> DeleteCaseComment(Guid caseId, Guid commentId, CancellationToken token)
     {
         var comments = dbSession.Current.Comments.OnCase(caseId).WithId(commentId);
 
-        var outcome = await this.DeleteComment(comments, token);
-        if (outcome == CommentWriteOutcome.Written)
-            logger.LogInformation("Comment {CommentId} was removed from case {CaseId}", commentId, caseId);
-
-        return outcome;
+        return await this.DeleteComment(comments, token);
     }
 
     public async Task<CommentWriteOutcome> AddActComment(Guid actId, CommentEditRequest request, CancellationToken token)
@@ -58,7 +48,6 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
 
         context.Comments.Add(comment);
         await context.SaveChangesAsync(token);
-        logger.LogInformation("Comment {CommentId} was written on act {ActId}", comment.Id, actId);
         return CommentWriteOutcome.Written;
     }
 
@@ -66,22 +55,14 @@ internal sealed class CommentWriter(IDbSession dbSession, IUserContext userConte
     {
         var comments = dbSession.Current.Comments.OnAct(actId).WithId(commentId);
 
-        var outcome = await this.UpdateComment(comments, request.Body.Trim(), token);
-        if (outcome == CommentWriteOutcome.Written)
-            logger.LogInformation("Comment {CommentId} was edited on act {ActId}", commentId, actId);
-
-        return outcome;
+        return await this.UpdateComment(comments, request.Body.Trim(), token);
     }
 
     public async Task<CommentWriteOutcome> DeleteActComment(Guid actId, Guid commentId, CancellationToken token)
     {
         var comments = dbSession.Current.Comments.OnAct(actId).WithId(commentId);
 
-        var outcome = await this.DeleteComment(comments, token);
-        if (outcome == CommentWriteOutcome.Written)
-            logger.LogInformation("Comment {CommentId} was removed from act {ActId}", commentId, actId);
-
-        return outcome;
+        return await this.DeleteComment(comments, token);
     }
 
     private async Task<CommentWriteOutcome> UpdateComment(IQueryable<Comment> comments, string body, CancellationToken token)

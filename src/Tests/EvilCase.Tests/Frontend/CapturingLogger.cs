@@ -11,6 +11,8 @@ internal sealed class CapturingLogger<T> : ILogger<T>
 {
     public bool LoggedWarningOrAbove { get; private set; }
 
+    public Exception? LoggedException { get; private set; }
+
     public IDisposable? BeginScope<TState>(TState state) where TState : notnull
     {
         return null;
@@ -25,5 +27,7 @@ internal sealed class CapturingLogger<T> : ILogger<T>
     {
         if (logLevel >= LogLevel.Warning)
             this.LoggedWarningOrAbove = true;
+
+        this.LoggedException ??= exception;
     }
 }

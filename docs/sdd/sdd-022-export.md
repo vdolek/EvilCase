@@ -102,7 +102,7 @@ Export nenese historii změn, smazané záznamy, uživatele, refresh tokeny ani 
 
 ### Logování
 
-Začátek a konec exportu se logují s id tenanta, počty spisů, úkonů, kontaktů, štítků a verzí
+Konec exportu se loguje s id tenanta, počty spisů, úkonů, kontaktů, štítků a verzí
 souborů, počtem chybějících obsahů a velikostí archivu; obsah nikdy.
 
 ## Rozhodnutí

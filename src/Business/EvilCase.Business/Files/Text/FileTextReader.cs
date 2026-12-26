@@ -36,7 +36,8 @@ internal sealed class FileTextReader(IDbSession dbSession, IFileBlobStore blobSt
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            logger.LogWarning(exception, "Text of version {FileVersionNumber} of {FileAssetId} could not be read", fileVersion.Number, fileId);
+            // The parser's message can quote the document.
+            logger.LogWarning("Text of version {FileVersionNumber} of {FileAssetId} could not be read", fileVersion.Number, fileId);
 
             return FileTextFailure.Unreadable;
         }

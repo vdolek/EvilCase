@@ -37,4 +37,4 @@ SDD-006.
 
 ## Dopady
 
-Smoke test seedu (SDD-003). Seed loguje začátek, výsledek a počty (SDD-002).
+Smoke test seedu (SDD-003). Seed loguje počty, nebo své přeskočení (SDD-002).

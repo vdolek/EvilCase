@@ -27,19 +27,14 @@ kontext trasy (`traceparent`, `tracestate`).
 Každý vyvezený záznam i trasa nese prostředí, ve kterém aplikace běží
 (SDD-001); do konzole se prostředí zapíše při startu.
 
-### Co loguje každá agenda
+### Co loguje business vrstva
 
-Každý zápis business vrstvy — založení, změna, smazání — loguje identifikátory dotčených
-entit, v každé agendě stejně. Výjimkou je seed vzorových dat, který loguje jen počty.
+Jen výsledek, který záznam požadavku neukáže. Založení, změnu ani smazání entity neloguje.
 
-### Zvlášť loguje
-
-- Založení spisu a úkonu: přidělené `CaseNumber` / `ActNumber` a id entity (SDD-008).
-- Souborové úložiště: zápis blobu s cestou a velikostí, smazání s cestou (SDD-012).
-- Verze souboru: uložení s číslem verze, id souboru a velikostí, smazání s číslem verze a id
-  souboru (SDD-012).
-- Archiv souborů: odeslání s id úkonu a počtem položek; přerušené odeslání jako chyba
-  (SDD-012).
+- Přihlášení: id uživatele; zamčení a znovupoužitý refresh token jako varování.
+- Export tenanta: počty spisů, úkonů, kontaktů, štítků, verzí souborů a chybějících obsahů
+  a velikost archivu (SDD-022).
+- Archiv souborů: id úkonu nebo spisu a počet položek; přerušené odeslání jako chyba (SDD-012).
 - Ověření podpisu datové zprávy: id souboru a výsledek; neznámý stav i nezjištěné datum
   zneplatnění jako varování s otiskem certifikátu (SDD-012).
 - Ověření podpisů podepsaného souboru: id souboru, id podepsaného souboru a výsledek každého
@@ -47,7 +42,11 @@ entit, v každé agendě stejně. Výjimkou je seed vzorových dat, který loguj
   (SDD-012).
 - Ověření podpisu na pozadí po nahrání: selhání jako varování s id souboru a číslem verze
   (SDD-012).
-- Seed vzorových dat: začátek, výsledek a počty založených entit (SDD-017).
+- Start aplikace: provedené migrace, založený administrátor (id, ne e-mail) a počty seedu
+  vzorových dat nebo jeho přeskočení (SDD-017).
+
+Varování a chyby se logují všude. Výjimka se loguje celá; u nečitelného textu souboru se loguje
+jen id souboru a číslo verze, ne výjimka.
 
 ### Nikdy
 

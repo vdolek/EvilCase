@@ -8,14 +8,13 @@ using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Files.Links;
 
 /// <summary>
 /// The secret is 256 random bits stored as SHA-256, like an API token. Nothing here logs it.
 /// </summary>
-internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userContext, TimeProvider timeProvider, ILogger<FileLinkWriter> logger)
+internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userContext, TimeProvider timeProvider)
     : IFileLinkWriter
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
@@ -56,8 +55,6 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
         context.FileLinks.Add(link);
         await context.SaveChangesAsync(token);
 
-        logger.LogInformation("File link {FileLinkId} ({FileLinkKind}) was created for {TargetId}", link.Id, kind, targetId);
-
         return new CreatedFileLink { Secret = secret, Expires = expires };
     }
 
@@ -72,8 +69,6 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
 
         if (consumed.SingleOrDefault() is not { } link || link.Expires <= now)
             return FileLinkConsumeFailure.NotFound;
-
-        logger.LogInformation("File link {FileLinkId} ({FileLinkKind}) was used for {TargetId}", link.Id, link.Kind, link.TargetId);
 
         return new ConsumedFileLink
         {

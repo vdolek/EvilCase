@@ -52,8 +52,6 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
                     context.FileVersions.Add(NewVersion(file.Id, 1, fileVersionId, upload.MediaType, blob));
                     await context.SaveChangesAsync(token);
 
-                    logger.LogInformation("File {FileAssetId} was stored on act {ActId}, {SizeBytes} bytes", file.Id, actId, blob.SizeBytes);
-
                     await this.QueueSignatureChecks(actId, file.Id, upload.FileName, number: 1, token);
 
                     return new UploadedFile { Kind = UploadKind.Uploaded, File = await this.ReadListItem(file.Id, token) };
@@ -101,11 +99,7 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
         if (content is null)
             return FileVersionUploadFailure.VersionNotFound;
 
-        var result = await this.StoreNextVersion(fileId, restored.MediaType, content, token);
-        if (result is UploadedFile { Kind: UploadKind.VersionAdded } added)
-            logger.LogInformation("File version {FileVersionNumber} of {FileAssetId} was restored as version {RestoredAsNumber}", number, fileId, added.File.Version);
-
-        return result;
+        return await this.StoreNextVersion(fileId, restored.MediaType, content, token);
     }
 
     public async Task<FileVersionDeleteOutcome> DeleteFileVersion(Guid fileId, int number, CancellationToken token)
@@ -135,8 +129,6 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
             .ExecuteDeleteAsync(token);
 
         await transaction.CommitAsync(token);
-
-        logger.LogInformation("File version {FileVersionNumber} of {FileAssetId} was removed", number, fileId);
 
         return FileVersionDeleteOutcome.Deleted;
     }
@@ -179,8 +171,6 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
         if (rows == 0)
             return FileRenameOutcome.NotFound;
 
-        logger.LogInformation("File {FileAssetId} was renamed on act {ActId}", fileId, actId.Value);
-
         return FileRenameOutcome.Renamed;
     }
 
@@ -215,8 +205,6 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
 
                 await transaction.CommitAsync(token);
 
-                logger.LogInformation("File {FileAssetId} was made the main file", fileId);
-
                 return MainFileOutcome.Changed;
             }
             catch (DbException exception) when (attempt < Attempts && exception.IsUniqueViolation())
@@ -233,13 +221,10 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
         if (!await files.Exists(fileId, token))
             return MainFileOutcome.NotFound;
 
-        var rows = await files
+        await files
             .WithId(fileId)
             .Where(static file => file.IsMain)
             .ExecuteUpdateAsync(static setters => setters.SetProperty(static file => file.IsMain, valueExpression: false), token);
-
-        if (rows > 0)
-            logger.LogInformation("File {FileAssetId} is no longer the main file", fileId);
 
         return MainFileOutcome.Changed;
     }
@@ -285,8 +270,6 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
         }
 
         await transaction.CommitAsync(token);
-
-        logger.LogInformation("File {FileAssetId} was removed from act {ActId}", fileId, actId.Value);
 
         return DeleteOutcome.Deleted;
     }
@@ -342,18 +325,12 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
             return null;
 
         if (string.Equals(current.ContentHash, blob.ContentHash, StringComparison.Ordinal))
-        {
-            logger.LogInformation("New content for file {FileAssetId} matched its current version {FileVersionNumber} and stored no version", fileId, current.Number);
-
             return UploadKind.Unchanged;
-        }
 
         var version = NewVersion(fileId, current.Number + 1, fileVersionId, mediaType, blob);
 
         context.FileVersions.Add(version);
         await context.SaveChangesAsync(token);
-
-        logger.LogInformation("File version {FileVersionNumber} of {FileAssetId} was stored, {SizeBytes} bytes", version.Number, fileId, version.SizeBytes);
 
         await this.QueueSignatureChecks(current.FileAsset!.ActId, fileId, current.FileAsset.FileName, version.Number, token);
 

@@ -74,8 +74,6 @@ internal sealed class CaseWriter(
                 continue;
             }
 
-            logger.LogInformation("Case {CaseId} was filed under {CaseNumber}", @case.Id, @case.CaseNumber);
-
             var item = await context.Cases
                 .WithId(@case.Id)
                 .AsListItems()
@@ -143,8 +141,6 @@ internal sealed class CaseWriter(
 
         await transaction.CommitAsync(token);
 
-        logger.LogInformation("Case {CaseId} was edited", caseId);
-
         return CaseUpdateOutcome.Updated;
     }
 
@@ -178,8 +174,6 @@ internal sealed class CaseWriter(
 
         if (rows == 0)
             return DeleteOutcome.NotFound;
-
-        logger.LogInformation("Case {CaseId} was deleted", caseId);
 
         return DeleteOutcome.Deleted;
     }

@@ -58,8 +58,6 @@ internal sealed class FileBlobStore(IOptions<FileSettings> settings, ILogger<Fil
             SizeBytes = new FileInfo(fullPath).Length,
         };
 
-        logger.LogInformation("Blob at {StoragePath} was written, {SizeBytes} bytes", info.StoragePath, info.SizeBytes);
-
         return info;
     }
 

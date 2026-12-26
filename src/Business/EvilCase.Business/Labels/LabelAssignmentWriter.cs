@@ -1,11 +1,10 @@
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
-using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Labels;
 
-internal sealed class LabelAssignmentWriter(IDbSession dbSession, ILogger<LabelAssignmentWriter> logger) : ILabelAssignmentWriter
+internal sealed class LabelAssignmentWriter(IDbSession dbSession) : ILabelAssignmentWriter
 {
     public async Task<LabelAssignmentOutcome> SetCaseLabels(Guid caseId, LabelAssignmentRequest request, CancellationToken token)
     {
@@ -22,8 +21,6 @@ internal sealed class LabelAssignmentWriter(IDbSession dbSession, ILogger<LabelA
         await LabelAssignmentWrites.ReplaceCaseLabels(context, caseId, labels, token);
 
         await transaction.CommitAsync(token);
-
-        logger.LogInformation("Labels of case {CaseId} were set", caseId);
 
         return LabelAssignmentOutcome.Assigned;
     }
@@ -43,8 +40,6 @@ internal sealed class LabelAssignmentWriter(IDbSession dbSession, ILogger<LabelA
         await LabelAssignmentWrites.ReplaceActLabels(context, actId, labels, token);
 
         await transaction.CommitAsync(token);
-
-        logger.LogInformation("Labels of act {ActId} were set", actId);
 
         return LabelAssignmentOutcome.Assigned;
     }

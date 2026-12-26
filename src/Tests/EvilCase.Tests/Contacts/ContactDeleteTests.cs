@@ -1,7 +1,6 @@
 using EvilBrains.EvilCase.Business.Contacts;
 using EvilBrains.EvilCase.Tests.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EvilBrains.EvilCase.Tests.Contacts;
 
@@ -14,7 +13,7 @@ public class ContactDeleteTests : TenantFixture
     [SetUp]
     public void SetUpWriter()
     {
-        this.writer = new ContactWriter(this.Tenant.Session, NullLogger<ContactWriter>.Instance);
+        this.writer = new ContactWriter(this.Tenant.Session);
     }
 
     [Test]
