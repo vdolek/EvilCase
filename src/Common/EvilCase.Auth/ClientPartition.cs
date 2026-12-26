@@ -1,13 +1,13 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace EvilBrains.EvilCase.Host;
+namespace EvilBrains.EvilCase.Auth;
 
 /// <summary>
-/// IPv6 is keyed on its /64: the full address lets one customer spread over a block. An IPv4-mapped address
+/// The client a limit counts, for the rate limits and the sign-in lockout alike. IPv6 is keyed on its /64: the full address lets one customer spread over a block. An IPv4-mapped address
 /// is unwrapped first, or it would be keyed as a /64.
 /// </summary>
-internal static class RateLimitPartitionKey
+public static class ClientPartition
 {
     private const int Ipv6PrefixBits = 64;
 

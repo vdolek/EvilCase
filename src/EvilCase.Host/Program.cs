@@ -272,5 +272,5 @@ await app.RunAsync();
 
 static string ClientAddress(HttpContext context)
 {
-    return RateLimitPartitionKey.ForAddress(context.Connection.RemoteIpAddress);
+    return ClientPartition.ForAddress(context.Connection.RemoteIpAddress);
 }
