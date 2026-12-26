@@ -14,16 +14,17 @@ z něj popisovalo chod smyčky, ne kód, a sedmnáct pravidel stálo ve dvou a v
 ## Rozhodnutí
 
 - Instrukce cílí jen na Claude Code. `CLAUDE.md` nese mapu řešení a příkazy a načítá se vždy.
-- Pravidla žijí v `.claude/rules/`. Pravidla o agentech, GitHubu, instrukcích, testech a psaní
-  se načítají vždy; pravidla pro API, frontend, autentizaci, vrstvy, kód a data až při čtení
+- Pravidla žijí v `.claude/rules/`. Pravidla o agentech, GitHubu, instrukcích, obrazovkách, postupu
+  práce, testech a psaní se načítají vždy; pravidla pro API, frontend, autentizaci, vrstvy, kód a data až při čtení
   souboru z jejich oblasti. Skill se načte, až když se použije.
 - Pravidlo říká, co dělat, a končí. Instrukce drží invarianty: žádný stav, historii ani
   skripty. Pravidlo žije v jednom souboru, ostatní na něj odkazují.
 - Detail potřebný jen občas patří do `docs/` nebo README a pravidlo na něj odkazuje.
-- `.claude/instruction-limits.json` dává strop 80 řádků na soubor a 565 celkem přes každý
+- `.claude/instruction-limits.json` dává strop 80 řádků na soubor a 428 celkem přes každý
   `CLAUDE.md` a `.claude/**/*.md`. Hlídá ho `Check-InstructionLimits.ps1` v CI a příkaz
   `dotnet r ai-check`.
-- Limit se nezvyšuje. Nový soubor pravidel zvedne součet o svou délku; jinak se krátí jinde.
+- Nový soubor pravidel zvedne součet o svou délku; jinak se krátí jinde. Výš se limit zvedne jen
+  o řádky pravidel, která schválil vlastník ([ADR-0043](0043-bezna-zavislost-a-pomocna-metoda.md)).
 
 ## Zvažované alternativy
 

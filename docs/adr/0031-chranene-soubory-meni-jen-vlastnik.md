@@ -15,7 +15,7 @@ opravit instrukci, kterou kód vyvrátil (PR #257), nakonec dostaly instrukce, v
 ## Rozhodnutí
 
 - `CLAUDE.md` a `.claude/**` se mění jen na výslovnou žádost vlastníka:
-  `touch .claude/allow-meta-edits`, úprava, smazání příznaku. Příznak git ignoruje.
+  `touch .claude/allow-meta-edits`, úprava, smazání příznaku. Postup říká hook. Příznak git ignoruje.
 - Hook `Deny-MetaEdit.ps1` bez příznaku odmítne nástroje Edit, MultiEdit, Write a NotebookEdit
   do chráněných cest checkoutu. Worktree je vlastní checkout s vlastním příznakem.
 - SDD mění agent sám, v commitu změny chování, kterou SDD popisuje.

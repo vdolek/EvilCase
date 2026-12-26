@@ -8,14 +8,14 @@
 ## Kontext
 
 Agenti pracují na přímé zadání vlastníka. Tento postup zadával vlastník
-postupně; `.claude/rules/` ho nesou v `agents.md` a `github.md`.
+postupně; `.claude/rules/` ho nesou ve `workflow.md`, `screens.md` a `github.md`.
 Vlastník čte pull request commit po commitu.
 
 ## Rozhodnutí
 
 - Větší změna začíná návrhem, který vlastník schválí; schválený návrh je plán. Změna
-  vzhledu se nejdřív navrhne na návrhovém plátně mimo repozitář a pull request pak nese snímky
-  před změnou a po ní.
+  vzhledu se nejdřív navrhne na návrhovém plátně mimo repozitář, v desktopové i mobilní velikosti,
+  a pull request pak nese snímky výsledku.
 - Plánuje jiný model, než implementuje.
 - Práce větší než jedno téma jde řadou navazujících pull requestů: každý je jedno téma a míří
   na větev pod sebou. CI běží na každé vrstvě (ADR-0024).
@@ -47,5 +47,6 @@ merge. U těchto dvou zdroje důvod neuvádějí.
 ## Zdroje
 
 - PR #108, #318, #666, #880
-- [`.claude/rules/agents.md`](../../.claude/rules/agents.md),
+- [`.claude/rules/workflow.md`](../../.claude/rules/workflow.md),
+  [`.claude/rules/screens.md`](../../.claude/rules/screens.md),
   [`.claude/rules/github.md`](../../.claude/rules/github.md)

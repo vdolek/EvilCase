@@ -18,8 +18,8 @@ pravidla (PR #252) a snímky obrazovek se vkládaly pokaždé jinak (PR #435).
 - Každý logický celek, který stojí sám, je vlastní commit a pushuje se hned.
 - Změna chování v kategorii, kterou jmenují pravidla testů, nese test. Dokumentace se mění v commitu
   kódu.
-- Popis vyplňuje šablonu pull requestu nebo issue šablonu bug.
-- Pull request, který mění obrazovku, nese snímky. Leží na osiřelé větvi `docs/images`, ne v diffu.
+- Popis vyplňuje šablonu pull requestu nebo šablonu issue: chyba, nebo nová funkce.
+- Pull request, který mění obrazovku, nese snímky v desktopové i mobilní velikosti. Leží na osiřelé větvi `docs/images`, ne v diffu.
 - Merguje a konverzace review uzavírá jen vlastník
   ([ADR-0035](0035-agent-nemerguje-stav-nesou-stitky.md)); `CODEOWNERS` mu přiřazuje celý repozitář.
 
@@ -29,6 +29,8 @@ pravidla (PR #252) a snímky obrazovek se vkládaly pokaždé jinak (PR #435).
 - **Jeden commit na konci práce.** Praxe do PR #36. Zdroje důvod neuvádějí.
 - **Tvar popisů psaný v pravidlech.** PR #252 ho přenesl do šablon, aby agent i webové rozhraní
   vycházely z téhož.
+- **Snímky jen v desktopové šířce.** Platilo do 2026-12-26; mobil se přidával jen u responzivní
+  změny.
 - **Snímky ve větvi změny.** PR #192 je přesunul na osiřelou větev; do diffu změny nevstupují.
 
 ## Důsledky
@@ -42,6 +44,6 @@ pravidla (PR #252) a snímky obrazovek se vkládaly pokaždé jinak (PR #435).
 
 - PR #36, #147, #192, #252, #435
 - [`.claude/rules/github.md`](../../.claude/rules/github.md),
-  [docs/visual-proof.md](../visual-proof.md), [CODEOWNERS](../../CODEOWNERS)
+  [docs/visual-proof.md](../visual-proof.md), [CODEOWNERS](../../.github/CODEOWNERS)
 - [`pull_request_template.md`](../../.github/pull_request_template.md),
   [`ISSUE_TEMPLATE`](../../.github/ISSUE_TEMPLATE)

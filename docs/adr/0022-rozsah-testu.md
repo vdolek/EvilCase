@@ -41,5 +41,5 @@ vykreslení nezachytily žádnou skutečnou chybu.
 ## Zdroje
 
 - PR #401, #411, #481, #675, #825
-- [`tests.md`](../../.claude/rules/tests.md), [`github.md`](../../.claude/rules/github.md)
+- [`tests.md`](../../.claude/rules/tests.md), [`csharp.md`](../../.claude/rules/csharp.md)
   v `.claude/rules/`; [SDD-003](../sdd/sdd-003-testovani.md)
