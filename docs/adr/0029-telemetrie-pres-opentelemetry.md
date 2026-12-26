@@ -21,6 +21,7 @@ přes Serilog se sinkem pro Seq a prohlížeč posílal své logy na anonymní e
   databázové dotazy a odchozí volání; ověření podpisu na pozadí má trasu vlastní.
 - Záznam nese `service.name` `evilcase` a prostředí v `deployment.environment.name`.
 - Log i trasa nesou identifikátory, ne obsah. Query string se do nich nedostane.
+- Co se loguje a jak se jmenují spany, určuje [ADR-0048](0048-co-se-loguje.md).
 - Prohlížeč loguje jen do své konzole.
 
 Důvod potvrdil vlastník: cíl telemetrie určuje prostředí standardními proměnnými a se sběrem
