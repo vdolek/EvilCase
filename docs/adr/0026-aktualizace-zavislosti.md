@@ -1,0 +1,45 @@
+# ADR-0026: Závislosti aktualizuje Dependabot týdně: minor a patch ve skupině, major zvlášť
+
+- **Stav:** Platí
+- **Datum rozhodnutí:** 2026-12-14
+- **Oblast:** CI, verze a závislosti
+- **Důvod:** potvrzený vlastníkem
+
+## Kontext
+
+Repozitář má čtyři zdroje závislostí: balíčky NuGet, .NET SDK, balíčky npm frontendu a akce
+GitHub Actions. Dřív měly skupinu jen těsně svázané balíčky NuGet (PR #805).
+
+## Rozhodnutí
+
+- Dependabot kontroluje všechny čtyři zdroje jednou týdně, s odkladem sedm dní od vydání.
+  Bezpečnostní aktualizace odklad nemají (PR #805).
+- Aktualizace minor a patch jdou za každý ze zdrojů NuGet, npm a akce v jednom pull requestu.
+  Major jde zvlášť; u NuGet spolu jen těsně svázané balíčky.
+- Verze NuGet drží `Directory.Packages.props`, verze npm jsou přesné, SDK připíná `global.json`.
+- Akce třetí strany v CI je připnutá na commit; akce oficiálních vydavatelů zůstávají na
+  značkách (PR #849).
+- Jinou změnu závislosti rozhoduje vlastník předem.
+
+Důvod potvrdil vlastník: skupiny drží počet pull requestů nízký a změny major, které mohou být
+nekompatibilní, se posuzují jednotlivě. Proč má aktualizace odklad, zdroje neuvádějí.
+
+## Zvažované alternativy
+
+- **Pull request na každou aktualizaci mimo svázané balíčky.** Stav před PR #805; důvod změny
+  je výše.
+
+## Důsledky
+
+- Běžná aktualizace dorazí nejdřív sedm dní po vydání (PR #805).
+- Zranitelnost v tranzitivní závislosti se řeší přímým odkazem na opravenou verzi (PR #794).
+- Běhový image bere plovoucí značku základního image; opravu runtime přinese až nové sestavení
+  (PR #794).
+
+## Zdroje
+
+- PR #794, #805, #849
+- [`dependabot.yml`](../../.github/dependabot.yml),
+  [`.claude/rules/code.md`](../../.claude/rules/code.md)
+- [`Directory.Packages.props`](../../src/Directory.Packages.props),
+  [`global.json`](../../src/global.json), [`package.json`](../../src/App/EvilCase.App/package.json)
