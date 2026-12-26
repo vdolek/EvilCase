@@ -4,6 +4,11 @@ services:
   app:
     image: ghcr.io/vdolek/evilcase:${EVILCASE_TAG:-latest}
     restart: unless-stopped
+    # Kestrel listens on 8080 as a non-root user and needs no capability.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     ports:
       # Every interface, for a reverse proxy on another machine.
       - "${EVILCASE_PORT:-8080}:8080"

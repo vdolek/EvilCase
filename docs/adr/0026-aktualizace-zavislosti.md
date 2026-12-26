@@ -7,18 +7,17 @@
 
 ## Kontext
 
-Repozitář má čtyři zdroje závislostí: balíčky NuGet, .NET SDK, balíčky npm frontendu a akce
-GitHub Actions. Dřív měly skupinu jen těsně svázané balíčky NuGet (PR #805).
+Repozitář má pět zdrojů závislostí: balíčky NuGet, .NET SDK, balíčky npm frontendu, akce
+GitHub Actions a základní image v `Dockerfile`. Dřív měly skupinu jen těsně svázané balíčky NuGet (PR #805).
 
 ## Rozhodnutí
 
-- Dependabot kontroluje všechny čtyři zdroje jednou týdně, s odkladem sedm dní od vydání.
+- Dependabot kontroluje všech pět zdrojů jednou týdně, s odkladem sedm dní od vydání.
   Bezpečnostní aktualizace odklad nemají (PR #805).
-- Aktualizace minor a patch jdou za každý ze zdrojů NuGet, npm a akce v jednom pull requestu.
+- Aktualizace minor a patch jdou za každý ze zdrojů NuGet, npm, akce a základní image v jednom pull requestu.
   Major jde zvlášť; u NuGet spolu jen těsně svázané balíčky.
 - Verze NuGet drží `Directory.Packages.props`, verze npm jsou přesné, SDK připíná `global.json`.
-- Akce třetí strany v CI je připnutá na commit; akce oficiálních vydavatelů zůstávají na
-  značkách (PR #849). Výjimkou je akce v `pr-state.yml`, připnutá na commit.
+- Akce v CI jsou připnuté na commit ([ADR-0044](0044-akce-na-commit-a-tydenni-edge.md)).
 - Kdo rozhoduje o jiné změně závislosti, určuje
   [ADR-0043](0043-bezna-zavislost-a-pomocna-metoda.md).
 

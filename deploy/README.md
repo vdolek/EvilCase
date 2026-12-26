@@ -22,9 +22,12 @@ Když publikuje image z `master` nebo z vydání, `.github/workflows/docker-home
 | Spouštěč | Tagy |
 | --- | --- |
 | Push do `master` | `edge`, `master-<sha>` |
+| Týdně, v pondělí 03:17 UTC, z `master` bez cache sestavení | `edge` |
 | Publikované vydání `v1.2.3` | `1.2.3`, `1.2`, `1`, `latest` |
 | Publikované předběžné vydání | jen verze, nikdy `latest` |
 | Ruční spuštění z jiné větve | název větve |
+
+Týdenní sestavení přináší bezpečnostní aktualizace základních image jen do `edge`; `latest` je dostane s dalším vydáním. Vydání se sestavuje bez sdílené cache, do které může zapsat kterékoli workflow repozitáře.
 
 Pravidlo pro ruční spuštění zajišťuje, že takový běh odpovídá aspoň jednomu tagu: prázdný seznam tagů nic nepushne a atestace původu nemá digest k podpisu.
 
@@ -88,6 +91,8 @@ Služba je publikovaná přes prosté HTTP pro reverzní proxy, která ukončuje
 `EVILCASE_ENVIRONMENT` je prostředí ASP.NET Core, bez nastavení `Production`. Stack stagingu nastaví `Staging` a na hostiteli Dockeru jiného stacku i vlastní `COMPOSE_PROJECT_NAME`, například `evilcase-staging`, jinak tamten stack nahradí. `Staging` se chová jako `Production` a v horní liště ukazuje svůj název. `Development` je jen pro lokální běhy: mapuje Scalar a dovolí EF Core logovat citlivá data.
 
 Proměnné `OTEL_EXPORTER_OTLP_*` projdou do kontejneru.
+
+Kontejneru aplikace stack odebírá všechny capabilities a zakazuje získání nových práv.
 
 Bajty souborů leží na pojmenovaném svazku `files` připojeném na `/var/lib/evilcase/files`; cesta je v image pevná a nic v `.env` ji nenastavuje. Bez připojení soubory zaniknou s kontejnerem. Bajty souboru se nikdy nemažou, takže svazek jen roste.
 
