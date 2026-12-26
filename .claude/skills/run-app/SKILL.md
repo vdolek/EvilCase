@@ -38,8 +38,7 @@ pwsh .claude/skills/run-app/Start-EvilCase.ps1 -Stop -Port 41449
 
 ## Verify
 
-`$url` is what the start printed. The run is Development, so Scalar is at `$url/scalar` and
-`EVILCASE_URL` points `screenshots.mjs` beside this file at it (`docs/visual-proof.md`).
+`$url` is what the start printed. The run is Development, so Scalar is at `$url/scalar`.
 
 - `curl -sk $url/health/ready` → `Healthy` with the `database` check; `503` is an unreachable
   database, and `/health/live` answers even then.
@@ -51,3 +50,14 @@ pwsh .claude/skills/run-app/Start-EvilCase.ps1 -Stop -Port 41449
 - `GET /api/nope` → `404`, never the app's HTML.
 - `$url` redirects to `/login`; sign in, open `/cases`. The first WebAssembly load takes a few
   seconds.
+
+## Screenshots
+
+`screenshots.mjs` writes `<file>-desktop.png` (1440×900) and `<file>-mobile.png` (390×844) of every
+target and exits non-zero when a page threw; its header documents the target list and the variables.
+Extend it, never write a second one. Playwright is installed; never run `playwright install`.
+
+```bash
+EVILCASE_URL=$url PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers /opt/node22/bin/node \
+  .claude/skills/run-app/screenshots.mjs /tmp/shots/<branch> targets.json
+```

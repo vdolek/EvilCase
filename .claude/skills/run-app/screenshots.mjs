@@ -1,12 +1,12 @@
 // Screenshots for visual proof: one browser, one sign-in per width, every screen in one pass.
 // Exits non-zero if a page threw — a screenshot of a broken screen is worse than none.
 //
-//   node .claude/skills/run-app/screenshots.mjs /tmp/shots/<issue> targets.json
+//   node .claude/skills/run-app/screenshots.mjs /tmp/shots/<branch> targets.json
 //
 // targets.json is a list of { name, path, file, wait?, steps?, fullPage? }; each step is
-// { click?, fill?: [selector, value], wait? }; anonymous: true shoots the page without a session. The width is appended to file: case-list-1440.png.
-// EVILCASE_WIDTHS takes a comma-separated list; 1440 alone is the default, 390 adds the mobile
-// side of the lg breakpoint.
+// { click?, fill?: [selector, value], wait? }; anonymous: true shoots the page without a session. The size is appended to file: case-list-desktop.png.
+// EVILCASE_WIDTHS takes a comma-separated list; 1440,390 is the default, desktop and mobile.
+// EVILCASE_URL, EVILCASE_EMAIL and EVILCASE_PASSWORD override the address and the sign-in.
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 
@@ -18,7 +18,8 @@ if (!outDir || !targetsPath) {
 
 const targets = JSON.parse(await readFile(targetsPath, 'utf8'));
 const heights = { 1440: 900, 390: 844 };
-const widths = (process.env.EVILCASE_WIDTHS ?? '1440').split(',').map(value => {
+const names = { 1440: 'desktop', 390: 'mobile' };
+const widths = (process.env.EVILCASE_WIDTHS ?? '1440,390').split(',').map(value => {
     const width = Number(value.trim());
     if (!heights[width]) {
         console.error(`unknown width ${value.trim()}; known widths: ${Object.keys(heights).join(', ')}`);
@@ -70,7 +71,7 @@ for (const [width, height] of widths) {
             anonymousPage.on('pageerror', error => broken.push(`${screen} @${width}: ${error.message}`));
             await anonymousPage.goto(origin + target.path, { waitUntil: 'networkidle' });
             await anonymousPage.waitForTimeout(target.wait ?? 1_000);
-            const anonymousFile = `${outDir}/${target.file}-${width}.png`;
+            const anonymousFile = `${outDir}/${target.file}-${names[width]}.png`;
             await anonymousPage.screenshot({ path: anonymousFile });
             console.log(`saved ${anonymousFile}`);
             await anonymous.close();
@@ -85,7 +86,7 @@ for (const [width, height] of widths) {
             await page.waitForTimeout(step.wait ?? 700);
         }
 
-        const file = `${outDir}/${target.file}-${width}.png`;
+        const file = `${outDir}/${target.file}-${names[width]}.png`;
         await page.screenshot({ path: file, fullPage: target.fullPage ?? false });
         console.log(`saved ${file}`);
     }
