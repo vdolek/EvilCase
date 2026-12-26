@@ -13,7 +13,7 @@ kód ADR odkazuje a neopisuje je.
 - ADR vzniká ze šablony [0000-sablona.md](0000-sablona.md) a píše se česky.
 - Soubor je `NNNN-slug.md`, slug bez diakritiky. Číslo se nikdy nepoužije znovu.
 - Změněné rozhodnutí je nové ADR; původní dostane stav `Nahrazeno ADR-NNNN`. Zrušené rozhodnutí
-  dostane stav `Zrušeno`.
+  dostane stav `Zrušeno`. Rejstřík uvádí u takového ADR stav v závorce za názvem.
 - Datum rozhodnutí je den, kdy rozhodnutí vstoupilo do větve `master`.
 - Zdroje jsou jen commity, pull requesty, issues a soubory tohoto repozitáře.
 - Repozitář je veřejný: žádné osobní údaje ani reálný obsah spisů, příklady jsou syntetické.
@@ -86,3 +86,4 @@ Pole **Důvod** říká, odkud důvod rozhodnutí pochází:
 | [0039](0039-jazyk-a-styl-textu.md) | Dokumentace je česky, kód a historie gitu anglicky, texty na GitHubu anglicky i česky; text říká jen to, co platí | Dokumentace a pravidla repozitáře | 2026-12-26 | potvrzený vlastníkem |
 | [0040](0040-prace-pres-pull-requesty.md) | Každá změna jde přes pull request z větve: jedno téma, commit po logických celcích | Dokumentace a pravidla repozitáře | 2026-08-04 | doložený |
 | [0041](0041-navrh-predem-navazujici-pr-a-opravy-v-commitech.md) | Návrh se schvaluje předem, velká změna jde navazujícími pull requesty a opravy z review patří do původních commitů | Práce s AI | 2026-12-26 | odvozený |
+| [0042](0042-zruseni-vize-smycky-a-agentu.md) | Vize, produktová smyčka a pojmenovaní agenti se ruší; práci zadává vlastník přímo | Práce s AI | 2026-12-26 | potvrzený vlastníkem |
