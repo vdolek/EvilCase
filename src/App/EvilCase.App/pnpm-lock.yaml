@@ -264,6 +264,9 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
     devDependencies:
+      '@playwright/test':
+        specifier: 1.66.1
+        version: 1.66.1
       '@resvg/resvg-js':
         specifier: 2.6.2
         version: 2.6.2
@@ -698,6 +701,11 @@ packages:
 
   '@ocavue/utils@1.14.0':
     resolution: {integrity: sha512-jg6wBBkWJEQW4ZSUVg9x9wEfsriQ07WvZ+KVUAzz1naMiE7fGm66KInx+cno1iJm4Q8slSI57warXmPOkMKe1g==}
+
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@prettier/plugin-xml@3.4.2':
     resolution: {integrity: sha512-/UyNlHfkuLXG6Ed85KB0WBF283xn2yavR+UtRibBRUcvEJId2DSLdGXwJ/cDa1X++SWDPzq3+GSFniHjkNy7yg==}
@@ -1344,6 +1352,16 @@ packages:
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
+
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   postcss@8.5.35:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
@@ -2128,6 +2146,10 @@ snapshots:
     optional: true
 
   '@ocavue/utils@1.14.0': {}
+
+  '@playwright/test@1.66.1':
+    dependencies:
+      playwright: 1.66.1
 
   '@prettier/plugin-xml@3.4.2(prettier@3.10.3)':
     dependencies:
@@ -2990,6 +3012,12 @@ snapshots:
       '@napi-rs/canvas': 1.1.0
 
   picocolors@1.1.1: {}
+
+  playwright-core@1.66.1: {}
+
+  playwright@1.66.1:
+    dependencies:
+      playwright-core: 1.66.1
 
   postcss@8.5.35:
     dependencies:

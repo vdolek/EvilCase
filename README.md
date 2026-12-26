@@ -23,7 +23,7 @@ Veškerý kód je v `src/` (solution `EvilCase.slnx`): `EvilCase.Host` je jedin�
 - .NET SDK podle `src/global.json`
 - Node.js 26 nebo novější a pnpm ve verzi z `packageManager` v `src/App/EvilCase.App/package.json`: sestavení .NET spustí `pnpm install`, vygeneruje `wwwroot/lib` a `wwwroot/fonts` z `src/App/EvilCase.App/package.json`, přeloží TypeScript frontendu z `src/App/EvilCase.App/ts` do `wwwroot/js`, spojí stylopisy z `wwwroot/css` do `wwwroot/lib/ec.min.css` v pořadí a kaskádových vrstvách, které určuje `wwwroot/css/ec.css`, vykreslí ikony aplikace z `wwwroot/favicon.svg` do `wwwroot/icons` a na chybě typů selže. Potřebuje přístup k `registry.npmjs.org`.
 - Docker pro `dotnet r test`. Testy si přes Testcontainers spustí vlastní PostgreSQL jako kontejner evilcase-test-db-<slug> a po skončení běhu ho zruší.
-- Dostupný PostgreSQL pro spuštění aplikace. Host při startu migruje databázi a neopakuje pokus, takže nedostupný server ho zastaví. `EvilBrains__EvilCase__Database__MigrateOnStartup=false` ho spustí bez databáze. Jednorázová databáze odpovídající připojovacímu řetězci v `.env.example`:
+- Dostupný PostgreSQL pro spuštění aplikace a `dotnet r e2e`. Host při startu migruje databázi a neopakuje pokus, takže nedostupný server ho zastaví. `EvilBrains__EvilCase__Database__MigrateOnStartup=false` ho spustí bez databáze. Jednorázová databáze odpovídající připojovacímu řetězci v `.env.example`:
 
   ```
   docker compose -f deploy/docker-compose.dev.yml up -d --wait
@@ -63,8 +63,11 @@ Registrace je zavřená, takže přihlášení potřebuje administrátora ze see
 
 ```
 dotnet r test                # jen testy
-dotnet r ci                  # ai-check + format-check + build + test
+dotnet r e2e                 # testy v prohlížeči; potřebují vývojovou databázi výše
+dotnet r ci                  # ai-check + format-check + build + test + e2e
 ```
+
+`dotnet r e2e` publikuje host v konfiguraci Release, spustí ho v prostředí Production na `http://127.0.0.1:5180` proti databázi `evilcase_e2e` a projde ho Playwright na desktopu i mobilu. Databáze je jen pro tyto testy: host zakládá jejich uživatele jen do databáze bez uživatelů. Chromium se nainstaluje jednou příkazem `pnpm exec playwright install chromium` v `src/App/EvilCase.App`; `E2E_CHROMIUM_PATH` nasměruje Playwright na jiné nainstalované Chromium.
 
 ### Logování
 
