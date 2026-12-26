@@ -1,4 +1,5 @@
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Files;
@@ -66,9 +67,15 @@ internal sealed class FileSignerReader(
         if (cache.TryGetValue(CacheKey(key), out FileSignersResponse? cached))
             return cached! with { FirstVerification = first };
 
+        using var span = Spans.Source.StartActivity("Verify file signers");
+        span?.SetTag("evilcase.FileId", file.Version.FileAssetId);
+        span?.SetTag("evilcase.Version", file.Version.Number);
+
         var response = await this.ReadAndVerify(file.Version, signedVersion, signedFile, pairingProblem, token);
         if (response is null)
             return null;
+
+        span?.SetTag("evilcase.SignerCount", response.Signers.Count);
 
         var verdicts = response.Problem?.ToString()
             ?? string.Join(", ", response.Signers.Select(static signer => signer.Problem is { } problem ? $"{signer.State} {problem}" : $"{signer.State}"));

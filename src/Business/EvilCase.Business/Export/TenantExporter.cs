@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
 using System.Text.Encodings.Web;
@@ -13,6 +14,7 @@ using EvilBrains.EvilCase.Business.Contacts;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Labels;
+using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
@@ -51,6 +53,8 @@ internal sealed class TenantExporter(
 
     public async Task WriteTenantExport(TenantExport export, Stream target, CancellationToken token)
     {
+        using var span = Spans.Source.StartActivity("Export tenant data");
+
         var context = dbSession.Current;
         var tenantId = userContext.TenantId;
 
@@ -96,16 +100,27 @@ internal sealed class TenantExporter(
 
         await zip.Complete(token);
 
+        this.Report(span, new ExportCounts(cases.Count, acts.Count, contacts.Count, labels.Count, versionCount, missing, zip.BytesWritten));
+    }
+
+    private void Report(Activity? span, ExportCounts counts)
+    {
+        span?.SetTag("evilcase.CaseCount", counts.Cases);
+        span?.SetTag("evilcase.ActCount", counts.Acts);
+        span?.SetTag("evilcase.FileVersionCount", counts.FileVersions);
+        span?.SetTag("evilcase.MissingBlobCount", counts.MissingBlobs);
+        span?.SetTag("evilcase.ByteCount", counts.Bytes);
+
         logger.LogInformation(
             "Export of tenant {TenantId} finished: {CaseCount} cases, {ActCount} acts, {ContactCount} contacts, {LabelCount} labels, {FileVersionCount} file versions of which {MissingBlobCount} missing, {ByteCount} bytes",
-            tenantId,
-            cases.Count,
-            acts.Count,
-            contacts.Count,
-            labels.Count,
-            versionCount,
-            missing,
-            zip.BytesWritten);
+            userContext.TenantId,
+            counts.Cases,
+            counts.Acts,
+            counts.Contacts,
+            counts.Labels,
+            counts.FileVersions,
+            counts.MissingBlobs,
+            counts.Bytes);
     }
 
     private async Task WriteManifest(ZipStreamWriter zip, TenantExport export, string tenantName, DateTimeOffset lastWriteTime, CancellationToken token)

@@ -2,6 +2,7 @@ using System.IO.Compression;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Files;
 using Microsoft.EntityFrameworkCore;
@@ -62,6 +63,9 @@ internal sealed class FileArchiveReader(IDbSession dbSession, IFileBlobStore blo
 
     public async Task WriteFileArchive(FileArchive archive, Stream target, CancellationToken token)
     {
+        using var span = Spans.Source.StartActivity("Write file archive");
+        span?.SetTag("evilcase.EntryCount", archive.Entries.Count);
+
         await using var zip = await ZipStreamWriter.Create(target, token);
 
         foreach (var entry in archive.Entries)

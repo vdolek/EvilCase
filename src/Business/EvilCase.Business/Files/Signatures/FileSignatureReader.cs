@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Files;
 using Microsoft.Extensions.Caching.Memory;
@@ -31,6 +32,10 @@ internal sealed class FileSignatureReader(
 
         if (cache.TryGetValue(CacheKey(fileVersion.Id), out FileSignatureResponse? cached))
             return cached! with { FirstVerification = first };
+
+        using var span = Spans.Source.StartActivity("Verify data message signature");
+        span?.SetTag("evilcase.FileId", fileVersion.FileAssetId);
+        span?.SetTag("evilcase.Version", fileVersion.Number);
 
         var signature = await this.ReadAndVerify(fileVersion.StoragePath, fileVersion.SizeBytes, token);
         if (signature is null)

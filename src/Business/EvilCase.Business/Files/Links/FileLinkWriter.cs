@@ -3,18 +3,20 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Files.Links;
 
 /// <summary>
 /// The secret is 256 random bits stored as SHA-256, like an API token. Nothing here logs it.
 /// </summary>
-internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userContext, TimeProvider timeProvider)
+internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userContext, TimeProvider timeProvider, ILogger<FileLinkWriter> logger)
     : IFileLinkWriter
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
@@ -83,11 +85,16 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
 
     public async Task DeleteExpiredFileLinks(CancellationToken token)
     {
+        using var span = Spans.Source.StartActivity("Remove expired file links");
+
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        await dbSession.Current.FileLinks
+        var removed = await dbSession.Current.FileLinks
             .Where(link => link.Expires <= now)
             .ExecuteDeleteAsync(token);
+
+        span?.SetTag("links", removed);
+        logger.LogInformation("Removed {LinkCount} expired file links", removed);
     }
 
     private static string Hash(string secret)
