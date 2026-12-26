@@ -18,7 +18,8 @@ a trasují požadavky na `/api/**` a `/mcp`. Mimo ně se nikde neloguje nic, hea
 výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je varování.
 
 Trasa požadavku obsahuje jeho databázové dotazy a odchozí volání; ověření podpisu na pozadí má
-trasu vlastní.
+trasu vlastní. Span databázového příkazu se jmenuje po operaci a tabulce (`SELECT FileAssets`),
+nikdy po hodnotách.
 
 Každý vyvezený záznam i trasa nese prostředí, ve kterém aplikace běží
 (SDD-001); do konzole se prostředí zapíše při startu.
