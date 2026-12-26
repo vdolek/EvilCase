@@ -69,7 +69,7 @@ internal sealed class CaseWriter(
             {
                 context.ChangeTracker.Clear();
 
-                logger.LogWarning("The case number {CaseNumber} was taken while the case was being filed", caseNumber);
+                logger.LogWarning("Attempt {Attempt} to file a case found its number taken", attempt);
 
                 continue;
             }
