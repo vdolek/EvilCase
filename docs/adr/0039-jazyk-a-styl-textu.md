@@ -41,8 +41,8 @@ i česky pro jeho pohodlí.
 
 ## Důsledky
 
-- `writing.md` dosud uvádí angličtinu pro vše commitované a pro každý zápis na GitHub. Jeho změnu
-  i rozsah překladu stávajících textů určí vlastník; do té doby se stávající texty nepřekládají.
+- Jazyk a výjimku pro ADR nese `writing.md`. Rozsah překladu stávajících textů určí vlastník; do
+  té doby se stávající texty nepřekládají.
 - České pojmy domény a anglické názvy v kódu spojuje slovník ve vizi a v SDD-007.
 - ADR je jediné místo, kde text říká proč a co platilo dřív ([ADR-0038](0038-vize-sdd-a-adr.md)).
 - Komentář, který jen opakuje kód, v repozitáři není (PR #487).

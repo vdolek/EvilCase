@@ -9,6 +9,8 @@ paths:
   `try`/`catch` that only rethrows, no argument validation inside an internal method.
 - No type or method for a single call site; a helper folds into its only consumer.
 - No machinery before a caller needs it; a one-line comment marks what is deferred.
+- Security functions (cryptography, signature verification, parsing for a security decision)
+  come from official, mainstream libraries; never hand-rolled.
 - `ArgumentNullException.ThrowIfNull` never guards a non-nullable parameter.
 - No suffix that repeats what the name or its type already says, `Async` included. Exceptions: a
   genuine sync/async pair on one surface, and names not ours to choose (`SendAsync`,

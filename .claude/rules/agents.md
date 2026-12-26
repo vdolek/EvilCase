@@ -7,6 +7,8 @@
 - A slice runs the named agents from `.claude/agents/` through the slice-pipeline workflow:
   architect plans, coder implements through to the pull request, reviewer reviews and fixes.
   One review, no second round.
+- A larger change starts with a proposal the owner approves; a screen change is designed on the
+  design canvas first. One model plans, another implements (`.claude/agents/`).
 - An owner-approved proposal is the plan (`plan` arg): no architect, coder on Opus, effort high.
 - The review runs beside any security review and the screenshots (`docs/loop/visual-proof.md`),
   which the coder's prompt then names as not its own.

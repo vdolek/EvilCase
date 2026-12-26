@@ -8,7 +8,7 @@
 ## Kontext
 
 Mimo produktovou smyčku pracují agenti na přímé zadání vlastníka. Tento postup zadával vlastník
-postupně; `.claude/rules/` z něj nesou jen část: návrh schválený vlastníkem je plán (`agents.md`).
+postupně; `.claude/rules/` ho nesou v `agents.md` a `github.md`.
 Vlastník čte pull request commit po commitu.
 
 ## Rozhodnutí
@@ -44,7 +44,6 @@ model. U těchto tří zdroje důvod neuvádějí.
 - Skládání oprav přepisuje historii vlastní větve pull requestu; ta se pak pushuje
   s `--force-with-lease`.
 - Každá vrstva navazujících pull requestů stojí jeden běh CI (PR #108).
-- Z tohoto postupu nesou `.claude/rules/` jen schválený návrh jako plán; zbytek platí tímto ADR.
 - Návrh na plátně leží mimo repozitář; repozitář drží jen výsledek a snímky.
 
 ## Zdroje

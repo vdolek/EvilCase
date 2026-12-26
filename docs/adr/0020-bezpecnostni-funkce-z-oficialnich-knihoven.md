@@ -32,7 +32,7 @@ dá věřit.
 
 ## Důsledky
 
-- Pravidlo není zapsané v `.claude/rules/`. Platí tímto ADR a praxí citovaných pull requestů.
+- Pravidlo nese `.claude/rules/code.md`.
 - Změnu závislosti i změnu autentizace rozhoduje vlastník předem.
 - Zranitelnost v knihovně se řeší její aktualizací (PR #794).
 - Co knihovna neumí, doplní malý vlastní kód; BouncyCastle nezpracuje rozšířené užití klíče, proto
