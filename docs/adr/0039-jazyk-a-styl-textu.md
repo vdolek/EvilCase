@@ -18,7 +18,8 @@ dosud jen texty UI, vize a SDD; commity, pull requesty, issues a ostatní dokume
   kroků workflow a instrukce pro AI (`CLAUDE.md`, `.claude/**`).
 - Popis pull requestu, komentář, issue a každý další text na GitHubu je nejdřív anglicky a pod
   oddělovačem `---` totéž česky. Česká část popisu pull requestu začíná nadpisem s českým názvem.
-- Stávající anglické texty se zatím nepřekládají; rozsah určí vlastník.
+- README, dokumentace a testovací data jsou česky, šablony GitHubu jsou dvojjazyčné. Anglicky
+  zůstává licence, historie commitů, dosavadní pull requesty a popisy polí ve schématech exportu.
 - Chat se řídí jazykem uživatele.
 - Styl platí pro každý text: nejméně slov, která ještě drží; prosté oznamovací věty; co platí, ne
   proč; žádná vata, rekapitulace ani převyprávění diffu; ověření se hlásí výsledkem.
@@ -41,8 +42,7 @@ i česky pro jeho pohodlí.
 
 ## Důsledky
 
-- Jazyk a výjimku pro ADR nese `writing.md`. Rozsah překladu stávajících textů určí vlastník; do
-  té doby se stávající texty nepřekládají.
+- Jazyk a výjimku pro ADR nese `writing.md`.
 - České pojmy domény a anglické názvy v kódu spojuje slovník v SDD-007.
 - ADR je jediné místo, kde text říká proč a co platilo dřív ([ADR-0038](0038-sdd-a-adr.md)).
 - Komentář, který jen opakuje kód, v repozitáři není (PR #487).

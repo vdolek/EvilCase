@@ -41,5 +41,5 @@ smazání záznamu a co znamená upload jména, které úkon už má.
 - PR #331, #496, #657
 - [SDD-012](../sdd/sdd-012-soubory.md), oddíly Úložiště, Pravidla, Verze a Rozhodnutí
 - [SDD-007](../sdd/sdd-007-domenovy-model.md), oddíl Matice mazání
-- [`deploy/README.md`](../../deploy/README.md), oddíly Several replicas a Compose stack
+- [`deploy/README.md`](../../deploy/README.md), oddíly Více replik a Stack Compose
 - [`src/Common/EvilCase.Files/`](../../src/Common/EvilCase.Files/)

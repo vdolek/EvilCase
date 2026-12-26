@@ -41,7 +41,7 @@ Proč je `/version` dostupné bez přihlášení, zdroje neuvádějí.
 ## Zdroje
 
 - PR #29, #31, #884
-- [`deploy/README.md`](../../deploy/README.md), oddíl Registry tags
+- [`deploy/README.md`](../../deploy/README.md), oddíl Tagy v registru
 - [SDD-001](../sdd/sdd-001-architektura.md), oddíl Verze;
   [SDD-016](../sdd/sdd-016-navigace-a-vzhled.md), oddíl Menu a vzhled
 - [`Docker.yml`](../../.github/workflows/Docker.yml), [`Dockerfile`](../../Dockerfile)

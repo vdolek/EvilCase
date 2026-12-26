@@ -48,6 +48,6 @@ PR #881.
 ## Zdroje
 
 - PR #881, #882, #883
-- [`deploy/README.md`](../../deploy/README.md), oddíly Registry tags a Compose stack
+- [`deploy/README.md`](../../deploy/README.md), oddíly Tagy v registru a Stack Compose
 - [`deploy/docker-compose.yml`](../../deploy/docker-compose.yml)
 - [SDD-001](../sdd/sdd-001-architektura.md), oddíl Konfigurace

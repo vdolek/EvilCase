@@ -41,5 +41,5 @@ přepínač politiky to nezastaví (PR #652).
 - PR #643, #645, #648, #650, #652, #872, #873, #874, #876
 - [SDD-012](../sdd/sdd-012-soubory.md), oddíly Podpis datové zprávy, Ověření podepsaného souboru,
   Podpisy v PDF, Ověření po nahrání a Rozhodnutí
-- [`deploy/README.md`](../../deploy/README.md), oddíl Outbound network
+- [`deploy/README.md`](../../deploy/README.md), oddíl Odchozí síť
 - [`SignatureTrust.cs`](../../src/Business/EvilCase.Business/Files/Signatures/SignatureTrust.cs)

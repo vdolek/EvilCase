@@ -1,95 +1,95 @@
 # EvilCase
 
-A case-file system for administrative and legal proceedings: a case holds acts, sub-cases, one contact, an external file mark, labels and comments; an act holds its files with versions, a contact, labels and comments. Built so far — the domain model in PostgreSQL, authentication, a Blazor WebAssembly frontend for cases, acts, contacts, files, comments and a dashboard over them, labels, search across the app, tenant export and an MCP server for AI agents.
+Systém pro vedení spisů správních a soudních řízení: spis nese úkony, podřízené spisy, jeden kontakt, cizí spisovou značku, štítky a komentáře; úkon nese své soubory s verzemi, kontakt, štítky a komentáře. Zatím je hotové: doménový model v PostgreSQL, přihlášení, frontend v Blazor WebAssembly pro spisy, úkony, kontakty, soubory, komentáře a dashboard nad nimi, štítky, hledání napříč aplikací, export dat tenanta a MCP server pro AI agenty.
 
-> **Proprietary — all rights reserved.** This repository is public to read, not to use. No right to run, copy, modify or distribute the software is granted; see [LICENSE.txt](LICENSE.txt) and ask before you use anything.
+> **Proprietární software, všechna práva vyhrazena.** Repozitář je veřejný ke čtení, ne k užití. Žádné právo software spouštět, kopírovat, upravovat ani šířit se neuděluje; viz [LICENSE.txt](LICENSE.txt). Než cokoli použijete, zeptejte se.
 
-## Stack
+## Technologie
 
-.NET 11, PostgreSQL, OpenTelemetry. The frontend is Blazor WebAssembly on the application's own `Ec` components and stylesheet; the browser libraries and fonts are installed by npm at build time and served by the app — no CDN.
+.NET 11, PostgreSQL, OpenTelemetry. Frontend je Blazor WebAssembly nad vlastními komponentami `Ec` a vlastním stylopisem; knihovny prohlížeče a písma instaluje npm při sestavení a servíruje je aplikace, bez CDN.
 
-One process serves everything: `/api/*` goes to the API, every other path returns the WebAssembly app.
+Vše obsluhuje jeden proces: `/api/*` jde do API, každá jiná cesta vrací aplikaci WebAssembly.
 
-## Repository layout
+## Struktura repozitáře
 
-All code lives in `src/` (solution `EvilCase.slnx`): `EvilCase.Host` is the only runnable project, `Api/` holds the API, its shared contracts and the generated client, `App/` the frontend, `Data/` the EF Core model and migrations, `Common/` authentication, file storage and the code analyzers.
+Veškerý kód je v `src/` (solution `EvilCase.slnx`): `EvilCase.Host` je jediný spustitelný projekt, `Api/` drží API, jeho sdílené kontrakty a generovaného klienta, `App/` frontend, `Data/` model EF Core a migrace, `Common/` přihlášení, úložiště souborů a analyzátory kódu.
 
-Full project map: [CLAUDE.md](CLAUDE.md); conventions: `.claude/rules/`. Deployment: [deploy/README.md](deploy/README.md).
+Úplná mapa projektů: [CLAUDE.md](CLAUDE.md); konvence: `.claude/rules/`. Nasazení: [deploy/README.md](deploy/README.md).
 
-## Local development
+## Lokální vývoj
 
-### Prerequisites
+### Předpoklady
 
-- .NET SDK per `src/global.json`
-- Node.js 22 or newer with npm: the .NET build runs `npm ci`, generates `wwwroot/lib` and `wwwroot/fonts` from `src/App/EvilCase.App/package.json`, compiles the frontend's TypeScript in `src/App/EvilCase.App/ts` into `wwwroot/js`, bundles the stylesheets of `wwwroot/css` into `wwwroot/lib/ec.min.css` in the order and cascade layers `wwwroot/css/ec.css` gives them, renders the app icons of `wwwroot/favicon.svg` into `wwwroot/icons` and fails on a type error. It needs network access to `registry.npmjs.org`.
-- Docker, for `dotnet r test`. The tests start their own PostgreSQL through Testcontainers, as a container named evilcase-test-db-<slug>, and take it down when the run ends.
-- A reachable PostgreSQL, for running the app. The host migrates the database on startup and does not retry, so an unreachable server stops it. Set `EvilBrains__EvilCase__Database__MigrateOnStartup=false` to start without one. A throwaway one, matching the connection string in `.env.example`:
+- .NET SDK podle `src/global.json`
+- Node.js 22 nebo novější s npm: sestavení .NET spustí `npm ci`, vygeneruje `wwwroot/lib` a `wwwroot/fonts` z `src/App/EvilCase.App/package.json`, přeloží TypeScript frontendu z `src/App/EvilCase.App/ts` do `wwwroot/js`, spojí stylopisy z `wwwroot/css` do `wwwroot/lib/ec.min.css` v pořadí a kaskádových vrstvách, které určuje `wwwroot/css/ec.css`, vykreslí ikony aplikace z `wwwroot/favicon.svg` do `wwwroot/icons` a na chybě typů selže. Potřebuje přístup k `registry.npmjs.org`.
+- Docker pro `dotnet r test`. Testy si přes Testcontainers spustí vlastní PostgreSQL jako kontejner evilcase-test-db-<slug> a po skončení běhu ho zruší.
+- Dostupný PostgreSQL pro spuštění aplikace. Host při startu migruje databázi a neopakuje pokus, takže nedostupný server ho zastaví. `EvilBrains__EvilCase__Database__MigrateOnStartup=false` ho spustí bez databáze. Jednorázová databáze odpovídající připojovacímu řetězci v `.env.example`:
 
   ```
   docker compose -f deploy/docker-compose.dev.yml up -d --wait
   ```
-- Trusted dev certificate: `dotnet dev-certs https --trust`
+- Důvěryhodný vývojový certifikát: `dotnet dev-certs https --trust`
 
-### Secrets
+### Tajné hodnoty
 
-Secrets come from environment variables in every environment. In Development they are loaded from `src/EvilCase.Host/.env`, which is not committed.
+Tajné hodnoty přicházejí v každém prostředí z proměnných prostředí. V Development se načítají ze `src/EvilCase.Host/.env`, který se necommituje.
 
-- Copy `src/EvilCase.Host/.env.example` to `src/EvilCase.Host/.env` and fill in the values.
-- Keys use the environment variable separator: `A__B` maps to the configuration key `A:B`.
-- The file is read in the Development environment only, and only fills in what is not already set — an environment variable you export yourself wins over it.
-- Deployed environments set the same keys as real environment variables and no file is involved.
+- Zkopírujte `src/EvilCase.Host/.env.example` do `src/EvilCase.Host/.env` a doplňte hodnoty.
+- Klíče používají oddělovač proměnných prostředí: `A__B` odpovídá konfiguračnímu klíči `A:B`.
+- Soubor se čte jen v prostředí Development a doplní jen to, co ještě nastavené není: proměnná prostředí, kterou exportujete sami, má přednost.
+- Nasazená prostředí nastavují tytéž klíče jako skutečné proměnné prostředí, bez souboru.
 
-### Build and run
+### Sestavení a spuštění
 
-From `src/`:
+Ze `src/`:
 
 ```
-dotnet tool restore          # once per clone: `r` is a local tool
+dotnet tool restore          # jednou na klon: `r` je lokální nástroj
 dotnet r build
-dotnet r run                 # https://localhost:5000 (Scalar UI at /scalar)
+dotnet r run                 # https://localhost:5000 (Scalar UI na /scalar)
 ```
 
-Registration is closed, so signing in needs the administrator seeded from `EvilBrains__EvilCase__Auth__Seed__Email` and `EvilBrains__EvilCase__Auth__Seed__Password` — set both before the first start against an empty database. The seed also creates the account and the tenant.
+Registrace je zavřená, takže přihlášení potřebuje administrátora ze seedu podle `EvilBrains__EvilCase__Auth__Seed__Email` a `EvilBrains__EvilCase__Auth__Seed__Password`; obojí nastavte před prvním startem proti prázdné databázi. Seed založí i účet a tenanta.
 
-`EvilBrains__EvilCase__Database__SeedSampleData=true` fills a tenant that holds no case with the pseudonymised sample case from `test-data/case-01-speeding.md`; Development has it on.
+`EvilBrains__EvilCase__Database__SeedSampleData=true` naplní tenanta bez spisů pseudonymizovaným vzorovým případem z `test-data/case-01-speeding.md`; v Development je zapnuté.
 
-### Everything in Docker
+### Vše v Dockeru
 
-`dotnet r run-docker` builds the image from this repository and runs it with its own PostgreSQL at `http://localhost:8080`, seeding `admin@evilcase.local` / `DevPassword123!`. Of the prerequisites above only the SDK is needed, plus Docker (the image installs the npm packages in its own Node stage) — no `.env`, no certificate, no database of one's own. Details in [deploy/README.md](deploy/README.md).
+`dotnet r run-docker` sestaví image z tohoto repozitáře a spustí ho s vlastním PostgreSQL na `http://localhost:8080`, se seedem `admin@evilcase.local` / `DevPassword123!`. Z předpokladů výše stačí SDK a Docker (image instaluje balíčky npm ve vlastní fázi s Node), bez `.env`, certifikátu i vlastní databáze. Podrobnosti v [deploy/README.md](deploy/README.md).
 
-### Tests
+### Testy
 
-`dotnet r test` needs Docker, not the PostgreSQL above. The tests covering the `Created` and `Updated` stamps write real rows and read back what the database put there; without a container they fail and name what is missing, they never skip. Every run builds its own database from the migrations and takes it down again.
+`dotnet r test` potřebuje Docker, ne PostgreSQL výše. Testy razítek `Created` a `Updated` zapisují skutečné řádky a čtou, co do nich dala databáze; bez kontejneru selžou a řeknou, co chybí, nikdy se nepřeskočí. Každý běh si sestaví vlastní databázi z migrací a zase ji zruší.
 
 ```
-dotnet r test                # tests only
+dotnet r test                # jen testy
 dotnet r ci                  # ai-check + format-check + build + test
 ```
 
-### Logging
+### Logování
 
-A clone logs to the console and ships nothing anywhere. Logs and traces go over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set in your `.env`; [deploy/README.md](deploy/README.md#telemetry) has the variables for Seq.
+Klon loguje do konzole a nikam nic neposílá. Logy a trasy jdou přes OTLP, když je v `.env` nastavené `OTEL_EXPORTER_OTLP_ENDPOINT`; proměnné pro Seq jsou v [deploy/README.md](deploy/README.md#telemetrie).
 
-## Frontend–API communication
+## Komunikace frontendu s API
 
-Typed clients in `EvilCase.Api.Client` are generated at build time from the API controller sources by a source generator, so client and server cannot drift. Controllers are the single source of truth, DTOs are shared through `EvilCase.Api.Contract`, and controller conventions are enforced by analyzers at error severity. The app is served by the API host, so calls are same-origin and no CORS is involved.
+Typované klienty v `EvilCase.Api.Client` generuje při sestavení source generator ze zdrojů kontrolerů API, takže se klient a server nemohou rozejít. Kontrolery jsou jediný zdroj pravdy, DTO sdílí `EvilCase.Api.Contract` a konvence kontrolerů vynucují analyzátory jako chyby. Aplikaci servíruje host API, takže volání jdou na stejný původ a CORS se neuplatní.
 
-## Integrations over REST
+## Integrace přes REST
 
-An integration authenticates with a personal API token. Create one in Nastavení → API tokeny (`/settings/api-tokens`) with a name, a scope (Jen čtení or Čtení i zápis) and an expiry of 30, 90 or 365 days; the token is shown once. Send it on every request:
+Integrace se přihlašuje osobním API tokenem. Založte ho v Nastavení → API tokeny (`/settings/api-tokens`) s názvem, rozsahem (Jen čtení nebo Čtení i zápis) a platností 30, 90 nebo 365 dní; token se ukáže jen jednou. Posílejte ho s každým požadavkem:
 
 ```
 curl -H "Authorization: Bearer evc_…" "https://localhost:5000/api/cases?take=20"
 ```
 
-The token acts as its user, tenant included. A read-only token gets 403 on every write, and an unknown, revoked or expired token gets 401. `/api/auth/**` and token management accept the browser session only. `/openapi/v1.json` describes every endpoint and the Bearer scheme, and is anonymous in every environment.
+Token jedná za svého uživatele včetně tenanta. Token jen pro čtení dostane na každý zápis 403, neznámý, zrušený nebo prošlý token 401. `/api/auth/**` a správa tokenů přijímají jen relaci prohlížeče. `/openapi/v1.json` popisuje každý endpoint i schéma Bearer a je ve všech prostředích anonymní.
 
-## AI agents over MCP
+## AI agenti přes MCP
 
-`/mcp` is an MCP server (Streamable HTTP) for AI agents, with a tool for every REST resource except token management and the file archive. It accepts an API token only; the browser session and an access token get 401. Connect Claude Code:
+`/mcp` je MCP server (Streamable HTTP) pro AI agenty s nástrojem pro každý zdroj REST kromě správy tokenů a archivu souborů. Přijímá jen API token; relace prohlížeče i přístupový token dostanou 401. Připojení Claude Code:
 
 ```
 claude mcp add --transport http evilcase https://<host>/mcp --header "Authorization: Bearer <token>"
 ```
 
-A read-only token lists and calls only the read tools. File bytes never travel through a tool: `create_file_upload_link` (a new file onto an act or a new version of a file) and `create_file_download_link` return a one-time URL, valid 10 minutes, with a curl example; the upload is a PUT of the raw bytes. `read_file_text` returns the text of a text file, PDF or DOCX in pages of 50,000 characters.
+Token jen pro čtení vypíše a volá jen čtecí nástroje. Bajty souborů nástrojem nikdy nejdou: `create_file_upload_link` (nový soubor úkonu nebo nová verze souboru) a `create_file_download_link` vracejí jednorázovou URL platnou 10 minut s příkladem pro curl; upload je PUT surových bajtů. `read_file_text` vrací text textového souboru, PDF nebo DOCX po stránkách o 50 000 znacích.

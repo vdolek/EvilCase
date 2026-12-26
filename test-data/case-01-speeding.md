@@ -1,121 +1,120 @@
-# Case 01 — speeding, operator's liability
+# Případ 01 — překročení rychlosti, odpovědnost provozovatele
 
-One real case file, pseudonymised (see `README.md`). It runs from an automated speed measurement
-through a first-instance penalty, an appeal, and an administrative action still open at the court —
-with seven parallel sub-case lines hanging off it, most of them freedom-of-information requests used
-to gather evidence for the main line.
+Jeden reálný spis, pseudonymizovaný (viz `README.md`). Vede od automatizovaného měření rychlosti
+přes pokutu v prvním stupni a odvolání až k správní žalobě, která u soudu dosud běží. Visí na něm
+sedm souběžných linií podřízených spisů, většinou žádostí o informace, které sbíraly důkazy pro hlavní
+linii.
 
-**Root folder** `2025-05-28 - Speeding Vzorov - 121 in 110`
-**Status** `Active` · **Tags** `speeding`, `operator-liability`, `information-request`
+**Kořenová složka** `2025-05-28 - Speeding Vzorov - 121 in 110`
+**Stav** `Active` · **Štítky** `speeding`, `operator-liability`, `information-request`
 
-## Parties
+## Účastníci
 
-| Key | Kind | Name | Role in this case |
+| Klíč | Druh | Jméno | Role v tomto spisu |
 | --- | --- | --- | --- |
-| `subject` | Person | Ing. Petr Vzorek | the operator of the vehicle; appellant, claimant |
-| `first-instance` | Authority | Městský úřad Vzorov, odbor vnitřních věcí | issued the order and the decision |
-| `appellate` | Authority | Krajský úřad Vzorového kraje | decided the appeal; defendant in the court action |
-| `court` | Authority | Krajský soud ve Vzorově | hears the administrative action |
-| `police` | Authority | Policie Vzorového kraje | operated the measurement |
-| `ministry-transport` | Authority | Ministerstvo dopravy | answered an information request |
-| `ministry-interior` | Authority | Ministerstvo vnitra | non-pecuniary damage claim, review petition |
-| `roads` | Authority | Ředitelství silnic a dálnic | answered an information request |
-| `bar` | Authority | Česká advokátní komora | received a disciplinary petition |
-| `mayor` | Official | starosta Městského úřadu Vzorov | appealed the offence decision against him |
-| `officer` | Official | pověřená úřední osoba | handled the information requests |
+| `subject` | Osoba | Ing. Petr Vzorek | provozovatel vozidla; odvolatel, žalobce |
+| `first-instance` | Úřad | Městský úřad Vzorov, odbor vnitřních věcí | vydal příkaz a rozhodnutí |
+| `appellate` | Úřad | Krajský úřad Vzorového kraje | rozhodl o odvolání; žalovaný ve správní žalobě |
+| `court` | Úřad | Krajský soud ve Vzorově | projednává správní žalobu |
+| `police` | Úřad | Policie Vzorového kraje | provozovala měření |
+| `ministry-transport` | Úřad | Ministerstvo dopravy | odpovědělo na žádost o informace |
+| `ministry-interior` | Úřad | Ministerstvo vnitra | nárok na nemajetkovou újmu, podnět k přezkumu |
+| `roads` | Úřad | Ředitelství silnic a dálnic | odpovědělo na žádost o informace |
+| `bar` | Úřad | Česká advokátní komora | přijala kárný podnět |
+| `mayor` | Úřední osoba | starosta Městského úřadu Vzorov | odvolal se proti rozhodnutí o svém přestupku |
+| `officer` | Úřední osoba | pověřená úřední osoba | vyřizovala žádosti o informace |
 
-## File marks
+## Spisové značky a čísla jednací
 
-| Mark | Assigned by | What it identifies |
+| Označení | Přidělil | Co označuje |
 | --- | --- | --- |
-| `VV41/2025/08464` | `first-instance` | the administrative proceeding (internal) |
-| `MUVZ/2025/80535` | `first-instance` | the order (*příkaz*) |
-| `MUVZ/2025/82743` | `first-instance` | notice of continuation of the proceeding |
-| `MUVZ/2025/93547` | `first-instance` | the first-instance decision |
-| `KUVZ 109838/2025` | `appellate` | the appeal decision |
-| `10 A 1/2025` | `court` | the administrative action |
+| `VV41/2025/08464` | `first-instance` | správní řízení (interně) |
+| `MUVZ/2025/80535` | `first-instance` | příkaz |
+| `MUVZ/2025/82743` | `first-instance` | vyrozumění o pokračování řízení |
+| `MUVZ/2025/93547` | `first-instance` | rozhodnutí prvního stupně |
+| `KUVZ 109838/2025` | `appellate` | rozhodnutí o odvolání |
+| `10 A 1/2025` | `court` | správní žaloba |
 
-## Acts
+## Úkony
 
-Direction is from the subject's point of view: **out** is filed by them, **in** arrives at them.
-*Classified from* says whether the act's kind came from reading the document or only from its name.
+Směr je z pohledu účastníka: **odchozí** podává on, **příchozí** dostává. *Zařazeno podle* říká, zda
+druh úkonu vzešel z přečteného dokumentu, nebo jen z jeho názvu.
 
-| # | Direction | Act | Date | Mark | Files | Classified from |
+| # | Směr | Úkon | Datum | Označení | Soubory | Zařazeno podle |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | in | Call to pay a determined sum (operator's liability) | — | — | pdf | name |
-| 02 | in | Order imposing a penalty (*příkaz*) | 2025-07-31 | `MUVZ/2025/80535` | pdf | content of act 03 |
-| 03 | out | Objection against the order (*odpor*), which annuls it in full | 2025-08-04 | `VV41/2025/08464` | docx + pdf | content |
-| 04 | in | Notice of continuation and invitation to comment on the evidence | 2025-08-06 | `MUVZ/2025/82743` | pdf | content of act 05 |
-| 05 | out | Comment on the evidence before the decision | 2025-08-18 | `VV41/2025/08464` | docx + pdf | content |
-| 06 | in | First-instance decision — guilty, fine 2 000 CZK, costs 2 500 CZK | 2025-09-02 | `MUVZ/2025/93547` | pdf | content of act 07 |
-| 07 | out | Appeal against the decision, in full scope | 2025-09 | `MUVZ/2025/93547` | docx + pdf | content |
-| 08 | in | Appeal decision | 2025-09-26 | `KUVZ 109838/2025` | pdf | content of act 09 |
-| 09 | out | Administrative action, with an application for suspensive effect | 2025-10 | `10 A 1/2025` | docx + pdf | content |
-| 10 | in | Instruction on possible bias of the bench | — | `10 A 1/2025` | pdf | name |
-| 11 | in | Order to pay the court fee | 2025-10-09 | `10 A 1/2025-31` | pdf | content of act 16 |
-| 12 | out | Reply to the instruction, consent to a decision without a hearing, statement of costs | 2025-10-07 | `10 A 1/2025` | docx + pdf | content |
-| 13 | out | Supplement to the action — the material element of the offence | — | `10 A 1/2025` | docx + pdf | content |
-| 13 | out | Supplement to the action — unlawfulness of the speed measurement | — | `10 A 1/2025` | docx + pdf | content |
-| 14 | in | Refusal of suspensive effect | — | `10 A 1/2025` | pdf | name |
-| 15 | in | Letter from the court | — | `10 A 1/2025` | pdf | name |
-| 15 | in | Defendant's statement of case | — | `10 A 1/2025` | pdf | name |
-| 16 | out | Statement of the costs of proceedings | 2025-10-18 | `10 A 1/2025` | docx + pdf | content |
-| 17 | out | Supplement to the action — contradiction between decisions, reply to the defendant | — | `10 A 1/2025` | docx + pdf | content |
-| 18 | out | Request for an extension to supplement the action | — | `10 A 1/2025` | docx + pdf | content |
-| 19 | out | Second request for an extension | 2025-11-25 | `10 A 1/2025` | docx + pdf | content |
-| 20 | out | Third request for an extension | 2026-12-30 *(as written in the document)* | `10 A 1/2025` | docx + pdf | content |
-| 21 | out | Final supplement to the action | 2026-03-13 | `10 A 1/2025` | docx + pdf, + `21a` evidence bundle (zip) | content |
+| 01 | příchozí | Výzva k zaplacení určené částky (odpovědnost provozovatele) | — | — | pdf | názvu |
+| 02 | příchozí | Příkaz ukládající pokutu | 2025-07-31 | `MUVZ/2025/80535` | pdf | obsahu úkonu 03 |
+| 03 | odchozí | Odpor proti příkazu, který ho celý ruší | 2025-08-04 | `VV41/2025/08464` | docx + pdf | obsahu |
+| 04 | příchozí | Vyrozumění o pokračování řízení a výzva k vyjádření k podkladům | 2025-08-06 | `MUVZ/2025/82743` | pdf | obsahu úkonu 05 |
+| 05 | odchozí | Vyjádření k podkladům před vydáním rozhodnutí | 2025-08-18 | `VV41/2025/08464` | docx + pdf | obsahu |
+| 06 | příchozí | Rozhodnutí prvního stupně: vinen, pokuta 2 000 Kč, náklady 2 500 Kč | 2025-09-02 | `MUVZ/2025/93547` | pdf | obsahu úkonu 07 |
+| 07 | odchozí | Odvolání proti rozhodnutí v plném rozsahu | 2025-09 | `MUVZ/2025/93547` | docx + pdf | obsahu |
+| 08 | příchozí | Rozhodnutí o odvolání | 2025-09-26 | `KUVZ 109838/2025` | pdf | obsahu úkonu 09 |
+| 09 | odchozí | Správní žaloba s návrhem na přiznání odkladného účinku | 2025-10 | `10 A 1/2025` | docx + pdf | obsahu |
+| 10 | příchozí | Poučení o možné podjatosti senátu | — | `10 A 1/2025` | pdf | názvu |
+| 11 | příchozí | Výzva k zaplacení soudního poplatku | 2025-10-09 | `10 A 1/2025-31` | pdf | obsahu úkonu 16 |
+| 12 | odchozí | Odpověď na poučení, souhlas s rozhodnutím bez jednání, vyčíslení nákladů | 2025-10-07 | `10 A 1/2025` | docx + pdf | obsahu |
+| 13 | odchozí | Doplnění žaloby: materiální stránka přestupku | — | `10 A 1/2025` | docx + pdf | obsahu |
+| 13 | odchozí | Doplnění žaloby: nezákonnost měření rychlosti | — | `10 A 1/2025` | docx + pdf | obsahu |
+| 14 | příchozí | Nepřiznání odkladného účinku | — | `10 A 1/2025` | pdf | názvu |
+| 15 | příchozí | Přípis soudu | — | `10 A 1/2025` | pdf | názvu |
+| 15 | příchozí | Vyjádření žalovaného | — | `10 A 1/2025` | pdf | názvu |
+| 16 | odchozí | Vyčíslení nákladů řízení | 2025-10-18 | `10 A 1/2025` | docx + pdf | obsahu |
+| 17 | odchozí | Doplnění žaloby: rozpor mezi rozhodnutími, replika k vyjádření žalovaného | — | `10 A 1/2025` | docx + pdf | obsahu |
+| 18 | odchozí | Žádost o prodloužení lhůty k doplnění žaloby | — | `10 A 1/2025` | docx + pdf | obsahu |
+| 19 | odchozí | Druhá žádost o prodloužení lhůty | 2025-11-25 | `10 A 1/2025` | docx + pdf | obsahu |
+| 20 | odchozí | Třetí žádost o prodloužení lhůty | 2026-12-30 *(jak stojí v dokumentu)* | `10 A 1/2025` | docx + pdf | obsahu |
+| 21 | odchozí | Závěrečné doplnění žaloby | 2026-03-13 | `10 A 1/2025` | docx + pdf, + `21a` balík důkazů (zip) | obsahu |
 
-## Sub-cases
+## Podřízené spisy
 
-Nine of these are information requests filed to build evidence for the main line; the rest are
-separate proceedings that branch off it. Closed ones are marked as such in the folder name.
+Devět z nich jsou žádosti o informace podané kvůli důkazům pro hlavní linii; ostatní jsou samostatná
+řízení, která z ní odbočují. Uzavřené jsou tak označené v názvu složky.
 
-| Ordinal | Sub-case | Closed | Acts | Against |
+| Pořadí | Podřízený spis | Uzavřený | Úkony | Proti |
 | --- | --- | --- | --- | --- |
-| 01 | Information request — Ministry of Transport | yes | 4 (+7 attachments incl. the contract and the site plan) | `ministry-transport` |
-| 01 | Information request — Police | yes | 6 | `police` |
-| 01 | Information request — Vzorov 1 | yes | 2 | `first-instance` |
-| 01 | Information request — Vzorov 2, file index sheet | yes | 5 | `first-instance` |
-| 01 | Information request — Vzorov 3 | yes | 17, incl. a complaint of inaction and two measures against inaction | `first-instance`, `appellate` |
-| 01 | Information request — Vzorov 4, letter | yes | 4 | `first-instance` |
-| 01 | Information request — Vzorov 4, letter (regional authority) | yes | 2 | `appellate` |
-| 01 | Information request — Vzorov 5, instructions to the authorised officer | yes | 2 | `first-instance` |
-| 01 | Information request — Road authority | yes | 2 | `roads` |
-| 02 | Pre-action notice | no | 2 (+2 attachments) | `first-instance` |
-| 03 | Open letter to the council | no | 1 (+3 attachments) | `first-instance` |
-| 04 | Non-pecuniary damage — Ministry of the Interior | no | 4 (+4 attachments), plus a nested information request of its own | `ministry-interior` |
-| 05 | Offence report against the mayor | no | 18, incl. the mayor's own appeal and a review petition | `first-instance`, `ministry-interior` |
-| 06 | Disciplinary petition to the Bar | no | 4 (+7 attachments) | `bar` |
-| 07 | Legal expenses insurance claim | no | 1 (+9 attachments) | insurer |
+| 01 | Žádost o informace — Ministerstvo dopravy | ano | 4 (+7 příloh včetně smlouvy a situačního plánu) | `ministry-transport` |
+| 01 | Žádost o informace — Policie | ano | 6 | `police` |
+| 01 | Žádost o informace — Vzorov 1 | ano | 2 | `first-instance` |
+| 01 | Žádost o informace — Vzorov 2, soupis spisu | ano | 5 | `first-instance` |
+| 01 | Žádost o informace — Vzorov 3 | ano | 17, včetně stížnosti na nečinnost a dvou opatření proti nečinnosti | `first-instance`, `appellate` |
+| 01 | Žádost o informace — Vzorov 4, dopis | ano | 4 | `first-instance` |
+| 01 | Žádost o informace — Vzorov 4, dopis (krajský úřad) | ano | 2 | `appellate` |
+| 01 | Žádost o informace — Vzorov 5, pokyny pověřené úřední osobě | ano | 2 | `first-instance` |
+| 01 | Žádost o informace — silniční úřad | ano | 2 | `roads` |
+| 02 | Předžalobní výzva | ne | 2 (+2 přílohy) | `first-instance` |
+| 03 | Otevřený dopis zastupitelstvu | ne | 1 (+3 přílohy) | `first-instance` |
+| 04 | Nemajetková újma — Ministerstvo vnitra | ne | 4 (+4 přílohy) a vlastní vnořená žádost o informace | `ministry-interior` |
+| 05 | Oznámení přestupku starosty | ne | 18, včetně starostova odvolání a podnětu k přezkumu | `first-instance`, `ministry-interior` |
+| 06 | Kárný podnět advokátní komoře | ne | 4 (+7 příloh) | `bar` |
+| 07 | Pojistná událost z pojištění právní ochrany | ne | 1 (+9 příloh) | pojišťovna |
 
-## What this case says about the model
+## Co tento spis říká o modelu
 
-Written down because it is what the exercise was for. Each of these is a real property of a real case
-file that the model as it stands today does not hold.
+Zapsáno proto, že kvůli tomu cvičení vzniklo. Každý bod je skutečná vlastnost skutečného spisu, kterou
+model v dnešní podobě nedrží.
 
-1. **Two acts can share one ordinal.** Ordinals 13 and 15 each cover two unrelated documents — two
-   separate supplements to the action, and a court letter alongside the defendant's statement. The
-   ordinal is not a key.
-2. **Sub-cases carry ordinals too, and they repeat.** Nine sub-cases are all `01`. The number groups a
-   *line* of related sub-cases rather than ordering them, so a sub-case ordinal is neither unique nor
-   a sort key — decision #67 chose creation order for display, which this does not contradict, but the
-   number is information the model currently drops.
-3. **Some folders are not sub-cases.** `Spis` and `Poskytnuté informace` hold a bundle of documents
-   belonging to their parent — an authority's own file, handed over. Treating every sub-folder as a
-   sub-case would invent two cases that do not exist.
-4. **Sub-cases nest inside sub-cases.** The damage claim contains an information request of its own,
-   which in turn contains a bundle folder.
-5. **Not every file carries an ordinal.** The insurance sub-case names files `Oznámení škodné
-   události.docx` and `Příloha 01 - …`, with no number at all. The parser as written reports every one
-   of them as unreadable.
-6. **`99` is a folder here, not a file.** It holds ten generated summary PDFs. The rule settled in #75
-   was about files.
-7. **The same document appears in many places.** One letter shows up as an attachment in five
-   different sub-cases. This is exactly the case content-addressing is for, and it is common rather
-   than rare.
-8. **An attachment's title is often just a date** — `03a - 30.04.2024.pdf` — so an attachment needs its
-   parent act for any of it to make sense.
-9. **`.zfo` envelopes appear as acts and as attachments**, sometimes both for the same message.
-10. **Delivery receipts arrive as separate files** named `dorucenka_<id>.pdf`, with no ordinal and no
-    obvious link to the act they belong to except the id.
+1. **Dva úkony mohou sdílet jedno pořadové číslo.** Čísla 13 a 15 pokrývají každé dva nesouvisející
+   dokumenty: dvě samostatná doplnění žaloby a přípis soudu vedle vyjádření žalovaného. Pořadové číslo
+   není klíč.
+2. **Pořadová čísla mají i podřízené spisy a opakují se.** Devět podřízených spisů má `01`. Číslo
+   seskupuje *linii* souvisejících podřízených spisů, neřadí je, takže pořadové číslo podřízeného spisu
+   není jedinečné ani klíč řazení. Rozhodnutí #67 zvolilo pro zobrazení pořadí vzniku, čemuž to
+   neodporuje, ale číslo je informace, kterou model dnes zahazuje.
+3. **Některé složky nejsou podřízené spisy.** `Spis` a `Poskytnuté informace` drží balík dokumentů
+   patřících rodiči: vlastní spis úřadu, předaný. Kdyby byla každá podsložka podřízeným spisem,
+   vznikly by dva spisy, které neexistují.
+4. **Podřízené spisy se vnořují do podřízených spisů.** Nárok na náhradu újmy obsahuje vlastní žádost
+   o informace a ta zase složku s balíkem.
+5. **Ne každý soubor nese pořadové číslo.** Podřízený spis pojistné události pojmenovává soubory
+   `Oznámení škodné události.docx` a `Příloha 01 - …` úplně bez čísla. Parser v napsané podobě hlásí
+   každý z nich jako nečitelný.
+6. **`99` je tady složka, ne soubor.** Drží deset vygenerovaných souhrnných PDF. Pravidlo ustálené
+   v #75 se týkalo souborů.
+7. **Tentýž dokument se objevuje na mnoha místech.** Jeden dopis je přílohou v pěti různých podřízených
+   spisech. Právě na to je adresování obsahem a je to běžné, ne výjimečné.
+8. **Název přílohy je často jen datum**, `03a - 30.04.2024.pdf`, takže příloha dává smysl jen se svým
+   rodičovským úkonem.
+9. **Obálky `.zfo` se objevují jako úkony i jako přílohy**, někdy obojí pro tutéž zprávu.
+10. **Doručenky přicházejí jako samostatné soubory** `dorucenka_<id>.pdf`, bez pořadového čísla a bez
+    zjevné vazby na úkon, ke kterému patří, kromě id.
