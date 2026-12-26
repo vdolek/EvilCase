@@ -18,8 +18,9 @@ GitHub Actions. Dřív měly skupinu jen těsně svázané balíčky NuGet (PR #
   Major jde zvlášť; u NuGet spolu jen těsně svázané balíčky.
 - Verze NuGet drží `Directory.Packages.props`, verze npm jsou přesné, SDK připíná `global.json`.
 - Akce třetí strany v CI je připnutá na commit; akce oficiálních vydavatelů zůstávají na
-  značkách (PR #849).
-- Jinou změnu závislosti rozhoduje vlastník předem.
+  značkách (PR #849). Výjimkou je akce v `pr-state.yml`, připnutá na commit.
+- Kdo rozhoduje o jiné změně závislosti, určuje
+  [ADR-0043](0043-bezna-zavislost-a-pomocna-metoda.md).
 
 Důvod potvrdil vlastník: skupiny drží počet pull requestů nízký a změny major, které mohou být
 nekompatibilní, se posuzují jednotlivě. Proč má aktualizace odklad, zdroje neuvádějí.

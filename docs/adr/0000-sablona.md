@@ -2,7 +2,7 @@
 
 - **Stav:** Platí | Nahrazeno ADR-NNNN | Zrušeno
 - **Datum rozhodnutí:** RRRR-MM-DD
-- **Oblast:** jedna ze seznamu v [README.md](README.md)
+- **Oblast:** jedna z oblastí v [README.md](README.md)
 - **Důvod:** doložený | potvrzený vlastníkem | odvozený
 
 ## Kontext
@@ -23,4 +23,4 @@ Co to přináší, co to stojí a na co si dát pozor.
 
 ## Zdroje
 
-Commity, pull requesty, issues a soubory tohoto repozitáře.
+Commity, pull requesty, issues a soubory tohoto repozitáře; vnější odkaz jen na veřejnou dokumentaci.

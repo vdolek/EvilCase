@@ -1,22 +1,18 @@
 # SDD — návrhové dokumenty
 
-SDD (software design document) závazně popisuje jednu oblast návrhu EvilCase. Změny SDD řídí
-`.claude/rules/instructions.md`.
+SDD (software design document) závazně popisuje jednu oblast návrhu: co aplikace dělá a jak se
+chová. Proč se tak rozhodlo, říká [ADR](../adr/README.md).
 
-## Konvence
+## Pravidla
 
 - Česky, styl podle `.claude/rules/writing.md`; deklarativně, v přítomném čase.
+- SDD říká pravidlo nebo omezení produktu, ne jak ho kód plní.
+- SDD se mění ve stejném commitu jako chování, které popisuje.
 - Struktura podle [sdd-000-template.md](sdd-000-template.md).
 - Soubory `sdd-NNN-<slug>.md`, slug bez diakritiky.
-- Příklady jen syntetické — repozitář je veřejný.
+- Příklady jen smyšlené.
 
-## Pořadí čtení
-
-Architektura 001 jako první. Průřezová 002–005 a 018 platí pro každou změnu ve své oblasti;
-základ 006–008 (tenance, model, číslování), agendy 009–013 a 019, aplikace 015–017, 020–022,
-MCP server 023.
-
-## Seznam SDD
+## Seznam
 
 | SDD | Téma |
 | --- | --- |
@@ -42,3 +38,9 @@ MCP server 023.
 | [021](sdd-021-vyhledavani.md) | Vyhledávání |
 | [022](sdd-022-export.md) | Export |
 | [023](sdd-023-mcp-server.md) | MCP server |
+
+## Pořadí čtení
+
+Architektura 001 jako první. Průřezová 002–005 a 018 platí pro každou změnu ve své oblasti;
+základ 006–008 (tenance, model, číslování), agendy 009–013 a 019, aplikace 015–017, 020–022,
+MCP server 023.

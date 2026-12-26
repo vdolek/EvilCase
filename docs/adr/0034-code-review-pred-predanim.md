@@ -15,7 +15,9 @@ session, takže platí i mimo slice.
 
 - Pull request, který mění chování, jde vlastníkovi až po review `/code-review high`,
   u přepracování `/code-review medium` nad jeho diffem.
-  Kde se mění autentizace nebo úložiště souborů, přibývá `/security-review`.
+  Kde se mění autentizace, izolace tenantů, úložiště souborů, workflow, skript, hook, image,
+  nasazení nebo tajemství, přibývá `/security-review`; řada pull requestů ho má jednou, nad celou
+  řadou.
 - Nálezy se opraví napřed, v témže běhu a na téže větvi. Review je jedno; druhé kolo není.
 - Výsledek zapíše komentář podle `.github/code_review_template.md`: co review změnilo, nebo
   že nic.
@@ -39,7 +41,7 @@ proces zkracuje.
 
 ## Důsledky
 
-- Komentář `## Code Review` přepne pull request na `agent-done` (ADR-0035).
+- Komentář `## Code review` přepne pull request na `agent-done` (ADR-0035).
 - Druhé kolo není: co review nenajde, zůstává na vlastníkovi.
 
 ## Zdroje

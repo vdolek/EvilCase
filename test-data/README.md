@@ -21,7 +21,7 @@ Vešly se dva druhy faktů:
 ## Záměrně pseudonymizováno
 
 Každá osoba, úřad, adresa, identifikátor a spisová značka je nahrazená stálým zástupným údajem.
-`.claude/rules/github.md` drží reálný obsah spisů mimo tento repozitář, který je veřejný, a reálná
+`CLAUDE.md` drží reálný obsah spisů mimo tento repozitář, který je veřejný, a reálná
 složka nese víc než údaje vlastníka: jmenuje úředníky a advokáta, kteří s ničím nesouhlasili.
 
 Náhrada je v souboru jednotná, takže tvar, křížové odkazy i pořadí úkonů jsou přesně ty reálné.

@@ -20,8 +20,15 @@ analyzers. `Data/EvilCase.Data` is the EF Core model (PostgreSQL) and the way to
 
 The rules are in `.claude/rules/` and load themselves — always, or when a file in their area is
 read. Detail sits next to what it describes: `docs/sdd/`, `docs/adr/`, `deploy/README.md` and the
-`run-app` skill. A new or changed significant decision carries its ADR under `docs/adr/` in the
-same pull request.
+`run-app` skill.
+
+## Project rules
+
+- `/security-review` (`github.md`) also covers authentication, tenant isolation and file storage.
+- Real data that must never appear here: case content, names, file marks. Real case folders on the
+  owner's disk are read-only reference.
+- Code that falsifies an SDD beyond the change at hand is a question to the owner.
+- A pwsh script sets `Set-StrictMode` and `$ErrorActionPreference`.
 
 ## Commands
 
