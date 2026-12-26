@@ -49,7 +49,7 @@ Jen výsledek, který záznam požadavku neukáže. Založení, změnu ani smaz�
 - Archiv souborů: id úkonu nebo spisu a počet položek; přerušené odeslání jako chyba (SDD-012).
 - Ověření podpisu datové zprávy: id souboru a výsledek; neznámý stav i nezjištěné datum
   zneplatnění jako varování s otiskem certifikátu (SDD-012).
-- Ověření podpisů podepsaného souboru: id souboru, id podepsaného souboru a výsledek každého
+- Ověření podpisů podepsaného souboru: id souboru, id podepsaného souboru a stav každého
   podpisu; neznámý stav i nezjištěné datum zneplatnění jako varování s otiskem certifikátu
   (SDD-012).
 - Ověření podpisu na pozadí po nahrání: selhání jako varování s id souboru a číslem verze

@@ -78,7 +78,7 @@ internal sealed class FileSignerReader(
         span?.SetTag("evilcase.SignerCount", response.Signers.Count);
 
         var verdicts = response.Problem?.ToString()
-            ?? string.Join(", ", response.Signers.Select(static signer => signer.Problem is { } problem ? $"{signer.State} {problem}" : $"{signer.State}"));
+            ?? string.Join(", ", response.Signers.Select(static signer => signer.State));
 
         logger.LogInformation("Signers of file {FileAssetId} verified against file {SignedFileAssetId} as {SignerVerdicts}", file.Version.FileAssetId, signedFile?.FileId, verdicts);
 
