@@ -15,7 +15,8 @@ jeden image. Tajemství pro vývoj dřív držel Infisical; pro potřeby aplikac
 
 - Jeden vícefázový image z kořenového `Dockerfile`: Node sestaví frontendová aktiva, SDK
   publikuje `EvilCase.Host`, běh je ASP.NET na Alpine pod neprivilegovaným uživatelem na portu
-  8080 s kontrolou zdraví na `/health/live`.
+  8080 s kontrolou zdraví na `/health/live`. Stack kontejneru odebírá všechny capabilities
+  a zakazuje získání nových práv.
 - Compose stack spouští jen aplikaci. Databáze do něj nepatří; connection string míří na
   existující PostgreSQL 18 nebo novější.
 - Aplikace mluví prostým HTTP za reverzní proxy. Přeposlané hlavičky bere jen z nastaveného
