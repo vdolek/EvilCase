@@ -18,7 +18,7 @@ pravidla (PR #252) a snímky obrazovek se vkládaly pokaždé jinak (PR #435).
 - Každý logický celek, který stojí sám, je vlastní commit a pushuje se hned.
 - Změna chování v kategorii, kterou jmenují pravidla testů, nese test. Dokumentace se mění v commitu
   kódu.
-- Popis vyplňuje šablonu pull requestu, issue šablonu slice nebo bug.
+- Popis vyplňuje šablonu pull requestu nebo issue šablonu bug.
 - Pull request, který mění obrazovku, nese snímky. Leží na osiřelé větvi `docs/images`, ne v diffu.
 - Merguje a konverzace review uzavírá jen vlastník
   ([ADR-0035](0035-agent-nemerguje-stav-nesou-stitky.md)); `CODEOWNERS` mu přiřazuje celý repozitář.
@@ -42,6 +42,6 @@ pravidla (PR #252) a snímky obrazovek se vkládaly pokaždé jinak (PR #435).
 
 - PR #36, #147, #192, #252, #435
 - [`.claude/rules/github.md`](../../.claude/rules/github.md),
-  [docs/loop/visual-proof.md](../loop/visual-proof.md), [CODEOWNERS](../../CODEOWNERS)
+  [docs/visual-proof.md](../visual-proof.md), [CODEOWNERS](../../CODEOWNERS)
 - [`pull_request_template.md`](../../.github/pull_request_template.md),
   [`ISSUE_TEMPLATE`](../../.github/ISSUE_TEMPLATE)

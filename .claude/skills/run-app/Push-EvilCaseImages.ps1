@@ -5,7 +5,7 @@
     name, ready to paste into the body's Screenshots section. The URLs name the branch; the commit sha
     goes to stderr.
 
-        ./.claude/skills/product-loop/Push-EvilCaseImages.ps1 -PullRequest <number> -Path /tmp/shots/<issue>
+        ./.claude/skills/run-app/Push-EvilCaseImages.ps1 -PullRequest <number> -Path /tmp/shots/<issue>
 
     -PullRequest is the number GitHub handed out and -Path the directory screenshots.mjs wrote;
     every *.png directly in it goes up under its own name. -Remote, -Branch and -Attempts have
@@ -15,7 +15,7 @@
     untouched, so a run costs a worktree nothing. A path the branch already holds is replaced
     silently, and every body linking it shows the new image.
 
-    A rejected push means another round pushed first, and the wording says when. Already
+    A rejected push means another session pushed first, and the wording says when. Already
     advertised: `! [rejected] … (fetch first)` for a tip this checkout has no object for,
     `(non-fast-forward)` when it has one — worktrees of a checkout share its object store. Landed
     while this push was in flight: `cannot lock ref … is at … but expected …`. All three re-fetch

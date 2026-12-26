@@ -18,7 +18,7 @@ postavených na sobě nekontroloval nikdo (PR #108).
   který jím prošel.
 - Sestavení je Release s varováními jako chybami. Styl kódu a analyzátory se vynucují
   v sestavení: pravidla IDE, Meziantou, Roslynator a vlastní pravidla `EB`.
-- Lokálně běží jen jedna kontrola codera před posledním pushem: formát, sestavení a testovací
+- Lokálně běží jen jedna kontrola změny před posledním pushem: formát, sestavení a testovací
   třídy změněných souborů. Na běh CI žádný agent nečeká.
 
 ## Zvažované alternativy
@@ -40,6 +40,6 @@ postavených na sobě nekontroloval nikdo (PR #108).
 
 - PR #16, #108, #260, #361, #366, #666, #679
 - [`CI.yml`](../../.github/workflows/CI.yml), [`Docker.yml`](../../.github/workflows/Docker.yml)
-- [`github.md`](../../.claude/rules/github.md), [`coder.md`](../../.claude/agents/coder.md)
+- [`github.md`](../../.claude/rules/github.md)
 - [`Directory.Build.props`](../../src/Directory.Build.props),
   [`.editorconfig`](../../src/.editorconfig), [`global.json`](../../src/global.json) v `src/`

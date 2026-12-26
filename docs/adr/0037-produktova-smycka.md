@@ -1,6 +1,6 @@
 # ADR-0037: Produktová smyčka staví vizi po jednom slice z issues označených loop
 
-- **Stav:** Platí
+- **Stav:** Zrušeno ([ADR-0042](0042-zruseni-vize-smycky-a-agentu.md))
 - **Datum rozhodnutí:** 2026-08-25
 - **Oblast:** Práce s AI
 - **Důvod:** doložený
@@ -45,7 +45,7 @@ dodaným slicem (PR #37). Smyčka, která z nich dělá pull requesty, má běž
 ## Zdroje
 
 - PR #37, #109, #172, #229, #258, #412, #422
-- [`.claude/loop.md`](../../.claude/loop.md), [`.claude/settings.json`](../../.claude/settings.json)
-- [`product-loop/SKILL.md`](../../.claude/skills/product-loop/SKILL.md)
-- [`bootstrap-backlog/SKILL.md`](../../.claude/skills/bootstrap-backlog/SKILL.md)
-- [vize](../product/vision.md), [`slice.md`](../../.github/ISSUE_TEMPLATE/slice.md)
+- `.claude/loop.md`, [`.claude/settings.json`](../../.claude/settings.json)
+- `product-loop/SKILL.md`
+- `bootstrap-backlog/SKILL.md`
+- vize, `slice.md`

@@ -20,7 +20,7 @@ analyzers. `Data/EvilCase.Data` is the EF Core model (PostgreSQL) and the way to
 
 The rules are in `.claude/rules/` and load themselves — always, or when a file in their area is
 read. Detail sits next to what it describes: `docs/product/vision.md`, `docs/sdd/`, `docs/adr/`,
-`deploy/README.md`, and the `run-app` and `product-loop` skills. A new or changed significant
+`deploy/README.md` and the `run-app` skill. A new or changed significant
 decision carries its ADR under `docs/adr/` in the same pull request.
 
 ## Commands

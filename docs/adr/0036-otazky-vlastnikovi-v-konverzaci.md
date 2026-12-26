@@ -7,7 +7,7 @@
 
 ## Kontext
 
-Agent při práci naráží na místa, která issue, vize ani SDD nerozhodují. Dřív z každého udělal
+Agent při práci naráží na místa, která issue ani SDD nerozhodují. Dřív z každého udělal
 rozhodovací issue a pokračoval v jiné práci (PR #37, #81).
 
 ## Rozhodnutí
@@ -15,10 +15,7 @@ rozhodovací issue a pokračoval v jiné práci (PR #37, #81).
 - Cokoli nejasného je otázka vlastníkovi v konverzaci, nikdy GitHub issue. Každá otázka je
   vlastní zpráva s `PushNotification`.
 - Úkol, kterého se otázka týká, čeká na odpověď; ostatní práce pokračuje.
-- Subagent otázku vrací, ve workflow v poli `question`; ptá se orchestrátor. Otázka zastaví
-  nový slice dřív, než vznikne pull request.
-- Smyčka otázku položí v konverzaci a zároveň ji napíše jako komentář k issue nebo pull
-  requestu, který drží. Ten dostane `waiting-for-owner` a do odpovědi na něm nikdo nepracuje.
+- Subagent otázku vrací; ptá se orchestrátor.
 - Odpověď je vlastníkova zpráva v konverzaci nebo jeho komentář na položce.
 - Agent se ptá na to, co je nejasné, ne o svolení.
 
@@ -34,13 +31,10 @@ bez odpovědi.
 
 ## Důsledky
 
-- Otázka blokuje jen svůj úkol; štítek `waiting-for-owner` ukazuje, co na vlastníka čeká.
-- Otázka i odpověď zůstanou jako komentáře u položky, které se týkají.
+- Otázka blokuje jen svůj úkol.
 - Bez odpovědi vlastníka úkol stojí.
 
 ## Zdroje
 
 - PR #37, #81, #252, #691
 - [`.claude/rules/agents.md`](../../.claude/rules/agents.md)
-- [`product-loop/SKILL.md`](../../.claude/skills/product-loop/SKILL.md), oddíl Ask, then wait
-- [`slice-pipeline.js`](../../.claude/skills/product-loop/slice-pipeline.js)

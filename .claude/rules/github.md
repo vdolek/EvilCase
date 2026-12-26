@@ -10,14 +10,15 @@
 - Review fixes fold into the commits they fix, pushed with `--force-with-lease`; a fix that stands
   on its own is its own commit.
 - A pull request is one topic, opened ready for review. The body fills
-  `.github/pull_request_template.md`. Title and description match the diff.
+  `.github/pull_request_template.md`; a changed screen carries screenshots per
+  `docs/visual-proof.md`. Title and description match the diff.
 - An issue fills its matching template in `.github/ISSUE_TEMPLATE/`; the front matter is its
-  title and labels. An agent's bug issue also carries `loop`.
-- The full gate is CI on GitHub; locally runs only the coder's one check.
-- A pull request that changes behaviour goes to the owner only reviewed: by the slice's reviewer
-  agent, otherwise `/code-review high`, a rework on its own diff `/code-review medium`; plus
-  `/security-review` where authentication or file storage change. Findings are fixed first; a
-  `.github/code_review_template.md` comment records it.
+  title and labels.
+- The full gate is CI on GitHub; locally runs only the check of the change.
+- A pull request that changes behaviour goes to the owner only reviewed with `/code-review high`,
+  a rework on its own diff `/code-review medium`; plus `/security-review` where authentication or
+  file storage change. Findings are fixed first; a `.github/code_review_template.md` comment
+  records it.
 - An agent's pull request carries exactly one state label — `agent-in-progress` (an agent works on
   it), `agent-done` (waiting for the owner), `waiting-for-agent` (waiting for an agent) — and
   setting one removes the rest. Every session switches to `agent-in-progress` before the work — on

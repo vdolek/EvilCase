@@ -7,17 +7,16 @@
 
 ## Kontext
 
-Mimo produktovou smyčku pracují agenti na přímé zadání vlastníka. Tento postup zadával vlastník
+Agenti pracují na přímé zadání vlastníka. Tento postup zadával vlastník
 postupně; `.claude/rules/` ho nesou v `agents.md` a `github.md`.
 Vlastník čte pull request commit po commitu.
 
 ## Rozhodnutí
 
-- Větší změna začíná návrhem, který vlastník schválí; schválený návrh je plán (ADR-0033). Změna
+- Větší změna začíná návrhem, který vlastník schválí; schválený návrh je plán. Změna
   vzhledu se nejdřív navrhne na návrhovém plátně mimo repozitář a pull request pak nese snímky
   před změnou a po ní.
-- Plánuje a implementuje jiný model: architect na opus a xhigh, coder na sonnet a medium; se
-  schváleným návrhem běží coder na opus a high (ADR-0033).
+- Plánuje jiný model, než implementuje.
 - Práce větší než jedno téma jde řadou navazujících pull requestů: každý je jedno téma a míří
   na větev pod sebou. CI běží na každé vrstvě (ADR-0024).
 - Opravy z review se skládají do původních commitů, aby každý commit dával smysl jako celek.
@@ -29,14 +28,13 @@ připravenému ke kontrole (PR #666).
 
 Odvozeno: návrh schválený předem dává vlastníkovi rozhodnout o vzhledu dřív, než vznikne kód.
 Navazující pull requesty drží jedno téma na pull request (ADR-0040) a další práce nečeká na
-merge. Plán rozhoduje každý soubor, název a test, takže jeho implementace nepotřebuje nejsilnější
-model. U těchto tří zdroje důvod neuvádějí.
+merge. U těchto dvou zdroje důvod neuvádějí.
 
 ## Zvažované alternativy
 
 - **Opravné commity nad původními.** Zakrývají, co změna je; důvod je výše.
 - **Jeden velký pull request.** Odporuje jednomu tématu na pull request (ADR-0040).
-- **Architect plánuje i schválený návrh.** Plánovalo by se dvakrát (PR #666).
+- **Plánovat i schválený návrh.** Plánovalo by se dvakrát (PR #666).
 - **Statické návrhy obrazovek v repozitáři.** Odstranil je PR #880 (ADR-0016).
 
 ## Důsledky
@@ -51,4 +49,3 @@ model. U těchto tří zdroje důvod neuvádějí.
 - PR #108, #318, #666, #880
 - [`.claude/rules/agents.md`](../../.claude/rules/agents.md),
   [`.claude/rules/github.md`](../../.claude/rules/github.md)
-- [`.claude/agents/`](../../.claude/agents)
