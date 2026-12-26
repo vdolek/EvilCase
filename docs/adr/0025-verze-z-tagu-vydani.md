@@ -18,6 +18,8 @@ verzi do PR #884 neukazovala.
   (ADR-0028).
 - Sestavení z `master` nese značky `edge` a `master-<sha>` a verzi
   `<poslední vydání>-edge.<počet commitů od něj>`. Místní sestavení má verzi `0.0.0`.
+- `edge` se navíc každý týden sestaví znovu bez cache a vydání cache nečte
+  ([ADR-0044](0044-akce-na-commit-a-tydenni-edge.md)).
 - Verze, commit, jeho datum a datum sestavení přicházejí do sestavení image jako argumenty.
 - `GET /version` je vrací komukoli a aplikace je ukazuje v rozhraní.
 - Image nese podepsané potvrzení původu, uložené na GitHubu, ne v registru.

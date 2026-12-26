@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  # Required by dorny/test-reporter
   actions: read
   checks: write
 
@@ -22,7 +23,7 @@ concurrency:
 # Define the jobs for the workflow
 jobs:
   lint-and-build-test:
-    name: Lint, Build, and Test Solution
+    name: Lint, Build and Test
     runs-on: ubuntu-latest
     # A run takes about four minutes; a hung test fails it instead of holding the runner for hours
     timeout-minutes: 20
@@ -30,7 +31,9 @@ jobs:
     steps:
       # Checkout the repository
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Enforce the AI instruction length limits from .claude/instruction-limits.json; the base
       # branch is fetched so the report can show the difference a pull request makes
@@ -45,13 +48,13 @@ jobs:
 
       # Setup .NET Core
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: src/global.json
 
       # Node.js builds the frontend libraries, fonts and modules and checks the modules' types during the .NET build
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -93,7 +96,7 @@ jobs:
 
       # Upload the SQL script
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SQL
           path: src/database.sql
