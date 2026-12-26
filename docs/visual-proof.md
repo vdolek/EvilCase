@@ -3,12 +3,12 @@
 Only a pull request that changes a screen carries screenshots. One width, 1440×900, signed in as
 the seeded administrator, with the app started per the run-app skill. All data is synthetic.
 
-- `.claude/skills/product-loop/screenshots.mjs` takes them and exits non-zero when a page threw.
+- `.claude/skills/run-app/screenshots.mjs` takes them and exits non-zero when a page threw.
   `EVILCASE_WIDTHS=1440,390` adds the mobile side where a change is about responsive layout.
 
   ```bash
   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers /opt/node22/bin/node \
-    .claude/skills/product-loop/screenshots.mjs /tmp/shots/<issue> targets.json
+    .claude/skills/run-app/screenshots.mjs /tmp/shots/<issue> targets.json
   ```
 
   `targets.json` is a list of `{ name, path, file, wait?, steps?, fullPage? }`; a step is
@@ -17,13 +17,13 @@ the seeded administrator, with the app started per the run-app skill. All data i
 - Playwright is at `/opt/node22/lib/node_modules/playwright`, its browsers at `/opt/pw-browsers`.
   Never run `playwright install`.
 
-The images never enter the slice's diff. They live on `docs/images`, an orphan branch, under
+The images never enter the pull request's diff. They live on `docs/images`, an orphan branch, under
 `pull-request/<number>/`, filed in this order:
 
-1. Take the screenshots into `/tmp/shots/<issue>`. A non-zero exit ends it: the coder fixes the
-   screen, a screenshot agent reports the failure and fixes nothing.
+1. Take the screenshots into `/tmp/shots/<issue>`. A non-zero exit means the screen is fixed
+   first.
 2. The pull request is open, its body without images.
-3. `./.claude/skills/product-loop/Push-EvilCaseImages.ps1 -PullRequest <n> -Path /tmp/shots/<issue>`
+3. `./.claude/skills/run-app/Push-EvilCaseImages.ps1 -PullRequest <n> -Path /tmp/shots/<issue>`
    pushes them and prints the body's Screenshots block on stdout, one markdown image line per
    pushed file, linked through the `docs/images` branch.
 4. Paste that block verbatim under a `## Screenshots` heading, the last section before

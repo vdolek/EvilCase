@@ -1,7 +1,6 @@
 # SDD-022 — Export
 
 - **Stav:** platí
-- **Milníky:** —
 - **Související SDD:** [006](sdd-006-tenance-a-ucty.md), [007](sdd-007-domenovy-model.md),
   [012](sdd-012-soubory.md), [019](sdd-019-stitky.md)
 

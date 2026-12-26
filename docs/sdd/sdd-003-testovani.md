@@ -1,7 +1,6 @@
 # SDD-003 — Testování
 
 - **Stav:** platí
-- **Milníky:** průřez
 - **Související SDD:** [006](sdd-006-tenance-a-ucty.md), [008](sdd-008-cislovani.md),
   [012](sdd-012-soubory.md), [017](sdd-017-seed-vzorovych-dat.md)
 

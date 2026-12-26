@@ -13,13 +13,13 @@ session, takže platí i mimo slice.
 
 ## Rozhodnutí
 
-- Pull request, který mění chování, jde vlastníkovi až po review: ve slice ho dělá agent
-  reviewer, jinde `/code-review high`, u přepracování `/code-review medium` nad jeho diffem.
+- Pull request, který mění chování, jde vlastníkovi až po review `/code-review high`,
+  u přepracování `/code-review medium` nad jeho diffem.
   Kde se mění autentizace nebo úložiště souborů, přibývá `/security-review`.
 - Nálezy se opraví napřed, v témže běhu a na téže větvi. Review je jedno; druhé kolo není.
 - Výsledek zapíše komentář podle `.github/code_review_template.md`: co review změnilo, nebo
   že nic.
-- Kontrolní seznam jsou `.claude/rules/`. Reviewer hlídá správnost, SDD, testy podle
+- Kontrolní seznam jsou `.claude/rules/`. Review hlídá správnost, SDD, testy podle
   `tests.md` (chybějící i nadbytečné), vrstvy, osobní údaje a shodu názvu a popisu s diffem.
   Červená kontrola je nález.
 - Review uplatňuje pravidla tak, jak je pull request zanechá. Vlastníkovy komentáře a změny,
@@ -32,6 +32,8 @@ proces zkracuje.
 
 - **Pět kol review.** PR #229 je nahradil jedním, v němž reviewer nálezy sám opraví.
 - **Review jen na příznak.** Platilo od PR #249; PR #318 ho udělal povinným.
+- **Review agentem reviewer ve slice.** Platilo od PR #249; zrušil ho
+  [ADR-0042](0042-zruseni-vize-smycky-a-agentu.md).
 - **Review podle pravidel na masteru.** Změnu pravidla žádanou vlastníkem pak reviewer četl
   jako porušení a vrátil ji (PR #374).
 
@@ -39,11 +41,9 @@ proces zkracuje.
 
 - Komentář `## Code Review` přepne pull request na `agent-done` (ADR-0035).
 - Druhé kolo není: co review nenajde, zůstává na vlastníkovi.
-- Na rychlé cestě dělá review autor změny sám (ADR-0033).
 
 ## Zdroje
 
 - PR #229, #249, #318, #374, #626, #666
 - [`.claude/rules/github.md`](../../.claude/rules/github.md)
-- [`.claude/agents/reviewer.md`](../../.claude/agents/reviewer.md)
 - [`.github/code_review_template.md`](../../.github/code_review_template.md)

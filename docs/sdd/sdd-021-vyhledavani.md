@@ -1,7 +1,6 @@
 # SDD-021 — Vyhledávání
 
 - **Stav:** platí
-- **Milníky:** M9
 - **Související SDD:** [005](sdd-005-api-konvence.md), [006](sdd-006-tenance-a-ucty.md),
   [016](sdd-016-navigace-a-vzhled.md), [020](sdd-020-vzhled.md)
 

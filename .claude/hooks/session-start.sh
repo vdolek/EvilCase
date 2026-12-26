@@ -16,9 +16,9 @@ readonly SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
 
 log() { echo "[session-start] $*"; }
 
-# --- Loop prerequisites ---------------------------------------------------------------------
-# The loop needs the screenshot toolchain (docs/loop/visual-proof.md); a broken one
-# fails the session start, not a slice later.
+# --- Screenshot prerequisites ---------------------------------------------------------------
+# Pull request screenshots need this toolchain (docs/visual-proof.md); a broken one fails the
+# session start, not a pull request later.
 require() { [ -e "$1" ] || { log "ERROR: $1 is missing — $2"; exit 1; }; }
 
 require /opt/node22/bin/node "screenshots need Node 22"

@@ -44,4 +44,3 @@ nad reálnými spisy; ty jmenují úřední osoby a advokáta, kteří k ničemu
 - [LICENSE.txt](../../LICENSE.txt), [README.md](../../README.md),
   [test-data/README.md](../../test-data/README.md)
 - [`.claude/rules/github.md`](../../.claude/rules/github.md)
-- [Vize](../product/vision.md), oddíl Soukromí

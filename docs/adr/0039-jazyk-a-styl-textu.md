@@ -8,12 +8,12 @@
 ## Kontext
 
 Texty v repozitáři píší převážně AI agenti. Instrukce měly 747 řádků a jejich styl agent opakoval v
-každém pull requestu (PR #229). Vizi a návrhové dokumenty čte a schvaluje vlastník. Česky byly
+každém pull requestu (PR #229). Návrhové dokumenty čte a schvaluje vlastník. Česky byly
 dosud jen texty UI, vize a SDD; commity, pull requesty, issues a ostatní dokumentace anglicky.
 
 ## Rozhodnutí
 
-- Česky jsou dokumentace, ADR, SDD, vize a texty UI.
+- Česky jsou dokumentace, ADR, SDD a texty UI.
 - Anglicky jsou kód s komentáři, zprávy commitů, názvy pull requestů, hlášení skriptů, názvy
   kroků workflow a instrukce pro AI (`CLAUDE.md`, `.claude/**`).
 - Popis pull requestu, komentář, issue a každý další text na GitHubu je nejdřív anglicky a pod
@@ -43,8 +43,8 @@ i česky pro jeho pohodlí.
 
 - Jazyk a výjimku pro ADR nese `writing.md`. Rozsah překladu stávajících textů určí vlastník; do
   té doby se stávající texty nepřekládají.
-- České pojmy domény a anglické názvy v kódu spojuje slovník ve vizi a v SDD-007.
-- ADR je jediné místo, kde text říká proč a co platilo dřív ([ADR-0038](0038-vize-sdd-a-adr.md)).
+- České pojmy domény a anglické názvy v kódu spojuje slovník v SDD-007.
+- ADR je jediné místo, kde text říká proč a co platilo dřív ([ADR-0038](0038-sdd-a-adr.md)).
 - Komentář, který jen opakuje kód, v repozitáři není (PR #487).
 
 ## Zdroje

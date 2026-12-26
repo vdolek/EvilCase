@@ -1,7 +1,6 @@
 # SDD-004 — Validace a chyby
 
 - **Stav:** platí
-- **Milníky:** průřez
 - **Související SDD:** [005](sdd-005-api-konvence.md), [006](sdd-006-tenance-a-ucty.md)
 
 ## Rozsah

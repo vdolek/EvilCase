@@ -8,7 +8,8 @@
 ## Kontext
 
 Soubory dřív nesl spis i úkon; frontend, API i nástroje MCP proto pracovaly se dvěma druhy
-vlastníka souboru. Úkon je podle vize jedno podání, rozhodnutí, vyrozumění nebo výzva.
+vlastníka souboru. Úkon je jedno podání, rozhodnutí, vyrozumění nebo výzva
+([SDD-007](../sdd/sdd-007-domenovy-model.md)).
 
 ## Rozhodnutí
 
@@ -22,7 +23,8 @@ vlastníka souboru. Úkon je podle vize jedno podání, rozhodnutí, vyrozuměn�
 - **Soubory na spisu i na úkonu.** Platilo do PR #765. Důvod potvrdil vlastník: jednodušší
   model, ve kterém soubor leží u podání, ke kterému patří. PR #765 tím ruší abstrakci vlastníka
   souboru ve frontendu a zvláštní routy a nástroje MCP pro soubory spisu.
-- **Vazby souboru na více úkonů.** Vize je vede jako non-goal pro teď.
+- **Vazby souboru na více úkonů.** [ADR-0001](0001-prvni-pouzitelny-zaklad.md) je vede jako
+  non-goal.
 
 ## Důsledky
 
@@ -37,4 +39,5 @@ vlastníka souboru. Úkon je podle vize jedno podání, rozhodnutí, vyrozuměn�
 - PR #765, #766, #768, #771
 - [SDD-012](../sdd/sdd-012-soubory.md), oddíly Vlastnictví, Hlavní soubor a Rozhodnutí
 - [SDD-005](../sdd/sdd-005-api-konvence.md), oddíly Zdroje a Rozhodnutí
-- [Vize](../product/vision.md), oddíly Doménový model a Non-goals pro teď
+- Dřívější `docs/product/vision.md`, oddíl Doménový model;
+  [ADR-0001](0001-prvni-pouzitelny-zaklad.md)

@@ -39,7 +39,7 @@ pwsh .claude/skills/run-app/Start-EvilCase.ps1 -Stop -Port 41449
 ## Verify
 
 `$url` is what the start printed. The run is Development, so Scalar is at `$url/scalar` and
-`EVILCASE_URL` points `screenshots.mjs` at it.
+`EVILCASE_URL` points `screenshots.mjs` beside this file at it (`docs/visual-proof.md`).
 
 - `curl -sk $url/health/ready` → `Healthy` with the `database` check; `503` is an unreachable
   database, and `/health/live` answers even then.

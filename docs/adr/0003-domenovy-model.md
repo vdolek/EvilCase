@@ -23,7 +23,7 @@ Přepis reálného spisu do testovacích dat ukázal vlastnosti, které tehdejš
 - Id je UUIDv7 generované aplikací; URL nesou UUID, nikdy čísla.
 - Souběžný zápis nehlídá žádný token; poslední zápis vyhrává.
 
-Důvod potvrdil vlastník: model kopíruje skladbu reálného spisu z vize a vzorového případu. SDD
+Důvod potvrdil vlastník: model kopíruje skladbu reálného spisu a vzorového případu. SDD
 uvádějí možnosti a volbu, ne důvod; k UUIDv7 říká SDD-007 jen, že pořadí vzniku je i pořadím id.
 
 ## Zvažované alternativy
@@ -45,6 +45,6 @@ uvádějí možnosti a volbu, ne důvod; k UUIDv7 říká SDD-007 jen, že pořa
 ## Zdroje
 
 - PR #80, #270, #330, #417, #485, #486
-- [Vize](../product/vision.md), oddíl Doménový model
+- Dřívější `docs/product/vision.md`, oddíl Doménový model
 - [SDD-007](../sdd/sdd-007-domenovy-model.md), [SDD-008](../sdd/sdd-008-cislovani.md),
   [SDD-016](../sdd/sdd-016-navigace-a-vzhled.md), oddíly Rozhodnutí

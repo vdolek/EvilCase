@@ -7,8 +7,8 @@
 
 ## Kontext
 
-Dnes aplikaci používá jeden tenant s jedním uživatelem; vize přesto chce tenanci jako vynucený
-model, ne jako rezervovaný sloupec. Únik dat mezi tenanty bere SDD-006 jako kritickou chybu.
+Dnes aplikaci používá jeden tenant s jedním uživatelem; tenance je přesto vynucený model, ne
+rezervovaný sloupec. Únik dat mezi tenanty bere SDD-006 jako kritickou chybu.
 
 ## Rozhodnutí
 
@@ -26,7 +26,8 @@ model, ne jako rezervovaný sloupec. Únik dat mezi tenanty bere SDD-006 jako kr
 - **Jen ruční omezení v každém dotazu.** SDD-006 volí filtr a kontrolu. U volby důvod neuvádí;
   o izolaci říká, že únik je kritická chyba.
 - **403 na cizí tenant.** Existence cizích dat nesmí uniknout (SDD-004).
-- **Registrace v UI.** Registrace, pozvánky a více uživatelů v tenantu vede vize jako non-goal.
+- **Registrace v UI.** Registrace, pozvánky a více uživatelů v tenantu vede
+  [ADR-0001](0001-prvni-pouzitelny-zaklad.md) jako non-goal.
 
 ## Důsledky
 
@@ -41,5 +42,5 @@ model, ne jako rezervovaný sloupec. Únik dat mezi tenanty bere SDD-006 jako kr
 - PR #270, #330
 - [SDD-006](../sdd/sdd-006-tenance-a-ucty.md), oddíly Model, Izolace a Rozhodnutí
 - [SDD-003](../sdd/sdd-003-testovani.md), [SDD-004](../sdd/sdd-004-validace-a-chyby.md),
-  [SDD-018](../sdd/sdd-018-prace-s-databazi.md); [vize](../product/vision.md), oddíl Horizont
+  [SDD-018](../sdd/sdd-018-prace-s-databazi.md); [ADR-0001](0001-prvni-pouzitelny-zaklad.md)
 - [`.claude/rules/business.md`](../../.claude/rules/business.md), oddíl Tenancy

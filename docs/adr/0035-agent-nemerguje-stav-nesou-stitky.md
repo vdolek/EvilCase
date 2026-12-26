@@ -19,8 +19,8 @@ request čeká na schválení nebo má červené CI; neukáže, zda na něm agen
   ostatní odebere.
 - Session přepne na `agent-in-progress` před prací a na `agent-done`, když skončí.
 - `ci-failed` je příznak vedle stavu: červené CI ho přidá, zelené odebere.
-- Workflow `pr-state.yml` štítky dorovnává: nový pull request z větve `claude/`, `loop/` nebo
-  `review/` dostane `agent-in-progress`, komentář `## Code Review` přepne na `agent-done`,
+- Workflow `pr-state.yml` štítky dorovnává: nový pull request z větve `claude/` nebo `review/`
+  dostane `agent-in-progress`, komentář `## Code Review` přepne na `agent-done`,
   vlastníkův komentář nebo červené CI přepnou `agent-done` na `waiting-for-agent`, zavření
   štítky odebere.
 - Na odpověď čeká jen komentář vlastníka.
@@ -40,7 +40,6 @@ uvádí PR #176.
 
 ## Důsledky
 
-- Hotová práce čeká na vlastníka; smyčka mezitím nový slice nezačne (ADR-0037).
 - Seznam pull requestů ukazuje, na kom který čeká.
 - Workflow pozná zápis agenta podle patičky Claude Code; komentář bez ní čte jako vlastníkův.
 - Workflow běží na události `pull_request`: pull request Dependabota a forku přeskočí a pull
@@ -51,4 +50,3 @@ uvádí PR #176.
 - PR #143, #172, #176, #229, #249, #250, #253, #264, #333, #647
 - [`.claude/rules/github.md`](../../.claude/rules/github.md)
 - [`.github/workflows/pr-state.yml`](../../.github/workflows/pr-state.yml)
-- [`product-loop/SKILL.md`](../../.claude/skills/product-loop/SKILL.md)

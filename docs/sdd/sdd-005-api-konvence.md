@@ -1,7 +1,6 @@
 # SDD-005 — API konvence
 
 - **Stav:** platí
-- **Milníky:** průřez
 - **Související SDD:** [004](sdd-004-validace-a-chyby.md), [006](sdd-006-tenance-a-ucty.md),
   [016](sdd-016-navigace-a-vzhled.md), [023](sdd-023-mcp-server.md)
 

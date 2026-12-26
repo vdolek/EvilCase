@@ -1,7 +1,6 @@
 # SDD-017 — Seed vzorových dat
 
 - **Stav:** platí
-- **Milníky:** M2
 - **Související SDD:** [002](sdd-002-logovani-a-observabilita.md), [003](sdd-003-testovani.md),
   [007](sdd-007-domenovy-model.md), [012](sdd-012-soubory.md), [019](sdd-019-stitky.md)
 

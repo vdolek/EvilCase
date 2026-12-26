@@ -1,6 +1,6 @@
 # ADR-0033: Slice prochází agenty architect, coder a reviewer s připnutými modely; malá změna jde rychlou cestou
 
-- **Stav:** Platí
+- **Stav:** Zrušeno ([ADR-0042](0042-zruseni-vize-smycky-a-agentu.md))
 - **Datum rozhodnutí:** 2026-10-30
 - **Oblast:** Práce s AI
 - **Důvod:** doložený
@@ -46,8 +46,7 @@ modelu session (PR #318).
 ## Zdroje
 
 - PR #249, #318, #345, #524, #666
-- [`.claude/agents/`](../../.claude/agents)
+- `.claude/agents/`
 - [`.claude/rules/agents.md`](../../.claude/rules/agents.md)
-- [`slice-pipeline.js`](../../.claude/skills/product-loop/slice-pipeline.js),
-  [`pr-work.js`](../../.claude/skills/product-loop/pr-work.js)
-- [`product-loop/SKILL.md`](../../.claude/skills/product-loop/SKILL.md)
+- `slice-pipeline.js`, `pr-work.js`
+- `product-loop/SKILL.md`

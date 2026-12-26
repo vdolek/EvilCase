@@ -1,7 +1,6 @@
 # SDD-006 — Tenance a účty
 
 - **Stav:** platí
-- **Milníky:** M2
 - **Související SDD:** [002](sdd-002-logovani-a-observabilita.md), [003](sdd-003-testovani.md),
   [004](sdd-004-validace-a-chyby.md), [005](sdd-005-api-konvence.md),
   [007](sdd-007-domenovy-model.md), [019](sdd-019-stitky.md), [023](sdd-023-mcp-server.md)
