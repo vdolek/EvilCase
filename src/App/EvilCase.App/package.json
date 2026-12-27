@@ -2,6 +2,7 @@
   "name": "evilcase-app-libs",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "description": "Third-party browser libraries and fonts of the frontend and the compiler of its TypeScript, built into wwwroot by build-libs.mjs, and the renderer of the app icons, build-icons.mjs; and the browser tests of e2e/.",
   "packageManager": "pnpm@12.26.0",
   "engines": {
@@ -13,6 +14,7 @@
     "lint": "eslint --max-warnings 0 . && tsc -p tsconfig.json",
     "format": "prettier --write \"**/*.ts\"",
     "format:check": "prettier --check \"**/*.ts\"",
+    "screenshots": "node screenshots.ts",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck"
   },
   "dependencies": {
