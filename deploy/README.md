@@ -6,7 +6,7 @@ Aplikace běží jako jeden kontejnerový image publikovaný do `ghcr.io/vdolek/
 
 Sestavuje se z `Dockerfile` v kořeni repozitáře; kontext sestavení je kořen a solution leží v `src/`. `.dockerignore` vynechá vše mimo `src/` kromě `LICENSE.txt`.
 
-- `node:26-alpine` instaluje balíčky pnpm a spouští `build-libs.mjs`, `build-styles.mjs` a `build-icons.mjs`: knihovny frontendu, písma, moduly přeložené ze `src/App/EvilCase.App/ts`, balík stylopisů a ikony aplikace do `wwwroot`. Typy nekontroluje; to dělá sestavení v CI.
+- `node:26-alpine` instaluje balíčky pnpm a spouští `build-libs.mjs`, `build-styles.mjs` a `build-icons.mjs`: knihovny frontendu, písma, moduly přeložené ze `src/App/EvilCase.App/ts`, balík stylopisů a ikony aplikace do `wwwroot`. Typy nekontroluje; to dělá sestavení v CI. Hlavní verzi Node.js pro CI určuje `src/App/EvilCase.App/.node-version`, pro image tag `node` v `Dockerfile`; změna hlavní verze mění obojí.
 - `sdk:11.0` obnoví a publikuje `EvilCase.Host` se `SkipFrontendLibs=true` a `wwwroot` bere z fáze Node. Balík Blazor WebAssembly přijde s ním. Host je předkompilovaný (ReadyToRun) pro `linux-musl` a architekturu z `TARGETARCH`, kterou nastavuje BuildKit ([ADR-0053](../docs/adr/0053-predkompilovany-server.md)).
 - `aspnet:11.0-alpine` ho spouští pod uživatelem image bez práv roota na portu 8080. Vstupní bod je `EvilBrains.EvilCase.Host.dll`; `src/Directory.Build.props` assembly přejmenovává.
 - `HEALTHCHECK` volá `/health/live` přes `curl`.
