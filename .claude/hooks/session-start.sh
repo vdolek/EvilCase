@@ -75,18 +75,20 @@ else
 fi
 
 # --- Node.js and pnpm -----------------------------------------------------------------------
-# The official archive of the newest release of the major, verified against its checksum list.
+# The official archive of the newest release of the major, checked against its checksum list. It moves
+# to its place only once unpacked, so an interrupted install is not taken for a finished one.
 install_node() {
     local dist="https://nodejs.org/dist/latest-v$NODE_MAJOR.x" download archive
     download=$(mktemp -d)
-    curl -fsSL "$dist/SHASUMS256.txt" -o "$download/SHASUMS256.txt"
+    curl -fsSL --retry 3 "$dist/SHASUMS256.txt" -o "$download/SHASUMS256.txt"
     archive=$(sed -n 's/.*  \(node-v[0-9.]*-linux-x64\.tar\.xz\)$/\1/p' "$download/SHASUMS256.txt")
-    curl -fsSL "$dist/$archive" -o "$download/$archive"
+    curl -fsSL --retry 3 "$dist/$archive" -o "$download/$archive"
     (cd "$download" && sha256sum --check --ignore-missing --status SHASUMS256.txt) ||
         { log "checksum of $archive does not match"; exit 1; }
-    rm -rf "$NODE_DIR"
-    mkdir -p "$NODE_DIR"
-    tar -xJf "$download/$archive" -C "$NODE_DIR" --strip-components=1
+    rm -rf "$NODE_DIR" "$NODE_DIR.new"
+    mkdir -p "$NODE_DIR.new"
+    tar -xJf "$download/$archive" -C "$NODE_DIR.new" --strip-components=1 --no-same-owner
+    mv "$NODE_DIR.new" "$NODE_DIR"
     rm -rf "$download"
 }
 
