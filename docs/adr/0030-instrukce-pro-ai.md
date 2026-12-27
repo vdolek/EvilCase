@@ -20,11 +20,9 @@ z něj popisovalo chod smyčky, ne kód, a sedmnáct pravidel stálo ve dvou a v
 - Pravidlo říká, co dělat, a končí. Instrukce drží invarianty: žádný stav, historii ani
   skripty. Pravidlo žije v jednom souboru, ostatní na něj odkazují.
 - Detail potřebný jen občas patří do `docs/` nebo README a pravidlo na něj odkazuje.
-- `.claude/instruction-limits.json` dává strop 80 řádků na soubor a 428 celkem přes každý
-  `CLAUDE.md` a `.claude/**/*.md`. Hlídá ho `Check-InstructionLimits.ps1` v CI a příkaz
-  `dotnet r ai-check`.
-- Nový soubor pravidel zvedne součet o svou délku; jinak se krátí jinde. Výš se limit zvedne jen
-  o řádky pravidel, která schválil vlastník ([ADR-0043](0043-bezna-zavislost-a-pomocna-metoda.md)).
+- `.claude/instruction-limits.json` dává strop 200 řádků na soubor, celkový strop není. Hlídá ho
+  `Check-InstructionLimits.ps1` v CI a příkaz `dotnet r ai-check`.
+- Review změny instrukce odpovídá i na otázku, jestli je instrukce potřeba.
 
 ## Zvažované alternativy
 
@@ -34,12 +32,13 @@ z něj popisovalo chod smyčky, ne kód, a sedmnáct pravidel stálo ve dvou a v
   v `.claude/rules/`; důvod neuvádí.
 - **Instrukce, které opakují kód.** Co drží test, analyzér nebo kód sám, v instrukcích není
   (PR #229).
+- **80 řádků na soubor a celkový strop, který zvedal každý nový soubor pravidel.** Platilo do
+  2026-12-27. Celkový strop byl vyčerpaný a každé schválené pravidlo ho muselo zvednout.
 
 ## Důsledky
 
 - Vždy načítaný text klesl o 81 % (PR #134).
-- Nové pravidlo znamená zkrátit jiné; delší výklad musí do `docs/` nebo README.
-- Limit porušený už na základní větvi shodí jen změnu, která ho dál zvětšuje (PR #375).
+- Celkovou délku nehlídá nástroj, jen review.
 - Jiné AI nástroje než Claude Code repozitář nepodporuje.
 
 ## Zdroje
@@ -49,3 +48,4 @@ z něj popisovalo chod smyčky, ne kód, a sedmnáct pravidel stálo ve dvou a v
 - [`.claude/rules/instructions.md`](../../.claude/rules/instructions.md)
 - [`.claude/instruction-limits.json`](../../.claude/instruction-limits.json)
 - [`Check-InstructionLimits.ps1`](../../.github/scripts/Check-InstructionLimits.ps1)
+- Rozhodnutí vlastníka z 2026-12-27, mimo repozitář

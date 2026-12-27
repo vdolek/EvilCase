@@ -17,8 +17,6 @@ O každé změně závislosti mimo Dependabot rozhodoval předem vlastník
   předem vlastník.
 - Funkce nebo typ smí mít jedno místo volání, když pojmenuje krok nebo výsledek. Obal, který jen
   předává volání dál, nevzniká.
-- Celkový limit délky instrukcí je 428 řádků. Zvedl se o řádky pravidel, která vlastník schválil
-  ([ADR-0030](0030-instrukce-pro-ai.md)).
 
 Pravidla nese [`code.md`](../../.claude/rules/code.md).
 
@@ -34,6 +32,5 @@ Pravidla nese [`code.md`](../../.claude/rules/code.md).
 
 ## Zdroje
 
-- [`.claude/rules/code.md`](../../.claude/rules/code.md),
-  [`.claude/instruction-limits.json`](../../.claude/instruction-limits.json)
+- [`.claude/rules/code.md`](../../.claude/rules/code.md)
 - Rozhodnutí vlastníka z 2026-12-26, mimo repozitář
