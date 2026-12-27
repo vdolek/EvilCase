@@ -18,7 +18,7 @@ a číslo.
 - Z číselné hodnoty členu se neodvozuje žádný klíč (klíč zámku, mezipaměti ani úložiště, index
   barvy nebo palety).
 - Pořadí deklarace smí rozhodovat jen o řazení.
-- Explicitní čísla u členů výčtu se nevyžadují.
+- Explicitní čísla u členů výčtu se nevyžadují; pravidlo RCS1161 je vypnuté.
 
 V databázi to drží nativní výčtové typy (ADR-0010).
 
