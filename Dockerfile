@@ -66,11 +66,10 @@ RUN dotnet publish EvilCase.Host/EvilCase.Host.csproj \
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-alpine AS final
 
-# curl: the runtime image ships no HTTP client and HEALTHCHECK runs inside the container. ICU: the
-# Alpine image turns globalization off and carries no ICU, which silently makes every culture aware
-# comparison ordinal — wrong for Czech data. tzdata: the Alpine image carries no time zones, and the
-# host refuses to start without Europe/Prague.
-RUN apk add --no-cache curl icu-data-full icu-libs tzdata
+# ICU: the Alpine image turns globalization off and carries no ICU, which silently makes every
+# culture aware comparison ordinal — wrong for Czech data. tzdata: the Alpine image carries no time
+# zones, and the host refuses to start without Europe/Prague.
+RUN apk add --no-cache icu-data-full icu-libs tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
 WORKDIR /app
@@ -87,7 +86,8 @@ RUN mkdir -p /var/lib/evilcase/files && chown "$APP_UID:$APP_UID" /var/lib/evilc
 USER $APP_UID
 EXPOSE 8080
 
+# -Y off: BusyBox wget would send the probe through http_proxy and ignores no_proxy.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD curl --fail --silent http://localhost:8080/health/live || exit 1
+    CMD wget -Y off -q --spider http://localhost:8080/health/live || exit 1
 
 ENTRYPOINT ["dotnet", "EvilBrains.EvilCase.Host.dll"]

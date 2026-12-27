@@ -10,7 +10,7 @@ Sestavuje se z `Dockerfile` v kořeni repozitáře; kontext sestavení je kořen
 - `sdk:11.0` obnoví a publikuje `EvilCase.Host` se `SkipFrontendLibs=true` a `wwwroot` bere z fáze Node. Balík Blazor WebAssembly přijde s ním. Host je předkompilovaný (ReadyToRun) pro `linux-musl` a architekturu z `TARGETARCH`, kterou nastavuje BuildKit ([ADR-0053](../docs/adr/0053-predkompilovany-server.md)).
 - `aspnet:11.0-alpine` ho spouští pod uživatelem image bez práv roota na portu 8080. Vstupní bod je `EvilBrains.EvilCase.Host.dll`; `src/Directory.Build.props` assembly přejmenovává.
 - Publikace hostu vynechává `appsettings.Development.json` a `appsettings.Testing.json`.
-- `HEALTHCHECK` volá `/health/live` přes `curl`.
+- `HEALTHCHECK` volá `/health/live` požadavkem HEAD přes `wget` z BusyBoxu.
 - `tzdata` nese `Europe/Prague`, zónu časů v archivu souborů; bez ní host nenastartuje.
 - Kořen úložiště nahraných souborů `/var/lib/evilcase/files` vzniká pro uživatele image a je pevný.
 
