@@ -17,6 +17,10 @@ Tvary API a klienta.
 - Jeden proces, API pod `/api/**`, MCP server na `/mcp` (SDD-023), same-origin, bez CORS.
   Neznámá cesta pod `/api` je 404 jako Problem Details, nikdy `index.html` frontendu.
 - Každá odpověď pod `/api`, i chybová, nese `Cache-Control: no-store`.
+- JSON a Problem Details pod `/api` se komprimují Brotli nebo gzipem, i přes HTTPS
+  ([ADR-0054](../adr/0054-komprese-odpovedi-api.md)). Obsah souborů a archivy se nekomprimují.
+- Odpověď nesoucí tajemství se nekomprimuje: `/api/api-tokens`. `/mcp` se nekomprimuje vůbec.
+  Nový endpoint s tajemstvím v těle odpovědi se z komprese vyjímá.
 - Business služba vrací kontraktní DTO; žádná druhá sada modelů.
 - Endpoint bez výslovné výjimky vyžaduje přihlášení. Anonymní jsou přihlášení, obnova tokenu,
   odhlášení, health checks, `/version`, upload a download jednorázovým odkazem

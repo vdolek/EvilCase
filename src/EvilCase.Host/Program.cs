@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Threading.RateLimiting;
 using DotNetEnv;
 using EvilBrains.EvilCase.Api;
+using EvilBrains.EvilCase.Api.Contract.ApiTokens;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Api.HealthChecks;
 using EvilBrains.EvilCase.Auth;
@@ -12,6 +13,7 @@ using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Files;
 using EvilBrains.EvilCase.Host;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -181,6 +183,16 @@ builder.Services.AddRateLimiter(
         };
     });
 
+// Both providers default to CompressionLevel.Fastest. JSON only: a stored file is served as it is, ranges included.
+builder.Services.AddResponseCompression(
+    static options =>
+    {
+        options.EnableForHttps = true;
+        options.Providers.Add<BrotliCompressionProvider>();
+        options.Providers.Add<GzipCompressionProvider>();
+        options.MimeTypes = ["application/json", "application/problem+json"];
+    });
+
 builder.Services.AddEvilCaseAuth();
 builder.Services.AddEvilCaseFiles();
 
@@ -227,6 +239,14 @@ app.UseMiddleware<RequestLoggingMiddleware>();
 
 // Ahead of everything that can answer under /api.
 app.UseMiddleware<ApiCacheControlMiddleware>();
+
+// The API only: static assets come precompressed from MapStaticAssets. An answer that carries a secret stays
+// uncompressed, against BREACH; /mcp is outside the branch.
+app.UseWhen(
+    static context => context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+        && !context.Request.Path.StartsWithSegments(ApiTokenRoute.Path, StringComparison.OrdinalIgnoreCase),
+    static branch => branch.UseResponseCompression());
+
 app.UseExceptionHandler();
 
 // A response that ends with a bare status, such as the 401 challenge or the 429 rejection, gets Problem Details.
