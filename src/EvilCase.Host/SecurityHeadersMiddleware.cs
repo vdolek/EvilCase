@@ -5,26 +5,29 @@ namespace EvilBrains.EvilCase.Host;
 internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
     /// <summary>
-    /// Blazor WebAssembly compiles its runtime, which is what 'wasm-unsafe-eval' allows; the app carries
-    /// no inline script, so the policy carries no hash. Inline styles are unavoidable: <c>EcTable</c>
-    /// passes its column template through a custom property on the style attribute. The file preview
-    /// plays and shows file content by its same-origin URL and reads a PDF with a same-origin module worker;
-    /// a picture the app converts itself and an attachment of a data message shown as a picture, audio or video
-    /// are <c>blob:</c> URLs, which only img-src and media-src allow; a PDF attachment reaches PDF.js as bytes.
+    /// Nothing is allowed but what a directive names. Blazor WebAssembly compiles its runtime, which is what
+    /// 'wasm-unsafe-eval' allows; the app carries no inline script. <c>EcTable</c> passes its column template
+    /// on the style attribute. The file preview shows a converted picture and an attachment of a data message
+    /// as <c>blob:</c> URLs and reads a PDF with a same-origin module worker.
     /// </summary>
     private const string ContentSecurityPolicy =
-        "default-src 'self'; "
-            + "base-uri 'self'; "
-            + "object-src 'none'; "
-            + "frame-ancestors 'none'; "
-            + "form-action 'self'; "
+        "default-src 'none'; "
+            + "script-src 'self' 'wasm-unsafe-eval'; "
+            + "style-src 'self' 'unsafe-inline'; "
             + "img-src 'self' blob:; "
             + "media-src 'self' blob:; "
-            + "worker-src 'self'; "
             + "font-src 'self'; "
-            + "style-src 'self' 'unsafe-inline'; "
-            + "script-src 'self' 'wasm-unsafe-eval'; "
-            + "connect-src 'self'";
+            + "connect-src 'self'; "
+            + "manifest-src 'self'; "
+            + "worker-src 'self'; "
+            + "base-uri 'self'; "
+            + "form-action 'self'; "
+            + "frame-ancestors 'none'";
+
+    private const string PermissionsPolicy =
+        "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), "
+            + "local-fonts=(), magnetometer=(), microphone=(), midi=(), payment=(), screen-wake-lock=(), serial=(), "
+            + "usb=(), xr-spatial-tracking=()";
 
     /// <summary>
     /// Sandboxed, so a file served inline never runs script on the app's origin.
@@ -40,7 +43,9 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";
-        headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+        headers["Cross-Origin-Opener-Policy"] = "same-origin";
+        headers["Cross-Origin-Resource-Policy"] = "same-origin";
+        headers["Permissions-Policy"] = PermissionsPolicy;
     };
 
     public async Task Invoke(HttpContext context)

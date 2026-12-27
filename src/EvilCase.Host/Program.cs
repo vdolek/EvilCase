@@ -252,9 +252,6 @@ app.UseExceptionHandler();
 // A response that ends with a bare status, such as the 401 challenge or the 429 rejection, gets Problem Details.
 app.UseStatusCodePages();
 
-if (!app.Environment.IsDevelopment())
-    app.UseHsts();
-
 // Scalar loads from a CDN with an inline script the CSP blocks. The carve-out holds
 // only where Scalar is mapped; elsewhere /scalar is a frontend page.
 app.UseWhen(
