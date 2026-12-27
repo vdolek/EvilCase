@@ -135,6 +135,31 @@ public class NewActRenderTests
     }
 
     [Test]
+    public async Task TextStillBeingTypedOutlivesAttachedFiles()
+    {
+        await using var ctx = FrontendContext.Create();
+
+        ServeContacts(ctx);
+
+        var component = RenderInCase(ctx);
+        var browserFiles = ctx.Services.GetRequiredService<StubBrowserFiles>();
+        browserFiles.Picks.Enqueue([Held(1, "Zpráva.zfo")]);
+        browserFiles.HeldContents[1] = SyntheticZfo.Message();
+
+        // Only input events: the fields still have focus, so no change event has fired.
+        await component.Find("#act-title").InputAsync(new ChangeEventArgs { Value = "Odvolání" });
+        await component.Find("#act-external-number").InputAsync(new ChangeEventArgs { Value = "MT-7/2026" });
+        await component.Find("#act-files-input").ChangeAsync(new ChangeEventArgs());
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-03"), "the attached message prefills the act");
+            Assert.That(Title(component), Is.EqualTo("Odvolání"), "a typed title is never overwritten");
+            Assert.That(component.Find("#act-external-number").GetAttribute("value"), Is.EqualTo("MT-7/2026"), "a typed number is never overwritten");
+        }
+    }
+
+    [Test]
     public async Task RemovingTheMainFileMakesTheNextOneMain()
     {
         await using var ctx = FrontendContext.Create();

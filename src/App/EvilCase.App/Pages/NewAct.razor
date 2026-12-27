@@ -50,7 +50,7 @@
 
                             <EcField Label="Název úkonu" Required ControlId="act-title" Hint="Nejvýše 256 znaků">
                                 <ChildContent>
-                                    <InputText id="act-title" class="ec-input" autofocus @bind-Value="this.model.Title" />
+                                    <InputText id="act-title" class="ec-input" autofocus @bind-Value="this.model.Title" @oninput="this.TypeTitle" />
                                 </ChildContent>
                                 <Error><ValidationMessage For="() => this.model.Title" /></Error>
                             </EcField>
@@ -64,7 +64,7 @@
                                 </EcField>
                                 <EcField Label="Externí číslo jednací" ControlId="act-external-number">
                                     <ChildContent>
-                                        <InputText id="act-external-number" class="ec-input ec-input-mono" placeholder="Číslo jednací nebo spisová značka u úřadu nebo soudu" @bind-Value="this.model.ExternalActNumber" />
+                                        <InputText id="act-external-number" class="ec-input ec-input-mono" placeholder="Číslo jednací nebo spisová značka u úřadu nebo soudu" @bind-Value="this.model.ExternalActNumber" @oninput="this.TypeExternalActNumber" />
                                     </ChildContent>
                                     <Error><ValidationMessage For="() => this.model.ExternalActNumber" /></Error>
                                 </EcField>
@@ -293,6 +293,19 @@
             this.pickedCase = null;
             this.error = "Spis se nepodařilo načíst. Vyberte ho znovu.";
         }
+    }
+
+    // A file can prefill while the field has focus, so the typed text is in the model before any change event.
+    private void TypeTitle(ChangeEventArgs args)
+    {
+        this.model.Title = args.Value?.ToString() ?? "";
+        this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.Title));
+    }
+
+    private void TypeExternalActNumber(ChangeEventArgs args)
+    {
+        this.model.ExternalActNumber = args.Value?.ToString() ?? "";
+        this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.ExternalActNumber));
     }
 
     private void OnDirectionChanged(ActDirection? direction)
