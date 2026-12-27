@@ -245,6 +245,18 @@ public class McpEndpointTests
     }
 
     [Test]
+    public async Task AnEnumArgumentGivenAsANumberIsAToolError()
+    {
+        await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadOnly));
+
+        var result = await mcp.CallToolAsync(
+            "list_cases",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["request"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["take"] = 10, ["status"] = 1 } });
+
+        Assert.That(result.IsError, Is.True, "a tool takes an enum as its member name");
+    }
+
+    [Test]
     public async Task AnInvalidArgumentIsAToolErrorWithTheValidationMessage()
     {
         await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadOnly));

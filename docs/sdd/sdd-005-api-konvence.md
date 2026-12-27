@@ -32,8 +32,8 @@ Tvary API a klienta.
   stažení obsahu, detail souboru není. Založení záznamu, který nemá detail, odpovídá 201 bez
   `Location`: API token a štítek. Upload, který nic neuloží, protože se obsah shoduje s aktuální
   verzí, odpovídá 200. Komentář odpovídá 204 i na založení. Editace a smazání odpovídají 204.
-- V těle jde hodnota výčtu jako název; číslo ani neznámý název se nepřijme (400). V query
-  stringu ji váže framework, který číslo bere.
+- Hodnota výčtu jde v těle, v query stringu i v argumentu nástroje MCP jako přesný název včetně
+  velikosti písmen; číslo ani jiný text se nepřijme (v API 400, v MCP chyba nástroje).
 - Každý výpis bere stránku, směr řazení, svůj řadicí klíč a hledaný text; k tomu zúžení své
   agendy. Rozsah dat, kontakt a štítky berou výpisy spisů a úkonů; výpis kontaktů je nezná,
   protože kontakt nenese štítek, kontakt ani datum. Výpis nepřijímá parametr, který neuplatní.

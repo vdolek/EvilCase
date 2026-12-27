@@ -56,6 +56,11 @@ public static class Bootstrap
                     options.ModelBinderProviders.First(static provider => provider is CollectionModelBinderProvider));
 
                 options.ModelBinderProviders.Insert(collections, new ReadOnlyListModelBinderProvider());
+
+                var enums = options.ModelBinderProviders.IndexOf(
+                    options.ModelBinderProviders.First(static provider => provider is EnumTypeModelBinderProvider));
+
+                options.ModelBinderProviders[enums] = new EnumNameModelBinderProvider(options.ModelBinderProviders[enums]);
             })
             .AddApplicationPart(typeof(Bootstrap).Assembly);
 
@@ -92,7 +97,7 @@ public static class Bootstrap
         services
             .AddMcpServer(static options => options.ServerInfo = new Implementation { Name = "EvilCase", Version = "1.0" })
             .WithHttpTransport(static options => options.Stateless = true)
-            .WithTools(McpToolTypes)
+            .WithTools(McpToolTypes, McpJson.ToolOptions())
             .WithRequestFilters(static filters => filters
                 .AddListToolsFilter(McpScopeFilters.ListTools)
 

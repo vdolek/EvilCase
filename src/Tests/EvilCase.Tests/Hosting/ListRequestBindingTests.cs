@@ -4,6 +4,7 @@ using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Lists;
 using EvilBrains.EvilCase.Business.Acts;
 using EvilBrains.EvilCase.Business.Cases;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EvilBrains.EvilCase.Tests.Hosting;
@@ -99,6 +100,24 @@ public class ListRequestBindingTests
                 this.boundActs.Single().SortDirection,
                 Is.EqualTo(ListSortDirection.Descending),
                 "a list takes the sort its caller asks for, though the shared request declares both");
+        }
+    }
+
+    [TestCase("/api/cases?take=20&status=1", "Status")]
+    [TestCase("/api/cases?take=20&status=closed", "Status")]
+    [TestCase("/api/cases?take=20&scope=1", "Scope")]
+    [TestCase("/api/acts?take=20&sort=2", "Sort")]
+    [TestCase("/api/acts?take=20&direction=0", "Direction")]
+    [TestCase("/api/acts?take=20&sortDirection=Ascending,Descending", "SortDirection")]
+    public async Task AnEnumInTheQueryBindsByNameOnly(string path, string field)
+    {
+        using var response = await this.Get(path);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), "a query carries an enum as its member name");
+            Assert.That(problem?.Errors.Keys, Does.Contain(field).IgnoreCase, "the refusal names the parameter");
         }
     }
 
