@@ -36,8 +36,12 @@ FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 # base image happens to carry.
 WORKDIR /source/src
 
+# The host is published ReadyToRun (EvilCase.Host.csproj) for Alpine and the architecture of the image.
+ARG TARGETARCH
 COPY --from=projects /projects ./
-RUN dotnet restore EvilCase.Host/EvilCase.Host.csproj
+RUN dotnet restore EvilCase.Host/EvilCase.Host.csproj \
+        --os linux-musl \
+        --arch ${TARGETARCH}
 
 COPY src/ ./
 COPY docs/export/ ../docs/export/
@@ -49,6 +53,9 @@ ARG SOURCE_DATE=
 ARG BUILD_DATE=
 RUN dotnet publish EvilCase.Host/EvilCase.Host.csproj \
         --configuration Release \
+        --os linux-musl \
+        --arch ${TARGETARCH} \
+        --no-self-contained \
         --no-restore \
         --output /app \
         -p:SkipFrontendLibs=true \
