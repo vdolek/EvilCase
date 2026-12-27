@@ -47,6 +47,7 @@ public class SecurityHeadersTests
     }
 
     [TestCase("/some/client/route", HttpStatusCode.OK, AppPolicy)]
+    [TestCase("/favicon.svg", HttpStatusCode.OK, AppPolicy)]
     [TestCase("/api/cases", HttpStatusCode.Unauthorized, AppPolicy)]
     [TestCase("/api/no-such-endpoint", HttpStatusCode.NotFound, AppPolicy)]
     [TestCase(FileLinkRoute.Path + "?secret=s3cr3t", HttpStatusCode.InternalServerError, FilePolicy)]
@@ -60,11 +61,20 @@ public class SecurityHeadersTests
             Assert.That(Header(response, "Content-Security-Policy"), Is.EqualTo(policy));
             Assert.That(Header(response, "X-Content-Type-Options"), Is.EqualTo("nosniff"));
             Assert.That(Header(response, "X-Frame-Options"), Is.EqualTo("DENY"));
+            Assert.That(Header(response, "X-Robots-Tag"), Is.EqualTo("noindex, nofollow"));
             Assert.That(Header(response, "Referrer-Policy"), Is.EqualTo("no-referrer"));
             Assert.That(Header(response, "Cross-Origin-Opener-Policy"), Is.EqualTo("same-origin"));
             Assert.That(Header(response, "Cross-Origin-Resource-Policy"), Is.EqualTo("same-origin"));
             Assert.That(Header(response, "Permissions-Policy"), Is.EqualTo(Permissions));
         }
+    }
+
+    [Test]
+    public async Task NoRobotsFileKeepsACrawlerFromReadingTheHeader()
+    {
+        using var response = await this.client.GetAsync(new Uri("/robots.txt", UriKind.Relative));
+
+        Assert.That((int)response.StatusCode, Is.InRange(400, 499), "a disallowed page is never read, so its noindex header is not seen");
     }
 
     [Test]
