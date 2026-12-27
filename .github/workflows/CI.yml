@@ -76,14 +76,9 @@ jobs:
         run: dotnet r format-check
         working-directory: ./src
 
-      # Restore dependencies
-      - name: Restore .NET dependencies
-        run: dotnet restore
-        working-directory: ./src
-
       # Build the solution; it enforces code style and analyzers as errors
       - name: Build the solution
-        run: dotnet r build -- --no-restore
+        run: dotnet r build
         working-directory: ./src
 
       # Test the solution
