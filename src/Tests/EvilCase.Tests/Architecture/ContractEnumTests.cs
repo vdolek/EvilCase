@@ -26,6 +26,21 @@ public class ContractEnumTests
                     () => JsonSerializer.Deserialize("0", type, JsonSerializerOptions.Web),
                     Throws.TypeOf<JsonException>(),
                     $"{type.Name}: a number is not read as an enum");
+
+                var names = Enum.GetNames(type);
+
+                Assert.That(
+                    () => JsonSerializer.Deserialize($"\"{names[0]},{names[^1]}\"", type, JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a list of names is not read as an enum");
+                Assert.That(
+                    () => JsonSerializer.Deserialize($"\"{names[0].ToUpperInvariant()}\"", type, JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a name in another letter case is not read as an enum");
+                Assert.That(
+                    () => JsonSerializer.Deserialize($"{{\"{names[0].ToUpperInvariant()}\":0}}", typeof(Dictionary<,>).MakeGenericType(type, typeof(int)), JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a property name in another letter case is not read as an enum");
             }
         }
     }

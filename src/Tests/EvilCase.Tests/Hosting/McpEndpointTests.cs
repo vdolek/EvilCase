@@ -288,6 +288,19 @@ public class McpEndpointTests
     }
 
     [Test]
+    public async Task AnEnumArgumentIsDeclaredWithItsMemberNames()
+    {
+        await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadOnly));
+
+        var tools = await mcp.ListToolsAsync();
+
+        var schema = tools.Single(static tool => string.Equals(tool.Name, "list_cases", StringComparison.Ordinal)).JsonSchema;
+        var names = schema.GetProperty("properties").GetProperty("request").GetProperty("properties").GetProperty("status").GetProperty("enum");
+
+        Assert.That(names.EnumerateArray().Select(static name => name.GetString()), Is.EqualTo(Enum.GetNames<CaseStatusFilter>()), "an agent reads the values from the schema");
+    }
+
+    [Test]
     public async Task EveryToolIsDescribedAndAnnotated()
     {
         await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadWrite));
