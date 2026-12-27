@@ -2,7 +2,7 @@
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-12-27
-- **Oblast:** Nasazení a provoz
+- **Oblast:** Bezpečnost a přihlášení
 - **Důvod:** odvozený
 
 ## Kontext

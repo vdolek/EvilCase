@@ -12,12 +12,12 @@ verzi do PR #884 neukazovala.
 
 ## Rozhodnutí
 
-- Verzi určuje tag vydání na GitHubu `vX.Y.Z`. Image vydání nese značky `X.Y.Z`, `X.Y`, `X`
-  a `latest`; verze s příponou předběžného vydání (`vX.Y.Z-rc.N`) značku `latest` nedostane.
+- Verzi určuje tag vydání na GitHubu `vX.Y.Z`. Image vydání nese tagy `X.Y.Z`, `X.Y`, `X`
+  a `latest`; verze s příponou předběžného vydání (`vX.Y.Z-rc.N`) tag `latest` nedostane.
 - Vydání publikuje vlastník, když chce nasadit na produkci; publikace je schválením nasazení
   (ADR-0028).
-- Sestavení z `master` nese značky `edge` a `master-<sha>` a verzi
-  `<poslední vydání>-edge.<počet commitů od něj>`. Místní sestavení má verzi `0.0.0`.
+- Sestavení z `master` nese tagy `edge` a `master-<sha>` a verzi
+  `<poslední vydání>-edge.<počet commitů od něj>`. Lokální sestavení má verzi `0.0.0`.
 - `edge` se navíc každý týden sestaví znovu bez cache a vydání cache nečte
   ([ADR-0044](0044-akce-na-commit-a-tydenni-edge.md)).
 - Verze, commit, jeho datum a datum sestavení přicházejí do sestavení image jako argumenty.

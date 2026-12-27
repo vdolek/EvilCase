@@ -20,7 +20,7 @@ leží mimo tento repozitář.
 - Po úspěšné publikaci image spustí workflow tohoto repozitáře nasazení a předá mu `edge`,
   nebo verzi vydání. Jde spustit i ručně.
 - Mimo Production ukazuje aplikace název prostředí v horní liště.
-- Nasazený stack neseeduje vzorová data.
+- Staging načítá vzorová data.
 
 Důvod potvrdil vlastník: staging vedle produkce slouží k testování nových funkcí na oddělených
 datech, aby se nezasahovalo do produkčních, reálně používaných. Publikace vydání je krok

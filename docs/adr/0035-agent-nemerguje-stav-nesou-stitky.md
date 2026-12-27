@@ -23,11 +23,13 @@ request čeká na schválení nebo má červené CI; neukáže, zda na něm agen
 - `ci-failed` je příznak vedle stavu: červené CI ho přidá, i po překročení
   časového limitu, zelené odebere. Zrušený běh ho nemění.
 - Workflow `pr-state.yml` štítky dorovnává: nový pull request z větve `claude/` dostane
-  `agent-in-progress`, komentář `## Code review` přepne na `agent-done`, vlastníkův komentář nebo červené CI přepnou `agent-done` na `waiting-for-agent`, zavření
-  štítky odebere. Na issue drží jeden stavový štítek, vlastníkův komentář přepne `agent-done` na
-  `waiting-for-agent`, zavření štítek odebere a znovuotevření nastaví `waiting-for-agent`, pokud
-  na něm agent nepracuje. První štítek dává issue agent nebo vlastník; issue, které ho nikdy
-  nemělo, se nedotkne.
+  `agent-in-progress`, komentář `## Code review` přepne na `agent-done`, vlastníkův komentář nebo
+  červené CI přepnou `agent-done` na `waiting-for-agent`, zavření štítky odebere. Na pull requestu
+  i issue drží jeden stavový štítek: po přidání dalšího zůstane ten, který agent nebo vlastník
+  přidal naposledy; jen `waiting-for-agent`, které po jejich `agent-done` nastavil komentář nebo
+  červené CI, zůstane. Na issue vlastníkův komentář přepne `agent-done` na `waiting-for-agent`,
+  zavření štítek odebere a znovuotevření nastaví `waiting-for-agent`, pokud na něm agent nepracuje.
+  První štítek dává issue agent nebo vlastník; issue, které ho nikdy nemělo, se nedotkne.
 - Na odpověď čeká jen komentář vlastníka.
 
 Důvod potvrdil vlastník: merge a uzavření konverzace jsou jeho přijetí změny. Důvod štítků

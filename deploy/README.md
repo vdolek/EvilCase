@@ -46,14 +46,14 @@ Tři klíče pod `EvilBrains:EvilCase:Hosting` přizpůsobí pipeline tomu, co s
 
 Jednorázové odkazy na soubory, které vydává MCP server, jsou absolutní URL ze schématu a hostitele požadavku na `/mcp`. `AllowedHosts` (klíč nejvyšší úrovně) uvádí hostitele, kterým aplikace odpovídá; produkce ho nastavuje na veřejného hostitele a `localhost`, který volá kontrola zdraví kontejneru. Za proxy dodá `BehindReverseProxy` schéma z `X-Forwarded-Proto`; hostitel je hlavička `Host`, takže proxy přeposílá původní.
 
-## Více replik
+## Více instancí
 
 - Sondy startup a liveness volají `/health/live`, readiness `/health/ready`. Sonda posílá `Host: localhost` nebo jiného hostitele z `AllowedHosts`; na jakéhokoli jiného odpoví filtr hostitelů 400.
 - `/health/live` odpoví až po dokončení migrací při startu, takže sonda startup musí počkat i na nejpomalejší migraci.
-- EF Core drží při migraci zámek v databázi; repliky startující zároveň na sebe počkají.
-- První seed administrátora běží proti prázdné databázi s jednou replikou.
-- Nahrané soubory potřebují úložiště sdílené všemi replikami, například svazek `ReadWriteMany`, na `/var/lib/evilcase/files`.
-- Limity požadavků se počítají na repliku.
+- EF Core drží při migraci zámek v databázi; instance startující zároveň na sebe počkají.
+- První seed administrátora běží proti prázdné databázi s jednou instancí.
+- Nahrané soubory potřebují úložiště sdílené všemi instancemi, například svazek `ReadWriteMany`, na `/var/lib/evilcase/files`.
+- Limity požadavků se počítají na instanci.
 
 ## Odchozí síť
 
@@ -89,7 +89,7 @@ Klíč nebo token se mění jen při podezření na únik nebo při vypršení (
 
 Nový klíč má aspoň 32 znaků, například výstup `openssl rand -base64 48`. Zapíše se do `.env` a stack se nasadí znovu.
 
-Výměna zneplatní každý vydaný přístupový token; žije nejvýš 15 minut. Prohlížeč na odmítnutí sám obnoví relaci refresh tokenem, který výměnu přežije, a požadavek zopakuje. Nahrání souboru se neopakuje: to, které právě běží, selže a uživatel ho spustí znovu. API tokeny a jednorázové odkazy na soubory na klíči nezávisejí. Repliky s různými klíči si navzájem odmítají tokeny. Při víc replikách se proto všechny zastaví dřív, než první nastartuje s novým klíčem, například strategií Recreate nebo škálováním na nulu; postupná aktualizace se tu nepoužije.
+Výměna zneplatní každý vydaný přístupový token; žije nejvýš 15 minut. Prohlížeč na odmítnutí sám obnoví relaci refresh tokenem, který výměnu přežije, a požadavek zopakuje. Nahrání souboru se neopakuje: to, které právě běží, selže a uživatel ho spustí znovu. API tokeny a jednorázové odkazy na soubory na klíči nezávisejí. Instance s různými klíči si navzájem odmítají tokeny. Při víc instancích se proto všechny zastaví dřív, než první nastartuje s novým klíčem, například strategií Recreate nebo škálováním na nulu; postupná aktualizace se tu nepoužije.
 
 ### Heslo databáze (`EVILCASE_CONNECTION_STRING`)
 

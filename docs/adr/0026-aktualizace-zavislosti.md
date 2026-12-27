@@ -33,7 +33,7 @@ nekompatibilní, se posuzují jednotlivě. Proč má aktualizace odklad, zdroje 
 
 - Běžná aktualizace dorazí nejdřív sedm dní po vydání (PR #805).
 - Zranitelnost v tranzitivní závislosti se řeší přímým odkazem na opravenou verzi (PR #794).
-- Běhový image bere plovoucí značku základního image; opravu runtime přinese až nové sestavení
+- Běhový image bere plovoucí tag základního image; opravu runtime přinese až nové sestavení
   (PR #794).
 
 ## Zdroje
