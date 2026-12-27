@@ -13,7 +13,8 @@ postavených na sobě nekontroloval nikdo (PR #108).
 
 ## Rozhodnutí
 
-- Plná brána je CI na GitHubu: limity délky AI instrukcí, sestavení, testy a SQL skript migrací.
+- Plná brána je CI na GitHubu: limity délky AI instrukcí, kontrola formátu, sestavení, testy a SQL
+  skript migrací.
 - CI běží na každém pull requestu bez ohledu na cílovou větev. Image se publikuje jen z commitu,
   který jím prošel.
 - Sestavení je Release s varováními jako chybami. Styl kódu a analyzátory se vynucují
@@ -27,8 +28,7 @@ postavených na sobě nekontroloval nikdo (PR #108).
 - **CI jen pro pull requesty do `master`.** Čtyři pull requesty nebyly nikdy sestavené (PR #108).
 - **StyleCop.Analyzers.** Neudržovaný a neslučitelný s extension members; nahradila ho pravidla
   IDE, Meziantou.Analyzer a vlastní analyzátory (PR #16).
-- **Samostatný krok formátu a cache NuGet v CI.** Sestavení selže na týchž nálezech (PR #666);
-  cache šetřila jen několik sekund (PR #679).
+- **Cache NuGet v CI.** Šetřila jen několik sekund (PR #679).
 
 ## Důsledky
 
