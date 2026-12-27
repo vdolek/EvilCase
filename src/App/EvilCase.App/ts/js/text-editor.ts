@@ -41,7 +41,9 @@ const editors = new Map<HTMLElement, EditorEntry | ViewerEntry>();
 let library: Promise<CodeMirrorLibrary> | null = null;
 
 export function loadLibrary() {
-    library ??= (import(new URL('../lib/codemirror/codemirror.min.js', import.meta.url).href) as Promise<CodeMirrorLibrary>).catch((error: unknown) => {
+    library ??= (
+        import(new URL('../lib/codemirror/codemirror.min.js', import.meta.url).href) as Promise<CodeMirrorLibrary>
+    ).catch((error: unknown) => {
         library = null;
         throw error;
     });
@@ -52,7 +54,14 @@ export function loadLibrary() {
 // Opens an editor of the text in host. Ctrl+S or Cmd+S anywhere in the dialog asks the owner to save. The owner hears
 // NotifyChanged(dirty, canUndo, canRedo), NotifyMatches(current, total) of its search, NotifyFind on Ctrl+F, NotifySave
 // and NotifyCompared(added, removed, changes) of the changes it shows.
-export async function openEditor(host: HTMLElement, text: string, language: Language | null, indentUnit: string, label: string, owner: DotNetObject) {
+export async function openEditor(
+    host: HTMLElement,
+    text: string,
+    language: Language | null,
+    indentUnit: string,
+    label: string,
+    owner: DotNetObject,
+) {
     const { createEditor } = await loadLibrary();
 
     // Closed while the library loaded.
@@ -60,11 +69,17 @@ export async function openEditor(host: HTMLElement, text: string, language: Lang
 
     closeEditor(host);
 
-    const editor = createEditor(host, text, language, indentUnit, label,
+    const editor = createEditor(
+        host,
+        text,
+        language,
+        indentUnit,
+        label,
         (dirty, canUndo, canRedo) => owner.invokeMethodAsync('NotifyChanged', dirty, canUndo, canRedo),
         () => owner.invokeMethodAsync('NotifyFind'),
         (current, total) => owner.invokeMethodAsync('NotifyMatches', current, total),
-        (added, removed, changes) => owner.invokeMethodAsync('NotifyCompared', added, removed, changes));
+        (added, removed, changes) => owner.invokeMethodAsync('NotifyCompared', added, removed, changes),
+    );
     const stop = new AbortController();
     const { signal } = stop;
 
@@ -77,18 +92,22 @@ export async function openEditor(host: HTMLElement, text: string, language: Lang
         editor.tabFocus(false);
     };
     host.addEventListener('focusin', release, { signal });
-    host.addEventListener('keydown', (event) => {
-        if (event.isComposing) return;
-        if (event.key !== 'Escape') {
-            if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) release();
-        } else if (!escaped || event.repeat) {
-            escaped = true;
-            editor.tabFocus(true);
-            event.preventDefault();
-        } else {
-            release();
-        }
-    }, { signal });
+    host.addEventListener(
+        'keydown',
+        (event) => {
+            if (event.isComposing) return;
+            if (event.key !== 'Escape') {
+                if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) release();
+            } else if (!escaped || event.repeat) {
+                escaped = true;
+                editor.tabFocus(true);
+                event.preventDefault();
+            } else {
+                release();
+            }
+        },
+        { signal },
+    );
     onSave(host, owner, signal);
 
     editors.set(host, { editor, stop });
@@ -97,7 +116,14 @@ export async function openEditor(host: HTMLElement, text: string, language: Lang
 
 // Opens a read-only view of the text in host, formatted by the worker first with format; answers { formatted, invalid }.
 // view, the preview toolbar's .NET reference, hears NotifyZoom, NotifyMatches and NotifyFind.
-export async function openViewer(host: HTMLElement, text: string, language: Language | null, format: boolean, label: string, view: DotNetObject) {
+export async function openViewer(
+    host: HTMLElement,
+    text: string,
+    language: Language | null,
+    format: boolean,
+    label: string,
+    view: DotNetObject,
+) {
     const { createViewer } = await loadLibrary();
 
     // Closed while the library loaded.
@@ -106,7 +132,19 @@ export async function openViewer(host: HTMLElement, text: string, language: Lang
     closeEditor(host);
 
     const stop = new AbortController();
-    const entry: ViewerEntry = { viewer: null, stop, view, original: text, formatted: null, zoom: 1, folded: null, query: '', matches: [], current: 0, typing: null };
+    const entry: ViewerEntry = {
+        viewer: null,
+        stop,
+        view,
+        original: text,
+        formatted: null,
+        zoom: 1,
+        folded: null,
+        query: '',
+        matches: [],
+        current: 0,
+        typing: null,
+    };
 
     editors.set(host, entry);
 
@@ -116,11 +154,22 @@ export async function openViewer(host: HTMLElement, text: string, language: Lang
     if (editors.get(host) !== entry) return { formatted: false, invalid: false };
 
     entry.formatted = answer.formatted ?? null;
-    entry.viewer = createViewer(host, host.parentElement ?? host, entry.formatted ?? text, language, label,
-        () => view.invokeMethodAsync('NotifyFind').catch(() => {}));
+    entry.viewer = createViewer(host, host.parentElement ?? host, entry.formatted ?? text, language, label, () =>
+        view.invokeMethodAsync('NotifyFind').catch(() => {}),
+    );
 
-    wheelZoom(host.parentElement ?? host, stop.signal, () => entry.zoom, (zoom) => setZoom(host, entry, zoom));
-    touchZoom(host.parentElement ?? host, stop.signal, () => entry.zoom, (zoom) => setZoom(host, entry, zoom));
+    wheelZoom(
+        host.parentElement ?? host,
+        stop.signal,
+        () => entry.zoom,
+        (zoom) => setZoom(host, entry, zoom),
+    );
+    touchZoom(
+        host.parentElement ?? host,
+        stop.signal,
+        () => entry.zoom,
+        (zoom) => setZoom(host, entry, zoom),
+    );
 
     return { formatted: entry.formatted !== null, invalid: answer.invalid === true };
 }
@@ -215,7 +264,14 @@ function search(entry: ViewerEntry) {
 
     const top = entry.viewer!.firstVisible();
 
-    if (entry.matches.length > 0) show(entry, Math.max(entry.matches.findIndex(([from]) => from >= top), 0));
+    if (entry.matches.length > 0)
+        show(
+            entry,
+            Math.max(
+                entry.matches.findIndex(([from]) => from >= top),
+                0,
+            ),
+        );
     else report(entry);
 }
 

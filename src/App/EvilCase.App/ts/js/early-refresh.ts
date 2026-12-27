@@ -8,7 +8,11 @@ interface RefreshResult {
 
 // The timeout bounds how long a stalled request holds the lock every tab waits on.
 async function post(): Promise<RefreshResult> {
-    const response = await fetch(new URL('api/auth/refresh', document.baseURI), { method: 'POST', credentials: 'include', signal: AbortSignal.timeout(30000) });
+    const response = await fetch(new URL('api/auth/refresh', document.baseURI), {
+        method: 'POST',
+        credentials: 'include',
+        signal: AbortSignal.timeout(30000),
+    });
     return { status: response.status, body: response.status === 200 ? await response.text() : null };
 }
 
@@ -16,17 +20,18 @@ async function post(): Promise<RefreshResult> {
 async function postRetryingSuperseded() {
     const result = await post();
 
-    if (result.status !== 409)
-        return result;
+    if (result.status !== 409) return result;
 
-    await new Promise(resolve => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, 250));
     return post();
 }
 
 // The lock spans every tab of the origin, so each refresh sends the cookie the one before it left.
 // Null when the request did not complete.
 export function refreshSession(): Promise<RefreshResult | null> {
-    const refresh = navigator.locks ? navigator.locks.request('evilcase-refresh', postRetryingSuperseded) : postRetryingSuperseded();
+    const refresh = navigator.locks
+        ? navigator.locks.request('evilcase-refresh', postRetryingSuperseded)
+        : postRetryingSuperseded();
     return refresh.catch(() => null);
 }
 

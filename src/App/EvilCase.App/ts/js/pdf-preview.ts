@@ -27,9 +27,11 @@ interface MatchesCount {
 // and search, and links. Forms, scripts and the editor stay off. The document loads from its content URL with the
 // session cookie; the view reports its page, zoom and search matches to `view`, a .NET object reference.
 // The canvas limit PDF.js sets itself on phones and tablets, whose browsers fail on larger canvases.
-const pdfCanvasPixels = /Android|\b(?:iPad|iPhone|iPod)(?=;)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    ? 5242880
-    : 16 * 1024 * 1024;
+const pdfCanvasPixels =
+    /Android|\b(?:iPad|iPhone|iPod)(?=;)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        ? 5242880
+        : 16 * 1024 * 1024;
 const pdfs = new Map<HTMLDivElement, Pdf>();
 let pdfjs: PdfJs | undefined;
 let pdfViewerModule: PdfViewerModule | undefined;
@@ -120,7 +122,7 @@ function on<T>(eventBus: EventBus, name: string, signal: AbortSignal, listener: 
 }
 
 function next<T>(eventBus: EventBus, name: string, signal: AbortSignal) {
-    return new Promise<T>(resolve => eventBus.on(name, resolve, { once: true, signal }));
+    return new Promise<T>((resolve) => eventBus.on(name, resolve, { once: true, signal }));
 }
 
 async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, view: DotNetObject) {
@@ -179,7 +181,12 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
     });
     // The opening zoom is the page width, at most 100 %; it follows the preview's size until the zoom changes.
     const pdf: Pdf = {
-        disposed: false, ready: false, opening: true, viewer, eventBus, document: null,
+        disposed: false,
+        ready: false,
+        opening: true,
+        viewer,
+        eventBus,
+        document: null,
         dispose: () => {
             pdf.disposed = true;
             abort.abort();
@@ -200,10 +207,19 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
     };
 
     on(eventBus, 'pagechanging', signal, ({ pageNumber }: { pageNumber: number }) => notify('NotifyPage', pageNumber));
-    on(eventBus, 'scalechanging', signal, ({ scale, presetValue }: { scale: number; presetValue?: string }) => notify('NotifyZoom', Math.round(scale * 100), presetValue ?? ''));
-    on(eventBus, 'updatefindmatchescount', signal, ({ matchesCount }: { matchesCount: MatchesCount }) => notify('NotifyMatches', matchesCount.current, matchesCount.total, false));
-    on(eventBus, 'updatefindcontrolstate', signal, ({ state, matchesCount }: { state: number; matchesCount: MatchesCount }) =>
-        notify('NotifyMatches', matchesCount.current, matchesCount.total, state === viewerLib.FindState.PENDING));
+    on(eventBus, 'scalechanging', signal, ({ scale, presetValue }: { scale: number; presetValue?: string }) =>
+        notify('NotifyZoom', Math.round(scale * 100), presetValue ?? ''),
+    );
+    on(eventBus, 'updatefindmatchescount', signal, ({ matchesCount }: { matchesCount: MatchesCount }) =>
+        notify('NotifyMatches', matchesCount.current, matchesCount.total, false),
+    );
+    on(
+        eventBus,
+        'updatefindcontrolstate',
+        signal,
+        ({ state, matchesCount }: { state: number; matchesCount: MatchesCount }) =>
+            notify('NotifyMatches', matchesCount.current, matchesCount.total, state === viewerLib.FindState.PENDING),
+    );
 
     // A password-protected or damaged file rejects here, and nothing is shown of it.
     pdf.document = await task.promise;

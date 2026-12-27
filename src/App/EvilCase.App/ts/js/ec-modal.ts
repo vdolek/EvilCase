@@ -22,8 +22,14 @@ function toggleSize(event: MouseEvent) {
     if (!dialog.hasAttribute('data-ec-maximizable')) return;
     // A dialog standing in this one's content is not the window to resize.
     if (target.closest('dialog') !== dialog) return;
-    if (!target.closest('.ec-modal-header')?.querySelector('.ec-modal-maximize button')?.getClientRects().length) return;
-    if (target.closest('a, button, input, select, textarea, [contenteditable], .ec-file-rename, .ec-menu-anchor, .ec-popover-anchor')) return;
+    if (!target.closest('.ec-modal-header')?.querySelector('.ec-modal-maximize button')?.getClientRects().length)
+        return;
+    if (
+        target.closest(
+            'a, button, input, select, textarea, [contenteditable], .ec-file-rename, .ec-menu-anchor, .ec-popover-anchor',
+        )
+    )
+        return;
     // The double-click selected a word of the title.
     window.getSelection()?.removeAllRanges();
     owners.get(dialog)?.invokeMethodAsync('ToggleMaximized');
@@ -73,7 +79,8 @@ function unlockScroll(dialog: HTMLDialogElement) {
 
     document.documentElement.classList.remove('ec-scroll-locked');
 
-    if (location.href === page!.href && (window.scrollX !== page!.x || window.scrollY !== page!.y)) window.scrollTo(page!.x, page!.y);
+    if (location.href === page!.href && (window.scrollX !== page!.x || window.scrollY !== page!.y))
+        window.scrollTo(page!.x, page!.y);
 }
 
 // Answers the dialog's lock of the page scroll; its release frees a dialog removed while open, which fires no close,
@@ -88,10 +95,14 @@ export function openModal(dialog: HTMLDialogElement, owner: DotNetObject) {
         dialog.addEventListener('keydown', keepEscape);
         dialog.addEventListener('dblclick', toggleSize);
         dialog.addEventListener('pointerdown', startDrag);
-        dialog.addEventListener('close', () => {
-            unlockScroll(dialog);
-            owner.invokeMethodAsync('NotifyClosed');
-        }, { once: true });
+        dialog.addEventListener(
+            'close',
+            () => {
+                unlockScroll(dialog);
+                owner.invokeMethodAsync('NotifyClosed');
+            },
+            { once: true },
+        );
         dialog.showModal();
         dialog.querySelector<HTMLElement>('input:not([type=file]), select, textarea, button')?.focus();
     }
@@ -116,5 +127,6 @@ export function closeModal(dialog: HTMLDialogElement) {
 
 // A frame that replaced another in a dialog taking the focus the old one held.
 export function focusContent(dialog: HTMLDialogElement) {
-    if (dialog.open && !dialog.contains(document.activeElement)) dialog.querySelector<HTMLElement>('input:not([type=file]), select, textarea, button')?.focus();
+    if (dialog.open && !dialog.contains(document.activeElement))
+        dialog.querySelector<HTMLElement>('input:not([type=file]), select, textarea, button')?.focus();
 }

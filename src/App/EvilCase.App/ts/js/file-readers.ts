@@ -43,7 +43,7 @@ async function decodeHeic(buffer: ArrayBuffer) {
     const target = new ImageData(width, height);
 
     await new Promise<void>((resolve, reject) => {
-        image.display(target, result => (result ? resolve() : reject(new Error('The image did not decode.'))));
+        image.display(target, (result) => (result ? resolve() : reject(new Error('The image did not decode.'))));
     });
 
     return target;
@@ -59,7 +59,12 @@ export async function createPngUrl(contentStream: DotNetStream) {
     canvas.height = image.height;
     canvas.getContext('2d')!.putImageData(image, 0, 0);
 
-    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => (result ? resolve(result) : reject(new Error('The image did not encode.'))), 'image/png'));
+    const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(
+            (result) => (result ? resolve(result) : reject(new Error('The image did not encode.'))),
+            'image/png',
+        ),
+    );
 
     return URL.createObjectURL(blob);
 }

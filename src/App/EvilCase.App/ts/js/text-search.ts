@@ -24,7 +24,12 @@ export function fold(text: string) {
         const code = char.codePointAt(0)!;
 
         if (code < 0x80) {
-            folded += code >= 65 && code <= 90 ? String.fromCharCode(code + 32) : code === 9 || code === 10 || code === 13 ? ' ' : char;
+            folded +=
+                code >= 65 && code <= 90
+                    ? String.fromCharCode(code + 32)
+                    : code === 9 || code === 10 || code === 13
+                      ? ' '
+                      : char;
         } else {
             folded += /\s/.test(char) ? ' ' : char.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
         }
@@ -63,7 +68,11 @@ export function findMatches(folded: FoldedText, query: string) {
     const needle = fold(query);
     const matches: Match[] = [];
 
-    for (let start = needle.length > 0 ? folded.text.indexOf(needle) : -1; start >= 0; start = folded.text.indexOf(needle, start + needle.length)) {
+    for (
+        let start = needle.length > 0 ? folded.text.indexOf(needle) : -1;
+        start >= 0;
+        start = folded.text.indexOf(needle, start + needle.length)
+    ) {
         matches.push([folded.starts[start], folded.ends[start + needle.length - 1]]);
     }
 
@@ -72,7 +81,12 @@ export function findMatches(folded: FoldedText, query: string) {
 
 // An empty query clears the search at once; a new query searches once the typing pauses, or at once with again; again
 // with the query searched last steps to the next match. entry keeps that query and the wait for the typing.
-export function debouncedFind(entry: FindEntry, query: string, again: boolean, { clear, search, step }: { clear: () => void; search: () => void; step: () => void }) {
+export function debouncedFind(
+    entry: FindEntry,
+    query: string,
+    again: boolean,
+    { clear, search, step }: { clear: () => void; search: () => void; step: () => void },
+) {
     clearTimeout(entry.typing ?? undefined);
 
     if (query.length === 0) {

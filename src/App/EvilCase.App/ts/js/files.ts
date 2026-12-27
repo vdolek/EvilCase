@@ -23,7 +23,9 @@ export function revokeObjectUrl(url: string) {
 
 // Content the app holds in memory is saved through a Blob URL of an opaque type, so the browser never shows it.
 export async function downloadContent(fileName: string, contentStream: DotNetStream) {
-    const url = URL.createObjectURL(new Blob([await contentStream.arrayBuffer()], { type: 'application/octet-stream' }));
+    const url = URL.createObjectURL(
+        new Blob([await contentStream.arrayBuffer()], { type: 'application/octet-stream' }),
+    );
 
     downloadFile(url, fileName);
     // The download has taken the URL long before.
@@ -49,22 +51,21 @@ export function attachDropZone(card: HTMLElement) {
     card.addEventListener('dragenter', enter);
     card.addEventListener('dragover', enter);
     // Passing onto a child leaves the card first; the enter that follows keeps the hover.
-    card.addEventListener('dragleave', event => {
+    card.addEventListener('dragleave', (event) => {
         event.preventDefault();
         leaving = setTimeout(() => card.classList.remove('ec-file-drop-hover'), 10);
     });
-    card.addEventListener('drop', event => {
+    card.addEventListener('drop', (event) => {
         event.preventDefault();
         clearTimeout(leaving);
         card.classList.remove('ec-file-drop-hover');
         upload(card, event.dataTransfer!.files);
     });
-    card.addEventListener('paste', event => upload(card, event.clipboardData!.files));
+    card.addEventListener('paste', (event) => upload(card, event.clipboardData!.files));
 }
 
 function upload(card: HTMLElement, files: FileList) {
-    if (files.length === 0)
-        return;
+    if (files.length === 0) return;
 
     const input = card.querySelector<HTMLInputElement>('input[type=file]')!;
     input.files = files;
@@ -83,7 +84,7 @@ interface HeldFile {
 }
 
 export function holdFiles(input: HTMLInputElement): HeldFile[] {
-    const files = Array.from(input.files ?? [], file => {
+    const files = Array.from(input.files ?? [], (file) => {
         held.set(++lastHeld, file);
 
         return { id: lastHeld, name: file.name, size: file.size };
@@ -96,8 +97,7 @@ export function holdFiles(input: HTMLInputElement): HeldFile[] {
 }
 
 export function releaseFiles(ids: number[]) {
-    for (const id of ids)
-        held.delete(id);
+    for (const id of ids) held.delete(id);
 }
 
 export async function readHeldFile(id: number): Promise<Uint8Array> {
@@ -111,8 +111,7 @@ export function loadHeldFiles(input: HTMLInputElement, ids: number[]) {
     for (const id of ids) {
         const file = held.get(id);
 
-        if (file === undefined)
-            throw new Error(`The held file ${id} is gone.`);
+        if (file === undefined) throw new Error(`The held file ${id} is gone.`);
 
         transfer.items.add(file);
     }

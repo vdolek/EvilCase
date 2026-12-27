@@ -7,38 +7,38 @@ export { credentials, expect };
 const unauthorized = 'the server responded with a status of 401';
 
 export const test = base.extend<{ signedOut: boolean; consoleErrors: undefined; keptSession: undefined }>({
-  signedOut: [false, { option: true }],
+    signedOut: [false, { option: true }],
 
-  consoleErrors: [
-    async ({ page, signedOut }, use) => {
-      const errors: string[] = [];
-      page.on('console', (message) => {
-        if (message.type() === 'error' && !(signedOut && message.text().includes(unauthorized)))
-          errors.push(message.text());
-      });
-      page.on('pageerror', (error) => errors.push(error.message));
+    consoleErrors: [
+        async ({ page, signedOut }, use) => {
+            const errors: string[] = [];
+            page.on('console', (message) => {
+                if (message.type() === 'error' && !(signedOut && message.text().includes(unauthorized)))
+                    errors.push(message.text());
+            });
+            page.on('pageerror', (error) => errors.push(error.message));
 
-      await use(undefined);
+            await use(undefined);
 
-      expect(errors, 'the browser console has no errors, CSP violations included').toEqual([]);
-    },
-    { auto: true },
-  ],
+            expect(errors, 'the browser console has no errors, CSP violations included').toEqual([]);
+        },
+        { auto: true },
+    ],
 
-  // The refresh token of the stored session is spent by use, so each test hands its replacement on. A test cut
-  // short may hand on a spent one; the next one then signs in again.
-  keptSession: [
-    async ({ context, storageState }, use) => {
-      const kept = storageState === sessionFile;
-      if (kept && !(await context.request.post('/api/auth/refresh')).ok()) {
-        const response = await context.request.post('/api/auth/login', { data: credentials });
-        expect(response.status(), 'the seeded user signs in').toBe(200);
-      }
+    // The refresh token of the stored session is spent by use, so each test hands its replacement on. A test cut
+    // short may hand on a spent one; the next one then signs in again.
+    keptSession: [
+        async ({ context, storageState }, use) => {
+            const kept = storageState === sessionFile;
+            if (kept && !(await context.request.post('/api/auth/refresh')).ok()) {
+                const response = await context.request.post('/api/auth/login', { data: credentials });
+                expect(response.status(), 'the seeded user signs in').toBe(200);
+            }
 
-      await use(undefined);
+            await use(undefined);
 
-      if (kept) await context.storageState({ path: sessionFile });
-    },
-    { auto: true },
-  ],
+            if (kept) await context.storageState({ path: sessionFile });
+        },
+        { auto: true },
+    ],
 });

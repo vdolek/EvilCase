@@ -1,6 +1,18 @@
 // The differences of two formatted Markdown texts as the compare shows them, read from the blocks of each document in
 // order (blocksOf of the Markdown library). It needs no browser.
-import type { Block, Blocks, ChainEntry, Change, Differences, Marks, PropertiesBlock, PropertyEntry, TableBlock, TableRow, TextBlock } from '../lib-src/milkdown/compare.js';
+import type {
+    Block,
+    Blocks,
+    ChainEntry,
+    Change,
+    Differences,
+    Marks,
+    PropertiesBlock,
+    PropertyEntry,
+    TableBlock,
+    TableRow,
+    TextBlock,
+} from '../lib-src/milkdown/compare.js';
 
 // A change of b against a, as the text editor's library diffs two texts.
 interface TextChange {
@@ -18,8 +30,18 @@ type Step = [number, number];
 
 type FormatMark = { from: number; to: number; type: 'format'; title: string };
 
-const markWords: [string, string][] = [['strong', 'tučně'], ['emphasis', 'kurzívou'], ['strike_through', 'přeškrtnuto'], ['inlineCode', 'jako kód']];
-const itemNames: Record<NonNullable<ChainEntry['kind']>, string> = { bullet: 'odrážka', ordered: 'číslovaná položka', task: 'úkol', done: 'splněný úkol' };
+const markWords: [string, string][] = [
+    ['strong', 'tučně'],
+    ['emphasis', 'kurzívou'],
+    ['strike_through', 'přeškrtnuto'],
+    ['inlineCode', 'jako kód'],
+];
+const itemNames: Record<NonNullable<ChainEntry['kind']>, string> = {
+    bullet: 'odrážka',
+    ordered: 'číslovaná položka',
+    task: 'úkol',
+    done: 'splněný úkol',
+};
 
 // What a block is, as a change of its type names it: "nadpis 2", "citace, odrážka", "odstavec".
 function blockName(block: TextBlock) {
@@ -76,7 +98,8 @@ function indexAt(starts: number[], offset: number) {
     let high = starts.length;
     while (low < high) {
         const middle = (low + high) >> 1;
-        if (starts[middle] <= offset) low = middle + 1; else high = middle;
+        if (starts[middle] <= offset) low = middle + 1;
+        else high = middle;
     }
     return low - 1;
 }
@@ -141,8 +164,15 @@ function pairGap(keysA: string[], keysB: string[], diff: DiffTexts) {
         for (let a = fromA; a < fromA + length;) {
             const i = indexAt(startsA, a);
             const j = indexAt(startsB, a + shift);
-            const end = Math.min(fromA + length, startsA[i] + keysA[i].length + 1, startsB[j] + keysB[j].length + 1 - shift);
-            const alike = Math.min(end, startsA[i] + keysA[i].length) - a + (keysA[i].length === 0 && keysB[j].length === 0 ? 1 : 0);
+            const end = Math.min(
+                fromA + length,
+                startsA[i] + keysA[i].length + 1,
+                startsB[j] + keysB[j].length + 1 - shift,
+            );
+            const alike =
+                Math.min(end, startsA[i] + keysA[i].length) -
+                a +
+                (keysA[i].length === 0 && keysB[j].length === 0 ? 1 : 0);
             if (alike > 0) shared[i].set(j, (shared[i].get(j) ?? 0) + alike);
             a = end;
         }
@@ -188,7 +218,10 @@ function following<T>(steps: Step[], items: T[]) {
 // block's change of type where it has one.
 function restyle(a: TextBlock, b: TextBlock, fromA: number, fromB: number, length: number, type: string) {
     const cuts = new Set([0, length]);
-    for (const [block, from] of [[a, fromA], [b, fromB]] as [TextBlock, number][]) {
+    for (const [block, from] of [
+        [a, fromA],
+        [b, fromB],
+    ] as [TextBlock, number][]) {
         for (const [start, end] of block.runs) {
             for (const at of [start - from, end - from]) {
                 if (at > 0 && at < length) cuts.add(at);
@@ -224,10 +257,13 @@ function compareBlocks(a: TextBlock, b: TextBlock, out: Differences, diff: DiffT
             out.older.push({ from: a.pos + change.fromA, to: a.pos + change.toA, type: 'deleted' });
             out.deletions.push({ at: b.pos + change.fromB, from: a.pos + change.fromA, to: a.pos + change.toA });
         }
-        if (change.toB > change.fromB) out.newer.push({ from: b.pos + change.fromB, to: b.pos + change.toB, type: 'inserted' });
+        if (change.toB > change.fromB)
+            out.newer.push({ from: b.pos + change.fromB, to: b.pos + change.toB, type: 'inserted' });
     }
     const type = typed && blockName(a) !== blockName(b) ? blockName(a) + ' → ' + blockName(b) : '';
-    const formats = kept(changes, a.text.length).flatMap(([fromA, fromB, length]) => restyle(a, b, fromA, fromB, length, type));
+    const formats = kept(changes, a.text.length).flatMap(([fromA, fromB, length]) =>
+        restyle(a, b, fromA, fromB, length, type),
+    );
     if (type && b.text.length === 0) {
         out.newer.push({ node: b.node, end: b.end, type: 'restyled', title: type });
     } else if (type) {
@@ -246,11 +282,18 @@ function compareBlocks(a: TextBlock, b: TextBlock, out: Differences, diff: DiffT
 function place(block: Block, next: Block | null, size: number) {
     if (!next) return { at: size, wrap: block.chain.map((entry) => entry.pos) };
     let shared = 0;
-    while (shared < block.chain.length && shared < next.chain.length && block.chain[shared].type === next.chain[shared].type
-        && block.chain[shared].type !== 'list_item') {
+    while (
+        shared < block.chain.length &&
+        shared < next.chain.length &&
+        block.chain[shared].type === next.chain[shared].type &&
+        block.chain[shared].type !== 'list_item'
+    ) {
         shared++;
     }
-    return { at: shared < next.chain.length ? next.chain[shared].pos : next.node, wrap: block.chain.slice(shared).map((entry) => entry.pos) };
+    return {
+        at: shared < next.chain.length ? next.chain[shared].pos : next.node,
+        wrap: block.chain.slice(shared).map((entry) => entry.pos),
+    };
 }
 
 // Compares two tables that face each other row by row, and the rows that face each other cell by cell. A row is known
@@ -381,7 +424,9 @@ export function diffMarkdown(older: Blocks, newer: Blocks, diff: DiffTexts) {
     // The front matters face each other.
     const key = (block: Block) => {
         if (block.type === 'properties') return '\uFFFF';
-        return block.type === 'table' ? block.rows.map((row) => row.cells.map((cell) => cell.block.text).join(' ')).join(' ') : block.text;
+        return block.type === 'table'
+            ? block.rows.map((row) => row.cells.map((cell) => cell.block.text).join(' ')).join(' ')
+            : block.text;
     };
     const isText = (block: Block): block is TextBlock => block.type !== 'table' && block.type !== 'properties';
     const kind = (block: Block) => (isText(block) ? 'text' : block.type);

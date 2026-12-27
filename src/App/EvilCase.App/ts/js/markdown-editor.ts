@@ -20,10 +20,12 @@ export function loadLibrary() {
     library ??= Promise.all([
         import(new URL('../lib/milkdown/milkdown.min.js', import.meta.url).href),
         loadStylesheet(new URL('../lib/milkdown/prosemirror.css', import.meta.url).href),
-    ]).then(([module]) => module as MarkdownLibrary).catch((error: unknown) => {
-        library = null;
-        throw error;
-    });
+    ])
+        .then(([module]) => module as MarkdownLibrary)
+        .catch((error: unknown) => {
+            library = null;
+            throw error;
+        });
 
     return library;
 }
@@ -37,7 +39,13 @@ function markdownOf(host: HTMLElement) {
 // Opens the text in host, read-only unless editable. While editable, Ctrl+S or Cmd+S anywhere in the dialog asks the owner
 // to save. The owner hears NotifyChanged(dirty, active, disabled), NotifyMatches(current, total) of its search, NotifyFind
 // on Ctrl+F and NotifySave.
-export async function openMarkdown(host: HTMLElement, text: string, editable: boolean, label: string, owner: DotNetObject) {
+export async function openMarkdown(
+    host: HTMLElement,
+    text: string,
+    editable: boolean,
+    label: string,
+    owner: DotNetObject,
+) {
     closeMarkdown(host);
 
     // Registered before the library loads, so a close or a query while it loads is heard.
@@ -54,11 +62,16 @@ export async function openMarkdown(host: HTMLElement, text: string, editable: bo
             return;
         }
 
-        markdown = await createMarkdown(host, text, editable, label,
+        markdown = await createMarkdown(
+            host,
+            text,
+            editable,
+            label,
             (dirty, active, disabled) => owner.invokeMethodAsync('NotifyChanged', dirty, active, disabled),
             () => owner.invokeMethodAsync('NotifyFind'),
             (current, total) => owner.invokeMethodAsync('NotifyMatches', current, total),
-            (blockText, query) => findMatches(foldText(blockText), query));
+            (blockText, query) => findMatches(foldText(blockText), query),
+        );
     } catch (error) {
         if (views.get(host) === entry) views.delete(host);
         throw error;

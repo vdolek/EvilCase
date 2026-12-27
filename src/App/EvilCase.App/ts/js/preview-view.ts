@@ -56,12 +56,13 @@ const currentHitName = 'ec-preview-hit-current';
 export const highlightRules = `::highlight(${hitName}) { background-color: var(--ec-preview-hit); }
 ::highlight(${currentHitName}) { background-color: var(--ec-preview-hit-current); }`;
 // Text in two of these never forms one match.
-export const blocks = 'address, article, blockquote, dd, div, dl, dt, figcaption, h1, h2, h3, h4, h5, h6, li, ol, p, pre, section, table, td, th, tr, ul';
+export const blocks =
+    'address, article, blockquote, dd, div, dl, dt, figcaption, h1, h2, h3, h4, h5, h6, li, ol, p, pre, section, table, td, th, tr, ul';
 
 export function release() {
     for (const [host, urls] of documentUrls) {
         if (!host.isConnected) {
-            urls.forEach(url => URL.revokeObjectURL(url));
+            urls.forEach((url) => URL.revokeObjectURL(url));
             documentUrls.delete(host);
         }
     }
@@ -91,17 +92,53 @@ export function disposeView(element: Element | null) {
 }
 
 // A view with a page scales it rather than reflowing, so two fingers also pan it; `opening` is the fit it opens at.
-export function openView(element: Element, stage: HTMLElement, content: HTMLElement, root: Node, view: DotNetObject, page: PageSize | null, opening = 'page-width') {
+export function openView(
+    element: Element,
+    stage: HTMLElement,
+    content: HTMLElement,
+    root: Node,
+    view: DotNetObject,
+    page: PageSize | null,
+    opening = 'page-width',
+) {
     disposeView(element);
 
     const abort = new AbortController();
-    const state: ViewState = { element, stage, content, root, view, page, opening, abort, zoom: 1, fit: null, index: null, query: '', search: null, typing: null, sections: [], current: 0, pinned: null };
+    const state: ViewState = {
+        element,
+        stage,
+        content,
+        root,
+        view,
+        page,
+        opening,
+        abort,
+        zoom: 1,
+        fit: null,
+        index: null,
+        query: '',
+        search: null,
+        typing: null,
+        sections: [],
+        current: 0,
+        pinned: null,
+    };
 
     views.set(element, state);
 
-    wheelZoom(stage, abort.signal, () => state.zoom, (zoom, x, y) => setZoom(state, zoom, null, x, y));
-    touchZoom(stage, abort.signal, () => state.zoom, (zoom, x, y) => setZoom(state, zoom, null, x, y),
-        page ? { reset: () => fitPage(state, 'opening'), pan: true } : {});
+    wheelZoom(
+        stage,
+        abort.signal,
+        () => state.zoom,
+        (zoom, x, y) => setZoom(state, zoom, null, x, y),
+    );
+    touchZoom(
+        stage,
+        abort.signal,
+        () => state.zoom,
+        (zoom, x, y) => setZoom(state, zoom, null, x, y),
+        page ? { reset: () => fitPage(state, 'opening'), pan: true } : {},
+    );
 
     return state;
 }
@@ -120,7 +157,7 @@ function setZoom(state: ViewState, zoom: number, fit: string | null, x = 0, y = 
     stage.scrollTop = (top * stage.scrollHeight) / Math.max(height, 1) - y;
     stage.scrollLeft = (left * stage.scrollWidth) / Math.max(width, 1) - x;
 
-    const preset = fit === 'opening' ? (zoom < 1 ? state.opening : '') : fit ?? '';
+    const preset = fit === 'opening' ? (zoom < 1 ? state.opening : '') : (fit ?? '');
 
     if (views.get(state.element) === state) {
         state.view.invokeMethodAsync('NotifyZoom', Math.round(zoom * 100), preset).catch(() => {});
@@ -135,7 +172,8 @@ export function fitPage(state: ViewState, fit: string) {
     const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const height = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const toWidth = width / page.width;
-    const fitted = (fit === 'opening' ? state.opening : fit) === 'page-fit' ? Math.min(toWidth, height / page.height) : toWidth;
+    const fitted =
+        (fit === 'opening' ? state.opening : fit) === 'page-fit' ? Math.min(toWidth, height / page.height) : toWidth;
     const zoom = fit === 'opening' ? Math.min(fitted, 1) : fitted;
 
     if (zoom > 0) {
@@ -249,7 +287,10 @@ export function goToViewPage(element: Element, page: number) {
     const { stage } = state!;
     const top = stage.scrollTop;
 
-    stage.scrollTop += section.getBoundingClientRect().top - stage.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).paddingTop);
+    stage.scrollTop +=
+        section.getBoundingClientRect().top -
+        stage.getBoundingClientRect().top -
+        parseFloat(getComputedStyle(stage).paddingTop);
     state!.pinned = page;
 
     // Without a scroll there is no scroll event to report the page.
@@ -279,7 +320,10 @@ export function zoomView(element: Element, zoom: string) {
 // The folded text of the content, with the text node and offsets of each of its characters.
 function indexText(root: Node) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode: node => (node.parentElement?.closest('style, script, [aria-hidden="true"]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+        acceptNode: (node) =>
+            node.parentElement?.closest('style, script, [aria-hidden="true"]')
+                ? NodeFilter.FILTER_REJECT
+                : NodeFilter.FILTER_ACCEPT,
     });
     const index: TextIndex = { text: '', textNodes: [], nodes: [], starts: [], ends: [] };
     const parts: string[] = [];
@@ -362,7 +406,7 @@ function showMatch(state: ViewState, number: number) {
             hits.add(previous);
             currentHits.delete(previous);
         } else {
-            search.ranges.forEach(each => hits.add(each));
+            search.ranges.forEach((each) => hits.add(each));
             search.painted = true;
         }
 
@@ -379,7 +423,8 @@ function showMatch(state: ViewState, number: number) {
         const outer = block.getBoundingClientRect();
 
         if (inner.left < outer.left || inner.right > outer.right) {
-            block.scrollLeft += ((inner.left - outer.left - (outer.width - inner.width) / 2) * block.offsetWidth) / outer.width;
+            block.scrollLeft +=
+                ((inner.left - outer.left - (outer.width - inner.width) / 2) * block.offsetWidth) / outer.width;
         }
     }
 
@@ -439,7 +484,7 @@ export function findInView(element: Element, query: string, again: boolean, prev
 }
 
 function search(state: ViewState) {
-    if (!state.index || !state.index.textNodes.every(node => node.isConnected)) {
+    if (!state.index || !state.index.textNodes.every((node) => node.isConnected)) {
         state.index = indexText(state.root);
     }
 
@@ -447,7 +492,11 @@ function search(state: ViewState) {
     const needle = fold(state.query);
     const ranges: Range[] = [];
 
-    for (let start = index.text.indexOf(needle); needle.length > 0 && start >= 0; start = index.text.indexOf(needle, start + needle.length)) {
+    for (
+        let start = index.text.indexOf(needle);
+        needle.length > 0 && start >= 0;
+        start = index.text.indexOf(needle, start + needle.length)
+    ) {
         ranges.push(rangeOf(index, start, start + needle.length));
     }
 
@@ -464,5 +513,7 @@ function search(state: ViewState) {
 function reportMatches(state: ViewState) {
     const { ranges, current } = state.search!;
 
-    state.view.invokeMethodAsync('NotifyMatches', ranges.length > 0 ? current + 1 : 0, ranges.length, false).catch(() => {});
+    state.view
+        .invokeMethodAsync('NotifyMatches', ranges.length > 0 ? current + 1 : 0, ranges.length, false)
+        .catch(() => {});
 }

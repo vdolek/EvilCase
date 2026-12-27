@@ -41,13 +41,19 @@ function breakSections(parsed: DocxDocument) {
         const type = element.sectionProps?.type;
 
         if (element.sectionProps && type !== 'continuous' && type !== 'nextColumn') {
-            element.children = [...(element.children ?? []), { type: 'run', children: [{ type: 'break', break: 'page' }] }];
+            element.children = [
+                ...(element.children ?? []),
+                { type: 'run', children: [{ type: 'break', break: 'page' }] },
+            ];
         }
     }
 }
 
 function hasRenderedBreaks(element: DocxElement): boolean {
-    return (element.type === 'break' && element.break === 'lastRenderedPageBreak') || (element.children ?? []).some(hasRenderedBreaks);
+    return (
+        (element.type === 'break' && element.break === 'lastRenderedPageBreak') ||
+        (element.children ?? []).some(hasRenderedBreaks)
+    );
 }
 
 // A page taller than its paper splits between blocks, and a table between rows outside a merged cell; a block taller
@@ -63,7 +69,9 @@ function paginate(page: HTMLElement, slack: number) {
     }
 
     const footer = page.querySelector<HTMLElement>(':scope > footer');
-    const footerSpace = footer ? Math.max(0, footer.offsetHeight + parseFloat(getComputedStyle(footer).marginBottom)) : 0;
+    const footerSpace = footer
+        ? Math.max(0, footer.offsetHeight + parseFloat(getComputedStyle(footer).marginBottom))
+        : 0;
     const available = paper - parseFloat(getComputedStyle(page).paddingBottom) - footerSpace - blocks[0].offsetTop;
     const starts: PageStart[] = [];
     let pageTop = blocks[0].offsetTop;
@@ -102,7 +110,11 @@ function paginate(page: HTMLElement, slack: number) {
     }
 
     // A table splits from its last break back, so the rows before each break stay where they were counted.
-    const firsts = new Set<Element>(starts.toReversed().map(({ block, row }) => row === undefined ? block : splitTable(block as HTMLTableElement, row)));
+    const firsts = new Set<Element>(
+        starts
+            .toReversed()
+            .map(({ block, row }) => (row === undefined ? block : splitTable(block as HTMLTableElement, row))),
+    );
     const notes = [...page.querySelectorAll(':scope > ol')];
     const pages = [page];
     let articles = new Map<Element, Element>();
@@ -131,7 +143,10 @@ function paginate(page: HTMLElement, slack: number) {
             const current = pages.at(-1)!;
 
             if (!articles.has(article)) {
-                articles.set(article, current.insertBefore(article.cloneNode(false) as Element, current.querySelector(':scope > footer')));
+                articles.set(
+                    article,
+                    current.insertBefore(article.cloneNode(false) as Element, current.querySelector(':scope > footer')),
+                );
             }
 
             articles.get(article)!.append(block);
@@ -140,7 +155,7 @@ function paginate(page: HTMLElement, slack: number) {
 
     const last = pages.at(-1)!;
 
-    notes.forEach(note => last.insertBefore(note, last.querySelector(':scope > footer')));
+    notes.forEach((note) => last.insertBefore(note, last.querySelector(':scope > footer')));
 
     return pages;
 }
@@ -151,7 +166,7 @@ function tableRows(table: HTMLTableElement) {
 
 // No cell merged down from an earlier row reaches the row.
 function rowsApart(rows: HTMLTableRowElement[], number: number) {
-    return rows.slice(0, number).every((row, index) => [...row.cells].every(cell => index + cell.rowSpan <= number));
+    return rows.slice(0, number).every((row, index) => [...row.cells].every((cell) => index + cell.rowSpan <= number));
 }
 
 // The rows from `number` on move to a copy of the table after it, which repeats its columns and header rows.
@@ -159,7 +174,7 @@ function splitTable(table: HTMLTableElement, number: number) {
     const rest = table.cloneNode(false) as HTMLTableElement;
     const body = document.createElement('tbody');
 
-    table.querySelectorAll(':scope > colgroup, :scope > thead').forEach(part => rest.append(part.cloneNode(true)));
+    table.querySelectorAll(':scope > colgroup, :scope > thead').forEach((part) => rest.append(part.cloneNode(true)));
     rest.append(body);
     body.append(...tableRows(table).slice(number));
     table.after(rest);
@@ -172,7 +187,11 @@ function splitTable(table: HTMLTableElement, number: number) {
 function isBlank(section: Element) {
     const article = section.querySelector(':scope > article');
 
-    return article !== null && article.textContent.trim() === '' && article.querySelector('img, svg, table, canvas') === null;
+    return (
+        article !== null &&
+        article.textContent.trim() === '' &&
+        article.querySelector('img, svg, table, canvas') === null
+    );
 }
 
 // The document renders in a shadow root, so the styles it carries apply to it alone. A page ends where Word ended it
@@ -185,7 +204,7 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
     await loadScript('jszip/jszip.min.js');
     await loadScript('docx-preview/docx-preview.min.js');
 
-    (documentUrls.get(host) ?? []).forEach(url => URL.revokeObjectURL(url));
+    (documentUrls.get(host) ?? []).forEach((url) => URL.revokeObjectURL(url));
 
     const page = document.createElement('div');
     const root = page.attachShadow({ mode: 'closed' });
@@ -195,12 +214,18 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
     let wordBreaks = false;
 
     try {
-        const options = { inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: false, renderAltChunks: false, ignoreFonts: true };
+        const options = {
+            inWrapper: true,
+            breakPages: true,
+            ignoreLastRenderedPageBreak: false,
+            renderAltChunks: false,
+            ignoreFonts: true,
+        };
         const parsed: DocxDocument = await window.docx.parseAsync(buffer, options);
 
         breakSections(parsed);
         wordBreaks = hasRenderedBreaks(parsed.documentPart?.body ?? {});
-        root.append(...await window.docx.renderDocument(parsed, options));
+        root.append(...(await window.docx.renderDocument(parsed, options)));
         secureLinks(root);
     } finally {
         documentUrls.set(host, root.innerHTML.match(/blob:[^\s"'()<>]+/g) ?? []);
@@ -218,20 +243,25 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
     await document.fonts?.ready;
 
     // Without the pages Word laid out, the pages are counted from the paper's height.
-    const sections = [...root.querySelectorAll<HTMLElement>('section.docx')].flatMap(section => paginate(section, wordBreaks ? 0.1 : 0));
-    const pages = sections.filter(section => !isBlank(section));
+    const sections = [...root.querySelectorAll<HTMLElement>('section.docx')].flatMap((section) =>
+        paginate(section, wordBreaks ? 0.1 : 0),
+    );
+    const pages = sections.filter((section) => !isBlank(section));
 
     if (pages.length === 0) {
         pages.push(...sections.slice(0, 1));
     }
 
-    sections.filter(section => !pages.includes(section)).forEach(section => section.remove());
+    sections.filter((section) => !pages.includes(section)).forEach((section) => section.remove());
     const size = {
-        width: Math.max(0, ...pages.map(section => section.offsetWidth)),
-        height: Math.max(0, ...pages.map(section => parseFloat(getComputedStyle(section).minHeight) || section.offsetHeight)),
+        width: Math.max(0, ...pages.map((section) => section.offsetWidth)),
+        height: Math.max(
+            0,
+            ...pages.map((section) => parseFloat(getComputedStyle(section).minHeight) || section.offsetHeight),
+        ),
     };
 
-    pages.forEach(section => section.setAttribute('part', 'document-page'));
+    pages.forEach((section) => section.setAttribute('part', 'document-page'));
 
     const stage = host.parentElement;
 
@@ -243,10 +273,14 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
     let frame = 0;
 
     state.sections = pages;
-    stage.addEventListener('scroll', () => {
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => reportPage(state));
-    }, { passive: true, signal: state.abort.signal });
+    stage.addEventListener(
+        'scroll',
+        () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => reportPage(state));
+        },
+        { passive: true, signal: state.abort.signal },
+    );
     state.abort.signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
     followStage(state);
     fitPage(state, 'opening');
