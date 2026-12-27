@@ -38,6 +38,11 @@ Tvary API a klienta.
 - Filtr štítků bere více štítků; položka musí nést všechny.
 - Výjimka je hledání napříč entitami: skupina nese nejvýše 3 položky a celkový počet.
 
+### Velikost těla požadavku
+
+Tělo požadavku má nejvýše 64 kB (65 536 bajtů), větší je 413; platí i pro `/mcp`. Vyšší limit má
+jen upload souboru a verze a upload jednorázovým odkazem (SDD-012).
+
 ### Limity požadavků
 
 Limitem prochází přihlášení, obnova tokenu a ostatní zápisy pod `/api/auth/**`, přihlášené

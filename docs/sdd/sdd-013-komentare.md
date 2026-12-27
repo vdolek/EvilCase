@@ -10,8 +10,9 @@ Komentáře spisů a úkonů.
 
 ## Popis
 
-- Comment patří právě jednomu spisu XOR úkonu. Tělo je neomezený text; ukládá se oříznuté
-  a prázdné tělo je 400 (SDD-004).
+- Comment patří právě jednomu spisu XOR úkonu. Délku těla omezuje jen limit 64 kB na požadavek
+  (SDD-005); ukládá se oříznuté a prázdné tělo je 400 (SDD-004). Na delší komentář formulář
+  odpoví, že je příliš dlouhý.
 - Autor je `UserId`. Editovat a smazat komentář smí jen jeho autor; komukoli jinému je to 403
   (SDD-004) a UI mu ovládací prvky nenabízí.
 - UI: chronologický seznam na detailu spisu a úkonu, přidání a editace inline, mazání

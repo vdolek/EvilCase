@@ -115,6 +115,8 @@
 }
 
 @code {
+    private const string TooLongText = "Komentář je příliš dlouhý. Zkraťte ho, nebo ho rozdělte na víc komentářů.";
+
     [Parameter, EditorRequired]
     public required string Title { get; set; }
 
@@ -212,6 +214,10 @@
 
             await this.ReloadComments();
         }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.RequestEntityTooLarge)
+        {
+            this.addError = TooLongText;
+        }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
         {
             this.addError = "Komentář se nepodařilo přidat, záznam už neexistuje.";
@@ -260,6 +266,10 @@
             this.editingCommentId = null;
 
             await this.ReloadComments();
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.RequestEntityTooLarge)
+        {
+            this.editError = TooLongText;
         }
         catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Forbidden)
         {
