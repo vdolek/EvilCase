@@ -16,6 +16,7 @@ Tvary API a klienta.
   v `EvilCase.Api.Contract`.
 - Jeden proces, API pod `/api/**`, MCP server na `/mcp` (SDD-023), same-origin, bez CORS.
   Neznámá cesta pod `/api` je 404 jako Problem Details, nikdy `index.html` frontendu.
+- Každá odpověď pod `/api`, i chybová, nese `Cache-Control: no-store`.
 - Business služba vrací kontraktní DTO; žádná druhá sada modelů.
 - Endpoint bez výslovné výjimky vyžaduje přihlášení. Anonymní jsou přihlášení, obnova tokenu,
   odhlášení, health checks, `/version`, upload a download jednorázovým odkazem

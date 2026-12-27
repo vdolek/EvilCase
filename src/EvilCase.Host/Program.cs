@@ -214,6 +214,9 @@ if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy",
 
 // Outside the exception handler, so a failed request logs the status the handler answered with.
 app.UseMiddleware<RequestLoggingMiddleware>();
+
+// Ahead of everything that can answer under /api.
+app.UseMiddleware<ApiCacheControlMiddleware>();
 app.UseExceptionHandler();
 
 // A response that ends with a bare status, such as the 401 challenge or the 429 rejection, gets Problem Details.
