@@ -88,6 +88,6 @@ EXPOSE 8080
 
 # -Y off: BusyBox wget would send the probe through http_proxy and ignores no_proxy.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD wget -Y off -q --spider http://localhost:8080/health/live || exit 1
+    CMD wget -Y off --quiet --spider http://localhost:8080/health/live || exit 1
 
 ENTRYPOINT ["dotnet", "EvilBrains.EvilCase.Host.dll"]
