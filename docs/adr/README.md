@@ -89,12 +89,12 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0042](0042-zruseni-vize-smycky-a-agentu.md) | Vize, produktová smyčka a pojmenovaní agenti se ruší; práci zadává vlastník přímo | Práce s AI | 2026-12-26 | Platí |
 | [0043](0043-bezna-zavislost-a-pomocna-metoda.md) | Udržovanou a široce používanou závislost smí agent přidat sám; pomocná metoda smí mít jedno místo volání | Práce s AI | 2026-12-26 | Platí |
 | [0044](0044-akce-na-commit-a-tydenni-edge.md) | Akce v CI jsou připnuté na commit, `edge` se týdně sestaví znovu a vydání nečte sdílenou cache | CI, verze a závislosti | 2026-12-26 | Platí |
-| [0045](0045-zamek-prihlaseni-po-dvojici-e-mail-a-adresa.md) | Chybná hesla zamykají dvojici e-mail a adresa, ne účet; známé zařízení obejde strop na e-mail | Bezpečnost a přihlášení | 2026-12-26 | Platí |
+| [0045](0045-zamek-prihlaseni-po-dvojici-e-mail-a-adresa.md) | Zámek přihlášení po dvojici e-mail a adresa a známá zařízení | Bezpečnost a přihlášení | 2026-12-26 | Platí |
 | [0046](0046-pnpm-a-node-26.md) | Balíčky frontendu instaluje pnpm a sestavení běží na Node.js 26 | CI, verze a závislosti | 2026-12-26 | Platí |
 | [0047](0047-testy-v-prohlizeci.md) | Testy v prohlížeči běží v Playwrightu proti produkčnímu sestavení | Testování a kvalita | 2026-12-26 | Platí |
 | [0048](0048-co-se-loguje.md) | Loguje se jeden záznam na požadavek API a výsledky, spany nesou jména bez obsahu | Telemetrie | 2026-12-26 | Platí |
 | [0049](0049-hlidani-zranitelnosti-na-githubu.md) | Zranitelnosti a tajemství hlídají služby GitHubu | Bezpečnost a přihlášení | 2026-12-27 | Platí |
-| [0050](0050-vymena-klicu-jen-pri-uniku-nebo-vyprseni.md) | Klíče a tokeny se mění jen při podezření na únik nebo při vypršení | Nasazení a provoz | 2026-12-27 | Platí |
+| [0050](0050-vymena-klicu-jen-pri-uniku-nebo-vyprseni.md) | Klíče a tokeny se mění jen při podezření na únik nebo při vypršení | Bezpečnost a přihlášení | 2026-12-27 | Platí |
 | [0051](0051-podporovane-prohlizece.md) | Podporují se poslední verze Chrome, Edge a Safari; přístupnost ani výkon se neřeší | Frontend a UI | 2026-12-27 | Platí |
 | [0052](0052-dohled-a-navrat-verze-se-neresi.md) | Dohled, upozorňování a návrat ke starší verzi po migraci databáze se zatím neřeší | Nasazení a provoz | 2026-12-27 | Platí |
 | [0053](0053-predkompilovany-server.md) | Server v image je předkompilovaný (ReadyToRun) pro platformu image | Nasazení a provoz | 2026-12-27 | Platí |
