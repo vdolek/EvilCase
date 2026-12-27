@@ -45,13 +45,13 @@ public class RateLimitingTests
     }
 
     [Test]
-    public async Task AuthEndpointsAreLimited()
+    public async Task AuthWritesAreLimited()
     {
         var statusCodes = new List<HttpStatusCode>();
 
         for (var i = 0; i < AuthPermitLimit + 1; i++)
         {
-            using var response = await this.client.GetAsync(new Uri("/api/auth/user-info", UriKind.Relative));
+            using var response = await this.client.PostAsync(new Uri("/api/auth/logout-all", UriKind.Relative), content: null);
 
             statusCodes.Add(response.StatusCode);
         }
@@ -61,6 +61,23 @@ public class RateLimitingTests
             Assert.That(statusCodes.Take(AuthPermitLimit), Is.All.EqualTo(HttpStatusCode.Unauthorized), "the limiter sits ahead of the authentication middleware, so a 401 still spends a permit");
             Assert.That(statusCodes[^1], Is.EqualTo(HttpStatusCode.TooManyRequests));
         }
+    }
+
+    [TestCase("GET")]
+    [TestCase("HEAD")]
+    public async Task AuthReadsAreNeverLimited(string method)
+    {
+        var statusCodes = new List<HttpStatusCode>();
+
+        for (var i = 0; i < PastTheLimit; i++)
+        {
+            using var request = new HttpRequestMessage(new HttpMethod(method), new Uri("/api/auth/user-info", UriKind.Relative));
+            using var response = await this.client.SendAsync(request);
+
+            statusCodes.Add(response.StatusCode);
+        }
+
+        Assert.That(statusCodes, Has.None.EqualTo(HttpStatusCode.TooManyRequests));
     }
 
     [Test]

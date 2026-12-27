@@ -29,6 +29,9 @@ if (string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), 
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Every request body; an endpoint that takes more raises the cap for itself.
+builder.WebHost.ConfigureKestrel(static options => options.Limits.MaxRequestBodySize = 64 * 1024);
+
 if (!builder.Environment.IsDevelopment())
     builder.Services.Configure<ConsoleLoggerOptions>(static options => options.FormatterName = ConsoleFormatterNames.Json);
 
@@ -126,8 +129,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(
         foreach (var network in knownProxyNetworks.Get<List<string>>() ?? [])
             options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
 
-        // With no known proxy network this is the whole defence: only the proxy's own entry is read.
-        // The container must not be reachable past it.
+        // With both lists empty the middleware trusts every address.
+        if (options.KnownIPNetworks.Count == 0 && builder.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy", defaultValue: false))
+            throw new InvalidOperationException("EvilBrains:EvilCase:Hosting:BehindReverseProxy needs the proxy's address range in KnownProxyNetworks, such as KnownProxyNetworks__0=10.244.0.0/16.");
+
+        // Only the entry the proxy itself appended is read.
         options.ForwardLimit = 1;
     });
 
@@ -140,8 +146,8 @@ var refreshWindow = new FixedWindowRateLimiterOptions { PermitLimit = 60, Window
 
 var authWindow = new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) };
 
-// What a caller can make expensive: all of /api/auth, its signed-in endpoints included. Nothing else,
-// health probes included.
+// What a caller can make expensive: signing in, refreshing and every write under /api/auth, signed-in
+// ones included. Nothing else, reads and health probes included.
 builder.Services.AddRateLimiter(
     options =>
     {
@@ -157,8 +163,12 @@ builder.Services.AddRateLimiter(
                 if (context.Request.Path.StartsWithSegments(AuthRoute.RefreshPath, StringComparison.OrdinalIgnoreCase))
                     return RateLimitPartition.GetFixedWindowLimiter("refresh|" + ClientAddress(context), _ => refreshWindow);
 
-                if (context.Request.Path.StartsWithSegments(AuthRoute.Path, StringComparison.OrdinalIgnoreCase))
+                if (context.Request.Path.StartsWithSegments(AuthRoute.Path, StringComparison.OrdinalIgnoreCase)
+                    && !HttpMethods.IsGet(context.Request.Method)
+                    && !HttpMethods.IsHead(context.Request.Method))
+                {
                     return RateLimitPartition.GetFixedWindowLimiter("auth|" + ClientAddress(context), _ => authWindow);
+                }
 
                 return RateLimitPartition.GetNoLimiter("unlimited");
             });
@@ -214,6 +224,9 @@ if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy",
 
 // Outside the exception handler, so a failed request logs the status the handler answered with.
 app.UseMiddleware<RequestLoggingMiddleware>();
+
+// Ahead of everything that can answer under /api.
+app.UseMiddleware<ApiCacheControlMiddleware>();
 app.UseExceptionHandler();
 
 // A response that ends with a bare status, such as the 401 challenge or the 429 rejection, gets Problem Details.

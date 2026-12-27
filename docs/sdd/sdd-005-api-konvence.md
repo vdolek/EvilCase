@@ -16,6 +16,7 @@ Tvary API a klienta.
   v `EvilCase.Api.Contract`.
 - Jeden proces, API pod `/api/**`, MCP server na `/mcp` (SDD-023), same-origin, bez CORS.
   Neznámá cesta pod `/api` je 404 jako Problem Details, nikdy `index.html` frontendu.
+- Každá odpověď pod `/api`, i chybová, nese `Cache-Control: no-store`.
 - Business služba vrací kontraktní DTO; žádná druhá sada modelů.
 - Endpoint bez výslovné výjimky vyžaduje přihlášení. Anonymní jsou přihlášení, obnova tokenu,
   odhlášení, health checks, `/version`, upload a download jednorázovým odkazem
@@ -37,10 +38,16 @@ Tvary API a klienta.
 - Filtr štítků bere více štítků; položka musí nést všechny.
 - Výjimka je hledání napříč entitami: skupina nese nejvýše 3 položky a celkový počet.
 
+### Velikost těla požadavku
+
+Tělo požadavku má nejvýše 64 kB (65 536 bajtů), větší je 413; platí i pro `/mcp`. Vyšší limit má
+jen upload souboru a verze a upload jednorázovým odkazem (SDD-012).
+
 ### Limity požadavků
 
-Limitem prochází celé `/api/auth/**`, přihlášené endpointy včetně; partition je adresa volajícího:
-přihlášení 5 za minutu, obnova tokenu 60, zbytek `/api/auth/**` 10.
+Limitem prochází přihlášení, obnova tokenu a ostatní zápisy pod `/api/auth/**`, přihlášené
+endpointy včetně; partition je adresa volajícího: přihlášení 5 za minutu, obnova tokenu 60,
+ostatní zápisy 10. Čtení (GET a HEAD) pod `/api/auth/**` limit nemá.
 Vše ostatní je bez limitu, health checks a požadavky s API tokenem včetně. Odmítnutí je 429
 s `Retry-After`.
 

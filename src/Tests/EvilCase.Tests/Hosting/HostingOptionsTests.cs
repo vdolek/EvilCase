@@ -68,7 +68,7 @@ public class HostingOptionsTests
     [Test]
     public async Task ForwardedSchemeIsHonouredBehindAReverseProxy()
     {
-        await using var host = new EvilCaseHost(behindReverseProxy: true, httpsRedirection: true, httpsPort: 443);
+        await using var host = new EvilCaseHost(behindReverseProxy: true, knownProxyNetworks: [ProxyNetwork], httpsRedirection: true, httpsPort: 443);
         using var client = CreateClient(host);
 
         using var response = await GetAsync(client, forwardedProto: "https");
@@ -122,6 +122,17 @@ public class HostingOptionsTests
         await using var misconfigured = host.WithWebHostBuilder(static builder => builder.UseSetting("EvilBrains:EvilCase:Hosting:KnownProxyNetworks", ProxyNetwork));
 
         Assert.That(() => misconfigured.Server, Throws.InstanceOf<InvalidOperationException>(), "a single value binds to no list, and an empty list trusts every address");
+    }
+
+    [Test]
+    public async Task AReverseProxyWithNoKnownNetworkStopsTheHost()
+    {
+        await using var host = new EvilCaseHost(behindReverseProxy: true);
+
+        Assert.That(
+            () => host.Server,
+            Throws.InstanceOf<InvalidOperationException>().With.Message.Contains("KnownProxyNetworks"),
+            "with no known network every caller could choose its own address and scheme");
     }
 
     [Test]
