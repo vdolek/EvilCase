@@ -232,6 +232,30 @@
         min-height: var(--ec-touch-min);
     }
 
+    .ec-account {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .ec-account-body {
+        padding-inline: var(--ec-space-5);
+    }
+
+    .ec-account-fields {
+        max-width: none;
+    }
+
+    .ec-account-submit {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--ec-space-3);
+        text-align: center;
+    }
+
+    .ec-account-devices .ec-button {
+        align-self: stretch;
+    }
+
     .ec-export {
         grid-template-columns: minmax(0, 1fr);
         padding-inline: var(--ec-space-5);

@@ -16,4 +16,9 @@ public enum EcButtonVariant
     Quiet = 4,
 
     QuietDanger = 5,
+
+    /// <summary>
+    /// A bordered button that leads to a destructive action.
+    /// </summary>
+    DangerOutline = 6,
 }

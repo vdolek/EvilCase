@@ -1,0 +1,164 @@
+@page "/settings/account"
+@layout SettingsLayout
+@using System.Net
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.User
+@using EvilBrains.EvilCase.Domain.Users
+@inject IAuthClient AuthClient
+@inject IAuthSession Session
+@inject NavigationManager Navigation
+@inject ILogger<AccountSettings> Logger
+
+<PageTitle>Účet – Nastavení – EvilCase</PageTitle>
+
+<div class="ec-account">
+    <EcCard Title="Změna hesla">
+        <ChildContent>
+            <EditForm class="ec-account-body" EditContext="this.editContext" OnSubmit="this.ChangePassword">
+                <DataAnnotationsValidator />
+                <InvalidFieldFocus />
+
+                @if (this.changed)
+                {
+                    <div class="ec-alert ec-alert-success" role="status">
+                        <EcIcon Paths="@AppIcons.Check" />Heslo je změněné. Ostatní zařízení jsou odhlášená.
+                    </div>
+                }
+                @if (this.failure is not null)
+                {
+                    <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.failure</div>
+                }
+
+                <div class="ec-account-fields">
+                    <EcField Label="Současné heslo" ControlId="account-current-password">
+                        <ChildContent>
+                            <InputText id="account-current-password" class="ec-input" type="password" autocomplete="current-password"
+                                       @bind-Value="this.model.CurrentPassword" />
+                        </ChildContent>
+                        <Error><ValidationMessage For="() => this.model.CurrentPassword" /></Error>
+                    </EcField>
+
+                    <EcField Label="Nové heslo" ControlId="account-new-password" Hint="@($"Alespoň {PasswordLimits.MinLength} znaků")">
+                        <ChildContent>
+                            <InputText id="account-new-password" class="ec-input" type="password" autocomplete="new-password"
+                                       @bind-Value="this.model.NewPassword" />
+                        </ChildContent>
+                        <Error><ValidationMessage For="() => this.model.NewPassword" /></Error>
+                    </EcField>
+
+                    <EcField Label="Nové heslo znovu" ControlId="account-new-password-again">
+                        <ChildContent>
+                            <InputText id="account-new-password-again" class="ec-input" type="password" autocomplete="new-password"
+                                       @bind-Value="this.model.NewPasswordAgain" />
+                        </ChildContent>
+                        <Error><ValidationMessage For="() => this.model.NewPasswordAgain" /></Error>
+                    </EcField>
+                </div>
+
+                <div class="ec-account-submit">
+                    <EcButton Variant="EcButtonVariant.Primary" Size="EcButtonSize.Form" Icon="@AppIcons.Key" Submit Disabled="@this.busy">Změnit heslo</EcButton>
+                    <span class="ec-account-note">Ostatní zařízení se odhlásí, na tomto zůstanete přihlášeni.</span>
+                </div>
+            </EditForm>
+        </ChildContent>
+    </EcCard>
+
+    <EcCard Title="Přihlášená zařízení">
+        <ChildContent>
+            <div class="ec-account-body ec-account-devices">
+                <p class="ec-account-text">Odhlásí vás na všech zařízeních včetně tohoto.</p>
+                <EcButton Variant="EcButtonVariant.DangerOutline" Size="EcButtonSize.Form" Icon="@AppIcons.Logout"
+                          OnClick="() => this.confirmingSignOut = true">Odhlásit všechna zařízení</EcButton>
+            </div>
+        </ChildContent>
+    </EcCard>
+</div>
+
+@if (this.confirmingSignOut)
+{
+    <ConfirmModal Title="Odhlásit všechna zařízení?" ConfirmText="Odhlásit všude" ConfirmIcon="@AppIcons.Logout"
+                  Action="token => this.Session.SignOut(everywhere: true, token)"
+                  NotFoundText="@SignOutFailed" FailureText="@SignOutFailed"
+                  Open OpenChanged="open => this.confirmingSignOut = open" OnDone="this.SignedOut">
+        <p class="ec-confirm-text">Odhlásíte se i na tomto zařízení.</p>
+    </ConfirmModal>
+}
+
+@code {
+    private const string SignOutFailed = "Odhlášení ze všech zařízení se nepodařilo. Zkuste to znovu.";
+
+    private PasswordChangeModel model = new();
+
+    private EditContext editContext = null!;
+
+    // The server's refusals, beside what the annotations report.
+    private ValidationMessageStore refusals = null!;
+
+    private bool busy;
+
+    private bool changed;
+
+    private string? failure;
+
+    private bool confirmingSignOut;
+
+    protected override void OnInitialized()
+    {
+        this.Reset();
+    }
+
+    private void Reset()
+    {
+        this.model = new();
+        this.editContext = new EditContext(this.model);
+        this.refusals = new ValidationMessageStore(this.editContext);
+        this.editContext.OnFieldChanged += (_, args) => this.refusals.Clear(args.FieldIdentifier);
+    }
+
+    private async Task ChangePassword()
+    {
+        this.changed = false;
+        this.failure = null;
+        this.refusals.Clear();
+
+        if (!await this.editContext.ValidateAsync())
+            return;
+
+        this.busy = true;
+
+        try
+        {
+            var request = new ChangePasswordRequest { CurrentPassword = this.model.CurrentPassword, NewPassword = this.model.NewPassword };
+
+            await this.AuthClient.ChangePassword(request, CancellationToken.None);
+
+            this.Reset();
+            this.changed = true;
+        }
+        catch (ApiException exception) when (ProblemReply.Of(exception).HasError(UserProblems.WrongPasswordDetail))
+        {
+            this.refusals.Add(() => this.model.CurrentPassword, "Současné heslo nesouhlasí.");
+            this.editContext.NotifyValidationStateChanged();
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            this.failure = "Příliš mnoho pokusů. Zkuste to za chvíli znovu.";
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            this.Logger.LogWarning(exception, "Changing the password failed");
+
+            this.failure = "Heslo se nepodařilo změnit. Zkuste to za chvíli znovu.";
+        }
+        finally
+        {
+            this.busy = false;
+        }
+    }
+
+    private void SignedOut()
+    {
+        // Explicitly, so the page does not end up in the returnUrl.
+        this.Navigation.NavigateTo("login", replace: true);
+    }
+}

@@ -111,7 +111,7 @@ Dokud secret nese neplatný token, publikovaný image nikdo nenasadí (sekce [Ta
 
 ### Heslo uživatele a heslo ze seedu
 
-`EVILCASE_SEED_PASSWORD` se čte jen při startu proti databázi bez uživatelů. Jeho změna v `.env` heslo existujícího účtu nezmění. Aplikace změnu hesla nemá; heslo se mění v databázi. Hash vznikne mimo repozitář, protože jeho analyzátory sestavení skriptu zastaví. Heslo se zadá bez opisu na obrazovku a do historie shellu se nedostane:
+`EVILCASE_SEED_PASSWORD` se čte jen při startu proti databázi bez uživatelů. Jeho změna v `.env` heslo existujícího účtu nezmění. Uživatel si heslo mění v aplikaci v *Nastavení → Účet*; zapomenuté heslo se mění v databázi. Hash vznikne mimo repozitář, protože jeho analyzátory sestavení skriptu zastaví. Heslo se zadá bez opisu na obrazovku a do historie shellu se nedostane:
 
 ```
 cat > hash.cs <<'X'
@@ -133,7 +133,7 @@ Druhý příkaz odhlásí uživatele na všech zařízeních nejpozději do 15 m
 
 ### Relace a API tokeny uživatelů
 
-- Relace v prohlížeči ukončí uživatel volbou *Odhlásit všechna zařízení* v nabídce účtu. Refresh tokeny se zneplatní hned, přístupový token doběhne nejvýš za 15 minut.
+- Relace v prohlížeči ukončí uživatel v *Nastavení → Účet* tlačítkem *Odhlásit všechna zařízení*. Refresh tokeny se zneplatní hned, přístupový token doběhne nejvýš za 15 minut.
 - API token zruší jeho vlastník v *Nastavení → API tokeny* tlačítkem *Zrušit* a vydá si nový. Integrace se starým tokenem dostane hned 401, dokud nedostane nový. Se zrušeným tokenem zaniknou i jednorázové odkazy na soubory, které MCP server přes něj vydal.
 - Jednorázový odkaz na soubor platí 10 minut a jedno použití; výměnu nepotřebuje.
 

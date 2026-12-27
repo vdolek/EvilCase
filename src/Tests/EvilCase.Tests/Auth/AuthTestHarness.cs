@@ -1,4 +1,5 @@
 using EvilBrains.EvilCase.Auth;
+using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Identity;
@@ -42,6 +43,7 @@ internal sealed class AuthTestHarness
             });
 
         this.Service = new AuthService(
+            Substitute.For<IDbSession>(),
             this.Users,
             this.RefreshTokens,
             new FakeKnownDeviceStore(),

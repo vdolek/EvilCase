@@ -40,4 +40,11 @@ internal sealed class FakeUserStore : IUserStore
     {
         this.users.Add(user);
     }
+
+    public async Task SetPasswordHash(Guid userId, string passwordHash, CancellationToken token)
+    {
+        var index = this.users.FindIndex(user => user.Id == userId);
+
+        this.users[index] = this.users[index] with { PasswordHash = passwordHash };
+    }
 }

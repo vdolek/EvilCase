@@ -1,3 +1,4 @@
+using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.Options;
 namespace EvilBrains.EvilCase.Auth;
 
 internal sealed class AuthService(
+    IDbSession dbSession,
     IUserStore userStore,
     IRefreshTokenStore refreshTokenStore,
     IKnownDeviceStore knownDeviceStore,
@@ -122,7 +124,38 @@ internal sealed class AuthService(
 
     public async Task SignOutEverywhere(Guid userId, CancellationToken token)
     {
-        await refreshTokenStore.RevokeAll(userId, timeProvider.GetUtcNow().UtcDateTime, token);
+        await using var transaction = await dbSession.BeginTransaction(token);
+
+        await refreshTokenStore.LockUser(userId, token);
+        await refreshTokenStore.RevokeAll(userId, keptAuthSessionId: null, timeProvider.GetUtcNow().UtcDateTime, token);
+
+        await transaction.CommitAsync(token);
+    }
+
+    public async Task<PasswordChangeOutcome> ChangePassword(
+        Guid userId,
+        string currentPassword,
+        string newPassword,
+        Guid? keptAuthSessionId,
+        CancellationToken token)
+    {
+        // Both writes or neither: a new password never leaves the old sessions live.
+        await using var transaction = await dbSession.BeginTransaction(token);
+
+        await refreshTokenStore.LockUser(userId, token);
+
+        var user = await userStore.FindById(userId, token)
+            ?? throw new InvalidOperationException("The signed-in user does not exist");
+
+        if (passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword) == PasswordVerificationResult.Failed)
+            return PasswordChangeOutcome.WrongPassword;
+
+        await userStore.SetPasswordHash(userId, passwordHasher.HashPassword(user, newPassword), token);
+        await refreshTokenStore.RevokeAll(userId, keptAuthSessionId, timeProvider.GetUtcNow().UtcDateTime, token);
+
+        await transaction.CommitAsync(token);
+
+        return PasswordChangeOutcome.Changed;
     }
 
     private async Task<RefreshResult> HandleReplay(RefreshToken stored, DateTime revokedAt, DateTime now, CancellationToken token)

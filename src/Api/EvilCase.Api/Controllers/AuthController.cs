@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Security.Claims;
 using EvilBrains.EvilCase.Api.Contract.User;
+using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Domain.Enums;
 using EvilBrains.EvilCase.Domain.Users;
@@ -99,6 +101,36 @@ public class AuthController : ControllerBase
         AuthCookies.Clear(this.Response);
 
         return this.NoContent();
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult> ChangePassword(
+        [FromServices] IAuthService authService,
+        [FromServices] IUserContext userContext,
+        [FromBody] ChangePasswordRequest request,
+        CancellationToken token)
+    {
+        // From the authenticated access token: the refresh cookie could name another session.
+        var keptAuthSessionId = Guid.TryParse(this.User.FindFirstValue(AuthClaims.AuthSessionId), out var authSessionId)
+            ? authSessionId
+            : (Guid?)null;
+
+        var outcome = await authService.ChangePassword(
+            userContext.UserId,
+            request.CurrentPassword,
+            request.NewPassword,
+            keptAuthSessionId,
+            token);
+
+        return outcome switch
+        {
+            PasswordChangeOutcome.Changed => this.NoContent(),
+            PasswordChangeOutcome.WrongPassword => this.Problem(ApiProblem.Invalid(nameof(ChangePasswordRequest.CurrentPassword), UserProblems.WrongPasswordDetail)),
+            _ => throw new UnreachableException(),
+        };
     }
 
     [HttpGet("user-info")]

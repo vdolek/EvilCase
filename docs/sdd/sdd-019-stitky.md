@@ -25,8 +25,8 @@ ničem. Tutéž dvojici nese nejvýše jednou. Spis ani úkon nemá počet ští
 
 ### Nastavení
 
-Nastavení nese sekce Štítky (`/settings/labels`), API tokeny (`/settings/api-tokens`) a Export
-(`/settings/export`), každou na vlastní stránce se společnou navigací sekcí. Na desktopu je
+Nastavení nese sekce Štítky (`/settings/labels`), API tokeny (`/settings/api-tokens`), Export
+(`/settings/export`) a Účet (`/settings/account`), každou na vlastní stránce se společnou navigací sekcí. Na desktopu je
 navigace svislým panelem, na mobilu přepínačem přes celou šířku bez nadpisu stránky. `/settings`
 přesměruje na Štítky.
 
@@ -46,6 +46,12 @@ potvrzení jako každé mazání; zrušený token ze seznamu zmizí.
 
 Sekce Export popíše, co archiv nese a co ne, a nese tlačítko Exportovat vše s názvem souboru,
 pod kterým se archiv stáhne. Export řídí [SDD-022](sdd-022-export.md).
+
+Sekce Účet má na desktopu vedle sebe, na mobilu pod sebou, dvě karty. Změna hesla bere současné
+heslo a dvakrát nové (SDD-006); shodu obou hlídá formulář. Po změně to oznámí a pole vyprázdní.
+Přihlášená zařízení nesou tlačítko Odhlásit všechna zařízení, které po potvrzení odhlásí všude
+včetně tohoto zařízení a vede na přihlášení; když to server neprovede, potvrzení to oznámí
+a přihlášení zůstane.
 
 ### Přidělení
 

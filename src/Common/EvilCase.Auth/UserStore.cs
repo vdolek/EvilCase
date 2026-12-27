@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EvilBrains.EvilCase.Auth;
 
-// Every query here ignores the tenant filter: sign-in, refresh and the seed run before a tenant is known.
+// Every read here ignores the tenant filter: sign-in, refresh and the seed run before a tenant is known.
 internal sealed class UserStore(IDbSession dbSession) : IUserStore
 {
     public async Task<User?> FindByEmail(string email, CancellationToken token)
@@ -33,5 +33,14 @@ internal sealed class UserStore(IDbSession dbSession) : IUserStore
         dbSession.Current.Users.Add(user);
 
         await dbSession.Current.SaveChangesAsync(token);
+    }
+
+    public async Task SetPasswordHash(Guid userId, string passwordHash, CancellationToken token)
+    {
+        await dbSession.Current.Users
+            .Where(user => user.Id == userId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(static user => user.PasswordHash, passwordHash),
+                token);
     }
 }

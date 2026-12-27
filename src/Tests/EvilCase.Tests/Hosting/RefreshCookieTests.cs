@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Auth;
+using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Tests.Auth;
 using Microsoft.AspNetCore.Http;
@@ -40,6 +41,7 @@ public class RefreshCookieTests
             rateLimiter: false,
             configureServices: services =>
             {
+                services.AddSingleton(Substitute.For<IDbSession>());
                 services.AddSingleton<IUserStore>(users);
                 services.AddSingleton<IRefreshTokenStore>(new FakeRefreshTokenStore(TimeProvider.System));
                 services.AddSingleton<IKnownDeviceStore>(this.devices);

@@ -17,13 +17,25 @@ internal sealed class RefreshTokenStore(IDbSession dbSession) : IRefreshTokenSto
         return await dbSession.Current.RefreshTokens.SingleOrDefaultAsync(token => token.TokenHash == tokenHash, token);
     }
 
-    // The RevokedAt filter is the whole of the concurrency control: the update's row lock holds to the
-    // commit, and a second caller spending the same token re-evaluates the filter after it and changes no row.
+    public async Task LockUser(Guid userId, CancellationToken token)
+    {
+        // Not FOR UPDATE, which would also hold up every insert of a row referencing the user.
+        await dbSession.Current.Users
+            .FromSql($"""SELECT * FROM "Users" WHERE "Id" = {userId} FOR NO KEY UPDATE""")
+            .IgnoreQueryFilters()
+            .Select(static user => user.Id)
+            .SingleAsync(token);
+    }
+
+    // The RevokedAt filter settles two callers of one token: the second re-evaluates it after the first commits and
+    // changes no row. The user's lock keeps a replacement from slipping past a revocation of all sessions.
     public async Task<bool> RotateRefreshToken(Guid refreshTokenId, RefreshToken replacement, DateTime now, CancellationToken token)
     {
         var context = dbSession.Current;
 
         await using var transaction = await dbSession.BeginTransaction(token);
+
+        await this.LockUser(replacement.UserId, token);
 
         var spent = await context.RefreshTokens
             .Where(token => token.Id == refreshTokenId)
@@ -55,10 +67,14 @@ internal sealed class RefreshTokenStore(IDbSession dbSession) : IRefreshTokenSto
                 token);
     }
 
-    public async Task RevokeAll(Guid userId, DateTime now, CancellationToken token)
+    public async Task RevokeAll(Guid userId, Guid? keptAuthSessionId, DateTime now, CancellationToken token)
     {
-        await dbSession.Current.RefreshTokens
-            .Where(token => token.UserId == userId)
+        var tokens = dbSession.Current.RefreshTokens.Where(token => token.UserId == userId);
+
+        if (keptAuthSessionId is { } kept)
+            tokens = tokens.Where(token => token.AuthSessionId != kept);
+
+        await tokens
             .Where(static token => token.RevokedAt == null)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(static token => token.RevokedAt, now),

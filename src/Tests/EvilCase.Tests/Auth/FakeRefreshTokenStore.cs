@@ -39,6 +39,12 @@ internal sealed class FakeRefreshTokenStore(TimeProvider timeProvider) : IRefres
         return this.tokens.Find(token => string.Equals(token.TokenHash, tokenHash, StringComparison.Ordinal));
     }
 
+    // Nothing to hold: the fake serializes each write by itself.
+    public Task LockUser(Guid userId, CancellationToken token)
+    {
+        return Task.CompletedTask;
+    }
+
     public async Task<bool> RotateRefreshToken(Guid refreshTokenId, RefreshToken replacement, DateTime now, CancellationToken token)
     {
         if (this.gate is { } paused)
@@ -61,10 +67,10 @@ internal sealed class FakeRefreshTokenStore(TimeProvider timeProvider) : IRefres
             this.RevokeMatching(token => token.AuthSessionId == authSessionId, now, alsoUsed: false);
     }
 
-    public async Task RevokeAll(Guid userId, DateTime now, CancellationToken token)
+    public async Task RevokeAll(Guid userId, Guid? keptAuthSessionId, DateTime now, CancellationToken token)
     {
         lock (this.writes)
-            this.RevokeMatching(token => token.UserId == userId, now, alsoUsed: false);
+            this.RevokeMatching(token => token.UserId == userId && token.AuthSessionId != keptAuthSessionId, now, alsoUsed: false);
     }
 
     // The caller holds the write lock.
