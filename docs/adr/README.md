@@ -97,3 +97,4 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0050](0050-vymena-klicu-jen-pri-uniku-nebo-vyprseni.md) | Klíče a tokeny se mění jen při podezření na únik nebo při vypršení | Nasazení a provoz | 2026-12-27 | Platí |
 | [0051](0051-podporovane-prohlizece.md) | Podporují se poslední verze Chrome, Edge a Safari; přístupnost ani výkon se neřeší | Frontend a UI | 2026-12-27 | Platí |
 | [0052](0052-dohled-a-navrat-verze-se-neresi.md) | Dohled, upozorňování a návrat ke starší verzi po migraci databáze se zatím neřeší | Nasazení a provoz | 2026-12-27 | Platí |
+| [0053](0053-predkompilovany-server.md) | Server v image je předkompilovaný (ReadyToRun) pro platformu image | Nasazení a provoz | 2026-12-27 | Platí |

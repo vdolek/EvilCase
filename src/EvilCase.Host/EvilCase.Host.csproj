@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <!-- Here, not on the publish command, which would pass it to the Blazor WebAssembly project too. -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Top-level statements compile to an internal Program; the tests host it through WebApplicationFactory. -->
     <InternalsVisibleTo Include="EvilBrains.EvilCase.Tests" />
