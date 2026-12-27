@@ -12,7 +12,7 @@ namespace EvilBrains.EvilCase.Tests.Hosting;
 /// </summary>
 public class AuthenticationTests
 {
-    private const string UserInfoPath = "/api/auth/user-info";
+    private const string UserInfoPath = "/api/auth/me";
 
     private EvilCaseHost host = null!;
 

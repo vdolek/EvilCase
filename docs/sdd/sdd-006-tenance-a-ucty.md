@@ -85,12 +85,12 @@ Zámek blokuje jen přihlášení heslem; živá přihlášení neukončí a jej
 
 ### Změna hesla
 
-Uživatel si heslo mění sám (`POST /api/auth/change-password`): zadá současné a nové. Nové heslo má
+Uživatel si heslo mění sám (`PUT /api/auth/password`): zadá současné a nové. Nové heslo má
 12 až 128 znaků, jiná pravidla nemá. Chybné současné heslo je 400 s chybou u pole a zámek přihlášení
 ho nepočítá; pokusy omezuje limit požadavků (SDD-005). Změna zneplatní refresh tokeny všech
 přihlášení uživatele kromě toho, které nese přístupový token požadavku (claim `sid`); bez něj všech. Přístupový token
 odhlášeného zařízení doběhne nejvýš za 15 minut. API tokeny platí dál. Totéž odhlášení bez výjimky
-dělá `POST /api/auth/logout-all`.
+dělá `POST /api/auth/logout-everywhere`.
 
 Obnova tokenu, změna hesla a odhlášení všude nejdřív zamknou řádek uživatele, takže běží po sobě:
 náhradní token souběžné obnovy odhlášení neunikne.

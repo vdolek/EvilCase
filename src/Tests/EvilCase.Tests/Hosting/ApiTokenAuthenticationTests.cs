@@ -156,10 +156,10 @@ public class ApiTokenAuthenticationTests
     [TestCase("GET", "/api/api-tokens")]
     [TestCase("POST", "/api/api-tokens")]
     [TestCase("DELETE", "/api/api-tokens/0199a1b2-0000-7000-8000-000000000000")]
-    [TestCase("GET", "/api/auth/user-info")]
-    [TestCase("POST", "/api/auth/logout-all")]
+    [TestCase("GET", "/api/auth/me")]
+    [TestCase("POST", "/api/auth/logout-everywhere")]
     [TestCase("POST", "/api/auth/logout")]
-    [TestCase("POST", "/api/auth/change-password")]
+    [TestCase("PUT", "/api/auth/password")]
     public async Task ATokenCannotReachSignInOrTokenManagement(string method, string path)
     {
         var secret = this.store.Issue(this.user, ApiTokenScope.ReadWrite);

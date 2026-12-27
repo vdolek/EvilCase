@@ -91,10 +91,10 @@ public class AuthController : ControllerBase
         return this.NoContent();
     }
 
-    [HttpPost("logout-all")]
+    [HttpPost("logout-everywhere")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<ActionResult> LogoutAll([FromServices] IAuthService authService, [FromServices] IUserContext userContext, CancellationToken token)
+    public async Task<ActionResult> LogoutEverywhere([FromServices] IAuthService authService, [FromServices] IUserContext userContext, CancellationToken token)
     {
         await authService.SignOutEverywhere(userContext.UserId, token);
 
@@ -103,7 +103,7 @@ public class AuthController : ControllerBase
         return this.NoContent();
     }
 
-    [HttpPost("change-password")]
+    [HttpPut("password")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -133,7 +133,7 @@ public class AuthController : ControllerBase
         };
     }
 
-    [HttpGet("user-info")]
+    [HttpGet("me")]
     [Authorize]
     public UserInfo UserInfo()
     {

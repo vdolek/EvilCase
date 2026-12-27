@@ -115,7 +115,7 @@ public class RefreshCookieTests
         using var signIn = await this.SignIn(AuthTestHarness.Password);
         var token = ValueOf(AccessCookieOf(signIn));
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/auth/user-info", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/auth/me", UriKind.Relative));
         request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={token}");
 
         using var response = await this.client.SendAsync(request);
@@ -131,7 +131,7 @@ public class RefreshCookieTests
     [Test]
     public async Task AGarbledAccessCookieIsUnauthorized()
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/auth/user-info", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/auth/me", UriKind.Relative));
         request.Headers.Add("Cookie", $"{AuthCookies.AccessName}=not-a-token");
 
         using var response = await this.client.SendAsync(request);
@@ -166,7 +166,7 @@ public class RefreshCookieTests
     {
         using var signIn = await this.SignIn(AuthTestHarness.Password);
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthRoute.Path + "/user-info", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthRoute.Path + "/me", UriKind.Relative));
         request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={ValueOf(AccessCookieOf(signIn))}");
         request.Headers.TryAddWithoutValidation("Authorization", authorization);
 
@@ -258,7 +258,7 @@ public class RefreshCookieTests
     {
         using var signIn = await this.SignIn(AuthTestHarness.Password);
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(AuthRoute.Path + "/logout-all", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(AuthRoute.Path + "/logout-everywhere", UriKind.Relative));
         request.Headers.Add("Cookie", $"{AuthCookies.AccessName}={ValueOf(AccessCookieOf(signIn))}");
 
         using var signOut = await this.client.SendAsync(request);
@@ -388,7 +388,7 @@ public class RefreshCookieTests
 
     private async Task<HttpResponseMessage> GetUserInfo(string cookieHeader)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthRoute.Path + "/user-info", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthRoute.Path + "/me", UriKind.Relative));
         request.Headers.Add("Cookie", cookieHeader);
 
         return await this.client.SendAsync(request);
