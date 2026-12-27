@@ -13,13 +13,12 @@
 @code {
     private EcMenuItem[] Items =>
     [
-        new EcMenuItem { Text = "Odhlásit se", Icon = AppIcons.Logout, OnSelect = EventCallback.Factory.Create(this, () => this.SignOut(everywhere: false)) },
-        new EcMenuItem { Text = "Odhlásit všechna zařízení", Icon = AppIcons.Logout, OnSelect = EventCallback.Factory.Create(this, () => this.SignOut(everywhere: true)) },
+        new EcMenuItem { Text = "Odhlásit", Icon = AppIcons.Logout, OnSelect = EventCallback.Factory.Create(this, this.SignOut) },
     ];
 
-    private async Task SignOut(bool everywhere)
+    private async Task SignOut()
     {
-        await this.Session.SignOut(everywhere, CancellationToken.None);
+        await this.Session.SignOut(everywhere: false, CancellationToken.None);
 
         // The layout bounces to the sign-in page on the state change anyway; going there explicitly
         // keeps the page they were on out of the returnUrl.

@@ -8,9 +8,8 @@ namespace EvilBrains.EvilCase.Tests.Frontend;
 
 public class UserMenuRenderTests
 {
-    [TestCase("Odhlásit se", false)]
-    [TestCase("Odhlásit všechna zařízení", true)]
-    public async Task ASignOutItemSignsOutItsScopeAndGoesToTheSignInPage(string item, bool everywhere)
+    [Test]
+    public async Task SigningOutFromTheMenuSignsOutThisDeviceAndGoesToTheSignInPage()
     {
         await using var ctx = FrontendContext.Create();
         ctx.AddAuthorization().SetAuthorized("spravce@example.cz");
@@ -20,14 +19,11 @@ public class UserMenuRenderTests
         var component = ctx.Render<UserMenu>();
 
         await component.Find(".ec-avatar").ClickAsync(new MouseEventArgs());
-        await component
-            .FindAll("[role=menuitem]")
-            .Single(button => string.Equals(button.TextContent.Trim(), item, StringComparison.Ordinal))
-            .ClickAsync(new MouseEventArgs());
+        await component.Find("[role=menuitem]").ClickAsync(new MouseEventArgs());
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(session.SignOuts.Single(), Is.EqualTo(everywhere), "each item signs out its own scope");
+            Assert.That(session.SignOuts.Single(), Is.False, "the menu signs out only this device");
             Assert.That(navigation.Uri, Does.EndWith("/login"));
         }
     }
