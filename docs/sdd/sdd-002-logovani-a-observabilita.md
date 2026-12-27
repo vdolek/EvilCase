@@ -18,7 +18,8 @@ a trasují požadavky na `/api/**` a `/mcp`. Mimo ně se nikde neloguje nic, hea
 výjimka je výjimka nebo odpověď 5xx, ta se loguje vždy. Odpověď 4xx je varování.
 
 Záznam požadavku nese metodu, trasu, hodnoty trasy, stav, trvání, uživatele a u tokenu jeho id
-a název; span nese navíc adresu klienta. Co trasa neukáže, doplní požadavek sám:
+a název; span nese navíc adresu klienta. Z metody, z cesty bez trasy a z hodnot trasy záznam
+vypouští řídicí a formátovací znaky. Co trasa neukáže, doplní požadavek sám:
 
 - přes jednorázový odkaz na soubor id souboru nebo úkonu, verzi a uživatele, za kterého odkaz
   jedná,
@@ -49,7 +50,7 @@ Jen výsledek, který záznam požadavku neukáže. Založení, změnu ani smaz�
 - Archiv souborů: id úkonu nebo spisu a počet položek; přerušené odeslání jako chyba (SDD-012).
 - Ověření podpisu datové zprávy: id souboru a výsledek; neznámý stav i nezjištěné datum
   zneplatnění jako varování s otiskem certifikátu (SDD-012).
-- Ověření podpisů podepsaného souboru: id souboru, id podepsaného souboru a výsledek každého
+- Ověření podpisů podepsaného souboru: id souboru, id podepsaného souboru a stav každého
   podpisu; neznámý stav i nezjištěné datum zneplatnění jako varování s otiskem certifikátu
   (SDD-012).
 - Ověření podpisu na pozadí po nahrání: selhání jako varování s id souboru a číslem verze

@@ -68,7 +68,7 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
             {
                 context.ChangeTracker.Clear();
 
-                logger.LogWarning("The act number {ActNumber} was taken while the act was being filed", actNumber);
+                logger.LogWarning("Attempt {Attempt} to file an act in case {CaseId} found its number taken", attempt, caseId);
 
                 continue;
             }

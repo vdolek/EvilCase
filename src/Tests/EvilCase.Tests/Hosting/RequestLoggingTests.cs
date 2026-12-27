@@ -68,6 +68,25 @@ public class RequestLoggingTests
     }
 
     [Test]
+    public async Task AControlCharacterFromTheCallerReachesNoLogValue()
+    {
+        var logger = new FakeLogger<RequestLoggingMiddleware>();
+        var middleware = new RequestLoggingMiddleware(static _ => Task.CompletedTask, TimeProvider.System, logger);
+        var context = new DefaultHttpContext();
+        context.Request.Method = "GET\r\n";
+        context.Request.Path = "/api/a\r\n\u2028\u202Eb";
+        context.Request.RouteValues["path"] = "c\r\n\u2066d";
+
+        await middleware.Invoke(context);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(logger.LatestRecord.Message, Does.StartWith("HTTP GET /api/ab responded"), "a caller cannot forge a log line");
+            Assert.That(Scope(logger.LatestRecord).ToDictionary(StringComparer.Ordinal)["Path"], Is.EqualTo("cd"), "a route value is stripped too");
+        }
+    }
+
+    [Test]
     public async Task TheTokenARouteNamesIsNotLoggedAsTheCaller()
     {
         var logger = new FakeLogger<RequestLoggingMiddleware>();
