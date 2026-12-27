@@ -80,6 +80,62 @@ OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 OTEL_EXPORTER_OTLP_HEADERS=X-Seq-ApiKey=<key>
 ```
 
+## Klíče a tokeny
+
+Klíč nebo token se mění jen při podezření na únik nebo při vypršení ([ADR-0050](../docs/adr/0050-vymena-klicu-jen-pri-uniku-nebo-vyprseni.md)). Proměnné níže jsou proměnné `.env` stacku Compose; po změně `.env` je nasadí `docker compose up -d`.
+
+### Klíč JWT (`EVILCASE_JWT_KEY`)
+
+Nový klíč má aspoň 32 znaků, například výstup `openssl rand -base64 48`. Zapíše se do `.env` a stack se nasadí znovu.
+
+Výměna zneplatní každý vydaný přístupový token; žije nejvýš 15 minut. Prohlížeč na odmítnutí sám obnoví relaci refresh tokenem, který výměnu přežije, a požadavek zopakuje. Nahrání souboru se neopakuje: to, které právě běží, selže a uživatel ho spustí znovu. API tokeny a jednorázové odkazy na soubory na klíči nezávisejí. Repliky s různými klíči si navzájem odmítají tokeny. Při víc replikách se proto všechny zastaví dřív, než první nastartuje s novým klíčem, například strategií Recreate nebo škálováním na nulu; postupná aktualizace se tu nepoužije.
+
+### Heslo databáze (`EVILCASE_CONNECTION_STRING`)
+
+Heslo role se změní v PostgreSQL příkazem `\password <role>` v `psql`, který heslo nevypíše ani neuloží do historie, pak se zapíše do připojovacího řetězce v `.env` a stack se nasadí znovu.
+
+Od změny hesla do restartu otevřená spojení v poolu dál fungují a každé nové spojení selže. Restart hned po změně hesla tu dobu zkrátí na sekundy.
+
+### Klíč příjemce telemetrie (`OTEL_EXPORTER_OTLP_HEADERS`)
+
+V příjemci, například v Seq, vznikne nový klíč, zapíše se do `OTEL_EXPORTER_OTLP_HEADERS`, stack se nasadí znovu a starý klíč se v příjemci smaže.
+
+Aplikaci výměna nerozbije nic. Logy a trasy, které se odeslaly se smazaným klíčem, příjemce zahodí; v tomto pořadí žádné takové nejsou.
+
+### Token nasazení (`DOCKER_HOME_TOKEN`)
+
+Na GitHubu vznikne nový fine-grained token s *Actions: Read and write* jen na `docker-home` a uloží se do secretu `DOCKER_HOME_TOKEN` tohoto repozitáře. Starý token se pak na GitHubu zruší.
+
+Dokud secret nese neplatný token, publikovaný image nikdo nenasadí (sekce [Tagy v registru](#tagy-v-registru)). Image, který se mezitím publikoval, nasadí ruční spuštění `Update docker-home`.
+
+### Heslo uživatele a heslo ze seedu
+
+`EVILCASE_SEED_PASSWORD` se čte jen při startu proti databázi bez uživatelů. Jeho změna v `.env` heslo existujícího účtu nezmění. Aplikace změnu hesla nemá; heslo se mění v databázi. Hash vznikne mimo repozitář, protože jeho analyzátory sestavení skriptu zastaví. Heslo se zadá bez opisu na obrazovku a do historie shellu se nedostane:
+
+```
+cat > hash.cs <<'X'
+#:sdk Microsoft.NET.Sdk.Web
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+Console.WriteLine(new PasswordHasher<object>(Options.Create(new PasswordHasherOptions { IterationCount = 210_000 })).HashPassword(null!, Console.ReadLine()!));
+X
+read -rs password && printf '%s\n' "$password" | dotnet run hash.cs; unset password
+```
+
+```sql
+UPDATE "Users" SET "PasswordHash" = '<hash>' WHERE "Email" = '<e-mail malými písmeny>';
+UPDATE "RefreshTokens" SET "RevokedAt" = now() WHERE "RevokedAt" IS NULL
+  AND "UserId" = (SELECT "Id" FROM "Users" WHERE "Email" = '<e-mail malými písmeny>');
+```
+
+Druhý příkaz odhlásí uživatele na všech zařízeních nejpozději do 15 minut, až vyprší přístupový token. API tokeny uživatele platí dál; zruší se podle části níže.
+
+### Relace a API tokeny uživatelů
+
+- Relace v prohlížeči ukončí uživatel volbou *Odhlásit všechna zařízení* v nabídce účtu. Refresh tokeny se zneplatní hned, přístupový token doběhne nejvýš za 15 minut.
+- API token zruší jeho vlastník v *Nastavení → API tokeny* tlačítkem *Zrušit* a vydá si nový. Integrace se starým tokenem dostane hned 401, dokud nedostane nový. Se zrušeným tokenem zaniknou i jednorázové odkazy na soubory, které MCP server přes něj vydal.
+- Jednorázový odkaz na soubor platí 10 minut a jedno použití; výměnu nepotřebuje.
+
 ## Stack Compose
 
 `docker-compose.yml` spouští aplikaci; proměnné drží `.env` vedle něj (gitignorovaný, klíče popisuje `.env.example`).
