@@ -1,6 +1,6 @@
 # ADR-0032: Hlavní vlákno orchestruje; každou změnu repozitáře dělá subagent ve vlastním worktree
 
-- **Stav:** Platí
+- **Stav:** Nahrazeno ADR-0058
 - **Datum rozhodnutí:** 2026-08-07
 - **Oblast:** Práce s AI
 - **Důvod:** doložený
@@ -42,6 +42,6 @@ běhy aplikace se srážely o port 5000 a jednu databázi (PR #187).
 ## Zdroje
 
 - PR #93, #130, #131, #187, #267, #472
-- [`.claude/rules/agents.md`](../../.claude/rules/agents.md)
+- `.claude/rules/agents.md`
 - [`.claude/skills/run-app/SKILL.md`](../../.claude/skills/run-app/SKILL.md)
 - [`.claude/hooks/session-start.sh`](../../.claude/hooks/session-start.sh)

@@ -10,7 +10,7 @@
 Produktová smyčka stavěla vizi po jednom slice z issues se štítkem `loop`
 ([ADR-0037](0037-produktova-smycka.md)); slice procházel agenty architect, coder a reviewer
 ([ADR-0033](0033-pipeline-pojmenovanych-agentu.md)). Práci dnes zadává vlastník přímo
-v konverzaci a agent ji dělá přes subagenty a pull requesty
+v konverzaci a agent ji dělá přes pull requesty
 ([ADR-0041](0041-navrh-predem-navazujici-pr-a-opravy-v-commitech.md)).
 
 ## Rozhodnutí
@@ -22,8 +22,8 @@ v konverzaci a agent ji dělá přes subagenty a pull requesty
   a `pr-work.js`, skill bootstrap-backlog, šablona issue slice, štítky `loop`, `blocked`
   a `waiting-for-owner` a povolení plánovače v `.claude/settings.json`.
 - Pojmenovaní agenti architect, coder a reviewer v `.claude/agents/` zanikají.
-- Delegace do subagentů ve worktree ([ADR-0032](0032-delegace-do-subagentu-ve-worktree.md))
-  a povinné code review ([ADR-0034](0034-code-review-pred-predanim.md)) platí dál.
+- Povinné code review ([ADR-0034](0034-code-review-pred-predanim.md)) platí dál; delegaci do
+  subagentů ruší [ADR-0058](0058-ai-pracuje-v-hlavnim-checkoutu.md).
 - Skripty na snímky obrazovek patří ke skillu run-app; postup popisuje
   [docs/visual-proof.md](../visual-proof.md).
 - SDD nejmenují milníky.
@@ -42,7 +42,6 @@ Důvod potvrdil vlastník: vize, smyčka ani pojmenovaní agenti se již nepouž
 
 ## Zdroje
 
-- [`.claude/rules/agents.md`](../../.claude/rules/agents.md),
-  [`.claude/rules/github.md`](../../.claude/rules/github.md)
+- [`.claude/rules/github.md`](../../.claude/rules/github.md)
 - [`run-app/SKILL.md`](../../.claude/skills/run-app/SKILL.md)
 - [ADR-0001](0001-prvni-pouzitelny-zaklad.md), [SDD-007](../sdd/sdd-007-domenovy-model.md)

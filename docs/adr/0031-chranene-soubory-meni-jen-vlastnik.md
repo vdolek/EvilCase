@@ -20,7 +20,7 @@ opravit instrukci, kterou kód vyvrátil (PR #257), nakonec dostaly instrukce, v
   do chráněných cest checkoutu. Worktree je vlastní checkout s vlastním příznakem.
 - SDD mění agent sám, v commitu změny chování, kterou SDD popisuje.
 - Kód, který vyvrací instrukci nebo SDD nad rámec té změny, je otázka vlastníkovi
-  (ADR-0036). Co ukazuje kód, se do instrukcí nepíše.
+  (ADR-0059). Co ukazuje kód, se do instrukcí nepíše.
 
 Důvod potvrdil vlastník: instrukce určují chování každé další session, proto je mění jen on;
 SDD popisuje chování kódu, proto se mění s ním.
