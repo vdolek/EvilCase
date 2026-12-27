@@ -161,6 +161,19 @@
         width: calc(100vw - 2 * var(--ec-space-4));
     }
 
+    .ec-error-dialog .ec-modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ec-error-dialog .ec-modal-footer .ec-button {
+        height: var(--ec-touch-min);
+    }
+
+    .ec-error-dialog .ec-error-link {
+        min-height: var(--ec-touch-min);
+    }
+
     .ec-settings-layout {
         grid-template-columns: minmax(0, 1fr);
     }
