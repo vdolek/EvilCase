@@ -40,9 +40,14 @@ Run everything from `src/`; `r` is a local tool, `dotnet tool restore` once per 
 - `dotnet r build` — build solution (Release, warnings as errors)
 - `dotnet r test` — run tests; iterate with `dotnet r test -- --no-build --filter FullyQualifiedName~<type>`
 - `dotnet r format` / `format-check` — format / verify formatting
+- `dotnet r app-verify` — frontend install, format check, lint and type check
 - `dotnet r ai-check` — verify the AI instruction length limits
 - `dotnet r e2e` — Playwright tests against the published host; needs the dev PostgreSQL
-- `dotnet r ci` — the five above in one command
+- `dotnet r ci` — every check above
 - `dotnet r run` — run at `https://localhost:5000` (Scalar at `/scalar` in dev); needs a reachable PostgreSQL and a seeded administrator — `README.md` has both
 - `dotnet r run-docker` — the same in Docker with its own PostgreSQL
 - `dotnet r add-migration` / `remove-migration` / `generate-sql-script` — EF migrations
+
+In `App/EvilCase.App`: `pnpm lint` and `pnpm verify` run one check of the frontend, `pnpm format`
+formats the TypeScript, `pnpm screenshots <url> <out-dir> <name>=<path>…` takes the screenshots of a
+pull request.
