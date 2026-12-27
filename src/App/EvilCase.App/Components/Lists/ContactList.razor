@@ -2,6 +2,7 @@
 @using EvilBrains.EvilCase.Api.Contract.Contacts
 @using EvilBrains.EvilCase.Api.Contract.Lists
 @using EvilBrains.EvilCase.Domain.Contacts
+@using EvilBrains.EvilCase.Domain.Enums
 @inherits ListComponent<ContactListRequest>
 @inject IContactsClient ContactsClient
 
@@ -182,7 +183,7 @@
 
     private Task OnSortChanged(string key)
     {
-        return this.SortBy(Enum.Parse<ContactSortKey>(key));
+        return this.SortBy(EnumName.Parse<ContactSortKey>(key));
     }
 
     private Task SetKind(ContactKind? value)
@@ -194,7 +195,7 @@
 
     private Task OnKindSelected(ChangeEventArgs args)
     {
-        return this.SetKind(Enum.TryParse<ContactKind>(args.Value as string, out var value) ? value : null);
+        return this.SetKind(EnumName.ParseOrDefault<ContactKind>(args.Value as string));
     }
 
     private Task ResetFilters()

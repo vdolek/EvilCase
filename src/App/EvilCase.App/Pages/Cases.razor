@@ -1,6 +1,7 @@
 @page "/cases"
 @inherits ListPage
 @using EvilBrains.EvilCase.Api.Contract.Cases
+@using EvilBrains.EvilCase.Domain.Enums
 
 <PageTitle>Spisy – EvilCase</PageTitle>
 
@@ -57,12 +58,8 @@
     // A record, so a render that hands over the same values reloads nothing (CaseListRenderTests).
     private CaseListRequest Filter => new()
     {
-        Status = Enum.TryParse<CaseStatusFilter>(this.StatusQuery, ignoreCase: true, out var status) && Enum.IsDefined(status)
-            ? status
-            : CaseStatusFilter.Open,
-        Scope = Enum.TryParse<CaseListScope>(this.ScopeQuery, ignoreCase: true, out var scope) && Enum.IsDefined(scope)
-            ? scope
-            : CaseListScope.RootOnly,
+        Status = EnumName.ParseOrDefault<CaseStatusFilter>(this.StatusQuery) ?? CaseStatusFilter.Open,
+        Scope = EnumName.ParseOrDefault<CaseListScope>(this.ScopeQuery) ?? CaseListScope.RootOnly,
         Search = string.IsNullOrWhiteSpace(this.Query) ? null : this.Query,
         Take = PageItems,
     };

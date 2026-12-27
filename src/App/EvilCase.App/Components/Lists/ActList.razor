@@ -4,6 +4,7 @@
 @using EvilBrains.EvilCase.Api.Contract.Cases
 @using EvilBrains.EvilCase.Api.Contract.Lists
 @using EvilBrains.EvilCase.Domain.Acts
+@using EvilBrains.EvilCase.Domain.Enums
 @inherits FilteredListComponent<ActListRequest>
 @inject IActsClient ActsClient
 
@@ -411,7 +412,7 @@
 
     private Task OnSortChanged(string key)
     {
-        return this.SortBy(Enum.Parse<ActSortKey>(key));
+        return this.SortBy(EnumName.Parse<ActSortKey>(key));
     }
 
     private Task SetDirection(ActDirection? value)
@@ -423,12 +424,12 @@
 
     private Task OnDirectionSelected(ChangeEventArgs args)
     {
-        return this.SetDirection(Enum.TryParse<ActDirection>(args.Value as string, out var value) ? value : null);
+        return this.SetDirection(EnumName.ParseOrDefault<ActDirection>(args.Value as string));
     }
 
     private Task OnStatusSelected(ChangeEventArgs args)
     {
-        this.status = Enum.Parse<ActStatusFilter>(args.Value as string ?? "");
+        this.status = EnumName.Parse<ActStatusFilter>(args.Value as string ?? "");
 
         return this.ReloadFirstPage();
     }

@@ -26,9 +26,11 @@ public class ActsRenderTests
         Assert.That(component.FindComponents<ActList>(), Has.Count.EqualTo(1));
     }
 
-    [TestCase("inprogress", ActStatusFilter.InProgress)]
-    [TestCase("none", ActStatusFilter.None)]
+    [TestCase("InProgress", ActStatusFilter.InProgress)]
+    [TestCase("None", ActStatusFilter.None)]
+    [TestCase("inprogress", ActStatusFilter.All)]
     [TestCase("unknown", ActStatusFilter.All)]
+    [TestCase("1", ActStatusFilter.All)]
     public async Task TheStatusInTheAddressNarrowsTheList(string query, ActStatusFilter expected)
     {
         await using var ctx = FrontendContext.Create();
