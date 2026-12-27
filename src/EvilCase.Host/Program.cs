@@ -126,8 +126,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(
         foreach (var network in knownProxyNetworks.Get<List<string>>() ?? [])
             options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
 
-        // With no known proxy network this is the whole defence: only the proxy's own entry is read.
-        // The container must not be reachable past it.
+        // With both lists empty the middleware trusts every address.
+        if (options.KnownIPNetworks.Count == 0 && builder.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy", defaultValue: false))
+            throw new InvalidOperationException("EvilBrains:EvilCase:Hosting:BehindReverseProxy needs the proxy's address range in KnownProxyNetworks, such as KnownProxyNetworks__0=10.244.0.0/16.");
+
+        // Only the entry the proxy itself appended is read.
         options.ForwardLimit = 1;
     });
 
