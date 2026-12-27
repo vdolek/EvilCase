@@ -28,7 +28,8 @@ vypouští řídicí a formátovací znaky. Co trasa neukáže, doplní požadav
 
 Trasa požadavku obsahuje jeho databázové dotazy a odchozí volání; ověření podpisu na pozadí
 a úklid prošlých odkazů mají trasu vlastní. Span databázového příkazu se jmenuje po operaci
-a tabulce (`SELECT FileAssets`), nikdy po hodnotách. Span odchozího požadavku se jmenuje po metodě,
+a tabulce (`SELECT FileAssets`), se schématem, kde ho příkaz jmenuje, nikdy po hodnotách ani komentářích. Span odchozího
+požadavku se jmenuje po metodě,
 hostiteli a cestě. Cesta zůstává jen u zveřejněného seznamu zneplatněných certifikátů a certifikátu
 (`.crl`, `.crt`, `.cer`); jinou cestu v názvu i v URL nahrazuje `/…`. Odchozí požadavek nenese
 kontext trasy (`traceparent`, `tracestate`).

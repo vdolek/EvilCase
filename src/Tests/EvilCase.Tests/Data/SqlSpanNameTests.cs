@@ -17,9 +17,27 @@ public class SqlSpanNameTests
             Assert.That(SqlSpanName.Of("DELETE FROM \"Labels\" AS l WHERE l.\"Id\" = @id"), Is.EqualTo("DELETE Labels"));
             Assert.That(SqlSpanName.Of("SELECT 1 WHERE @a = 'moved into \"Jan Novák\"'"), Is.EqualTo("SELECT"), "a span name never holds a literal");
             Assert.That(SqlSpanName.Of("SELECT CASE WHEN @x THEN 'moved into \"Novak\"' END FROM \"Acts\""), Is.EqualTo("SELECT Acts"), "a span name never holds a literal");
-            Assert.That(SqlSpanName.Of("SELECT 1 FROM \"public\".\"Cases\""), Is.EqualTo("SELECT Cases"), "a schema is not a table");
+            Assert.That(SqlSpanName.Of("SELECT 1 FROM \"public\".\"Cases\""), Is.EqualTo("SELECT public.Cases"));
             Assert.That(SqlSpanName.Of(" "), Is.EqualTo("postgresql"));
         }
+    }
+
+    [TestCase("SELECT 'it''s from \"Secret\"'")]
+    [TestCase("SELECT E'it\\'s from \"Secret\"'")]
+    [TestCase("SELECT $$from \"Secret\"$$")]
+    [TestCase("SELECT $tag$from $$ \"Secret\" from \"Secret\"$tag$")]
+    [TestCase("SELECT 1 -- from \"Secret\"")]
+    [TestCase("SELECT 1 /* /* nested */ from \"Secret\" */")]
+    [TestCase("SELECT 'without an end from \"Secret\"")]
+    public void ALiteralAndACommentStayOutOfTheName(string sql)
+    {
+        Assert.That(SqlSpanName.Of(sql), Is.EqualTo("SELECT"));
+    }
+
+    [Test]
+    public void AQuotedNameThatLooksLikeALiteralOrACommentHidesNothing()
+    {
+        Assert.That(SqlSpanName.Of("SELECT 1 AS \"it's -- /*\" FROM \"Cases\""), Is.EqualTo("SELECT Cases"));
     }
 
     [Test]
