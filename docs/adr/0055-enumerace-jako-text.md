@@ -2,7 +2,7 @@
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-12-27
-- **Oblast:** Architektura
+- **Oblast:** Data
 - **Důvod:** potvrzený vlastníkem
 
 ## Kontext
