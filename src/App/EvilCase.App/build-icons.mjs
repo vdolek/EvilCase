@@ -5,7 +5,7 @@
 //
 // The look and the decisions: docs/app-icons.md.
 //
-// Usage: node build-icons.mjs        (after `npm ci`; no parameters, any working directory)
+// Usage: node build-icons.mjs        (after `pnpm install`; no parameters, any working directory)
 // Replaces the PNGs of wwwroot/icons; the folder is gitignored.
 // Exits 1 when @resvg/resvg-js is not installed, favicon.svg or manifest.webmanifest is unreadable, favicon.svg lacks
 // the rounded tile with its gradient fill or the glyph group scale(15.4), the manifest lacks background_color, or rendering fails.
@@ -24,7 +24,7 @@ function fail(message) {
 }
 
 if (!existsSync(join(root, 'node_modules', '@resvg', 'resvg-js'))) {
-    fail('@resvg/resvg-js is not installed; run npm ci first.');
+    fail('@resvg/resvg-js is not installed; run pnpm install first.');
 }
 
 let rounded;

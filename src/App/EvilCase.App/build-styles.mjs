@@ -2,7 +2,7 @@
 // wwwroot/lib/ec.min.css with its source map. The bundle sits as deep as wwwroot/css, so the url() paths into
 // wwwroot/fonts and wwwroot/img stay as written.
 //
-// Usage: node build-styles.mjs        (after `npm ci`; no parameters, any working directory)
+// Usage: node build-styles.mjs        (after `pnpm install`; no parameters, any working directory)
 // Replaces wwwroot/lib/ec.min.css and its map; wwwroot/lib is gitignored.
 // Exits 1 when esbuild is not installed or a stylesheet fails to parse.
 
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 
 if (!existsSync(join(root, 'node_modules', 'esbuild'))) {
-    console.error('build-styles: esbuild is not installed; run npm ci first.');
+    console.error('build-styles: esbuild is not installed; run pnpm install first.');
     process.exit(1);
 }
 

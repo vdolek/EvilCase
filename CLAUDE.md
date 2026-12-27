@@ -4,7 +4,7 @@ A case-file system for administrative and legal proceedings.
 
 .NET 11, PostgreSQL, secrets from environment variables. `src/global.json` pins the SDK;
 `.claude/hooks/session-start.sh` takes the image tag from it.
-Node.js 22+ is a build prerequisite: the App build runs `npm ci` and generates the gitignored `wwwroot/lib`, `wwwroot/fonts`, `wwwroot/js` (compiled from `ts/`) and `wwwroot/icons`.
+Node.js 26+ and pnpm are build prerequisites: the App build runs `pnpm install` and generates the gitignored `wwwroot/lib`, `wwwroot/fonts`, `wwwroot/js` (compiled from `ts/`) and `wwwroot/icons`.
 
 ## Solution map
 

@@ -15,11 +15,12 @@ RUN find /projects -type f \
     && find /projects -depth -type d -empty -delete
 
 # The frontend libraries, fonts, compiled modules, stylesheet bundle and app icons the build stage would otherwise generate with its own Node.js.
-FROM node:22-alpine AS libs
+FROM node:26-alpine AS libs
 WORKDIR /libs
-COPY src/App/EvilCase.App/package.json src/App/EvilCase.App/package-lock.json src/App/EvilCase.App/build-libs.mjs ./
+COPY src/App/EvilCase.App/package.json src/App/EvilCase.App/pnpm-lock.yaml src/App/EvilCase.App/pnpm-workspace.yaml src/App/EvilCase.App/build-libs.mjs ./
 COPY src/App/EvilCase.App/ts/ ./ts/
-RUN npm ci --ignore-scripts --no-audit --no-fund \
+RUN npm install --global --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')" \
+    && pnpm install --frozen-lockfile \
     && node build-libs.mjs
 COPY src/App/EvilCase.App/build-styles.mjs ./
 COPY src/App/EvilCase.App/wwwroot/css/ ./wwwroot/css/

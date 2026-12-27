@@ -8,7 +8,7 @@
 .env*
 !.env.example
 
-# Frontend libraries, fonts, compiled modules and app icons: installed by npm and generated into wwwroot by build-libs.mjs and build-icons.mjs
+# Frontend libraries, fonts, compiled modules and app icons: installed by pnpm and generated into wwwroot by build-libs.mjs and build-icons.mjs
 node_modules/
 src/App/EvilCase.App/wwwroot/lib/
 src/App/EvilCase.App/wwwroot/fonts/

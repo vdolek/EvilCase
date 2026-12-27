@@ -14,6 +14,7 @@ JavaScript, styly 17 samostatných stylopisů (PR #725, #728). CSP povoluje jen 
 
 - Knihovny a písma jsou závislosti npm s přesnými verzemi. Sestavení .NET spustí `npm ci`
   a vygeneruje `wwwroot/lib`, `fonts`, `js` a `icons`; do repozitáře nepatří.
+  Instalaci přes npm a verzi Node.js nahrazuje [ADR-0046](0046-pnpm-a-node-26.md).
 - Sestavení selže na balíčku s licencí mimo povolený seznam.
 - Vlastní skripty jsou striktní TypeScript v `ts/`; typová chyba shodí sestavení.
 - Styly jsou nativní CSS s vnořováním a kaskádovými vrstvami; esbuild je spojí do jednoho souboru.
@@ -32,7 +33,7 @@ CSS místo SCSS nebo PostCSS.
 
 ## Důsledky
 
-- Sestavení potřebuje Node.js 22 nebo novější a přístup k registru npm.
+- Sestavení potřebuje Node.js ([ADR-0046](0046-pnpm-a-node-26.md)) a přístup k registru npm.
 - Publikace image typy nekontroluje, CI ano (PR #725).
 - Sešity a e-maily čte aplikace v .NET uvnitř WebAssembly, ne v JavaScriptu (PR #726, #727).
 

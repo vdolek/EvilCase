@@ -58,7 +58,7 @@ updates:
     cooldown:
       default-days: 7
 
-  # npm packages of the frontend libraries and fonts (src/App/EvilCase.App/package.json)
+  # npm packages of the frontend libraries and fonts, installed by pnpm (src/App/EvilCase.App/package.json)
   - package-ecosystem: "npm"
     directory: "/src/App/EvilCase.App"
     schedule:
