@@ -2,9 +2,9 @@
 // files, bundles each module of ts/lib-src with esbuild: the code formatting (Prettier with @prettier/plugin-xml), the
 // text editor (CodeMirror), the Markdown view and editor (Milkdown) and the tooltip placement (Floating UI), and
 // compiles each module of ts/js and ts/worker on its own into wwwroot/js, with its source map. It does not check the
-// types; `npm run typecheck` does.
+// types; `pnpm run typecheck` does.
 //
-// Usage: node build-libs.mjs        (after `npm ci`; no parameters, any working directory)
+// Usage: node build-libs.mjs        (after `pnpm install`; no parameters, any working directory)
 // Replaces wwwroot/lib, wwwroot/fonts and wwwroot/js; all three are gitignored.
 // Exits 1 when node_modules is missing, a source file or license file is missing, a module does not compile, a bundle
 // holds two copies of a package, or a package that ships in the output has a license outside the allow-list.
@@ -34,11 +34,12 @@ function packageRoot(name) {
     return join(modules, ...name.split('/'));
 }
 
-function readPackage(name) {
-    const file = join(packageRoot(name), 'package.json');
+// pnpm links only the direct dependencies into node_modules; a transitive one is read where the bundle found it.
+function readPackage(name, dir = packageRoot(name)) {
+    const file = join(dir, 'package.json');
 
     if (!existsSync(file)) {
-        fail(`${name} is not installed; run npm ci first.`);
+        fail(`${name} is not installed; run pnpm install first.`);
     }
 
     return JSON.parse(readFileSync(file, 'utf8'));
@@ -52,8 +53,8 @@ function isAllowed(expression) {
         .every((operand) => operand.split(/\s+OR\s+/).some((id) => allowedLicenses.some((pattern) => pattern.test(id.trim()))));
 }
 
-function checkLicense(name) {
-    const { license: expression, licenses, version } = readPackage(name);
+function checkLicense(name, dir) {
+    const { license: expression, licenses, version } = readPackage(name, dir);
     // The older form lists the license types instead of an SPDX expression.
     const license = expression ?? (Array.isArray(licenses) ? licenses.map((each) => each.type).join(' OR ') : undefined);
 
@@ -136,9 +137,9 @@ async function bundle(name, options) {
 
     const licenses = [];
 
-    for (const bundledName of [...bundled.keys()].sort()) {
-        checkLicense(bundledName);
-        licenses.push(`===== ${bundledName} ${readPackage(bundledName).version} =====\n${readFileSync(licenseOf(packageRoot(bundledName)), 'utf8').trim()}\n`);
+    for (const [bundledName, bundledRoot] of [...bundled].sort(([a], [b]) => (a < b ? -1 : 1))) {
+        checkLicense(bundledName, bundledRoot);
+        licenses.push(`===== ${bundledName} ${readPackage(bundledName, bundledRoot).version} =====\n${readFileSync(licenseOf(bundledRoot), 'utf8').trim()}\n`);
     }
 
     writeFileSync(join(outDir, 'LICENSE.txt'), licenses.join('\n'));
@@ -153,7 +154,7 @@ async function vendorStylesheet(from, to) {
 }
 
 if (!existsSync(modules)) {
-    fail('node_modules is missing; run npm ci first.');
+    fail('node_modules is missing; run pnpm install first.');
 }
 
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));

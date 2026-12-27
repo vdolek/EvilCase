@@ -58,6 +58,6 @@ target and exits non-zero when a page threw; its header documents the target lis
 Extend it, never write a second one. Playwright is installed; never run `playwright install`.
 
 ```bash
-EVILCASE_URL=$url PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers /opt/node22/bin/node \
+EVILCASE_URL=$url PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers /opt/node26/bin/node \
   .claude/skills/run-app/screenshots.mjs /tmp/shots/<branch> targets.json
 ```

@@ -6,7 +6,7 @@ Systém pro vedení spisů správních a soudních řízení: spis nese úkony, 
 
 ## Technologie
 
-.NET 11, PostgreSQL, OpenTelemetry. Frontend je Blazor WebAssembly nad vlastními komponentami `Ec` a vlastním stylopisem; knihovny prohlížeče a písma instaluje npm při sestavení a servíruje je aplikace, bez CDN.
+.NET 11, PostgreSQL, OpenTelemetry. Frontend je Blazor WebAssembly nad vlastními komponentami `Ec` a vlastním stylopisem; knihovny prohlížeče a písma instaluje pnpm při sestavení a servíruje je aplikace, bez CDN.
 
 Vše obsluhuje jeden proces: `/api/*` jde do API, každá jiná cesta vrací aplikaci WebAssembly.
 
@@ -21,7 +21,7 @@ Veškerý kód je v `src/` (solution `EvilCase.slnx`): `EvilCase.Host` je jedin�
 ### Předpoklady
 
 - .NET SDK podle `src/global.json`
-- Node.js 22 nebo novější s npm: sestavení .NET spustí `npm ci`, vygeneruje `wwwroot/lib` a `wwwroot/fonts` z `src/App/EvilCase.App/package.json`, přeloží TypeScript frontendu z `src/App/EvilCase.App/ts` do `wwwroot/js`, spojí stylopisy z `wwwroot/css` do `wwwroot/lib/ec.min.css` v pořadí a kaskádových vrstvách, které určuje `wwwroot/css/ec.css`, vykreslí ikony aplikace z `wwwroot/favicon.svg` do `wwwroot/icons` a na chybě typů selže. Potřebuje přístup k `registry.npmjs.org`.
+- Node.js 26 nebo novější a pnpm ve verzi z `packageManager` v `src/App/EvilCase.App/package.json`: sestavení .NET spustí `pnpm install`, vygeneruje `wwwroot/lib` a `wwwroot/fonts` z `src/App/EvilCase.App/package.json`, přeloží TypeScript frontendu z `src/App/EvilCase.App/ts` do `wwwroot/js`, spojí stylopisy z `wwwroot/css` do `wwwroot/lib/ec.min.css` v pořadí a kaskádových vrstvách, které určuje `wwwroot/css/ec.css`, vykreslí ikony aplikace z `wwwroot/favicon.svg` do `wwwroot/icons` a na chybě typů selže. Potřebuje přístup k `registry.npmjs.org`.
 - Docker pro `dotnet r test`. Testy si přes Testcontainers spustí vlastní PostgreSQL jako kontejner evilcase-test-db-<slug> a po skončení běhu ho zruší.
 - Dostupný PostgreSQL pro spuštění aplikace. Host při startu migruje databázi a neopakuje pokus, takže nedostupný server ho zastaví. `EvilBrains__EvilCase__Database__MigrateOnStartup=false` ho spustí bez databáze. Jednorázová databáze odpovídající připojovacímu řetězci v `.env.example`:
 
@@ -55,7 +55,7 @@ Registrace je zavřená, takže přihlášení potřebuje administrátora ze see
 
 ### Vše v Dockeru
 
-`dotnet r run-docker` sestaví image z tohoto repozitáře a spustí ho s vlastním PostgreSQL na `http://localhost:8080`, se seedem `admin@evilcase.local` / `DevPassword123!`. Z předpokladů výše stačí SDK a Docker (image instaluje balíčky npm ve vlastní fázi s Node), bez `.env`, certifikátu i vlastní databáze. Podrobnosti v [deploy/README.md](deploy/README.md).
+`dotnet r run-docker` sestaví image z tohoto repozitáře a spustí ho s vlastním PostgreSQL na `http://localhost:8080`, se seedem `admin@evilcase.local` / `DevPassword123!`. Z předpokladů výše stačí SDK a Docker (image instaluje balíčky frontendu ve vlastní fázi s Node), bez `.env`, certifikátu i vlastní databáze. Podrobnosti v [deploy/README.md](deploy/README.md).
 
 ### Testy
 
