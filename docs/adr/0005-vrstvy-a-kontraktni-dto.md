@@ -18,8 +18,8 @@ entity promítal přímo do DTO (PR #127). Vrstvení bylo konvencí, kterou nic 
 - Business služba vrací kontraktní DTO. Druhá sada modelů ani mapovací vrstva není.
 - Entity v `Data` jsou jen schéma. Pravidla žijí ve službách `Business`; čisté pravidlo je v
   `Domain`, který nemá závislosti, a testuje se bez databáze.
-- Zápis, který může selhat, odpovídá výčtem výsledku, samotným nebo jako případ sjednocení (`union`)
-  s výsledkem.
+- Zápis, který může selhat, odpovídá enumerací výsledku, samotnou nebo jako případ sjednocení
+  (`union`) s výsledkem.
 - `EvilCase.Auth` a `EvilCase.Files` jsou uzavřené moduly mimo vrstvení.
 
 Důvod uvádí PR #127: po rozdělení do projektů hlídá vrstvení kompilátor, ne konvence. Kontraktní DTO
@@ -29,7 +29,7 @@ ze služby drží projekci výpisu v jednom SQL dotazu a akci kontroleru na jedn
 
 - **Business modely s mapováním na DTO.** SDD-001 volí kontraktní DTO všude; důvod je výše.
 - **Bohaté doménové entity.** SDD-001 volí služby nad schématem. Zdroje důvod neuvádějí.
-- **Výčet výsledku vedle nullable hodnoty.** Platil do PR #761. Zdroje důvod neuvádějí.
+- **Enumerace výsledku vedle nullable hodnoty.** Platila do PR #761. Zdroje důvod neuvádějí.
 - **Test na jednotlivé šipky.** Do PR #821 hlídal jen některé; nová zakázaná reference prošla.
 
 ## Důsledky

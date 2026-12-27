@@ -20,7 +20,7 @@ a odpovědi na zápis. Odpověď nesmí prozradit, že záznam cizího tenantu e
   Soubor se vypisuje a nahrává pod úkonem, operace nad existujícím souborem jde přes
   `/api/files/{id}` ([ADR-0012](0012-soubory-jen-na-ukonech.md)).
 - Založení odpovídá 201 s hlavičkou `Location`, editace a smazání 204.
-- Hodnota výčtu jde v těle jako název.
+- Hodnota enumerace jde v těle jako název.
 
 ## Zvažované alternativy
 

@@ -35,7 +35,7 @@ Spisová značka je `CaseNumber`, číslo jednací `ActNumber`; cizí, přiděle
 - Každá entita nese `Created` a `Updated`; plní je databáze ze svých hodin (SDD-018).
 - Tenantové entity nesou `TenantId` a vlastníka `UserId`; kontakt vlastníka nemá (SDD-006).
 - Datum spisu a úkonu je kalendářní datum, ne okamžik.
-- Výčet je v databázi vlastním výčtovým typem se jmény svých členů, takže stav i směr se
+- Enumerace je v databázi vlastním typem `enum` se jmény svých členů, takže stav i směr se
   v databázi čtou stejně jako na drátě a jinou hodnotu databáze odmítne.
 
 ### Matice mazání
