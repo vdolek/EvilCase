@@ -46,15 +46,17 @@ public class StaticAssetHeadersTests
         }
     }
 
-    [Test]
-    public async Task TheEntryPointIsServedCompressed()
+    [TestCase("/")]
+    [TestCase("/cases")]
+    [TestCase("/settings/account")]
+    public async Task TheEntryPointIsServedCompressed(string path)
     {
-        using var response = await this.client.GetAsync(new Uri("/", UriKind.Relative));
+        using var response = await this.client.GetAsync(new Uri(path, UriKind.Relative));
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(response.Content.Headers.ContentType?.MediaType, Is.EqualTo("text/html"));
-            Assert.That(response.Content.Headers.ContentEncoding, Does.Contain("gzip"), "the fallback would answer the entry point uncompressed");
+            Assert.That(response.Content.Headers.ContentEncoding, Does.Contain("gzip"), "every page is the compressed entry point");
         }
     }
 

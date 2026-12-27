@@ -69,8 +69,6 @@ public class AuthorizationFallbackTests
             "GET /version",
             "GET /openapi/{documentName}.json",
             "* /api/{**path}",
-            "GET {*path:nonfile}",
-            "HEAD {*path:nonfile}",
         ];
 
         Assert.That(anonymous, Is.EquivalentTo(allowed), "every other endpoint requires a token; extending the anonymous list is an owner decision");
