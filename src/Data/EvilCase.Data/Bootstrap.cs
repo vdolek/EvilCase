@@ -24,7 +24,20 @@ public static class Bootstrap
 
                 var connectionStringBuilder = new NpgsqlConnectionStringBuilder(connectionString) { GssEncryptionMode = GssEncryptionMode.Disable };
 
-                options.UseNpgsql(connectionStringBuilder.ConnectionString, static npgsql => npgsql.UseEvilCaseMigrations());
+                options.UseNpgsql(
+                    connectionStringBuilder.ConnectionString,
+                    static npgsql =>
+                    {
+                        npgsql.UseEvilCaseMigrations();
+
+                        // The event lands in the log store as an entry of its own for every query.
+                        npgsql.ConfigureDataSource(
+                            static source => source.ConfigureTracing(
+                                static tracing => tracing
+                                    .EnableFirstResponseEvent(false)
+                                    .ConfigureCommandSpanNameProvider(static command => SqlSpanName.Of(command.CommandText))
+                                    .ConfigureBatchSpanNameProvider(SqlSpanName.Of)));
+                    });
                 options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
                 options.AddInterceptors(
                     serviceProvider.GetRequiredService<UserWriteInterceptor>(),

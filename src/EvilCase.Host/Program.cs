@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Threading.RateLimiting;
 using DotNetEnv;
@@ -100,7 +101,8 @@ builder.Services
                 .AddSource(Spans.SourceName)
                 .AddSource("System.Net.Http")
                 .AddNpgsql()
-                .AddProcessor<QueryStringRedaction>();
+                .AddProcessor<QueryStringRedaction>()
+                .AddProcessor<OutgoingRequestSpans>();
 
             if (otlp)
                 tracing.AddOtlpExporter();
@@ -173,6 +175,9 @@ builder.Services.AddEvilCaseAuth();
 builder.Services.AddEvilCaseFiles();
 
 builder.Services.AddEvilCaseApi();
+
+// An outgoing request carries no trace context to a certificate authority.
+DistributedContextPropagator.Current = DistributedContextPropagator.CreateNoOutputPropagator();
 
 var app = builder.Build();
 

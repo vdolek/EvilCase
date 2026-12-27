@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using EvilBrains.EvilCase.Business.Tracing;
 using Microsoft.Extensions.Logging;
 using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Asn1.X509;
@@ -18,6 +19,8 @@ internal sealed class OnlineSignatureRevocation(TimeProvider timeProvider, ILogg
 
     public SignatureRevocation CheckRevocation(X509Certificate2 certificate, SignatureTrust trust)
     {
+        using var span = Spans.Source.StartActivity("Check certificate revocation");
+
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
         using var chain = trust.NewChain();

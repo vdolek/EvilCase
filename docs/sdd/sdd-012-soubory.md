@@ -706,4 +706,4 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 
 ## Dopady
 
-Zápis blobu, uložení a smazání verze se logují, obsah nikdy (SDD-002).
+Zápis a smazání souboru nese záznam požadavku; obsah se neloguje nikdy (SDD-002).

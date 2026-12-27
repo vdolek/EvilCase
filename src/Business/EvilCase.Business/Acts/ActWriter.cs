@@ -73,8 +73,6 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
                 continue;
             }
 
-            logger.LogInformation("Act {ActId} was filed in case {CaseId} under {ActNumber}", act.Id, caseId, act.ActNumber);
-
             return await context.Acts
                 .WithId(act.Id)
                 .AsListItems()
@@ -137,8 +135,6 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
 
         await transaction.CommitAsync(token);
 
-        logger.LogInformation("Act {ActId} was edited", actId);
-
         return ActUpdateOutcome.Updated;
     }
 
@@ -160,8 +156,6 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
         if (rows == 0)
             return ActStatusOutcome.NotFound;
 
-        logger.LogInformation("Act {ActId} was set to status {Status}", actId, request.Status);
-
         return ActStatusOutcome.Updated;
     }
 
@@ -177,8 +171,6 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
 
         if (rows == 0)
             return DeleteOutcome.NotFound;
-
-        logger.LogInformation("Act {ActId} was deleted", actId);
 
         return DeleteOutcome.Deleted;
     }

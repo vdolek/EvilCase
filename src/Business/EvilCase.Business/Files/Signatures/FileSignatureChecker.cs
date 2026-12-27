@@ -19,6 +19,8 @@ internal sealed class FileSignatureChecker(Channel<FileSignatureCheck> checks, I
         await foreach (var check in checks.Reader.ReadAllAsync(stoppingToken))
         {
             using var span = Spans.Source.StartActivity("Verify uploaded signature");
+            span?.SetTag("evilcase.FileId", check.FileId);
+            span?.SetTag("evilcase.Version", check.Version);
 
             try
             {

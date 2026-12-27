@@ -3,11 +3,10 @@ using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Labels;
 
-internal sealed class LabelWriter(IDbSession dbSession, ILogger<LabelWriter> logger) : ILabelWriter
+internal sealed class LabelWriter(IDbSession dbSession) : ILabelWriter
 {
     public async Task<LabelCreateResult> CreateLabel(LabelEditRequest request, CancellationToken token)
     {
@@ -21,8 +20,6 @@ internal sealed class LabelWriter(IDbSession dbSession, ILogger<LabelWriter> log
 
         context.Labels.Add(label);
         await context.SaveChangesAsync(token);
-
-        logger.LogInformation("Label {LabelId} was created", label.Id);
 
         return new LabelItem { LabelId = label.Id, Name = label.Name, Color = label.Color };
     }
@@ -49,8 +46,6 @@ internal sealed class LabelWriter(IDbSession dbSession, ILogger<LabelWriter> log
         if (rows == 0)
             return LabelUpdateOutcome.NotFound;
 
-        logger.LogInformation("Label {LabelId} was edited", labelId);
-
         return LabelUpdateOutcome.Updated;
     }
 
@@ -63,8 +58,6 @@ internal sealed class LabelWriter(IDbSession dbSession, ILogger<LabelWriter> log
 
         if (rows == 0)
             return DeleteOutcome.NotFound;
-
-        logger.LogInformation("Label {LabelId} was deleted", labelId);
 
         return DeleteOutcome.Deleted;
     }

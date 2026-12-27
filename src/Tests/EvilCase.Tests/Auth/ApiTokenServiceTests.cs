@@ -6,7 +6,6 @@ using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.ApiTokens;
 using EvilBrains.EvilCase.Tests.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EvilBrains.EvilCase.Tests.Auth;
 
@@ -21,7 +20,7 @@ public class ApiTokenServiceTests : TenantFixture
     {
         var store = new ApiTokenStore(new TransactionalDbSession(this.Tenant.Context));
 
-        this.service = new ApiTokenService(store, TimeProvider.System, NullLogger<ApiTokenService>.Instance);
+        this.service = new ApiTokenService(store, TimeProvider.System);
     }
 
     [Test]
@@ -88,7 +87,7 @@ public class ApiTokenServiceTests : TenantFixture
             await this.service.CreateApiToken(this.Tenant.UserId, Request, CancellationToken.None);
 
         await using var otherContext = TestDatabase.CreateMigrated(this.Tenant.UserContext);
-        var other = new ApiTokenService(new ApiTokenStore(new TransactionalDbSession(otherContext)), TimeProvider.System, NullLogger<ApiTokenService>.Instance);
+        var other = new ApiTokenService(new ApiTokenStore(new TransactionalDbSession(otherContext)), TimeProvider.System);
 
         var results = await Task.WhenAll(
             this.service.CreateApiToken(this.Tenant.UserId, Request, CancellationToken.None),

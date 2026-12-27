@@ -4,7 +4,6 @@ using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Domain.Labels;
 using EvilBrains.EvilCase.Tests.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EvilBrains.EvilCase.Tests.Labels;
 
@@ -17,7 +16,7 @@ public class LabelWriterTests : TenantFixture
     [SetUp]
     public void SetUpWriter()
     {
-        this.writer = new LabelWriter(this.Tenant.Session, NullLogger<LabelWriter>.Instance);
+        this.writer = new LabelWriter(this.Tenant.Session);
     }
 
     [Test]

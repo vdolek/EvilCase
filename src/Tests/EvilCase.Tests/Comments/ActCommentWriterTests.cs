@@ -3,7 +3,6 @@ using EvilBrains.EvilCase.Business.Comments;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Tests.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EvilBrains.EvilCase.Tests.Comments;
 
@@ -18,7 +17,7 @@ public class ActCommentWriterTests : TenantFixture
     [SetUp]
     public void SetUpWriter()
     {
-        this.writer = new CommentWriter(this.Tenant.Session, this.Tenant.UserContext, NullLogger<CommentWriter>.Instance);
+        this.writer = new CommentWriter(this.Tenant.Session, this.Tenant.UserContext);
     }
 
     [Test]

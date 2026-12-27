@@ -123,8 +123,6 @@ internal sealed class AuthService(
     public async Task SignOutEverywhere(Guid userId, CancellationToken token)
     {
         await refreshTokenStore.RevokeAll(userId, timeProvider.GetUtcNow().UtcDateTime, token);
-
-        logger.LogInformation("Every session of user {UserId} was revoked", userId);
     }
 
     private async Task<RefreshResult> HandleReplay(RefreshToken stored, DateTime revokedAt, DateTime now, CancellationToken token)

@@ -13,7 +13,7 @@ internal sealed class TraceSampler : Sampler
 
     public override SamplingResult ShouldSample(in SamplingParameters samplingParameters)
     {
-        // A query or call outside a request or a run, such as the removal of expired file links.
+        // A query or call outside a request or a run, such as at startup.
         if (samplingParameters.ParentContext.TraceId == default && samplingParameters.Kind == ActivityKind.Client)
             return new SamplingResult(SamplingDecision.Drop);
 

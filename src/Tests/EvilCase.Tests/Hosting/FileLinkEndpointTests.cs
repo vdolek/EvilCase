@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Text;
 using EvilBrains.EvilCase.Api.Contract.Files;
@@ -5,7 +6,11 @@ using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Links;
 using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Domain.Users;
+using EvilBrains.EvilCase.Host;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
+using OpenTelemetry.Trace;
 
 namespace EvilBrains.EvilCase.Tests.Hosting;
 
@@ -33,6 +38,8 @@ public class FileLinkEndpointTests
 
     private HttpClient client = null!;
 
+    private SpanCollector spans = null!;
+
     [OneTimeSetUp]
     public void SetUp()
     {
@@ -43,9 +50,13 @@ public class FileLinkEndpointTests
                 ? new FileLinkConsumeResult(FileLinkConsumeFailure.NotFound)
                 : new FileLinkConsumeResult(this.link));
 
+        this.spans = new SpanCollector();
+
         this.host = new EvilCaseHost(configureServices: services =>
         {
             services.AddSingleton(this.links);
+            services.AddLogging(static logging => logging.AddFakeLogging());
+            services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(this.spans));
 
             // Records the user, tenant and content the upload runs with.
             services.AddScoped(provider =>
@@ -96,6 +107,7 @@ public class FileLinkEndpointTests
     {
         this.client.Dispose();
         this.host.Dispose();
+        this.spans.Dispose();
     }
 
     [SetUp]
@@ -120,6 +132,53 @@ public class FileLinkEndpointTests
             Assert.That(file?.FileName, Is.EqualTo("zapis.txt"), "the response returns the stored file");
             Assert.That(this.uploads, Is.EqualTo([(this.tenantId, this.userId, "zapis.txt", "obsah")]), "the anonymous upload runs as the link's user in the link's tenant, named by the link");
         }
+    }
+
+    [Test]
+    public async Task ALinkRequestIsLoggedWithItsTargetAndUserButNeverItsSecret()
+    {
+        this.link = this.Link(FileLinkKind.Download) with { Version = 3 };
+
+        var collector = this.host.Services.GetRequiredService<FakeLogCollector>();
+        collector.Clear();
+        this.spans.Ended.Clear();
+
+        using var response = await this.client.GetAsync(new Uri($"{FileLinkRoute.Path}?{FileLinkRoute.SecretParameter}={Secret}", UriKind.Relative));
+
+        // A span ends after the client has its response.
+        Assert.That(() => this.spans.Ended.Where(IsLinkSpan), Is.Not.Empty.After(5000, 20));
+
+        var records = collector.GetSnapshot();
+        var request = records.Single(static record => string.Equals(record.Category, typeof(RequestLoggingMiddleware).FullName, StringComparison.Ordinal));
+        var scope = request.Scopes
+            .OfType<IEnumerable<KeyValuePair<string, object?>>>()
+            .SelectMany(static pairs => pairs)
+            .GroupBy(static pair => pair.Key, StringComparer.Ordinal)
+            .ToDictionary(static group => group.Key, static group => group.Last().Value?.ToString(), StringComparer.Ordinal);
+        var span = this.spans.Ended.First(IsLinkSpan);
+
+        var written = records
+            .SelectMany(static record => record.Scopes.OfType<IEnumerable<KeyValuePair<string, object?>>>().SelectMany(static pairs => pairs))
+            .Select(static pair => pair.Value?.ToString())
+            .Concat(records.Select(static record => record.Message))
+            .Concat(records.SelectMany(static record => record.StructuredState ?? []).Select(static pair => pair.Value))
+            .Concat(this.spans.Ended.Select(static ended => ended.DisplayName))
+            .Concat(this.spans.Ended.SelectMany(static ended => ended.TagObjects).Select(static tag => tag.Value?.ToString()));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(scope["FileId"], Is.EqualTo(this.targetId.ToString()), "the entry names the target the route does not show");
+            Assert.That(scope["Version"], Is.EqualTo("3"));
+            Assert.That(scope["UserId"], Is.EqualTo(this.userId.ToString()), "the entry names the user the link acts for");
+            Assert.That(span.GetTagItem("evilcase.FileId"), Is.EqualTo(this.targetId.ToString()));
+            Assert.That(span.GetTagItem("enduser.id"), Is.EqualTo(this.userId.ToString()));
+            Assert.That(written.Where(static text => text?.Contains(Secret, StringComparison.Ordinal) == true), Is.Empty, "the secret of a link reaches no log or span");
+        }
+    }
+
+    private static bool IsLinkSpan(Activity span)
+    {
+        return span.GetTagItem("url.path") is FileLinkRoute.Path;
     }
 
     [Test]

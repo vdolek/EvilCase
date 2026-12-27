@@ -95,6 +95,9 @@ public static class Bootstrap
             .WithTools(McpToolTypes)
             .WithRequestFilters(static filters => filters
                 .AddListToolsFilter(McpScopeFilters.ListTools)
+
+                // Ahead of the scope filter, so a refused call is named too.
+                .AddCallToolFilter(McpRequestLog.CallTool)
                 .AddCallToolFilter(McpScopeFilters.CallTool));
 
         return services;

@@ -1,7 +1,6 @@
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Business.Labels;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EvilBrains.EvilCase.Tests.Data;
 
@@ -108,7 +107,7 @@ public class OwnerStampTests : TenantFixture
         await this.Tenant.AddCaseLabel(@case, dropped);
         var afterAssignment = await this.CaseUpdated(@case.Id);
 
-        var writer = new LabelAssignmentWriter(this.Tenant.Session, NullLogger<LabelAssignmentWriter>.Instance);
+        var writer = new LabelAssignmentWriter(this.Tenant.Session);
         await writer.SetCaseLabels(@case.Id, new LabelAssignmentRequest { LabelIds = [kept.Id] }, CancellationToken.None);
         var afterTakeOff = await this.CaseUpdated(@case.Id);
 

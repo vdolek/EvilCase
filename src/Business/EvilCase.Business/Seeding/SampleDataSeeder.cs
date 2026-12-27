@@ -28,8 +28,6 @@ internal sealed class SampleDataSeeder(
             return;
         }
 
-        logger.LogInformation("Sample data seed started for tenant {TenantId}", tenantId);
-
         await using var transaction = await dbSession.BeginTransaction(token);
 
         var labelsByKey = await this.SeedLabels(token);

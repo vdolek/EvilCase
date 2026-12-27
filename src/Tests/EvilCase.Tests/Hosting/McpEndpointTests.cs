@@ -10,8 +10,11 @@ using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.ApiTokens;
 using EvilBrains.EvilCase.Domain.Users;
+using EvilBrains.EvilCase.Host;
 using EvilBrains.EvilCase.Tests.Auth;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -56,6 +59,7 @@ public class McpEndpointTests
         {
             services.AddSingleton<IApiTokenStore>(this.store);
             services.AddSingleton(this.labels);
+            services.AddLogging(static logging => logging.AddFakeLogging());
 
             // Records the tenant the tool runs under; knows no case.
             services.AddScoped(provider =>
@@ -91,6 +95,44 @@ public class McpEndpointTests
     {
         this.labels.ClearReceivedCalls();
         this.tenantsSeen.Clear();
+    }
+
+    [Test]
+    public async Task AToolCallIsLoggedWithItsToolAndTargetsButNeverItsArguments()
+    {
+        var labelId = Guid.CreateVersion7();
+        var collector = this.host.Services.GetRequiredService<FakeLogCollector>();
+
+        await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadWrite));
+        collector.Clear();
+
+        await mcp.CallToolAsync(
+            "delete_label",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["labelId"] = labelId, ["note"] = "s3cr3t content" });
+
+        // The entry is written after the client has its response.
+        Assert.That(() => collector.GetSnapshot().Where(IsRequestEntry), Is.Not.Empty.After(5000, 20));
+
+        var scopes = collector.GetSnapshot()
+            .Where(IsRequestEntry)
+            .SelectMany(static record => record.Scopes.OfType<IEnumerable<KeyValuePair<string, object?>>>().SelectMany(static pairs => pairs))
+            .ToList();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(scopes.Where(static pair => string.Equals(pair.Key, "McpTool", StringComparison.Ordinal)).Select(static pair => pair.Value), Is.EqualTo(["delete_label"]));
+            Assert.That(scopes.Where(static pair => string.Equals(pair.Key, "LabelId", StringComparison.Ordinal)).Select(static pair => pair.Value), Is.EqualTo([labelId]));
+            Assert.That(scopes.Where(static pair => pair.Value?.ToString()?.Contains("s3cr3t", StringComparison.Ordinal) == true), Is.Empty, "an argument is content");
+        }
+    }
+
+    private static bool IsRequestEntry(FakeLogRecord record)
+    {
+        return string.Equals(record.Category, typeof(RequestLoggingMiddleware).FullName, StringComparison.Ordinal)
+            && record.Scopes
+                .OfType<IEnumerable<KeyValuePair<string, object?>>>()
+                .SelectMany(static pairs => pairs)
+                .Any(static pair => string.Equals(pair.Key, "McpTool", StringComparison.Ordinal));
     }
 
     [Test]
