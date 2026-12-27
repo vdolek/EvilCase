@@ -83,6 +83,10 @@ uložený je jen jeho otisk; odhlášení ji nechává.
 
 Zámek blokuje jen přihlášení heslem; živá přihlášení neukončí a jejich obnova běží dál.
 
+Přihlášení ukončí předchozí přihlášení téhož prohlížeče, podle refresh cookie, se kterou
+přišlo. Ostatní zařízení zůstávají přihlášená. Heslo uložené starším otiskem se při přihlášení
+otiskne znovu.
+
 ### Změna hesla
 
 Uživatel si heslo mění sám (`PUT /api/auth/password`): zadá současné a nové. Nové heslo má

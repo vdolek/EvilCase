@@ -60,11 +60,17 @@ internal sealed class AuthService(
             passwordHasher.VerifyHashedPassword(null!, decoyHash, password);
         }
 
-        // SuccessRehashNeeded is a success; nothing rehashes.
-        if (user is null || passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password) == PasswordVerificationResult.Failed)
+        var verification = user is null
+            ? PasswordVerificationResult.Failed
+            : passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
+
+        if (user is null || verification == PasswordVerificationResult.Failed)
             return await loginLockout.IsLockedOut(attempt, token) ? LoginFailure.LockedOut : LoginFailure.InvalidCredentials;
 
         await loginLockout.ForgetLoginAttempt(attempt, token);
+
+        if (verification == PasswordVerificationResult.SuccessRehashNeeded)
+            await userStore.RehashPassword(user.Id, user.PasswordHash, passwordHasher.HashPassword(user, password), token);
 
         var sessionExpires = now.Add(options.Value.RefreshToken.SessionExpiration);
         var (stored, session) = this.NewSession(user, Guid.NewGuid(), sessionExpires, client, now);

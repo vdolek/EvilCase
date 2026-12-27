@@ -40,6 +40,10 @@ public class AuthController : ControllerBase
                 : this.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid credentials");
         }
 
+        // The browser's previous session, if any, ends with the cookie this response replaces.
+        if (AuthCookies.ReadRefreshToken(this.Request) is { Length: > 0 } previous)
+            await authService.SignOut(previous, token);
+
         AuthCookies.Write(this.Response, session, timeProvider);
 
         return this.Ok(Describe(session));

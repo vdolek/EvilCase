@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Cryptography;
+using System.Text;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Data.DbContexts;
@@ -19,6 +20,8 @@ public class RefreshCookieTests
     private const string DeviceCookie = "__Host-evilcase-device";
 
     private readonly FakeKnownDeviceStore devices = new();
+
+    private readonly FakeRefreshTokenStore tokens = new(TimeProvider.System);
 
     private EvilCaseHost host = null!;
 
@@ -43,7 +46,7 @@ public class RefreshCookieTests
             {
                 services.AddSingleton(Substitute.For<IDbSession>());
                 services.AddSingleton<IUserStore>(users);
-                services.AddSingleton<IRefreshTokenStore>(new FakeRefreshTokenStore(TimeProvider.System));
+                services.AddSingleton<IRefreshTokenStore>(this.tokens);
                 services.AddSingleton<IKnownDeviceStore>(this.devices);
                 services.AddSingleton<ILoginLockout>(new FakeLoginLockout());
             });
@@ -341,6 +344,56 @@ public class RefreshCookieTests
         using var signOut = await this.Post(AuthRoute.LogoutPath, ValueOf(RefreshCookieOf(signIn)));
 
         Assert.That(signOut.Headers.GetValues("Set-Cookie"), Has.None.StartsWith(DeviceCookie));
+    }
+
+    [Test]
+    public async Task SigningInEndsOnlyTheSessionTheBrowserPresents()
+    {
+        using var previous = await this.SignIn(AuthTestHarness.Password);
+        using var elsewhere = await this.SignIn(AuthTestHarness.Password);
+
+        using var response = await this.SignIn(AuthTestHarness.Password, ValueOf(RefreshCookieOf(previous)));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(this.IsRevoked(previous), Is.True, "its cookie is gone from the browser, so nothing could ever end it");
+            Assert.That(this.IsRevoked(elsewhere), Is.False, "another device stays signed in");
+            Assert.That(this.IsRevoked(response), Is.False);
+        }
+    }
+
+    [Test]
+    public async Task SigningInWithARefreshCookieNobodyIssuedStillSignsIn()
+    {
+        using var response = await this.SignIn(AuthTestHarness.Password, "this-was-never-issued");
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    [Test]
+    public async Task AFailedSignInLeavesThePresentedSessionAlone()
+    {
+        using var previous = await this.SignIn(AuthTestHarness.Password);
+
+        using var response = await this.SignIn("not-the-password", ValueOf(RefreshCookieOf(previous)));
+
+        Assert.That(this.IsRevoked(previous), Is.False, "a mistyped password must not sign the browser out");
+    }
+
+    private bool IsRevoked(HttpResponseMessage signIn)
+    {
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Uri.UnescapeDataString(ValueOf(RefreshCookieOf(signIn))))));
+
+        return this.tokens.All.Single(token => string.Equals(token.TokenHash, hash, StringComparison.Ordinal)).RevokedAt is not null;
+    }
+
+    private async Task<HttpResponseMessage> SignIn(string password, string refreshCookie)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(AuthRoute.LoginPath, UriKind.Relative));
+        request.Headers.Add("Cookie", $"{AuthCookies.RefreshName}={refreshCookie}");
+        request.Content = JsonContent.Create(new LoginRequest { Email = AuthTestHarness.Email, Password = password });
+
+        return await this.client.SendAsync(request);
     }
 
     private static string RefreshCookieOf(HttpResponseMessage response)

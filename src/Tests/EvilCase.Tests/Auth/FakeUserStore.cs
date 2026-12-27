@@ -41,6 +41,14 @@ internal sealed class FakeUserStore : IUserStore
         this.users.Add(user);
     }
 
+    public async Task RehashPassword(Guid userId, string currentHash, string newHash, CancellationToken token)
+    {
+        var index = this.users.FindIndex(user => user.Id == userId && string.Equals(user.PasswordHash, currentHash, StringComparison.Ordinal));
+
+        if (index >= 0)
+            this.users[index] = this.users[index] with { PasswordHash = newHash };
+    }
+
     public async Task SetPasswordHash(Guid userId, string passwordHash, CancellationToken token)
     {
         var index = this.users.FindIndex(user => user.Id == userId);
