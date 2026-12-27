@@ -18,6 +18,8 @@ opakovaly průchozí čtení a zápis a mapování DTO a část běžela nad fal
   mapování DTO ani to, co vynutí kompilátor nebo analyzátor.
 - Každá stránka má jeden smoke test vykreslení na režim a test každé logiky, kterou vlastní.
 - Test, který sahá do databáze, běží na PostgreSQL a ověřuje vrácené řádky.
+- Co ukáže až produkční sestavení, testuje Playwright
+  ([ADR-0047](0047-testy-v-prohlizeci.md)).
 - Změna chování v těchto kategoriích nese test.
 
 Důvod potvrdil vlastník: údržba sady stála víc, než kolik chyb sada našla, a podrobné testy

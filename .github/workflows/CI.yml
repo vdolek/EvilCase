@@ -25,8 +25,8 @@ jobs:
   lint-and-build-test:
     name: Lint, Build and Test
     runs-on: ubuntu-latest
-    # A run takes about four minutes; a hung test fails it instead of holding the runner for hours
-    timeout-minutes: 20
+    # A hung test fails the run instead of holding the runner for hours
+    timeout-minutes: 30
 
     steps:
       # Checkout the repository
@@ -94,6 +94,27 @@ jobs:
           name: Tests Results
           path: "**/test-results.trx"
           reporter: dotnet-trx
+
+      # The database of the browser tests; the .NET tests start their own
+      - name: Start PostgreSQL
+        run: docker compose -f deploy/docker-compose.dev.yml up -d --wait
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+        working-directory: ./src/App/EvilCase.App
+
+      # Publishes the host in Release and runs the desktop and mobile projects against it
+      - name: E2E tests
+        run: dotnet r e2e
+        working-directory: ./src
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: src/App/EvilCase.App/playwright-report/
+          retention-days: 14
 
       # Generate SQL script
       - name: Generate SQL script

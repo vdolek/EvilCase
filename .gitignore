@@ -14,3 +14,7 @@ src/App/EvilCase.App/wwwroot/lib/
 src/App/EvilCase.App/wwwroot/fonts/
 src/App/EvilCase.App/wwwroot/js/
 src/App/EvilCase.App/wwwroot/icons/
+
+# Browser test output; test-results holds the stored session
+src/App/EvilCase.App/test-results/
+src/App/EvilCase.App/playwright-report/
