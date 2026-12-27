@@ -295,6 +295,7 @@ public class LoginLockoutTests
         var session = new FixedDbSession(context);
 
         var service = new AuthService(
+            session,
             new UserStore(session),
             new RefreshTokenStore(session),
             new KnownDeviceStore(session),

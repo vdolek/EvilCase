@@ -83,6 +83,18 @@ uložený je jen jeho otisk; odhlášení ji nechává.
 
 Zámek blokuje jen přihlášení heslem; živá přihlášení neukončí a jejich obnova běží dál.
 
+### Změna hesla
+
+Uživatel si heslo mění sám (`POST /api/auth/change-password`): zadá současné a nové. Nové heslo má
+12 až 128 znaků, jiná pravidla nemá. Chybné současné heslo je 400 s chybou u pole a zámek přihlášení
+ho nepočítá; pokusy omezuje limit požadavků (SDD-005). Změna zneplatní refresh tokeny všech
+přihlášení uživatele kromě toho, které nese přístupový token požadavku (claim `sid`); bez něj všech. Přístupový token
+odhlášeného zařízení doběhne nejvýš za 15 minut. API tokeny platí dál. Totéž odhlášení bez výjimky
+dělá `POST /api/auth/logout-all`.
+
+Obnova tokenu, změna hesla a odhlášení všude nejdřív zamknou řádek uživatele, takže běží po sobě:
+náhradní token souběžné obnovy odhlášení neunikne.
+
 ### API tokeny
 
 Integrace a AI agent se přihlašují osobním API tokenem. Token patří jednomu uživateli a jedná
@@ -125,6 +137,9 @@ Tokeny spravuje sekce nastavení API tokeny (SDD-019).
 - Plnění `TenantId` a `UserId`: volající / zápis sám. Platí zápis sám, jen na nové řádce.
 - Změna a smazání cizího záznamu uvnitř tenantu: jen vlastník / kdokoli z tenantu. Platí kdokoli
   z tenantu, komentář jen jeho autor (SDD-013).
+- Po změně hesla zůstane: žádné přihlášení / to, které heslo mění. Platí to, které heslo mění.
+- Chybné současné heslo: počítá se do zámku / nepočítá. Platí nepočítá; ukradené přihlášení by
+  jinak uživateli zamklo heslo.
 - Uložení API tokenu: pomalý hash jako u hesla / SHA-256. Platí SHA-256: 256 náhodných bitů nejde
   uhodnout, a ověření běží při každém požadavku.
 - API token na `/api/auth/**` a na správě tokenů: 401 / 403. Platí 403: token je platný, jen tam

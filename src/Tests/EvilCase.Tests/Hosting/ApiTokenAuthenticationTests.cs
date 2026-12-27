@@ -159,6 +159,7 @@ public class ApiTokenAuthenticationTests
     [TestCase("GET", "/api/auth/user-info")]
     [TestCase("POST", "/api/auth/logout-all")]
     [TestCase("POST", "/api/auth/logout")]
+    [TestCase("POST", "/api/auth/change-password")]
     public async Task ATokenCannotReachSignInOrTokenManagement(string method, string path)
     {
         var secret = this.store.Issue(this.user, ApiTokenScope.ReadWrite);
