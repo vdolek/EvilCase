@@ -20,7 +20,8 @@ request čeká na schválení nebo má červené CI; neukáže, zda na něm agen
 - Session přepne na `agent-in-progress` před prací a na `agent-done`, když skončí.
 - Issue, na kterém agent pracuje, nese tentýž štítek, dokud nevznikne pull request; pak ho nese pull
   request. Issue, které skončí bez pull requestu, dostane `agent-done`.
-- `ci-failed` je příznak vedle stavu: červené CI ho přidá, zelené odebere.
+- `ci-failed` je příznak vedle stavu: červené CI ho přidá, i po překročení
+  časového limitu, zelené odebere. Zrušený běh ho nemění.
 - Workflow `pr-state.yml` štítky dorovnává: nový pull request z větve `claude/` dostane
   `agent-in-progress`, komentář `## Code review` přepne na `agent-done`, vlastníkův komentář nebo červené CI přepnou `agent-done` na `waiting-for-agent`, zavření
   štítky odebere. Na issue drží jeden stavový štítek, vlastníkův komentář přepne `agent-done` na
