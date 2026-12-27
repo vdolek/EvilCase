@@ -1,5 +1,7 @@
 // The compare of two versions of a text file, read-only: text and code with the text editor's library, a Markdown text
 // formatted with the Markdown library besides. The texts never leave the browser.
+import { ignore } from './ignore.js';
+import { required } from './required.js';
 import { diffMarkdown } from './markdown-diff.js';
 import { loadLibrary as loadMarkdownLibrary } from './markdown-editor.js';
 import { debouncedFind, findMatches, foldText } from './text-search.js';
@@ -77,9 +79,13 @@ function layOut(entry: CompareEntry) {
         return { parent, unified, compare: null, building: null };
     });
 
-    const observer = new ResizeObserver(() => build(entry).catch(() => {}));
+    const observer = new ResizeObserver(() => {
+        void build(entry).catch(ignore);
+    });
     for (const layout of entry.layouts) observer.observe(layout.parent);
-    entry.stop.signal.addEventListener('abort', () => observer.disconnect());
+    entry.stop.signal.addEventListener('abort', () => {
+        observer.disconnect();
+    });
 }
 
 // Opens the compare of older and newer in host, both formatted in language by the worker first with format; answers
@@ -134,7 +140,7 @@ export async function openCompare(
     // Versions equal formatted show their original difference.
     const formattedSummary = formatted && library.compareSummary(...formatted);
     const shownFormatted = formattedSummary !== null && formattedSummary.changes > 0;
-    texts = shownFormatted ? formatted! : original;
+    texts = shownFormatted ? required(formatted) : original;
 
     // Shows the formatted or the original texts; the layouts are built again.
     entry.show = (shown) => {
@@ -201,7 +207,9 @@ async function build(entry: CompareEntry): Promise<Compare | null> {
     entry.change = -1;
 
     const building = (layout.building ??= Promise.resolve(
-        entry.create(layout, () => entry.owner.invokeMethodAsync('NotifyFind').catch(() => {})),
+        entry.create(layout, () => {
+            void entry.owner.invokeMethodAsync('NotifyFind').catch(ignore);
+        }),
     ));
     const compare = await building;
 
@@ -250,8 +258,12 @@ export function stepCompareChange(host: HTMLElement, previous: boolean) {
 
     if (count === 0) return;
 
-    entry!.change = previous ? (entry!.change <= 0 ? count - 1 : entry!.change - 1) : (entry!.change + 1) % count;
-    compare!.showChange(entry!.change);
+    required(entry).change = previous
+        ? required(entry).change <= 0
+            ? count - 1
+            : required(entry).change - 1
+        : (required(entry).change + 1) % count;
+    required(compare).showChange(required(entry).change);
 }
 
 // The search counts the matches in every text the layout shows, in their order down the compare, and wraps around. A
@@ -268,7 +280,9 @@ export function findInCompare(host: HTMLElement, query: string, again: boolean, 
             entry.matches = [];
             compare?.setMatches(compare.matches(''));
         },
-        search: () => search(entry),
+        search: () => {
+            search(entry);
+        },
         step: () => {
             const count = entry.matches.length;
 
@@ -299,14 +313,14 @@ function show(entry: CompareEntry, number: number) {
     const { index, range } = entry.matches[number];
 
     entry.current = number;
-    entry.active!.compare!.showMatch(index, range);
+    required(required(entry.active).compare).showMatch(index, range);
     report(entry);
 }
 
 function report(entry: CompareEntry) {
     const count = entry.matches.length;
 
-    entry.owner.invokeMethodAsync('NotifyMatches', count > 0 ? entry.current + 1 : 0, count).catch(() => {});
+    entry.owner.invokeMethodAsync('NotifyMatches', count > 0 ? entry.current + 1 : 0, count).catch(ignore);
 }
 
 // Closes a compare, and stops a formatting still under way.

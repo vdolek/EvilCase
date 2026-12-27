@@ -2,6 +2,7 @@
 // history, search marks and the highlighting of JSON, XML, YAML, HTML and Markdown. It neither formats nor completes what
 // is typed. Its diff also compares the formatted Markdown texts.
 
+import { required } from '../js/required.js';
 import { Compartment, EditorState, RangeSet, RangeSetBuilder, StateEffect, StateField, Text } from '@codemirror/state';
 import {
     Decoration,
@@ -67,7 +68,9 @@ export type Language = keyof typeof languages;
 
 // CodeMirror mounts its own styles outside every layer, where they would win over the app's; they go into the vendor
 // layer, which the app's stylesheet declares below its own.
-const mountedRules = StyleModule.prototype.getRules;
+const mountedRules = Object.getOwnPropertyDescriptor(StyleModule.prototype, 'getRules')?.value as (
+    this: StyleModule,
+) => string;
 StyleModule.prototype.getRules = function (this: StyleModule): string {
     return `@layer vendor{${mountedRules.call(this)}}`;
 };
@@ -296,7 +299,7 @@ export function createEditor(
                     if (query && (update.docChanged || update.selectionSet)) report();
                     if (!update.docChanged) return;
                     const state: [boolean, boolean, boolean] = [
-                        !update.state.doc.eq(initial!),
+                        !update.state.doc.eq(required(initial)),
                         undoDepth(update.state) > 0,
                         redoDepth(update.state) > 0,
                     ];
@@ -316,9 +319,13 @@ export function createEditor(
         text: () => view.state.doc.toString(),
         undo: () => undo(view),
         redo: () => redo(view),
-        focus: () => view.focus(),
+        focus: () => {
+            view.focus();
+        },
         // While on, Tab moves the focus out of the editor.
-        tabFocus: (on: boolean) => view.setTabFocusMode(on),
+        tabFocus: (on: boolean) => {
+            view.setTabFocusMode(on);
+        },
         search(text: string) {
             const next = new SearchQuery({ search: text, literal: true });
             query = next.valid ? next : null;
@@ -346,9 +353,13 @@ export function createEditor(
 
             if (original === null) return { added: 0, removed: 0, changes: 0 };
 
-            const expand = (run: number) => view.dispatch({ effects: expandRun.of(run) });
+            const expand = (run: number) => {
+                view.dispatch({ effects: expandRun.of(run) });
+            };
             view.dispatch({ effects: changes.reconfigure(editorChanges(original)) });
-            view.dispatch({ effects: collapsedRuns(view.state.doc, getChunks(view.state)!.chunks, false, expand) });
+            view.dispatch({
+                effects: collapsedRuns(view.state.doc, required(getChunks(view.state)).chunks, false, expand),
+            });
             compared = editorSummary(view.state);
             return compared;
         },
@@ -364,7 +375,9 @@ export function createEditor(
                 });
             }
         },
-        destroy: () => view.destroy(),
+        destroy: () => {
+            view.destroy();
+        },
     };
 }
 
@@ -387,7 +400,7 @@ function editorChanges(original: string) {
 }
 
 function editorSummary(state: EditorState) {
-    return chunkSummary(getOriginalDoc(state), state.doc, getChunks(state)!.chunks);
+    return chunkSummary(getOriginalDoc(state), state.doc, required(getChunks(state)).chunks);
 }
 
 // The marks of the app's search in a read-only view: every match, and the match shown.
@@ -467,27 +480,35 @@ export function createViewer(
 
     return {
         text: () => view.state.doc.toString(),
-        setText: (doc: string) => view.setState(state(doc)),
+        setText: (doc: string) => {
+            view.setState(state(doc));
+        },
         // The start of the line at the top of the scrolled view; the drawn ranges reach above it.
         firstVisible: () =>
             view.lineBlockAtHeight(Math.max(scroller.getBoundingClientRect().top - view.documentTop, 0)).from,
-        setMatches: (ranges: Match[]) => view.dispatch({ effects: [setMatches.of(ranges), setShownMatch.of([])] }),
+        setMatches: (ranges: Match[]) => {
+            view.dispatch({ effects: [setMatches.of(ranges), setShownMatch.of([])] });
+        },
         // The match shown scrolls to the middle of the view when it is out of view.
-        showMatch: ([from, to]: Match) =>
+        showMatch: ([from, to]: Match) => {
             view.dispatch({
                 effects: [
                     setShownMatch.of([[from, to]]),
                     ...(inView(view, scroller, from, to) ? [] : [EditorView.scrollIntoView(from, { y: 'center' })]),
                 ],
-            }),
-        remeasure: (anchor: number) =>
+            });
+        },
+        remeasure: (anchor: number) => {
             view.dispatch({
                 effects: [
                     measure.reconfigure(measureThemes[measured++ % 2]),
                     EditorView.scrollIntoView(anchor, { y: 'start', yMargin: 0 }),
                 ],
-            }),
-        destroy: () => view.destroy(),
+            });
+        },
+        destroy: () => {
+            view.destroy();
+        },
     };
 }
 
@@ -504,8 +525,16 @@ export function diffTexts(older: string, newer: string, exact?: boolean): readon
 const keptLines = 3;
 const collapsedLines = 5;
 
+// What a collapsed run's decoration carries.
+interface RunSpec {
+    run?: number;
+}
+
 const setRuns = StateEffect.define<DecorationSet>();
 const expandRun = StateEffect.define<number>();
+
+// The height of a collapsed run before it is drawn.
+const runHeight = 32;
 
 // A collapsed run of unchanged lines; a click shows them in every view of the compare.
 class CollapsedRun extends WidgetType {
@@ -528,9 +557,11 @@ class CollapsedRun extends WidgetType {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ec-text-compare-run';
-        button.textContent = '… ' + this.lines + ' nezměněných řádků';
-        button.setAttribute('aria-label', 'Zobrazit ' + this.lines + ' nezměněných řádků');
-        button.addEventListener('click', () => this.expand(this.run));
+        button.textContent = `… ${String(this.lines)} nezměněných řádků`;
+        button.setAttribute('aria-label', `Zobrazit ${String(this.lines)} nezměněných řádků`);
+        button.addEventListener('click', () => {
+            this.expand(this.run);
+        });
         return button;
     }
 
@@ -539,7 +570,7 @@ class CollapsedRun extends WidgetType {
     }
 
     get estimatedHeight() {
-        return 32;
+        return runHeight;
     }
 }
 
@@ -555,7 +586,9 @@ const runs = StateField.define<DecorationSet>({
         for (const effect of transaction.effects) {
             if (effect.is(setRuns)) value = effect.value;
             if (effect.is(expandRun))
-                value = value.update({ filter: (from, to, decoration) => decoration.spec.run !== effect.value });
+                value = value.update({
+                    filter: (from, to, decoration) => (decoration.spec as RunSpec).run !== effect.value,
+                });
         }
 
         if (transaction.isUserEvent('select.search')) {
@@ -743,12 +776,12 @@ export function createCompare(
     }
 
     for (const view of views) {
-        const { chunks, side } = getChunks(view.state)!;
+        const { chunks, side } = required(getChunks(view.state));
         view.dispatch({ effects: collapsedRuns(view.state.doc, chunks, side === 'a', expand) });
     }
 
     // The view that shows the newer text, where a change is gone to.
-    const newest = views.at(-1)!;
+    const newest = required(views.at(-1));
 
     return {
         // The texts the search goes through, one for each view: the older and the newer side by side, the newer alone in
@@ -756,27 +789,34 @@ export function createCompare(
         texts: () => views.map((view) => view.state.doc.toString()),
         // How far down the text a position of a view stands; the views of a compare stand level.
         top: (index: number, pos: number) => views[index].lineBlockAt(pos).top,
-        setMatches: (ranges: Match[][]) =>
-            views.forEach((view, index) =>
-                view.dispatch({ effects: [setMatches.of(ranges[index]), setShownMatch.of([])] }),
-            ),
+        setMatches: (ranges: Match[][]) => {
+            views.forEach((view, index) => {
+                view.dispatch({ effects: [setMatches.of(ranges[index]), setShownMatch.of([])] });
+            });
+        },
         // A match inside a collapsed run shows the run first; the match comes to the middle of the view when it is out of view.
         showMatch(index: number, [from, to]: Match) {
             const view = views[index];
             view.state.field(runs).between(from, from, (start, end, decoration) => {
-                if (decoration.spec.run !== undefined) expand(decoration.spec.run);
+                const { run } = decoration.spec as RunSpec;
+                if (run !== undefined) expand(run);
             });
-            views.forEach((each, other) =>
-                each.dispatch({ effects: setShownMatch.of(other === index ? [[from, to]] : []) }),
-            );
+            views.forEach((each, other) => {
+                each.dispatch({ effects: setShownMatch.of(other === index ? [[from, to]] : []) });
+            });
             if (!inView(view, scroller, from, to))
                 view.dispatch({ effects: EditorView.scrollIntoView(from, { y: 'center' }) });
         },
-        changes: () => getChunks(newest.state)!.chunks.length,
-        showChange: (number: number) =>
+        changes: () => required(getChunks(newest.state)).chunks.length,
+        showChange: (number: number) => {
             newest.dispatch({
-                effects: EditorView.scrollIntoView(getChunks(newest.state)!.chunks[number].fromB, { y: 'center' }),
-            }),
-        destroy: () => (merge ?? views[0]).destroy(),
+                effects: EditorView.scrollIntoView(required(getChunks(newest.state)).chunks[number].fromB, {
+                    y: 'center',
+                }),
+            });
+        },
+        destroy: () => {
+            (merge ?? views[0]).destroy();
+        },
     };
 }

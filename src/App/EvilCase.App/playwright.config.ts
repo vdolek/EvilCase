@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env['E2E_BASE_URL'] ?? 'http://127.0.0.1:5180';
+const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5180';
 const publishDirectory = '../../EvilCase.Host/bin/e2e';
 
 // The user that the started host seeds, into a database with no users yet.
@@ -19,7 +19,7 @@ const hostServer = {
         ASPNETCORE_ENVIRONMENT: 'Production',
         ASPNETCORE_URLS: baseURL,
         EvilBrains__EvilCase__ConnectionString:
-            process.env['E2E_CONNECTION_STRING'] ??
+            process.env.E2E_CONNECTION_STRING ??
             'Host=127.0.0.1;Port=5432;Database=evilcase_e2e;Username=postgres;Password=postgres',
         EvilBrains__EvilCase__Files__RootPath: 'files',
         EvilBrains__EvilCase__Hosting__HttpsRedirection: 'false',
@@ -33,15 +33,15 @@ const hostServer = {
 export const storageState = 'test-results/.auth/session.json';
 
 // A local browser outside Playwright's own download, such as a preinstalled Chromium.
-const executablePath = process.env['E2E_CHROMIUM_PATH'];
+const executablePath = process.env.E2E_CHROMIUM_PATH;
 
 export default defineConfig({
     testDir: 'e2e',
     // Every page load rotates the refresh token, so the tests take the stored session in turn.
     workers: 1,
-    forbidOnly: !!process.env['CI'],
-    retries: process.env['CI'] ? 1 : 0,
-    reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
+    forbidOnly: !!process.env.CI,
+    retries: process.env.CI ? 1 : 0,
+    reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
     use: {
         baseURL,
         trace: 'on-first-retry',
@@ -56,5 +56,5 @@ export default defineConfig({
         },
         { name: 'mobile', use: { ...devices['Pixel 7'], storageState }, dependencies: ['sign-in'] },
     ],
-    ...(process.env['E2E_START_HOST'] === '1' ? { webServer: hostServer } : {}),
+    ...(process.env.E2E_START_HOST === '1' ? { webServer: hostServer } : {}),
 });

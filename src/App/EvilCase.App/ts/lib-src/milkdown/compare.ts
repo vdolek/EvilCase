@@ -1,4 +1,6 @@
 // The compare of two Markdown texts, in one column or side by side.
+import { ignore } from '../../js/ignore.js';
+import { required } from '../../js/required.js';
 import { editorViewCtx, parserCtx } from '@milkdown/kit/core';
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
@@ -176,12 +178,13 @@ function blocksOf(doc: ProseNode): Blocks {
         node.forEach((child, offset) => {
             if (!child.isText) return;
             const marks: Marks = {};
-            for (const mark of child.marks) marks[mark.type.name] = mark.type.name === 'link' ? mark.attrs.href : true;
+            for (const mark of child.marks)
+                marks[mark.type.name] = mark.type.name === 'link' ? (mark.attrs.href as string) : true;
             runs.push([offset, offset + child.nodeSize, marks]);
         });
         return {
             type: node.type.name as TextBlock['type'],
-            level: node.attrs.level ?? 0,
+            level: (node.attrs.level as number | undefined) ?? 0,
             node: pos,
             end: pos + node.nodeSize,
             pos: pos + 1,
@@ -191,7 +194,7 @@ function blocksOf(doc: ProseNode): Blocks {
         };
     };
     const properties = (node: ProseNode, pos: number): PropertiesBlock => {
-        const inner = node.firstChild!;
+        const inner = required(node.firstChild);
         const block: PropertiesBlock = {
             type: 'properties',
             node: pos,
@@ -215,8 +218,8 @@ function blocksOf(doc: ProseNode): Blocks {
                 end: rowPos + row.nodeSize,
                 value: JSON.stringify(value.toJSON()),
                 text:
-                    value.firstChild!.type.name === 'property_text'
-                        ? textBlock(value.firstChild!, valuePos + 1, [])
+                    required(value.firstChild).type.name === 'property_text'
+                        ? textBlock(required(value.firstChild), valuePos + 1, [])
                         : null,
             });
         });
@@ -237,7 +240,7 @@ function blocksOf(doc: ProseNode): Blocks {
                     cells.push({
                         node: cellPos,
                         end: cellPos + cell.nodeSize,
-                        block: textBlock(cell.firstChild!, cellPos + 1, []),
+                        block: textBlock(required(cell.firstChild), cellPos + 1, []),
                     });
                 });
                 rows.push({ node: rowPos, end: rowPos + row.nodeSize, cells });
@@ -286,7 +289,9 @@ function differenceMarks(marks: DifferenceMark[]) {
                     : Decoration.node(mark.node, mark.end, attrs),
             );
         } else {
-            decorations.push(Decoration.node(mark.node!, mark.end!, { class: 'ec-markdown-compare-' + mark.type }));
+            decorations.push(
+                Decoration.node(required(mark.node), required(mark.end), { class: 'ec-markdown-compare-' + mark.type }),
+            );
         }
     }
     return decorations;
@@ -311,8 +316,8 @@ function deletionMarks(older: ProseNode, deletions: Deletion[]) {
                     return dom;
                 }
                 const node = deletion.wrap.reduceRight(
-                    (inner, pos) => older.nodeAt(pos)!.copy(Fragment.from(inner)),
-                    older.nodeAt(deletion.node)!,
+                    (inner, pos) => required(older.nodeAt(pos)).copy(Fragment.from(inner)),
+                    required(older.nodeAt(deletion.node)),
                 );
                 const dom = serializer.serializeNode(node) as HTMLElement;
                 dom.classList.add('ec-markdown-compare-removed');
@@ -343,7 +348,7 @@ export async function createMarkdownCompare(
         element('div', unified ? 'ec-markdown-compare-column' : 'ec-markdown-compare-columns'),
     );
     const editors: Editor[] = [];
-    let level = () => {};
+    let level: () => void = ignore;
     let views: EditorView[] = [];
     // Side by side the front matter opens and closes on both sides at once.
     const showBoth = (open: boolean) => {
@@ -373,7 +378,7 @@ export async function createMarkdownCompare(
             );
         }
     } catch (error) {
-        for (const editor of editors) editor.destroy();
+        for (const editor of editors) void editor.destroy();
         holder.remove();
         throw error;
     }
@@ -384,7 +389,7 @@ export async function createMarkdownCompare(
         view.dom.removeAttribute('role');
         view.dispatch(view.state.tr);
     }
-    const newerView = views.at(-1)!;
+    const newerView = required(views.at(-1));
     const olderDoc = unified ? editors[0].action((ctx) => ctx.get(parserCtx))(older) : views[0].state.doc;
     const result = differences(blocksOf(olderDoc), blocksOf(newerView.state.doc));
 
@@ -399,7 +404,7 @@ export async function createMarkdownCompare(
     }
     // The front matter opens where the properties differ.
     const ends = [propertiesEnd(views[0]), propertiesEnd(newerView)];
-    const inside = (marks: DifferenceMark[], end: number) => marks.some((mark) => (mark.node ?? mark.from!) < end);
+    const inside = (marks: DifferenceMark[], end: number) => marks.some((mark) => (mark.node ?? mark.from) < end);
     if (
         inside(unified ? [] : result.older, ends[0]) ||
         inside(result.newer, ends[1]) ||
@@ -424,7 +429,7 @@ export async function createMarkdownCompare(
             spacersKey,
             result.pairs.map((pair, index) => {
                 const at = pair[side];
-                return Decoration.widget(doc.nodeAt(at)!.isTextblock ? at + 1 : at, spacers[index][side], {
+                return Decoration.widget(required(doc.nodeAt(at)).isTextblock ? at + 1 : at, spacers[index][side], {
                     side: -1,
                     ignoreSelection: true,
                 });
@@ -448,7 +453,7 @@ export async function createMarkdownCompare(
                 shift[side] += Math.abs(gap);
                 grown.push([index, side]);
             });
-            for (const [index, side] of grown) spacers[index][side].style.height = heights[index][side] + 'px';
+            for (const [index, side] of grown) spacers[index][side].style.height = `${String(heights[index][side])}px`;
         }
     };
     let width = 0;
@@ -458,28 +463,29 @@ export async function createMarkdownCompare(
         level();
     });
     observer.observe(holder);
-    document.fonts?.ready.then(() => {
+    void document.fonts.ready.then(() => {
         if (!unified && holder.isConnected) level();
     });
 
     onShortcut(holder, { key: 'f', command: true }, onFind);
 
     let hits: Match[][] = views.map(() => []);
-    const paint = (shown: { index: number; from: number } | null) =>
-        views.forEach((view, index) =>
+    const paint = (shown: { index: number; from: number } | null) => {
+        views.forEach((view, index) => {
             setMarks(
                 view,
                 hitsKey,
                 hits[index].map(([from, to]) =>
                     Decoration.inline(from, to, {
                         class:
-                            shown && shown.index === index && shown.from === from
+                            shown?.index === index && shown.from === from
                                 ? 'ec-markdown-hit-current'
                                 : 'ec-markdown-hit',
                     }),
                 ),
-            ),
-        );
+            );
+        });
+    };
     const scrollTo = (view: EditorView, pos: number) => {
         const box = scroller.getBoundingClientRect();
         scroller.scrollTop += view.coordsAtPos(pos, 1).top - box.top - box.height / 2;
@@ -504,13 +510,13 @@ export async function createMarkdownCompare(
         // A change comes to the middle of the compare where the newer shows it, else where the older does.
         showChange(number: number) {
             const change = result.changes[number];
-            if (unified) scrollTo(newerView, change.newer ?? change.at!);
+            if (unified) scrollTo(newerView, change.newer ?? required(change.at));
             else if (change.newer !== null) scrollTo(views[1], change.newer);
-            else scrollTo(views[0], change.older!);
+            else scrollTo(views[0], required(change.older));
         },
         destroy() {
             observer.disconnect();
-            for (const editor of editors) editor.destroy();
+            for (const editor of editors) void editor.destroy();
             holder.remove();
         },
     };

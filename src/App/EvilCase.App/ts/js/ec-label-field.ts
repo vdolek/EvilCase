@@ -16,6 +16,8 @@ export function listen(owner: DotNetObject) {
                 ) &&
                 !document.querySelector('dialog[open]'),
         },
-        () => owner.invokeMethodAsync('NotifyShortcut'),
+        () => {
+            void owner.invokeMethodAsync('NotifyShortcut');
+        },
     );
 }

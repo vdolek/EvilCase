@@ -1,6 +1,8 @@
 // The native dialog traps focus and closes on Esc; its close event tells Blazor the state changed.
 // A dialog marked data-ec-guarded does not close on Esc: Blazor hears the request and its owner decides.
 // An element marked data-ec-keeps-escape handles Escape itself; the dialog must not close on it.
+import { required } from './required.js';
+
 function keepEscape(event: KeyboardEvent) {
     if (event.key === 'Escape' && (event.target as Element).closest('[data-ec-keeps-escape]')) event.preventDefault();
 }
@@ -11,7 +13,7 @@ function requestClose(event: Event) {
     const dialog = event.currentTarget as HTMLDialogElement;
     if (!dialog.hasAttribute('data-ec-guarded')) return;
     event.preventDefault();
-    owners.get(dialog)?.invokeMethodAsync('NotifyCloseRequested');
+    void owners.get(dialog)?.invokeMethodAsync('NotifyCloseRequested');
 }
 
 // While the maximize button shows, a double-click on the header of a dialog marked data-ec-maximizable, outside its
@@ -32,7 +34,7 @@ function toggleSize(event: MouseEvent) {
         return;
     // The double-click selected a word of the title.
     window.getSelection()?.removeAllRanges();
-    owners.get(dialog)?.invokeMethodAsync('ToggleMaximized');
+    void owners.get(dialog)?.invokeMethodAsync('ToggleMaximized');
 }
 
 // Below lg a sheet with a grip follows a drag of the grip or the header, and closes when let go this many pixels down.
@@ -47,7 +49,7 @@ function startDrag(event: PointerEvent) {
     const start = event.clientY;
     const drag = new AbortController();
     const move = (moved: PointerEvent) => {
-        dialog.style.translate = `0 ${Math.max(0, moved.clientY - start)}px`;
+        dialog.style.translate = `0 ${String(Math.max(0, moved.clientY - start))}px`;
     };
     const end = (ended: PointerEvent) => {
         drag.abort();
@@ -79,8 +81,9 @@ function unlockScroll(dialog: HTMLDialogElement) {
 
     document.documentElement.classList.remove('ec-scroll-locked');
 
-    if (location.href === page!.href && (window.scrollX !== page!.x || window.scrollY !== page!.y))
-        window.scrollTo(page!.x, page!.y);
+    const { href, x, y } = required(page);
+
+    if (location.href === href && (window.scrollX !== x || window.scrollY !== y)) window.scrollTo(x, y);
 }
 
 // Answers the dialog's lock of the page scroll; its release frees a dialog removed while open, which fires no close,
@@ -99,7 +102,7 @@ export function openModal(dialog: HTMLDialogElement, owner: DotNetObject) {
             'close',
             () => {
                 unlockScroll(dialog);
-                owner.invokeMethodAsync('NotifyClosed');
+                void owner.invokeMethodAsync('NotifyClosed');
             },
             { once: true },
         );

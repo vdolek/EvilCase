@@ -1,4 +1,5 @@
 // A DOCX document: rendered by docx-preview in a shadow root and split into pages.
+import { required } from './required.js';
 import { loadScript, safeLink } from './preview-shared.js';
 import { documentUrls, fitPage, followStage, highlightRules, openView, release, reportPage } from './preview-view.js';
 
@@ -120,7 +121,7 @@ function paginate(page: HTMLElement, slack: number) {
     let articles = new Map<Element, Element>();
 
     for (const block of [...page.querySelectorAll(':scope > article > *')]) {
-        const article = block.parentElement!;
+        const article = required(block.parentElement);
 
         if (firsts.has(block)) {
             const next = page.cloneNode(false) as HTMLElement;
@@ -134,13 +135,13 @@ function paginate(page: HTMLElement, slack: number) {
                 next.append(footer.cloneNode(true));
             }
 
-            pages.at(-1)!.after(next);
+            required(pages.at(-1)).after(next);
             pages.push(next);
             articles = new Map();
         }
 
         if (pages.length > 1) {
-            const current = pages.at(-1)!;
+            const current = required(pages.at(-1));
 
             if (!articles.has(article)) {
                 articles.set(
@@ -149,11 +150,11 @@ function paginate(page: HTMLElement, slack: number) {
                 );
             }
 
-            articles.get(article)!.append(block);
+            required(articles.get(article)).append(block);
         }
     }
 
-    const last = pages.at(-1)!;
+    const last = required(pages.at(-1));
 
     notes.forEach((note) => last.insertBefore(note, last.querySelector(':scope > footer')));
 
@@ -174,7 +175,9 @@ function splitTable(table: HTMLTableElement, number: number) {
     const rest = table.cloneNode(false) as HTMLTableElement;
     const body = document.createElement('tbody');
 
-    table.querySelectorAll(':scope > colgroup, :scope > thead').forEach((part) => rest.append(part.cloneNode(true)));
+    table.querySelectorAll(':scope > colgroup, :scope > thead').forEach((part) => {
+        rest.append(part.cloneNode(true));
+    });
     rest.append(body);
     body.append(...tableRows(table).slice(number));
     table.after(rest);
@@ -204,7 +207,9 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
     await loadScript('jszip/jszip.min.js');
     await loadScript('docx-preview/docx-preview.min.js');
 
-    (documentUrls.get(host) ?? []).forEach((url) => URL.revokeObjectURL(url));
+    (documentUrls.get(host) ?? []).forEach((url) => {
+        URL.revokeObjectURL(url);
+    });
 
     const page = document.createElement('div');
     const root = page.attachShadow({ mode: 'closed' });
@@ -221,7 +226,7 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
             renderAltChunks: false,
             ignoreFonts: true,
         };
-        const parsed: DocxDocument = await window.docx.parseAsync(buffer, options);
+        const parsed = (await window.docx.parseAsync(buffer, options)) as DocxDocument;
 
         breakSections(parsed);
         wordBreaks = hasRenderedBreaks(parsed.documentPart?.body ?? {});
@@ -239,8 +244,8 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
 
     // A page is as wide as its paper and at least as tall; its paper size is what a fit fits.
     // The fonts the first layout asks for load before the pages are measured.
-    void (root.firstElementChild as HTMLElement | null)?.offsetHeight;
-    await document.fonts?.ready;
+    (root.firstElementChild as HTMLElement | null)?.getBoundingClientRect();
+    await document.fonts.ready;
 
     // Without the pages Word laid out, the pages are counted from the paper's height.
     const sections = [...root.querySelectorAll<HTMLElement>('section.docx')].flatMap((section) =>
@@ -252,7 +257,11 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
         pages.push(...sections.slice(0, 1));
     }
 
-    sections.filter((section) => !pages.includes(section)).forEach((section) => section.remove());
+    sections
+        .filter((section) => !pages.includes(section))
+        .forEach((section) => {
+            section.remove();
+        });
     const size = {
         width: Math.max(0, ...pages.map((section) => section.offsetWidth)),
         height: Math.max(
@@ -261,7 +270,9 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
         ),
     };
 
-    pages.forEach((section) => section.setAttribute('part', 'document-page'));
+    pages.forEach((section) => {
+        section.setAttribute('part', 'document-page');
+    });
 
     const stage = host.parentElement;
 
@@ -277,11 +288,19 @@ export async function renderDocument(host: HTMLElement, contentStream: DotNetStr
         'scroll',
         () => {
             cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => reportPage(state));
+            frame = requestAnimationFrame(() => {
+                reportPage(state);
+            });
         },
         { passive: true, signal: state.abort.signal },
     );
-    state.abort.signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
+    state.abort.signal.addEventListener(
+        'abort',
+        () => {
+            cancelAnimationFrame(frame);
+        },
+        { once: true },
+    );
     followStage(state);
     fitPage(state, 'opening');
     reportPage(state);

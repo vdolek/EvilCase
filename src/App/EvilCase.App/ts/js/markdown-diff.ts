@@ -1,5 +1,6 @@
 // The differences of two formatted Markdown texts as the compare shows them, read from the blocks of each document in
 // order (blocksOf of the Markdown library). It needs no browser.
+import { required } from './required.js';
 import type {
     Block,
     Blocks,
@@ -28,7 +29,12 @@ export type DiffTexts = (a: string, b: string, exact?: boolean) => readonly Text
 // [index in a, index in b] of two items that face each other, -1 for the side that has none.
 type Step = [number, number];
 
-type FormatMark = { from: number; to: number; type: 'format'; title: string };
+interface FormatMark {
+    from: number;
+    to: number;
+    type: 'format';
+    title: string;
+}
 
 const markWords: [string, string][] = [
     ['strong', 'tučně'],
@@ -49,10 +55,10 @@ function blockName(block: TextBlock) {
     if (block.chain.some((entry) => entry.type === 'blockquote')) parts.push('citace');
     const items = block.chain.filter((entry) => entry.type === 'list_item');
     if (items.length > 0) {
-        const name = itemNames[items.at(-1)!.kind!];
-        parts.push(items.length > 1 ? name + ' ' + items.length + '. úrovně' : name);
+        const name = itemNames[required(required(items.at(-1)).kind)];
+        parts.push(items.length > 1 ? `${name} ${String(items.length)}. úrovně` : name);
     }
-    if (block.type === 'heading') parts.push('nadpis ' + block.level);
+    if (block.type === 'heading') parts.push(`nadpis ${String(block.level)}`);
     else if (block.type === 'code_block') parts.push('blok kódu');
     else if (block.type === 'hr') parts.push('oddělovač');
     else if (parts.length === 0) parts.push('odstavec');
@@ -67,9 +73,9 @@ function formatChange(was: Marks, now: Marks) {
         else if (was[name] && !now[name]) parts.push('dříve ' + word);
     }
     if (was.link !== now.link) {
-        if (!was.link) parts.push('nově odkaz na ' + now.link);
-        else if (!now.link) parts.push('dříve odkaz na ' + was.link);
-        else parts.push('adresa odkazu ' + was.link + ' → ' + now.link);
+        if (!was.link) parts.push(`nově odkaz na ${String(now.link)}`);
+        else if (!now.link) parts.push(`dříve odkaz na ${String(was.link)}`);
+        else parts.push(`adresa odkazu ${String(was.link)} → ${String(now.link)}`);
     }
     return parts.join(', ');
 }
@@ -113,7 +119,7 @@ function align(keysA: string[], keysB: string[], diff: DiffTexts) {
             const next = codes.size + 1;
             codes.set(key, String.fromCharCode(next < 0xd800 ? next : next + 0x800));
         }
-        return codes.get(key)!;
+        return required(codes.get(key));
     };
     const textA = keysA.map(code).join('');
     const textB = keysB.map(code).join('');
@@ -181,7 +187,7 @@ function pairGap(keysA: string[], keysB: string[], diff: DiffTexts) {
     const bestA = new Map<number, [number, number]>();
     shared.forEach((counts, i) => {
         for (const [j, count] of counts) {
-            if (!bestA.has(j) || count > bestA.get(j)![1]) bestA.set(j, [i, count]);
+            if (!bestA.has(j) || count > required(bestA.get(j))[1]) bestA.set(j, [i, count]);
         }
     });
 
@@ -192,7 +198,7 @@ function pairGap(keysA: string[], keysB: string[], diff: DiffTexts) {
         for (const [candidate, count] of counts) {
             if (count > most) [j, most] = [candidate, count];
         }
-        if (j < next || bestA.get(j)![0] !== i) {
+        if (j < next || required(bestA.get(j))[0] !== i) {
             steps.push([i, -1]);
             return;
         }
@@ -230,7 +236,7 @@ function restyle(a: TextBlock, b: TextBlock, fromA: number, fromB: number, lengt
     }
     const sorted = [...cuts].sort((first, second) => first - second);
     const ranges: FormatMark[] = [];
-    let last: FormatMark | null = null;
+    let last = null as FormatMark | null;
     for (let index = 0; index + 1 < sorted.length; index++) {
         const change = formatChange(marksAt(a, fromA + sorted[index]), marksAt(b, fromB + sorted[index]));
         const title = change && type ? type + '; ' + change : change;
@@ -238,7 +244,7 @@ function restyle(a: TextBlock, b: TextBlock, fromA: number, fromB: number, lengt
         const to = b.pos + fromB + sorted[index + 1];
         if (!title) {
             last = null;
-        } else if (last && last.to === from && last.title === title) {
+        } else if (last?.title === title && last.to === from) {
             last.to = to;
         } else {
             last = { from, to, type: 'format', title };
@@ -270,7 +276,7 @@ function compareBlocks(a: TextBlock, b: TextBlock, out: Differences, diff: DiffT
         let at = b.pos;
         for (const { from, to } of [...formats, { from: b.pos + b.text.length }] as { from: number; to?: number }[]) {
             if (from > at) out.newer.push({ from: at, to: from, type: 'restyled', title: type });
-            at = to!;
+            at = to ?? at;
         }
     }
     out.newer.push(...formats);
@@ -314,8 +320,8 @@ function compareTables(a: TableBlock, b: TableBlock, out: Differences, diff: Dif
         if (rowA && rowB) {
             differs = false;
             for (let column = 0; column < Math.max(rowA.cells.length, rowB.cells.length); column++) {
-                const cellA = rowA.cells[column];
-                const cellB = rowB.cells[column];
+                const cellA = rowA.cells.at(column);
+                const cellB = rowB.cells.at(column);
                 if (cellA && cellB) {
                     if (!compareBlocks(cellA.block, cellB.block, out, diff, false)) continue;
                     out.older.push({ node: cellA.node, end: cellA.end, type: 'changed' });
@@ -323,7 +329,7 @@ function compareTables(a: TableBlock, b: TableBlock, out: Differences, diff: Dif
                 } else if (cellA) {
                     out.older.push({ node: cellA.node, end: cellA.end, type: 'removed' });
                     out.deletions.push({ at: rowB.end - 1, node: cellA.node, wrap: [] });
-                } else {
+                } else if (cellB) {
                     out.newer.push({ node: cellB.node, end: cellB.end, type: 'added' });
                 }
                 differs = true;
@@ -338,7 +344,7 @@ function compareTables(a: TableBlock, b: TableBlock, out: Differences, diff: Dif
             out.deletions.push({ at, node: rowA.node, wrap: [] });
             out.removed++;
         } else {
-            out.newer.push({ node: rowB!.node, end: rowB!.end, type: 'added' });
+            out.newer.push({ node: required(rowB).node, end: required(rowB).end, type: 'added' });
             out.added++;
         }
         if (!differs) return;

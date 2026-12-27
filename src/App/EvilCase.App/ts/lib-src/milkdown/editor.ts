@@ -1,4 +1,5 @@
 // The Markdown view and editor with its toolbar commands and search.
+import { required } from '../../js/required.js';
 import { commandsCtx, editorViewCtx, serializerCtx } from '@milkdown/kit/core';
 import { insertTableCommand } from '@milkdown/kit/preset/gfm';
 import { replaceAll } from '@milkdown/kit/utils';
@@ -85,7 +86,7 @@ export async function createMarkdown(
         table: (s, dispatch) => {
             if (within(s, 'table') || within(s, 'code_block')) return false;
             if (!dispatch) return true;
-            return state.commands!.get(insertTableCommand.key)({ row: 3, col: 3 })(s, dispatch);
+            return required(state.commands).get(insertTableCommand.key)({ row: 3, col: 3 })(s, dispatch);
         },
     };
     // No format applies in the front matter.
@@ -97,7 +98,7 @@ export async function createMarkdown(
         const { view } = state;
         if (!view || !state.editable) return;
         const s = view.state;
-        const dirty = undoDepth(s) > 0 && !s.doc.eq(state.initial!);
+        const dirty = undoDepth(s) > 0 && !s.doc.eq(required(state.initial));
         const active = Object.keys(checks).filter((name) => checks[name](s));
         const disabled = Object.keys(commands).filter((name) => !commands[name](s));
         const next = JSON.stringify([dirty, active, disabled]);
@@ -134,7 +135,7 @@ export async function createMarkdown(
     // The current match is the last one starting at or before the selection. always reports even an unchanged count:
     // the field waits for the count of a new query.
     const reportMatches = (view: EditorView, always: boolean) => {
-        const { query, matches } = searchKey.getState(view.state)!;
+        const { query, matches } = required(searchKey.getState(view.state));
         if (!query) {
             counted = [0, 0];
             return;
@@ -170,10 +171,11 @@ export async function createMarkdown(
         props: {
             // The match the selection covers is drawn apart from the rest.
             decorations(editorState) {
-                const { matches, marks } = searchKey.getState(editorState)!;
+                const { matches, marks } = required(searchKey.getState(editorState));
                 const { from, to } = editorState.selection;
-                const shown = matches[startingBy(matches, from) - 1];
-                if (!shown || shown[0] !== from || shown[1] !== to) return marks;
+                const index = startingBy(matches, from) - 1;
+                const shown = index < 0 ? undefined : matches[index];
+                if (shown?.[0] !== from || shown[1] !== to) return marks;
                 return marks.add(editorState.doc, [Decoration.inline(from, to, { class: 'ec-markdown-hit-current' })]);
             },
         },
@@ -183,15 +185,18 @@ export async function createMarkdown(
                 clearTimeout(recount);
                 recount = setTimeout(() => {
                     if (view.composing) recountLater(view);
-                    else view.dispatch(view.state.tr.setMeta(searchKey, searchKey.getState(view.state)!.query));
+                    else
+                        view.dispatch(view.state.tr.setMeta(searchKey, required(searchKey.getState(view.state)).query));
                 }, recountDelay);
             };
             return {
                 update(view) {
-                    if (searchKey.getState(view.state)!.stale) recountLater(view);
+                    if (required(searchKey.getState(view.state)).stale) recountLater(view);
                     if (!finding) reportMatches(view, false);
                 },
-                destroy: () => clearTimeout(recount),
+                destroy: () => {
+                    clearTimeout(recount);
+                },
             };
         },
     });
@@ -204,7 +209,13 @@ export async function createMarkdown(
                 : { class: 'ec-markdown-content' },
         history: true,
         plugins: [
-            new Plugin({ view: () => ({ update: () => report(false) }) }),
+            new Plugin({
+                view: () => ({
+                    update: () => {
+                        report(false);
+                    },
+                }),
+            }),
             search,
             keymap({
                 'Mod-f': () => {
@@ -239,7 +250,9 @@ export async function createMarkdown(
     return {
         editable: () => state.editable,
         text: () => serialize(view.state.doc),
-        focus: () => view.focus(),
+        focus: () => {
+            view.focus();
+        },
         // Turns the shown text editable in place; a change is what comes after.
         edit() {
             state.editable = true;
@@ -291,19 +304,19 @@ export async function createMarkdown(
             const { to } = selection;
             // From the start of the text a search starts before the front matter.
             const from = selection.eq(Selection.atStart(view.state.doc)) ? 0 : selection.from;
-            const shown = searchKey.getState(view.state)!;
+            const shown = required(searchKey.getState(view.state));
             const fresh = !again || shown.query !== query;
             finding = true;
             try {
                 if (fresh) {
                     view.dispatch(view.state.tr.setMeta(searchKey, query));
-                    const { matches } = searchKey.getState(view.state)!;
+                    const { matches } = required(searchKey.getState(view.state));
                     if (matches.length > 0) selectMatch(matches.find(([start]) => start >= from) ?? matches[0]);
                 } else if (shown.matches.length > 0) {
                     const { matches } = shown;
                     selectMatch(
                         previous
-                            ? (matches.findLast(([, end]) => end <= from) ?? matches.at(-1)!)
+                            ? (matches.findLast(([, end]) => end <= from) ?? required(matches.at(-1)))
                             : (matches.find(([start]) => start >= to) ?? matches[0]),
                     );
                 }

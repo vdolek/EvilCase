@@ -1,4 +1,5 @@
 // The e-mail bodies and pictures read here for a preview drawn in .NET.
+import { required } from './required.js';
 import { loadScript } from './preview-shared.js';
 
 const maxPixels = 64 * 1024 * 1024;
@@ -27,7 +28,7 @@ async function decodeHeic(buffer: ArrayBuffer) {
 
     const libheif = await window.libheif();
     const decoder = new libheif.HeifDecoder();
-    const image = decoder.decode(new Uint8Array(buffer))[0];
+    const image = decoder.decode(new Uint8Array(buffer)).at(0);
 
     if (!image) {
         throw new Error('The file holds no image.');
@@ -43,7 +44,10 @@ async function decodeHeic(buffer: ArrayBuffer) {
     const target = new ImageData(width, height);
 
     await new Promise<void>((resolve, reject) => {
-        image.display(target, (result) => (result ? resolve() : reject(new Error('The image did not decode.'))));
+        image.display(target, (result) => {
+            if (result) resolve();
+            else reject(new Error('The image did not decode.'));
+        });
     });
 
     return target;
@@ -57,14 +61,14 @@ export async function createPngUrl(contentStream: DotNetStream) {
 
     canvas.width = image.width;
     canvas.height = image.height;
-    canvas.getContext('2d')!.putImageData(image, 0, 0);
+    required(canvas.getContext('2d')).putImageData(image, 0, 0);
 
-    const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob(
-            (result) => (result ? resolve(result) : reject(new Error('The image did not encode.'))),
-            'image/png',
-        ),
-    );
+    const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => {
+            if (result) resolve(result);
+            else reject(new Error('The image did not encode.'));
+        }, 'image/png');
+    });
 
     return URL.createObjectURL(blob);
 }

@@ -29,9 +29,11 @@ async function postRetryingSuperseded() {
 // The lock spans every tab of the origin, so each refresh sends the cookie the one before it left.
 // Null when the request did not complete.
 export function refreshSession(): Promise<RefreshResult | null> {
-    const refresh = navigator.locks
-        ? navigator.locks.request('evilcase-refresh', postRetryingSuperseded)
-        : postRetryingSuperseded();
+    // An insecure context has no locks.
+    const refresh =
+        'locks' in navigator
+            ? navigator.locks.request('evilcase-refresh', postRetryingSuperseded)
+            : postRetryingSuperseded();
     return refresh.catch(() => null);
 }
 

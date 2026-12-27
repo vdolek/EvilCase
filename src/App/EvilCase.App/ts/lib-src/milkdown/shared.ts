@@ -21,6 +21,11 @@ import { frontMatterPlugins, keepFrontMatter, propertiesView } from './propertie
 import { safeLink } from '../../js/preview-shared.js';
 import type { Match } from '../../js/text-search.js';
 
+// An empty or absent attribute is written as none.
+function orNull(value: unknown) {
+    return value === '' ? null : ((value ?? null) as string | null);
+}
+
 // The kind of a list: bullet, ordered or task.
 export type ListKind = 'bullet' | 'ordered' | 'task';
 
@@ -33,18 +38,18 @@ const links = linkSchema.extendSchema((prev) => (ctx) => ({
         {
             tag: 'a[href]',
             getAttrs: (dom) =>
-                safeLink.test(dom.getAttribute('href') || '')
+                safeLink.test(dom.getAttribute('href') ?? '')
                     ? { href: dom.getAttribute('href'), title: dom.getAttribute('title') }
                     : false,
         },
     ],
     toDOM: (mark) =>
-        safeLink.test(mark.attrs.href)
+        safeLink.test(mark.attrs.href as string)
             ? [
                   'a',
                   {
-                      href: mark.attrs.href,
-                      title: mark.attrs.title || null,
+                      href: mark.attrs.href as string,
+                      title: orNull(mark.attrs.title),
                       target: '_blank',
                       rel: 'noopener noreferrer',
                   },
@@ -61,9 +66,9 @@ const images = imageSchema.extendSchema((prev) => (ctx) => ({
         {
             tag: 'span[data-type="image"]',
             getAttrs: (dom) => ({
-                src: dom.getAttribute('data-src') || '',
-                alt: dom.getAttribute('data-alt') || '',
-                title: dom.getAttribute('data-title') || '',
+                src: dom.getAttribute('data-src') ?? '',
+                alt: dom.getAttribute('data-alt') ?? '',
+                title: dom.getAttribute('data-title') ?? '',
             }),
         },
     ],
@@ -72,12 +77,12 @@ const images = imageSchema.extendSchema((prev) => (ctx) => ({
         {
             class: 'ec-markdown-image',
             'data-type': 'image',
-            'data-src': node.attrs.src,
-            'data-alt': node.attrs.alt,
-            'data-title': node.attrs.title,
-            title: node.attrs.title || null,
+            'data-src': node.attrs.src as string,
+            'data-alt': node.attrs.alt as string,
+            'data-title': node.attrs.title as string,
+            title: orNull(node.attrs.title),
         },
-        node.attrs.alt || 'obrázek',
+        orNull(node.attrs.alt) ?? 'obrázek',
     ],
 }));
 
@@ -91,7 +96,7 @@ const html = htmlSchema.extendSchema((prev) => (ctx) => ({
 // A heading carries no id, so the text of a file never names an element of the page.
 const headings = headingSchema.extendSchema((prev) => (ctx) => ({
     ...prev(ctx),
-    toDOM: (node) => ['h' + node.attrs.level, 0],
+    toDOM: (node) => [`h${String(node.attrs.level)}`, 0],
 }));
 
 export function within(state: EditorState, name: string) {
@@ -104,7 +109,7 @@ export function within(state: EditorState, name: string) {
 
 function headingLevel(state: EditorState): number {
     const { parent } = state.selection.$from;
-    return parent.type.name === 'heading' ? parent.attrs.level : 0;
+    return parent.type.name === 'heading' ? (parent.attrs.level as number) : 0;
 }
 
 function markOn(name: string) {
@@ -112,7 +117,7 @@ function markOn(name: string) {
         const type = state.schema.marks[name];
         const { from, to, empty, $from } = state.selection;
         return empty
-            ? Boolean(type.isInSet(state.storedMarks || $from.marks()))
+            ? Boolean(type.isInSet(state.storedMarks ?? $from.marks()))
             : state.doc.rangeHasMark(from, to, type);
     };
 }
@@ -127,7 +132,7 @@ function listAt(state: { selection: Selection }): { node: ProseNode; pos: number
             return {
                 node,
                 pos: $from.before(depth),
-                kind: node.firstChild && node.firstChild.attrs.checked != null ? 'task' : 'bullet',
+                kind: node.firstChild?.attrs.checked != null ? 'task' : 'bullet',
             };
         }
     }
@@ -140,7 +145,7 @@ function retype(tr: Transaction, kind: ListKind) {
     if (!found) return;
     const { nodes } = tr.doc.type.schema;
     tr.setNodeMarkup(found.pos, kind === 'ordered' ? nodes.ordered_list : nodes.bullet_list, {
-        spread: found.node.attrs.spread,
+        spread: found.node.attrs.spread as boolean | string,
     });
     let pos = found.pos + 1;
     found.node.forEach((item) => {
@@ -173,7 +178,7 @@ export function linkAt(state: EditorState) {
     for (let i = 0; i < first; i++) from += parent.child(i).nodeSize;
     let to = from;
     for (let i = first; i <= last; i++) to += parent.child(i).nodeSize;
-    return { from, to, href: found.attrs.href };
+    return { from, to, href: found.attrs.href as string };
 }
 
 export function heading(level: number): Command {
@@ -191,7 +196,7 @@ export function mark(name: string): Command {
 export function list(kind: ListKind): Command {
     return (state, dispatch) => {
         const found = listAt(state);
-        if (found && found.kind === kind) return liftListItem(state.schema.nodes.list_item)(state, dispatch);
+        if (found?.kind === kind) return liftListItem(state.schema.nodes.list_item)(state, dispatch);
         if (found) {
             if (dispatch) {
                 const tr = state.tr;
@@ -271,7 +276,9 @@ function taskItemView(editable: () => boolean) {
             dom.setAttribute('data-checked', String(current.attrs.checked === true));
             markBox(box, editable());
         };
-        box.addEventListener('mousedown', (event) => event.preventDefault());
+        box.addEventListener('mousedown', (event) => {
+            event.preventDefault();
+        });
         box.addEventListener('click', (event) => {
             if (!editable()) event.preventDefault();
         });

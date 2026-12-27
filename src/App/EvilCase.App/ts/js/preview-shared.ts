@@ -1,5 +1,7 @@
 // The zoom, the stylesheets and the scripts the previews, the text view and the Markdown editor share.
 
+import { required } from './required.js';
+
 const zoomSteps = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 
 const doubleTapMs = 300;
@@ -35,7 +37,7 @@ export function stepZoom(current: number, direction: string) {
     return direction === 'actual'
         ? 1
         : direction === 'in'
-          ? (zoomSteps.find((step) => step > current + 0.005) ?? zoomSteps.at(-1)!)
+          ? (zoomSteps.find((step) => step > current + 0.005) ?? required(zoomSteps.at(-1)))
           : direction === 'out'
             ? (zoomSteps.findLast((step) => step < current - 0.005) ?? zoomSteps[0])
             : current;
@@ -115,7 +117,7 @@ export function touchZoom(
                 x: start.x - box.left,
                 y: start.y - box.top,
             };
-            surface.style.transformOrigin = `${start.x - inner.left}px ${start.y - inner.top}px`;
+            surface.style.transformOrigin = `${String(start.x - inner.left)}px ${String(start.y - inner.top)}px`;
         },
         { passive: true, signal },
     );
@@ -132,9 +134,9 @@ export function touchZoom(
             // A scroll the browser began before the second finger touched goes on and moves the content as well.
             const x = gesture.mid.x - gesture.start.x + element.scrollLeft - gesture.left;
             const y = gesture.mid.y - gesture.start.y + element.scrollTop - gesture.top;
-            const scale = `scale(${gesture.next / gesture.zoom})`;
+            const scale = `scale(${String(gesture.next / gesture.zoom)})`;
 
-            gesture.surface.style.transform = pan ? `translate(${x}px, ${y}px) ${scale}` : scale;
+            gesture.surface.style.transform = pan ? `translate(${String(x)}px, ${String(y)}px) ${scale}` : scale;
         },
         { passive: false, signal },
     );
@@ -193,7 +195,7 @@ export function touchZoom(
 
 // A fit outside the steps' range is a bound of its own, so a zoom never moves against its direction.
 function bounded(zoom: number, current: number) {
-    return Math.min(Math.max(zoom, Math.min(zoomSteps[0], current)), Math.max(zoomSteps.at(-1)!, current));
+    return Math.min(Math.max(zoom, Math.min(zoomSteps[0], current)), Math.max(required(zoomSteps.at(-1)), current));
 }
 
 // The stylesheet goes before the app's own, so a rule of the app wins over one of the library.
@@ -206,7 +208,9 @@ export function loadStylesheet(href: string) {
 
                 link.rel = 'stylesheet';
                 link.href = href;
-                link.onload = () => resolve();
+                link.onload = () => {
+                    resolve();
+                };
                 link.onerror = () => {
                     stylesheets.delete(href);
                     link.remove();
@@ -217,7 +221,7 @@ export function loadStylesheet(href: string) {
         );
     }
 
-    return stylesheets.get(href)!;
+    return required(stylesheets.get(href));
 }
 
 // A link stays a link only to a web or e-mail address.
@@ -231,7 +235,9 @@ export function loadScript(path: string) {
             const script = document.createElement('script');
 
             script.src = new URL(`../lib/${path}`, import.meta.url).href;
-            script.onload = () => resolve();
+            script.onload = () => {
+                resolve();
+            };
             script.onerror = () => {
                 loading.delete(path);
                 reject(new Error(`The library ${path} did not load.`));
@@ -242,5 +248,5 @@ export function loadScript(path: string) {
         loading.set(path, promise);
     }
 
-    return loading.get(path)!;
+    return required(loading.get(path));
 }

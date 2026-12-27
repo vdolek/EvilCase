@@ -1,5 +1,7 @@
 // The YAML front matter of a Markdown text: the first block of the document, shown as its properties and written back
 // as it stood in the file. Its YAML is read only to show it; it never changes in a formatted view.
+import { ignore } from '../../js/ignore.js';
+import { required } from '../../js/required.js';
 import remarkFrontmatter from 'remark-frontmatter';
 import { isAlias, isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import { docSchema } from '@milkdown/kit/preset/commonmark';
@@ -23,7 +25,13 @@ const deepest = 8;
 
 // A scalar shows as it is written in the file, a quoted or block one as its text; null shows empty.
 function textOf(node: unknown, source: string): string {
-    if (isScalar(node)) return node.value === null ? '' : (node.source ?? String(node.value)).replace(/\n+$/, '');
+    if (isScalar(node))
+        return node.value === null
+            ? ''
+            : (node.source ?? (typeof node.value === 'string' ? node.value : JSON.stringify(node.value))).replace(
+                  /\n+$/,
+                  '',
+              );
     if (isAlias(node)) return '*' + node.source;
     if ((isMap(node) || isSeq(node)) && node.range) return source.slice(node.range[0], node.range[1]).trimEnd();
     return '';
@@ -88,8 +96,8 @@ function part(id: string, spec: NodeSpec) {
     return $node(id, (): NodeSchema => ({
         ...spec,
         parseDOM: [],
-        parseMarkdown: { match: () => false, runner: () => {} },
-        toMarkdown: { match: () => false, runner: () => {} },
+        parseMarkdown: { match: () => false, runner: ignore },
+        toMarkdown: { match: () => false, runner: ignore },
     }));
 }
 
@@ -124,7 +132,7 @@ const frontMatter = $node('front_matter', (): NodeSchema => ({
     toMarkdown: {
         match: (node) => node.type.name === 'front_matter',
         runner: (state, node) => {
-            state.addNode('yaml', undefined, node.attrs.value);
+            state.addNode('yaml', undefined, node.attrs.value as string);
         },
     },
 }));
@@ -177,7 +185,7 @@ export function keepFrontMatter(editable: () => boolean) {
             const was = frontMatterOf(before.doc);
             const now = frontMatterOf(after.doc);
             if (was === now || (was && now && was.eq(now))) return null;
-            if (!now) return after.tr.insert(0, was!);
+            if (!now) return after.tr.insert(0, required(was));
             return was ? after.tr.replaceWith(0, now.nodeSize, was) : after.tr.delete(0, now.nodeSize);
         },
     });
@@ -213,7 +221,7 @@ export function propertiesView(onToggle?: (open: boolean) => void) {
             count,
         );
         contentDOM.className = 'ec-markdown-properties-body';
-        contentDOM.id = 'ec-markdown-properties-' + ++views;
+        contentDOM.id = `ec-markdown-properties-${String(++views)}`;
         toggle.setAttribute('aria-controls', contentDOM.id);
         dom.append(toggle, contentDOM);
         let opened = false;
@@ -260,5 +268,5 @@ export function propertiesEnd(view: EditorView) {
 
 // Opens or closes the front matter of the document in view.
 export function showProperties(view: EditorView, open: boolean) {
-    if (propertiesEnd(view) > 0) shown.get(view.nodeDOM(0)!)?.(open);
+    if (propertiesEnd(view) > 0) shown.get(required(view.nodeDOM(0)))?.(open);
 }

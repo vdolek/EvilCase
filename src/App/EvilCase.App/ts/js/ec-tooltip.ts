@@ -1,4 +1,5 @@
 // The app's one tooltip bubble for [data-tooltip] and cut-short [data-tooltip-overflow] hosts; index.html loads it.
+import { required } from './required.js';
 import {
     arrow,
     autoUpdate,
@@ -82,11 +83,12 @@ async function place(target: Element, point: Point | undefined) {
     if (host !== target) return;
 
     bubble.dataset.side = placement;
-    bubble.style.left = `${x}px`;
-    bubble.style.top = `${y}px`;
-    bubble.style.visibility = middlewareData.hide!.referenceHidden ? 'hidden' : '';
-    tip.style.left = middlewareData.arrow!.x === undefined ? '' : `${middlewareData.arrow!.x}px`;
-    tip.style.top = middlewareData.arrow!.y === undefined ? '' : `${middlewareData.arrow!.y}px`;
+    bubble.style.left = `${String(x)}px`;
+    bubble.style.top = `${String(y)}px`;
+    bubble.style.visibility = required(middlewareData.hide).referenceHidden ? 'hidden' : '';
+    const pointed = required(middlewareData.arrow);
+    tip.style.left = pointed.x === undefined ? '' : `${String(pointed.x)}px`;
+    tip.style.top = pointed.y === undefined ? '' : `${String(pointed.y)}px`;
 }
 
 function cancelPending() {
@@ -122,7 +124,9 @@ function showBubble(target: Element, byFocus: boolean, point?: Point) {
         attributes: true,
         attributeFilter: ['data-tooltip', 'data-tooltip-overflow'],
     });
-    stopUpdates = autoUpdate(target, bubble, () => place(target, point));
+    stopUpdates = autoUpdate(target, bubble, () => {
+        void place(target, point);
+    });
 }
 
 function hideBubble() {
@@ -133,7 +137,7 @@ function hideBubble() {
     else host.removeAttribute('aria-describedby');
     host = null;
     shownByFocus = false;
-    stopUpdates!();
+    required(stopUpdates)();
     changes.disconnect();
     bubble.hidePopover();
     document.body.append(bubble);
@@ -163,7 +167,12 @@ document.addEventListener('pointerover', (event) => {
     }
 
     cancelPending();
-    pending = { host: target, timer: setTimeout(() => showBubble(target, false, point), hoverDelay) };
+    pending = {
+        host: target,
+        timer: setTimeout(() => {
+            showBubble(target, false, point);
+        }, hoverDelay),
+    };
 });
 
 document.addEventListener('pointerout', (event) => {

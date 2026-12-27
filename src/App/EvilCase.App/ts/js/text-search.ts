@@ -1,5 +1,7 @@
 // The search of the previews: a match ignores case, diacritics and the kind of space.
 
+import { required } from './required.js';
+
 // A text folded by foldText: for each character of text, the start and end offsets of the character it comes from.
 export interface FoldedText {
     text: string;
@@ -21,7 +23,7 @@ export function fold(text: string) {
     let folded = '';
 
     for (const char of text) {
-        const code = char.codePointAt(0)!;
+        const code = required(char.codePointAt(0));
 
         if (code < 0x80) {
             folded +=
@@ -45,13 +47,11 @@ export function foldText(text: string): FoldedText {
     const ends: number[] = [];
 
     for (let offset = 0; offset < text.length;) {
-        const size = text.codePointAt(offset)! > 0xffff ? 2 : 1;
+        const size = required(text.codePointAt(offset)) > 0xffff ? 2 : 1;
         const folded = fold(text.slice(offset, offset + size));
 
-        for (let char = 0; char < folded.length; char++) {
-            starts.push(offset);
-            ends.push(offset + size);
-        }
+        starts.push(...Array<number>(folded.length).fill(offset));
+        ends.push(...Array<number>(folded.length).fill(offset + size));
 
         // A mark that folds away belongs to the match of the character before it.
         if (folded.length === 0 && ends.length > 0) ends[ends.length - 1] = offset + size;

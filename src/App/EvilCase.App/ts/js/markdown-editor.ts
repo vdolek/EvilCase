@@ -52,12 +52,15 @@ export async function openMarkdown(
     const entry: MarkdownEntry = { markdown: null, query: '', stop: new AbortController() };
     views.set(host, entry);
 
+    // Read through a call: the answer changes across every await.
+    const stillOpen = () => views.get(host) === entry && host.isConnected;
+
     let markdown: Markdown;
     try {
         const { createMarkdown } = await loadLibrary();
 
         // Closed while the library loaded.
-        if (views.get(host) !== entry || !host.isConnected) {
+        if (!stillOpen()) {
             if (views.get(host) === entry) views.delete(host);
             return;
         }
@@ -67,9 +70,15 @@ export async function openMarkdown(
             text,
             editable,
             label,
-            (dirty, active, disabled) => owner.invokeMethodAsync('NotifyChanged', dirty, active, disabled),
-            () => owner.invokeMethodAsync('NotifyFind'),
-            (current, total) => owner.invokeMethodAsync('NotifyMatches', current, total),
+            (dirty, active, disabled) => {
+                void owner.invokeMethodAsync('NotifyChanged', dirty, active, disabled);
+            },
+            () => {
+                void owner.invokeMethodAsync('NotifyFind');
+            },
+            (current, total) => {
+                void owner.invokeMethodAsync('NotifyMatches', current, total);
+            },
             (blockText, query) => findMatches(foldText(blockText), query),
         );
     } catch (error) {
@@ -78,9 +87,9 @@ export async function openMarkdown(
     }
 
     // Closed while it opened.
-    if (views.get(host) !== entry || !host.isConnected) {
+    if (!stillOpen()) {
         if (views.get(host) === entry) views.delete(host);
-        markdown.destroy();
+        void markdown.destroy();
         return;
     }
 
@@ -115,7 +124,9 @@ export function readMarkdownLink(host: HTMLElement) {
 export function setMarkdownLink(host: HTMLElement, href: string) {
     const markdown = markdownOf(host);
     markdown.setLink(href);
-    requestAnimationFrame(() => markdown.focus());
+    requestAnimationFrame(() => {
+        markdown.focus();
+    });
 }
 
 // A new query selects its first match from the cursor on; again steps to the next or, with previous, the previous match.
@@ -136,5 +147,5 @@ export function closeMarkdown(host: HTMLElement) {
     if (!entry) return;
     views.delete(host);
     entry.stop.abort();
-    entry.markdown?.destroy();
+    void entry.markdown?.destroy();
 }
