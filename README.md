@@ -10,7 +10,7 @@ Systém pro vedení spisů správních a soudních řízení: spis nese úkony, 
 
 Vše obsluhuje jeden proces: `/api/*` jde do API, každá jiná cesta vrací aplikaci WebAssembly.
 
-## Struktura repozitáře
+## Rozvržení repozitáře
 
 Veškerý kód je v `src/` (solution `EvilCase.slnx`): `EvilCase.Host` je jediný spustitelný projekt, `Api/` drží API, jeho sdílené kontrakty a generovaného klienta, `App/` frontend, `Data/` model EF Core a migrace, `Common/` přihlášení, úložiště souborů a analyzátory kódu.
 
@@ -23,21 +23,21 @@ Veškerý kód je v `src/` (solution `EvilCase.slnx`): `EvilCase.Host` je jedin�
 - .NET SDK podle `src/global.json`
 - Node.js 26 nebo novější a pnpm ve verzi z `packageManager` v `src/App/EvilCase.App/package.json`: sestavení .NET spustí `pnpm install`, vygeneruje `wwwroot/lib` a `wwwroot/fonts` z `src/App/EvilCase.App/package.json`, přeloží TypeScript frontendu z `src/App/EvilCase.App/ts` do `wwwroot/js`, spojí stylopisy z `wwwroot/css` do `wwwroot/lib/ec.min.css` v pořadí a kaskádových vrstvách, které určuje `wwwroot/css/ec.css`, vykreslí ikony aplikace z `wwwroot/favicon.svg` do `wwwroot/icons` a na chybě typů selže. Potřebuje přístup k `registry.npmjs.org`.
 - Docker pro `dotnet r test`. Testy si přes Testcontainers spustí vlastní PostgreSQL jako kontejner evilcase-test-db-<slug> a po skončení běhu ho zruší.
-- Dostupný PostgreSQL pro spuštění aplikace a `dotnet r e2e`. Host při startu migruje databázi a neopakuje pokus, takže nedostupný server ho zastaví. `EvilBrains__EvilCase__Database__MigrateOnStartup=false` ho spustí bez databáze. Jednorázová databáze odpovídající připojovacímu řetězci v `.env.example`:
+- Dostupný PostgreSQL pro spuštění aplikace a `dotnet r e2e`. Host při startu migruje databázi a neopakuje pokus, takže nedostupný server ho zastaví. `EvilBrains__EvilCase__Database__MigrateOnStartup=false` ho spustí bez databáze. Jednorázová databáze odpovídající připojovacímu řetězci v `appsettings.Development.json`:
 
   ```
   docker compose -f deploy/docker-compose.dev.yml up -d --wait
   ```
 - Důvěryhodný vývojový certifikát: `dotnet dev-certs https --trust`
 
-### Tajné hodnoty
+### Vývojové hodnoty
 
-Tajné hodnoty přicházejí v každém prostředí z proměnných prostředí. V Development se načítají ze `src/EvilCase.Host/.env`, který se necommituje.
+`src/EvilCase.Host/appsettings.Development.json` nese připojovací řetězec k vývojové databázi, podpisový klíč a administrátora `admin@evilcase.local` / `DevPassword123!`. Hodnoty platí jen lokálně; po klonu stačí spustit databázi a `dotnet r run`.
 
-- Zkopírujte `src/EvilCase.Host/.env.example` do `src/EvilCase.Host/.env` a doplňte hodnoty.
+- Vlastní hodnoty patří do `src/EvilCase.Host/.env`, vzor je `.env.example` vedle něj. Soubor se necommituje.
 - Klíče používají oddělovač proměnných prostředí: `A__B` odpovídá konfiguračnímu klíči `A:B`.
-- Soubor se čte jen v prostředí Development a doplní jen to, co ještě nastavené není: proměnná prostředí, kterou exportujete sami, má přednost.
-- Nasazená prostředí nastavují tytéž klíče jako skutečné proměnné prostředí, bez souboru.
+- `.env` se čte jen v prostředí Development a přebíjí `appsettings.Development.json`; proměnná prostředí, kterou exportujete sami, má přednost před oběma.
+- Nasazená prostředí nastavují tytéž klíče jako skutečné proměnné prostředí.
 
 ### Sestavení a spuštění
 
@@ -49,7 +49,7 @@ dotnet r build
 dotnet r run                 # https://localhost:5000 (Scalar UI na /scalar)
 ```
 
-Registrace je zavřená, takže přihlášení potřebuje administrátora ze seedu podle `EvilBrains__EvilCase__Auth__Seed__Email` a `EvilBrains__EvilCase__Auth__Seed__Password`; obojí nastavte před prvním startem proti prázdné databázi. Seed založí i účet a tenanta.
+Registrace je zavřená, takže přihlášení potřebuje administrátora ze seedu podle `EvilBrains__EvilCase__Auth__Seed__Email` a `EvilBrains__EvilCase__Auth__Seed__Password`; seed ho založí v prázdné databázi i s účtem a tenantem.
 
 `EvilBrains__EvilCase__Database__SeedSampleData=true` naplní tenanta bez spisů pseudonymizovaným vzorovým případem z `test-data/case-01-speeding.md`; v Development je zapnuté.
 

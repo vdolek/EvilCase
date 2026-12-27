@@ -1,0 +1,53 @@
+# ADR-0064: Aplikace se nasazuje jako jeden image za reverzní proxy a po klonu běží s vývojovými hodnotami z repozitáře
+
+- **Stav:** Platí
+- **Datum rozhodnutí:** 2026-12-28
+- **Oblast:** Nasazení a provoz
+- **Důvod:** potvrzený vlastníkem
+
+## Kontext
+
+API, MCP server i frontend obsluhuje jeden proces (ADR-0004), takže jednotkou nasazení může být
+jeden image. TLS ukončuje proxy před aplikací. [ADR-0027](0027-jeden-image-za-reverzni-proxy.md)
+dával vývojové hodnoty jen do `.env`, takže po klonu aplikaci nešlo spustit bez dalšího nastavení.
+
+## Rozhodnutí
+
+- Jeden vícefázový image z kořenového `Dockerfile`: Node sestaví frontendová aktiva, SDK
+  publikuje `EvilCase.Host`, běh je ASP.NET na Alpine pod neprivilegovaným uživatelem na portu
+  8080 s kontrolou zdraví na `/health/live`. Stack kontejneru odebírá všechny capabilities
+  a zakazuje získání nových práv.
+- Compose stack spouští jen aplikaci. Databáze do něj nepatří; connection string míří na
+  existující PostgreSQL 18 nebo novější.
+- Aplikace mluví prostým HTTP za reverzní proxy. Přeposlané hlavičky bere jen z nastaveného
+  rozsahu proxy; přesměrování na HTTPS dělá proxy a `Strict-Transport-Security` posílá
+  jen ona ([ADR-0056](0056-bezpecnostni-hlavicky-a-jeden-origin.md)).
+- Tajemství nasazených prostředí přicházejí jen z proměnných prostředí. Repozitář nese jen
+  vývojové heslo databáze, klíč a administrátora v `appsettings.Development.json`, který se
+  nepublikuje. Development navíc načte vlastní hodnoty z `.env`, které mají přednost.
+- Nastavení hostu se ověřuje při startu; neplatná hodnota host zastaví a jmenuje klíč.
+- Bajty souborů leží na pojmenovaném svazku na cestě pevně dané v image (ADR-0011).
+- Host je připravený na více instancí; manifesty orchestrátoru repozitář nenese.
+
+## Zvažované alternativy
+
+- **Vývojové hodnoty jen v `.env`.** Po klonu je musel doplnit vývojář nebo hook.
+- **Infisical jako zdroj tajemství.** Pro potřeby aplikace zbytečně velký.
+- **Běhový image na Debianu.** Měl 416 MB proti 304 MB na Alpine s ICU.
+
+## Důsledky
+
+- Nasazení potřebuje existující PostgreSQL a reverzní proxy s povinnostmi z `deploy/README.md`.
+- `dotnet r run` po klonu potřebuje jen vývojovou databázi.
+- Špatný rozsah proxy znamená, že aplikace vidí proxy jako klienta: uživatelé sdílejí jeden
+  limit přihlášení.
+- Alpine nenese ICU ani časové zóny. Image je doplňuje.
+- Více instancí potřebuje sdílené úložiště souborů; limity požadavků se počítají na instanci.
+
+## Zdroje
+
+- [`Dockerfile`](../../Dockerfile)
+- [`deploy/README.md`](../../deploy/README.md)
+- [`appsettings.Development.json`](../../src/EvilCase.Host/appsettings.Development.json)
+- [`.claude/rules/api.md`](../../.claude/rules/api.md), oddíl Secrets and logging
+- [SDD-001](../sdd/sdd-001-architektura.md), oddíly Běhový model a Konfigurace

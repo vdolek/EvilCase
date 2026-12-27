@@ -1,7 +1,7 @@
 name: evilcase-dev
 
 # Throwaway PostgreSQL for local development. Matches the connection string in
-# src/EvilCase.Host/.env.example, so a fresh clone needs no other setup. Not part of the deployed
+# src/EvilCase.Host/appsettings.Development.json, so a fresh clone needs no other setup. Not part of the deployed
 # stack — see docker-compose.yml for that.
 services:
   postgres:

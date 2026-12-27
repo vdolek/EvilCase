@@ -73,7 +73,7 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [0024](0024-ci-je-jedina-plna-brana.md) | Plnou bránou je CI na GitHubu; sestavení bere nálezy analyzátorů a formátu jako chyby | CI, verze a závislosti | 2026-08-07 | Platí |
 | [0025](0025-verze-z-tagu-vydani.md) | Verzi určuje tag vydání; sestavení z masteru je edge | CI, verze a závislosti | 2026-12-25 | Platí |
 | [0026](0026-aktualizace-zavislosti.md) | Závislosti aktualizuje Dependabot týdně: minor a patch ve skupině, major zvlášť | CI, verze a závislosti | 2026-12-14 | Platí |
-| [0027](0027-jeden-image-za-reverzni-proxy.md) | Aplikace se nasazuje jako jeden kontejnerový image za reverzní proxy; databáze stojí mimo stack | Nasazení a provoz | 2026-08-01 | Platí |
+| [0027](0027-jeden-image-za-reverzni-proxy.md) | Aplikace se nasazuje jako jeden kontejnerový image za reverzní proxy; databáze stojí mimo stack | Nasazení a provoz | 2026-08-01 | Nahrazeno ADR-0064 |
 | [0028](0028-prostredi-a-automaticke-nasazeni.md) | Master se nasazuje na staging jako edge, vydání do produkce; nasazení spouští publikace image | Nasazení a provoz | 2026-12-24 | Platí |
 | [0029](0029-telemetrie-pres-opentelemetry.md) | Telemetrie jde přes OpenTelemetry a OTLP a nese identifikátory, ne obsah | Telemetrie | 2026-12-25 | Platí |
 | [0030](0030-instrukce-pro-ai.md) | Instrukce pro AI jsou krátké, načítají se podle oblasti a jejich délku hlídá CI | Práce s AI | 2026-08-04 | Nahrazeno ADR-0060 |
@@ -110,3 +110,4 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [0061](0061-zmena-hesla-a-odhlaseni-vsude.md) | Uživatel si mění heslo v aplikaci a v nastavení se odhlásí ze všech zařízení | Bezpečnost a přihlášení | 2026-12-27 | Platí |
 | [0062](0062-lint-a-format-typescriptu.md) | Vlastní TypeScript kontroluje ESLint a Prettier, i v CI | Testování a kvalita | 2026-12-28 | Platí |
 | [0063](0063-presne-verze-balicku-npm.md) | Balíčky npm mají přesné verze | CI, verze a závislosti | 2026-12-28 | Platí |
+| [0064](0064-image-za-proxy-a-vyvojove-hodnoty.md) | Aplikace se nasazuje jako jeden image za reverzní proxy a po klonu běží s vývojovými hodnotami z repozitáře | Nasazení a provoz | 2026-12-28 | Platí |

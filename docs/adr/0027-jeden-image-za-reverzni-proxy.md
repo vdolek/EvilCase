@@ -1,6 +1,6 @@
 # ADR-0027: Aplikace se nasazuje jako jeden kontejnerový image za reverzní proxy; databáze stojí mimo stack
 
-- **Stav:** Platí
+- **Stav:** Nahrazeno ADR-0064
 - **Datum rozhodnutí:** 2026-08-01
 - **Oblast:** Nasazení a provoz
 - **Důvod:** doložený

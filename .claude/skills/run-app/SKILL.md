@@ -12,14 +12,10 @@ share the fixed 5000 and belong to whoever took it first.
 ## Prerequisites
 
 Toolchain, certificate and PostgreSQL per `README.md`; `-PostgresHost` and the parameters
-beside it reach another server. `src/EvilCase.Host/.env` needs a JWT key of at least
-32 characters and `EvilBrains__EvilCase__Auth__Seed__Email` and `__Password` — the seeded
-administrator is the only way into an empty database; the script supplies neither. The file
-storage root comes from `appsettings.Development.json`, not `.env`.
+beside it reach another server. The JWT key and the seeded administrator, the only way into an
+empty database, come from `appsettings.Development.json`; `src/EvilCase.Host/.env` overrides them.
 
-In Claude Code on the web `.claude/hooks/session-start.sh` does all of it at session start, and
-`session-start.project.sh` beside it restates the connection string, the seed and the JWT keys; a
-change to any of them changes that hook in the same commit.
+In Claude Code on the web `.claude/hooks/session-start.sh` does all of it at session start.
 
 ## Run
 
@@ -38,7 +34,7 @@ pwsh .claude/skills/run-app/Start-EvilCase.ps1 -Stop -Port 41449
 
 - `curl -sk $url/health/ready` → `Healthy` with the `database` check; `503` is an unreachable
   database, and `/health/live` answers even then.
-- `curl -sk -c jar -X POST $url/api/auth/login` with the seed values from `.env` as JSON → `200`
+- `curl -sk -c jar -X POST $url/api/auth/login` with the seed values as JSON → `200`
   and the `__Host-evilcase-access` cookie in `jar`; `401` is bad credentials, `423` a lockout
   (5 failures, 15 minutes). curl sends neither `Sec-Fetch-Site` nor `Origin`, so the cross-site
   write check passes.
