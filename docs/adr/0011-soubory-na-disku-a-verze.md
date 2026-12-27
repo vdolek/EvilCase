@@ -32,7 +32,7 @@ smazání záznamu a co znamená upload jména, které úkon už má.
 
 - Úložiště jen roste; osiřelý blob nejde vypsat ani uklidit.
 - Smazání spisu, úkonu nebo souboru maže jen řádky.
-- Více replik potřebuje sdílené úložiště; bez připojeného svazku soubory zaniknou s kontejnerem.
+- Více instancí potřebuje sdílené úložiště; bez připojeného svazku soubory zaniknou s kontejnerem.
 - Odvozeno: záloha musí pokrýt databázi i svazek se soubory; jedno bez druhého nestačí.
 - Verze bez blobu odpoví 404 a export ji označí jako chybějící (ADR-0013).
 
@@ -41,5 +41,5 @@ smazání záznamu a co znamená upload jména, které úkon už má.
 - PR #331, #496, #657
 - [SDD-012](../sdd/sdd-012-soubory.md), oddíly Úložiště, Pravidla, Verze a Rozhodnutí
 - [SDD-007](../sdd/sdd-007-domenovy-model.md), oddíl Matice mazání
-- [`deploy/README.md`](../../deploy/README.md), oddíly Více replik a Stack Compose
+- [`deploy/README.md`](../../deploy/README.md), oddíly Více instancí a Stack Compose
 - [`src/Common/EvilCase.Files/`](../../src/Common/EvilCase.Files/)

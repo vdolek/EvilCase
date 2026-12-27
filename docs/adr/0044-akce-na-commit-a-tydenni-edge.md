@@ -25,7 +25,7 @@ s nainstalovanými balíčky mohla dál držet cache.
 
 ## Zvažované alternativy
 
-- **Oficiální akce na značce verze.** Platilo do tohoto rozhodnutí. Odvozeno: značku může
+- **Oficiální akce na tagu verze.** Platilo do tohoto rozhodnutí. Odvozeno: tag může
   vydavatel přesunout.
 - **Vydání se sdílenou cache.** Platilo do tohoto rozhodnutí. Do cache může zapsat kterékoli
   workflow repozitáře.

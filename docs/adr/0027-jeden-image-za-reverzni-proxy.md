@@ -24,13 +24,13 @@ jeden image. Tajemství pro vývoj dřív držel Infisical; pro potřeby aplikac
 - Tajemství přicházejí jen z proměnných prostředí a repozitář žádné nenese. Development je
   navíc načte z `.env` do prostředí procesu.
 - Bajty souborů leží na pojmenovaném svazku na cestě pevně dané v image (ADR-0011).
-- Host je připravený na více replik; manifesty orchestrátoru repozitář nenese.
+- Host je připravený na více instancí; manifesty orchestrátoru repozitář nenese.
 
 ## Zvažované alternativy
 
 - **Infisical jako zdroj tajemství.** Pro potřeby aplikace zbytečně velký (PR #21); nepoužívaný
   projekt řešení odstranil PR #378.
-- **`.env` jako další zdroj konfigurace.** Přebíjel proměnné prostředí, takže zastaralý místní
+- **`.env` jako další zdroj konfigurace.** Přebíjel proměnné prostředí, takže zastaralý lokální
   soubor mohl vyhrát nad tím, co předal kontejner (PR #24).
 - **Běhový image na Debianu.** Měl 416 MB proti 304 MB na Alpine s ICU (PR #29).
 - **Databáze ve stacku.** Proč do stacku nepatří, zdroje neuvádějí.
@@ -42,7 +42,7 @@ jeden image. Tajemství pro vývoj dřív držel Infisical; pro potřeby aplikac
   limit přihlášení a odpovědi nenesou `Strict-Transport-Security`.
 - Alpine nenese ICU ani časové zóny. Image je doplňuje: bez ICU by české porovnávání bylo
   ordinální, bez zóny `Europe/Prague` host nenastartuje.
-- Více replik potřebuje sdílené úložiště souborů; limity požadavků se počítají na repliku.
+- Více instancí potřebuje sdílené úložiště souborů; limity požadavků se počítají na instanci.
 
 ## Zdroje
 
