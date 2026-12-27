@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Domain.Users;
@@ -14,6 +15,10 @@ namespace EvilBrains.EvilCase.Tests.Hosting;
 /// </summary>
 public class RefreshCookieTests
 {
+    private const string DeviceCookie = "__Host-evilcase-device";
+
+    private readonly FakeKnownDeviceStore devices = new();
+
     private EvilCaseHost host = null!;
 
     private HttpClient client = null!;
@@ -37,6 +42,8 @@ public class RefreshCookieTests
             {
                 services.AddSingleton<IUserStore>(users);
                 services.AddSingleton<IRefreshTokenStore>(new FakeRefreshTokenStore(TimeProvider.System));
+                services.AddSingleton<IKnownDeviceStore>(this.devices);
+                services.AddSingleton<ILoginLockout>(new FakeLoginLockout());
             });
 
         this.client = this.host.CreateClient();
@@ -291,6 +298,47 @@ public class RefreshCookieTests
             Assert.That(ValueOf(RefreshCookieOf(response)), Is.Empty, "a token that was never issued is no race, so the cookie goes with it");
             Assert.That(ValueOf(AccessCookieOf(response)), Is.Empty, "a rejected refresh ends the whole session");
         }
+    }
+
+    [Test]
+    public async Task SigningInMarksTheBrowserAsAKnownDevice()
+    {
+        using var response = await this.SignIn(AuthTestHarness.Password);
+
+        var cookie = CookieOf(response, DeviceCookie);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(ValueOf(cookie), Is.Not.Empty);
+            Assert.That(cookie, Does.Contain("httponly").IgnoreCase);
+            Assert.That(cookie, Does.Contain("secure").IgnoreCase);
+            Assert.That(cookie, Does.Contain("samesite=strict").IgnoreCase);
+            Assert.That(cookie, Does.Contain("path=/"));
+            Assert.That(cookie, Does.Not.Contain("domain=").IgnoreCase, "the host prefix forbids a domain");
+            Assert.That(MaxAgeOf(cookie), Is.InRange((364 * 24 * 60 * 60) + 1, 365 * 24 * 60 * 60), "a device stays known for a year");
+        }
+    }
+
+    [Test]
+    public async Task SigningInAgainReplacesTheDeviceTheBrowserPresents()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(AuthRoute.LoginPath, UriKind.Relative));
+        request.Headers.Add("Cookie", $"{DeviceCookie}=presented");
+        request.Content = JsonContent.Create(new LoginRequest { Email = AuthTestHarness.Email, Password = AuthTestHarness.Password });
+
+        using var response = await this.client.SendAsync(request);
+
+        Assert.That(this.devices.Replaced, Is.EqualTo(Convert.ToHexString(SHA256.HashData("presented"u8))));
+    }
+
+    [Test]
+    public async Task SigningOutKeepsTheDeviceKnown()
+    {
+        using var signIn = await this.SignIn(AuthTestHarness.Password);
+
+        using var signOut = await this.Post(AuthRoute.LogoutPath, ValueOf(RefreshCookieOf(signIn)));
+
+        Assert.That(signOut.Headers.GetValues("Set-Cookie"), Has.None.StartsWith(DeviceCookie));
     }
 
     private static string RefreshCookieOf(HttpResponseMessage response)

@@ -28,8 +28,4 @@ public sealed record User : ITenantEntity
     public DateTime Created { get; init; }
 
     public DateTime? Updated { get; init; }
-
-    public int FailedLoginAttempts { get; init; }
-
-    public DateTime? LockoutEnd { get; init; }
 }

@@ -1,16 +1,21 @@
 namespace EvilBrains.EvilCase.Auth;
 
-internal enum LoginAttempt
+/// <summary>
+/// A sign-in attempt the lockout counted as a failure in advance.
+/// </summary>
+internal sealed record LoginAttempt
 {
-    /// <summary>
-    /// The account is locked or the row is gone; the attempt was not counted.
-    /// </summary>
-    Refused = 0,
-
-    Counted = 1,
+    public required string EmailHash { get; init; }
 
     /// <summary>
-    /// This attempt reached the ceiling and locked the account.
+    /// The client's partition, and the known device's where the browser presented one.
     /// </summary>
-    LockedOut = 2,
+    public required string[] Partitions { get; init; }
+
+    /// <summary>
+    /// Whether the attempt counts towards the e-mail's ceiling: a known device's does not.
+    /// </summary>
+    public required bool EveryClient { get; init; }
+
+    public required DateTime Time { get; init; }
 }

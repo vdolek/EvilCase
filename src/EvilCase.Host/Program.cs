@@ -131,7 +131,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(
 
 const string apiReferencePath = "/scalar";
 
-// Per address; the account lockout is the other half.
+// Per address; the sign-in lockout is the other half.
 var loginWindow = new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) };
 
 var refreshWindow = new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) };
@@ -272,5 +272,5 @@ await app.RunAsync();
 
 static string ClientAddress(HttpContext context)
 {
-    return RateLimitPartitionKey.ForAddress(context.Connection.RemoteIpAddress);
+    return ClientPartition.ForAddress(context.Connection.RemoteIpAddress);
 }

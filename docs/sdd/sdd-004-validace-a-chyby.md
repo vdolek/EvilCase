@@ -30,7 +30,7 @@ Každá chybová odpověď je Problem Details (RFC 9457).
 | 404 | neexistující id v routě — i id z cizího tenantu |
 | 409 | konflikt stavu: obsazené číslo nebo jméno, odkazovaný kontakt, cyklus v hierarchii, jediná verze souboru; neexistující id v těle požadavku; obnova přihlášení, kterou právě provedla jiná záložka |
 | 413 | upload nad limit velikosti |
-| 423 | uzamčený účet |
+| 423 | zamčené přihlášení |
 | 429 | překročený limit požadavků |
 | 500 | bez detailů |
 

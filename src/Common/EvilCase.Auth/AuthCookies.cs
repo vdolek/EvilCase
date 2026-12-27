@@ -12,6 +12,11 @@ public static class AuthCookies
 
     internal const string AccessName = "__Host-evilcase-access";
 
+    /// <summary>
+    /// Outlives a sign-out: it says the browser signed in before, not that it is signed in.
+    /// </summary>
+    internal const string KnownDeviceName = "__Host-evilcase-device";
+
     // The prefix only holds for this exact path, so it is not a free choice.
     private const string Path = "/";
 
@@ -25,6 +30,11 @@ public static class AuthCookies
         return Read(request, AccessName);
     }
 
+    public static string? ReadKnownDevice(HttpRequest request)
+    {
+        return Read(request, KnownDeviceName);
+    }
+
     public static void Write(HttpResponse response, AuthSession session, TimeProvider timeProvider)
     {
         response.Cookies.Append(RefreshName, session.RefreshToken, Options(session.RefreshTokenExpires));
@@ -34,6 +44,14 @@ public static class AuthCookies
         accessOptions.MaxAge = session.AccessTokenExpires - timeProvider.GetUtcNow().UtcDateTime;
 
         response.Cookies.Append(AccessName, session.AccessToken, accessOptions);
+
+        if (session is { KnownDevice: { } device, KnownDeviceExpires: { } deviceExpires })
+        {
+            var deviceOptions = Options(expires: null);
+            deviceOptions.MaxAge = deviceExpires - timeProvider.GetUtcNow().UtcDateTime;
+
+            response.Cookies.Append(KnownDeviceName, device, deviceOptions);
+        }
     }
 
     public static void Clear(HttpResponse response)

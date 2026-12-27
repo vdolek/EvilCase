@@ -38,6 +38,8 @@ public static class Bootstrap
         services.AddScoped<IAuthTokenService, AuthTokenService>();
         services.AddScoped<IUserStore, UserStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
+        services.AddScoped<IKnownDeviceStore, KnownDeviceStore>();
+        services.AddScoped<ILoginLockout, LoginLockout>();
         services.AddScoped<IUserSeeder, UserSeeder>();
         services.AddScoped<IApiTokenService, ApiTokenService>();
         services.AddScoped<IApiTokenStore, ApiTokenStore>();

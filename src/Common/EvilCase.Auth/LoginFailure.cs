@@ -8,7 +8,7 @@ public enum LoginFailure
     InvalidCredentials = 0,
 
     /// <summary>
-    /// Safe to report: only the caller who caused the failures sees it.
+    /// Safe to report: a known and an unknown e-mail are locked alike.
     /// </summary>
     LockedOut = 1,
 }

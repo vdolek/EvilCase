@@ -72,6 +72,8 @@ public class AuthSettingsTests
                     [$"{Section}:RefreshToken:SessionExpiration"] = "30.00:00:00",
                     [$"{Section}:Lockout:MaxFailedAttempts"] = "5",
                     [$"{Section}:Lockout:Duration"] = "00:15:00",
+                    [$"{Section}:Lockout:MaxFailedAttemptsPerEmail"] = "100",
+                    [$"{Section}:Lockout:EmailDuration"] = "01:00:00",
                     [$"{Section}:Seed:Email"] = seedEmail,
                     [$"{Section}:Seed:Password"] = seedPassword,
                 })

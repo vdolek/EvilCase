@@ -19,7 +19,9 @@ První přihlášení drželo access token v JavaScriptu stránky a posílalo ho
 - CSRF obranu drží `SameSite=Strict`, same-origin a kontrola původu zápisů do `/api`.
 - Každý endpoint bez atributu vyžaduje přihlášení. Registrace je zavřená; prvního administrátora
   zakládá seed.
-- Pět neúspěšných přihlášení zamkne účet na 15 minut. Limit požadavků kryje jen `/api/auth/**`.
+- Zámek po chybných heslech popisuje
+  [ADR-0045](0045-zamek-prihlaseni-po-dvojici-e-mail-a-adresa.md). Limit požadavků kryje jen
+  `/api/auth/**`.
 
 ## Zvažované alternativy
 
