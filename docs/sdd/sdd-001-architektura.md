@@ -23,6 +23,11 @@ Stav drží PostgreSQL; bajty souborů leží na souborovém systému, databáze
 metadata (SDD-012). Mimo databázi server stav nedrží: přihlášení nese JWT access token
 a rotující refresh token v `__Host-` cookie (SDD-006).
 
+Aplikace slouží jen vlastnímu originu a nemá CORS. Host posílá s každou odpovědí bezpečnostní
+hlavičky; obsah souboru nese místo CSP aplikace vlastní `sandbox`. `Strict-Transport-Security`
+posílá jen reverzní proxy. Sadu hlaviček popisuje
+[ADR-0056](../adr/0056-bezpecnostni-hlavicky-a-jeden-origin.md).
+
 Nasazení je jeden kontejnerový image v compose stacku. Databáze do stacku nepatří;
 connection string míří na existující PostgreSQL (`deploy/README.md`).
 

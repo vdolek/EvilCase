@@ -1,3 +1,10 @@
+using System.Net;
+using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Business.Files.Links;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute.ExceptionExtensions;
+
 namespace EvilBrains.EvilCase.Tests.Hosting;
 
 public class SecurityHeadersTests
@@ -6,6 +13,18 @@ public class SecurityHeadersTests
 
     private const string ScriptCloseTag = "</script>";
 
+    private const string AppPolicy =
+        "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; "
+            + "media-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; "
+            + "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    private const string FilePolicy = "sandbox; frame-ancestors 'none'";
+
+    private const string Permissions =
+        "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), "
+            + "local-fonts=(), magnetometer=(), microphone=(), midi=(), payment=(), screen-wake-lock=(), serial=(), "
+            + "usb=(), xr-spatial-tracking=()";
+
     private EvilCaseHost host = null!;
 
     private HttpClient client = null!;
@@ -13,7 +32,10 @@ public class SecurityHeadersTests
     [OneTimeSetUp]
     public void SetUp()
     {
-        this.host = new EvilCaseHost();
+        var links = Substitute.For<IFileLinkWriter>();
+        links.ConsumeFileLink(Arg.Any<string>(), Arg.Any<CancellationToken>()).ThrowsAsync(new InvalidOperationException("broken"));
+
+        this.host = new EvilCaseHost(configureServices: services => services.AddSingleton(links));
         this.client = this.host.CreateClient();
     }
 
@@ -24,53 +46,35 @@ public class SecurityHeadersTests
         this.host.Dispose();
     }
 
-    [Test]
-    public async Task EveryResponseCarriesTheBaselineHeaders()
+    [TestCase("/some/client/route", HttpStatusCode.OK, AppPolicy)]
+    [TestCase("/api/cases", HttpStatusCode.Unauthorized, AppPolicy)]
+    [TestCase("/api/no-such-endpoint", HttpStatusCode.NotFound, AppPolicy)]
+    [TestCase(FileLinkRoute.Path + "?secret=s3cr3t", HttpStatusCode.InternalServerError, FilePolicy)]
+    public async Task EveryResponseCarriesTheSecurityHeaders(string path, HttpStatusCode status, string policy)
     {
-        using var response = await this.client.GetAsync(new Uri("/some/client/route", UriKind.Relative));
+        using var response = await this.client.GetAsync(new Uri(path, UriKind.Relative));
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(Header(response, "Content-Security-Policy"), Does.Contain("frame-ancestors 'none'"));
+            Assert.That(response.StatusCode, Is.EqualTo(status));
+            Assert.That(Header(response, "Content-Security-Policy"), Is.EqualTo(policy));
             Assert.That(Header(response, "X-Content-Type-Options"), Is.EqualTo("nosniff"));
+            Assert.That(Header(response, "X-Frame-Options"), Is.EqualTo("DENY"));
             Assert.That(Header(response, "Referrer-Policy"), Is.EqualTo("no-referrer"));
-            Assert.That(Header(response, "X-Frame-Options"), Is.EqualTo("DENY"));
-            Assert.That(
-                Header(response, "Permissions-Policy"),
-                Is.EqualTo("camera=(), microphone=(), geolocation=()"),
-                "every response must deny camera, microphone and geolocation");
+            Assert.That(Header(response, "Cross-Origin-Opener-Policy"), Is.EqualTo("same-origin"));
+            Assert.That(Header(response, "Cross-Origin-Resource-Policy"), Is.EqualTo("same-origin"));
+            Assert.That(Header(response, "Permissions-Policy"), Is.EqualTo(Permissions));
         }
     }
 
     [Test]
-    public async Task PolicyAllowsTheWebAssemblyRuntime()
+    public async Task TransportSecurityIsLeftToTheReverseProxy()
     {
-        using var response = await this.client.GetAsync(new Uri("/some/client/route", UriKind.Relative));
+        using var caller = this.host.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://evilcase.example") });
 
-        Assert.That(Header(response, "Content-Security-Policy"), Does.Contain("'wasm-unsafe-eval'"), "Blazor WebAssembly compiles its runtime, which no policy without this source expression allows");
-    }
+        using var response = await caller.GetAsync(new Uri("/some/client/route", UriKind.Relative));
 
-    [Test]
-    public async Task ThePreviewMayShowBlobUrlsInImagesAndMediaOnlyAndRunItsPdfWorkerFromTheApp()
-    {
-        using var response = await this.client.GetAsync(new Uri("/some/client/route", UriKind.Relative));
-
-        var directives = Header(response, "Content-Security-Policy")!.Split("; ");
-
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(directives, Does.Contain("img-src 'self' blob:"), "a converted picture is a blob URL");
-            Assert.That(directives, Does.Contain("media-src 'self' blob:"), "an attachment of a data message plays from a blob");
-            Assert.That(directives, Does.Contain("worker-src 'self'"), "the PDF library runs its worker from the app");
-            Assert.That(directives.Where(static directive => directive.StartsWith("frame-src", StringComparison.Ordinal)), Is.Empty, "nothing is framed");
-            Assert.That(directives.Where(static directive => directive.Contains("blob:", StringComparison.Ordinal)), Has.Exactly(2).Items, "no directive but img-src and media-src allows blob:");
-            Assert.That(directives, Does.Contain("object-src 'none'"));
-            Assert.That(directives, Does.Contain("frame-ancestors 'none'"), "the app is framed by nobody");
-            Assert.That(Header(response, "X-Frame-Options"), Is.EqualTo("DENY"));
-            Assert.That(directives, Does.Contain("script-src 'self' 'wasm-unsafe-eval'"), "a blob URL never runs script");
-            Assert.That(directives, Does.Contain("connect-src 'self'"));
-            Assert.That(string.Join(' ', directives), Does.Not.Contain("'unsafe-eval'"), "no script is built from a string");
-        }
+        Assert.That(Header(response, "Strict-Transport-Security"), Is.Null, "the reverse proxy alone sends it");
     }
 
     [Test]

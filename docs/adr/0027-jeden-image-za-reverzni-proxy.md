@@ -20,7 +20,8 @@ jeden image. Tajemství pro vývoj dřív držel Infisical; pro potřeby aplikac
 - Compose stack spouští jen aplikaci. Databáze do něj nepatří; connection string míří na
   existující PostgreSQL 18 nebo novější.
 - Aplikace mluví prostým HTTP za reverzní proxy. Přeposlané hlavičky bere jen z nastaveného
-  rozsahu proxy; přesměrování na HTTPS dělá proxy.
+  rozsahu proxy; přesměrování na HTTPS dělá proxy a `Strict-Transport-Security` posílá
+  jen ona ([ADR-0056](0056-bezpecnostni-hlavicky-a-jeden-origin.md)).
 - Tajemství přicházejí jen z proměnných prostředí a repozitář žádné nenese. Development je
   navíc načte z `.env` do prostředí procesu.
 - Bajty souborů leží na pojmenovaném svazku na cestě pevně dané v image (ADR-0011).
@@ -39,7 +40,7 @@ jeden image. Tajemství pro vývoj dřív držel Infisical; pro potřeby aplikac
 
 - Nasazení potřebuje existující PostgreSQL a reverzní proxy s povinnostmi z `deploy/README.md`.
 - Špatný rozsah proxy znamená, že aplikace vidí proxy jako klienta: uživatelé sdílejí jeden
-  limit přihlášení a odpovědi nenesou `Strict-Transport-Security`.
+  limit přihlášení.
 - Alpine nenese ICU ani časové zóny. Image je doplňuje: bez ICU by české porovnávání bylo
   ordinální, bez zóny `Europe/Prague` host nenastartuje.
 - Více instancí potřebuje sdílené úložiště souborů; limity požadavků se počítají na instanci.

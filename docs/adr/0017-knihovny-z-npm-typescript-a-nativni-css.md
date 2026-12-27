@@ -29,7 +29,8 @@ CSS místo SCSS nebo PostCSS.
 - **Kopie knihoven v repozitáři.** Dřívější stav; nahradil ho npm při sestavení (PR #614).
 - **JavaScript s typovou kontrolou přes JSDoc, SCSS nebo PostCSS.** Vlastník zvolil plný
   TypeScript a nativní CSS.
-- **CDN.** Vylučuje ho CSP: `default-src 'self'`.
+- **CDN.** Vylučuje ho CSP: `script-src`, `style-src` i `font-src` povolují jen vlastní
+  origin.
 
 ## Důsledky
 
