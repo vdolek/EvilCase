@@ -101,3 +101,4 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0054](0054-komprese-odpovedi-api.md) | Odpovědi API se komprimují; odpověď s tajemstvím ne | Bezpečnost a přihlášení | 2026-12-27 | Platí |
 | [0055](0055-enumerace-jako-text.md) | Enumerace se ukládají a posílají jako text a kód nezávisí na číslech členů | Architektura | 2026-12-27 | Platí |
 | [0056](0056-bezpecnostni-hlavicky-a-jeden-origin.md) | Aplikace slouží jen vlastnímu originu a posílá co nejpřísnější sadu bezpečnostních hlaviček | Bezpečnost a přihlášení | 2026-12-27 | Platí |
+| [0057](0057-prohlizec-pro-ai.md) | AI zkouší v prohlížeči přes rozšíření Claude in Chrome | Práce s AI | 2026-12-28 | Platí |
