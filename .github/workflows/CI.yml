@@ -62,7 +62,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
+          node-version-file: src/App/EvilCase.App/.node-version
           cache: pnpm
           cache-dependency-path: src/App/EvilCase.App/pnpm-lock.yaml
 
@@ -71,14 +71,14 @@ jobs:
         run: dotnet tool restore
         working-directory: ./src
 
-      # Restore dependencies
-      - name: Restore .NET dependencies
-        run: dotnet restore
+      # Fails on code that dotnet format would change
+      - name: Check formatting
+        run: dotnet r format-check
         working-directory: ./src
 
-      # Build the solution; it enforces formatting and analyzers as errors, so no separate format check
+      # Build the solution; it enforces code style and analyzers as errors
       - name: Build the solution
-        run: dotnet r build -- --no-restore
+        run: dotnet r build
         working-directory: ./src
 
       # Test the solution

@@ -14,7 +14,8 @@ Node.js 26 nemá corepack.
 
 - Balíčky instaluje pnpm z `pnpm-lock.yaml`; verzi určuje `packageManager` v `package.json`.
   Image a hook ho instalují přes npm, CI akcí `pnpm/action-setup`.
-- Sestavení, CI i image běží na Node.js 26.
+- Sestavení, CI i image běží na Node.js 26. CI čte verzi z `src/App/EvilCase.App/.node-version`,
+  image z tagu `node` v `Dockerfile`.
 - Instalační skripty závislostí se nespouští; `pnpm-workspace.yaml` je vypíná po balíčcích
   a instalace selže na balíčku se skriptem, který tam uvedený není.
 - Balíček, ze kterého sestavení přímo kopíruje soubory, je přímá závislost.

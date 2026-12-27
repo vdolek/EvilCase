@@ -6,10 +6,11 @@ Aplikace běží jako jeden kontejnerový image publikovaný do `ghcr.io/vdolek/
 
 Sestavuje se z `Dockerfile` v kořeni repozitáře; kontext sestavení je kořen a solution leží v `src/`. `.dockerignore` vynechá vše mimo `src/` kromě `LICENSE.txt`.
 
-- `node:26-alpine` instaluje balíčky pnpm a spouští `build-libs.mjs`, `build-styles.mjs` a `build-icons.mjs`: knihovny frontendu, písma, moduly přeložené ze `src/App/EvilCase.App/ts`, balík stylopisů a ikony aplikace do `wwwroot`. Typy nekontroluje; to dělá sestavení v CI.
+- `node:26-alpine` instaluje balíčky pnpm a spouští `build-libs.mjs`, `build-styles.mjs` a `build-icons.mjs`: knihovny frontendu, písma, moduly přeložené ze `src/App/EvilCase.App/ts`, balík stylopisů a ikony aplikace do `wwwroot`. Typy nekontroluje; to dělá sestavení v CI. Hlavní verzi Node.js pro CI určuje `src/App/EvilCase.App/.node-version`, pro image tag `node` v `Dockerfile`; změna hlavní verze mění obojí.
 - `sdk:11.0` obnoví a publikuje `EvilCase.Host` se `SkipFrontendLibs=true` a `wwwroot` bere z fáze Node. Balík Blazor WebAssembly přijde s ním. Host je předkompilovaný (ReadyToRun) pro `linux-musl` a architekturu z `TARGETARCH`, kterou nastavuje BuildKit ([ADR-0053](../docs/adr/0053-predkompilovany-server.md)).
 - `aspnet:11.0-alpine` ho spouští pod uživatelem image bez práv roota na portu 8080. Vstupní bod je `EvilBrains.EvilCase.Host.dll`; `src/Directory.Build.props` assembly přejmenovává.
-- `HEALTHCHECK` volá `/health/live` přes `curl`.
+- Publikace hostu vynechává `appsettings.Development.json` a `appsettings.Testing.json`.
+- `HEALTHCHECK` volá `/health/live` požadavkem HEAD přes `wget` z BusyBoxu.
 - `tzdata` nese `Europe/Prague`, zónu časů v archivu souborů; bez ní host nenastartuje.
 - Kořen úložiště nahraných souborů `/var/lib/evilcase/files` vzniká pro uživatele image a je pevný.
 
@@ -177,7 +178,7 @@ bez ničeho před aplikací, takže `HttpsRedirection` je vypnuté a `BehindReve
 výchozí hodnotě.
 
 Image je nasazovaný, konfigurace ne: běží jako `Development`, které mapuje Scalar na `/scalar`
-a dovolí EF Core logovat citlivá data. `EVILCASE_PORT` je jediná proměnná, kterou z toho `.env`
+a dovolí EF Core logovat citlivá data. Stack zapíná vzorová data a ladicí log `EvilBrains`. `EVILCASE_PORT` je jediná proměnná, kterou z toho `.env`
 bere; proměnné `OTEL_*` k ní nedorazí, takže loguje jen do konzole.
 
 Databáze nepublikuje žádný port: aplikace ji dosáhne přes síť compose a publikování by se střetlo
