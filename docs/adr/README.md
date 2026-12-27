@@ -93,3 +93,4 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0046](0046-pnpm-a-node-26.md) | Balíčky frontendu instaluje pnpm a sestavení běží na Node.js 26 | CI, verze a závislosti | 2026-12-26 | Platí |
 | [0047](0047-testy-v-prohlizeci.md) | Testy v prohlížeči běží v Playwrightu proti produkčnímu sestavení | Testování a kvalita | 2026-12-26 | Platí |
 | [0048](0048-co-se-loguje.md) | Loguje se jeden záznam na požadavek API a výsledky, spany nesou jména bez obsahu | Telemetrie | 2026-12-26 | Platí |
+| [0049](0049-hlidani-zranitelnosti-na-githubu.md) | Zranitelnosti a tajemství hlídají služby GitHubu | Bezpečnost a přihlášení | 2026-12-27 | Platí |
