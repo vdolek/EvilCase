@@ -113,31 +113,35 @@ builder.Services
                 tracing.AddOtlpExporter();
         });
 
-builder.Services.Configure<ForwardedHeadersOptions>(
-    options =>
-    {
-        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+builder.Services
+    .AddOptions<HostingOptions>()
+    .BindConfiguration(HostingOptions.Section)
+    .ValidateOnStart();
 
-        // The proxy is another container, so its address is not loopback; where its range is known, only it is trusted.
-        options.KnownIPNetworks.Clear();
-        options.KnownProxies.Clear();
+builder.Services.AddSingleton<IValidateOptions<HostingOptions>, HostingOptionsValidator>();
 
-        var knownProxyNetworks = builder.Configuration.GetSection("EvilBrains:EvilCase:Hosting:KnownProxyNetworks");
+builder.Services
+    .AddOptions<DatabaseOptions>()
+    .BindConfiguration(DatabaseOptions.Section)
+    .ValidateOnStart();
 
-        // A single value binds to no list, which would trust every address.
-        if (!string.IsNullOrEmpty(knownProxyNetworks.Value))
-            throw new InvalidOperationException("EvilBrains:EvilCase:Hosting:KnownProxyNetworks is a list: set its entries as KnownProxyNetworks__0, KnownProxyNetworks__1 and so on.");
+builder.Services
+    .AddOptions<ForwardedHeadersOptions>()
+    .Configure<IOptions<HostingOptions>>(
+        static (options, hosting) =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
-        foreach (var network in knownProxyNetworks.Get<List<string>>() ?? [])
-            options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+            // The proxy is another container, so its address is not loopback; where its range is known, only it is trusted.
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
 
-        // With both lists empty the middleware trusts every address.
-        if (options.KnownIPNetworks.Count == 0 && builder.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy", defaultValue: false))
-            throw new InvalidOperationException("EvilBrains:EvilCase:Hosting:BehindReverseProxy needs the proxy's address range in KnownProxyNetworks, such as KnownProxyNetworks__0=10.244.0.0/16.");
+            foreach (var network in hosting.Value.KnownProxyNetworks)
+                options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
 
-        // Only the entry the proxy itself appended is read.
-        options.ForwardLimit = 1;
-    });
+            // Only the entry the proxy itself appended is read.
+            options.ForwardLimit = 1;
+        });
 
 const string apiReferencePath = "/scalar";
 
@@ -203,11 +207,12 @@ DistributedContextPropagator.Current = DistributedContextPropagator.CreateNoOutp
 
 var app = builder.Build();
 
-// Resolved ahead of the migrations, so a misconfigured KnownProxyNetworks stops the host first.
-_ = app.Services.GetRequiredService<IOptions<ForwardedHeadersOptions>>().Value;
+// Resolved ahead of the migrations, so a misconfigured host stops first.
+var hosting = app.Services.GetRequiredService<IOptions<HostingOptions>>().Value;
+var database = app.Services.GetRequiredService<IOptions<DatabaseOptions>>().Value;
 
 // Off where the schema is rolled out separately.
-if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:MigrateOnStartup", defaultValue: true))
+if (database.MigrateOnStartup)
 {
     try
     {
@@ -228,10 +233,10 @@ if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:MigrateOnStartup", 
 await app.SeedEvilCaseUser(CancellationToken.None);
 
 // After the administrator: the sample data hangs on the tenant the seed creates.
-if (app.Configuration.GetValue("EvilBrains:EvilCase:Database:SeedSampleData", defaultValue: false))
+if (database.SeedSampleData)
     await app.SeedEvilCaseSampleData(CancellationToken.None);
 
-if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:BehindReverseProxy", defaultValue: false))
+if (hosting.BehindReverseProxy)
     app.UseForwardedHeaders();
 
 // Outside the exception handler, so a failed request logs the status the handler answered with.
@@ -259,7 +264,7 @@ app.UseWhen(
         || !context.Request.Path.StartsWithSegments(apiReferencePath, StringComparison.OrdinalIgnoreCase),
     static branch => branch.UseMiddleware<SecurityHeadersMiddleware>());
 
-if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:HttpsRedirection", defaultValue: true))
+if (hosting.HttpsRedirection)
 {
     // Probes usually arrive over plain HTTP; a redirect carries no body and counts as a failed probe.
     app.UseWhen(
