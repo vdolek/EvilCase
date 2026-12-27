@@ -1,12 +1,12 @@
-using System.Reflection;
-using System.Text.Json.Serialization;
+using System.Text.Json;
+using EvilBrains.EvilCase.Domain.Cases;
 
 namespace EvilBrains.EvilCase.Tests.Architecture;
 
 public class ContractEnumTests
 {
     [Test]
-    public void EveryEnumOnTheWireIsSerializedByName()
+    public void EveryContractAndDomainEnumTravelsInJsonByName()
     {
         var enums = WireEnums();
 
@@ -16,10 +16,31 @@ public class ContractEnumTests
         {
             foreach (var type in enums)
             {
+                var member = Enum.GetValues(type).GetValue(0);
+
                 Assert.That(
-                    type.GetCustomAttribute<JsonConverterAttribute>(),
-                    Is.Not.Null,
-                    $"{type.Name}: an enum the contract names is serialized by name");
+                    JsonSerializer.Serialize(member, type, JsonSerializerOptions.Web),
+                    Is.EqualTo($"\"{member}\""),
+                    $"{type.Name}: an enum is written as its member name");
+                Assert.That(
+                    () => JsonSerializer.Deserialize("0", type, JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a number is not read as an enum");
+
+                var names = Enum.GetNames(type);
+
+                Assert.That(
+                    () => JsonSerializer.Deserialize($"\"{names[0]},{names[^1]}\"", type, JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a list of names is not read as an enum");
+                Assert.That(
+                    () => JsonSerializer.Deserialize($"\"{names[0].ToUpperInvariant()}\"", type, JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a name in another letter case is not read as an enum");
+                Assert.That(
+                    () => JsonSerializer.Deserialize($"{{\"{names[0].ToUpperInvariant()}\":0}}", typeof(Dictionary<,>).MakeGenericType(type, typeof(int)), JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a property name in another letter case is not read as an enum");
             }
         }
     }
@@ -28,23 +49,9 @@ public class ContractEnumTests
     {
         return
         [
-            .. typeof(Api.Contract.Cases.CaseListItem).Assembly
-                .GetExportedTypes()
-                .SelectMany(static type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
-                .SelectMany(static property => Unwrap(property.PropertyType))
-                .Where(static type => type.IsEnum)
-                .Distinct(),
+            .. new[] { typeof(Api.Contract.Cases.CaseListItem).Assembly, typeof(CaseStatus).Assembly }
+                .SelectMany(static assembly => assembly.GetExportedTypes())
+                .Where(static type => type.IsEnum),
         ];
-    }
-
-    private static IEnumerable<Type> Unwrap(Type type)
-    {
-        yield return Nullable.GetUnderlyingType(type) ?? type;
-
-        foreach (var argument in type.GetGenericArguments())
-        {
-            foreach (var unwrapped in Unwrap(argument))
-                yield return unwrapped;
-        }
     }
 }

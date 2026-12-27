@@ -2,6 +2,7 @@
 @using EvilBrains.EvilCase.Api.Client
 @using EvilBrains.EvilCase.Api.Contract.Cases
 @using EvilBrains.EvilCase.Api.Contract.Lists
+@using EvilBrains.EvilCase.Domain.Enums
 @inherits FilteredListComponent<CaseListRequest>
 @inject ICasesClient CasesClient
 
@@ -353,7 +354,7 @@
 
     private Task OnStatusSelected(ChangeEventArgs args)
     {
-        this.status = Enum.Parse<CaseStatusFilter>(args.Value as string ?? "");
+        this.status = EnumName.Parse<CaseStatusFilter>(args.Value as string ?? "");
 
         return this.ReloadFirstPage();
     }
@@ -391,7 +392,7 @@
 
     private Task OnSortChanged(string key)
     {
-        return this.SortBy(Enum.Parse<CaseSortKey>(key));
+        return this.SortBy(EnumName.Parse<CaseSortKey>(key));
     }
 
     private Task SortBy(CaseSortKey key)

@@ -245,6 +245,18 @@ public class McpEndpointTests
     }
 
     [Test]
+    public async Task AnEnumArgumentGivenAsANumberIsAToolError()
+    {
+        await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadOnly));
+
+        var result = await mcp.CallToolAsync(
+            "list_cases",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["request"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["take"] = 10, ["status"] = 1 } });
+
+        Assert.That(result.IsError, Is.True, "a tool takes an enum as its member name");
+    }
+
+    [Test]
     public async Task AnInvalidArgumentIsAToolErrorWithTheValidationMessage()
     {
         await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadOnly));
@@ -273,6 +285,19 @@ public class McpEndpointTests
             Assert.That(result.IsError, Is.True);
             Assert.That(Text(result), Does.Contain(CaseProblems.NotFound), "a not-found answers with the Problem Details title REST answers with");
         }
+    }
+
+    [Test]
+    public async Task AnEnumArgumentIsDeclaredWithItsMemberNames()
+    {
+        await using var mcp = await this.Connect(this.store.Issue(this.user, ApiTokenScope.ReadOnly));
+
+        var tools = await mcp.ListToolsAsync();
+
+        var schema = tools.Single(static tool => string.Equals(tool.Name, "list_cases", StringComparison.Ordinal)).JsonSchema;
+        var names = schema.GetProperty("properties").GetProperty("request").GetProperty("properties").GetProperty("status").GetProperty("enum");
+
+        Assert.That(names.EnumerateArray().Select(static name => name.GetString()), Is.EqualTo(Enum.GetNames<CaseStatusFilter>()), "an agent reads the values from the schema");
     }
 
     [Test]

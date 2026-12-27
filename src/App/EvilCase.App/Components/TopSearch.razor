@@ -1,4 +1,5 @@
 @using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Cases
 @using EvilBrains.EvilCase.Api.Contract.Search
 @using EvilBrains.EvilCase.App.Search
 @using Microsoft.JSInterop
@@ -84,7 +85,7 @@
                         <div class="ec-sr-group" role="group" aria-label="Spisy">
                             <SearchGroupHead Label="Spisy" Count="found.Cases.TotalCount" OnOpen="this.Close"
                                              AllText="@(found.Cases.TotalCount > found.Cases.Items.Count ? $"Všechny spisy ({NumberDisplay.Text(found.Cases.TotalCount)})" : null)"
-                                             AllHref="@($"/cases?q={all}&status=all&scope=all")" />
+                                             AllHref="@($"/cases?q={all}&status={CaseStatusFilter.All}&scope={CaseListScope.All}")" />
                             @foreach (var item in found.Cases.Items)
                             {
                                 var row = index++;

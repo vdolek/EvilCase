@@ -4,6 +4,7 @@
 @using EvilBrains.EvilCase.Api.Contract.Cases
 @using EvilBrains.EvilCase.Api.Contract.Lists
 @using EvilBrains.EvilCase.Domain.Acts
+@using EvilBrains.EvilCase.Domain.Enums
 
 <PageTitle>Úkony – EvilCase</PageTitle>
 
@@ -66,12 +67,8 @@
     // A record, so a render that hands over the same values reloads nothing.
     private ActListRequest Filter => new()
     {
-        Direction = Enum.TryParse<ActDirection>(this.DirectionQuery, ignoreCase: true, out var direction) && Enum.IsDefined(direction)
-            ? direction
-            : null,
-        Status = Enum.TryParse<ActStatusFilter>(this.StatusQuery, ignoreCase: true, out var status) && Enum.IsDefined(status)
-            ? status
-            : ActStatusFilter.All,
+        Direction = EnumName.ParseOrDefault<ActDirection>(this.DirectionQuery),
+        Status = EnumName.ParseOrDefault<ActStatusFilter>(this.StatusQuery) ?? ActStatusFilter.All,
         CaseStatus = bool.TryParse(this.OpenQuery, out var open) && !open ? CaseStatusFilter.All : CaseStatusFilter.Open,
         Search = string.IsNullOrWhiteSpace(this.Query) ? null : this.Query,
         SortDirection = ListSortDirection.Descending,

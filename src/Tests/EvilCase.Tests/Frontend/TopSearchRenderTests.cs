@@ -117,6 +117,22 @@ public class TopSearchRenderTests
         }
     }
 
+    [Test]
+    public async Task TheLinkToEveryFoundCaseNamesTheFilterAsTheCaseListReadsIt()
+    {
+        await using var ctx = FrontendContext.Create();
+        Arrange(ctx, Everything());
+
+        var component = ctx.Render<TopSearch>();
+        await component.Find(".ec-topsearch-input").InputAsync(new ChangeEventArgs { Value = "poj" });
+        await component.WaitForAssertionAsync(() => Assert.That(component.FindAll("a.ec-sr-all"), Is.Not.Empty));
+
+        Assert.That(
+            component.Find("a.ec-sr-all").GetAttribute("href"),
+            Is.EqualTo($"/cases?q=poj&status={nameof(CaseStatusFilter.All)}&scope={nameof(CaseListScope.All)}"),
+            "a page address carries an enum as its exact name");
+    }
+
     private static ISearchClient Arrange(BunitContext ctx, SearchResponse response)
     {
         var client = Substitute.For<ISearchClient>();

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Auth;
+using EvilBrains.EvilCase.Domain.Enums;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -122,7 +123,7 @@ public class AuthController : ControllerBase
 
     private UserRole Role()
     {
-        return Enum.TryParse<UserRole>(this.User.FindFirstValue(AuthClaims.Role), out var role) ? role : UserRole.User;
+        return EnumName.ParseOrDefault<UserRole>(this.User.FindFirstValue(AuthClaims.Role)) ?? UserRole.User;
     }
 
     private ClientInfo DescribeClient()
