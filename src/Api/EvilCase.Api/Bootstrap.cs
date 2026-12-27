@@ -4,14 +4,12 @@ using EvilBrains.EvilCase.Api.Contract.Hosting;
 using EvilBrains.EvilCase.Api.Contract.Mcp;
 using EvilBrains.EvilCase.Api.HealthChecks;
 using EvilBrains.EvilCase.Api.Mcp;
-using EvilBrains.EvilCase.Api.Schemas;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Business;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +24,7 @@ public static class Bootstrap
 {
     private const string BearerSecurityScheme = "Bearer";
 
+    // IEnumerable, not an array: WithTools would take an array as the target instance of WithTools<T>.
     private static readonly IEnumerable<Type> McpToolTypes =
     [
         typeof(CaseTools),
@@ -50,7 +49,14 @@ public static class Bootstrap
     public static IServiceCollection AddEvilCaseApi(this IServiceCollection services)
     {
         services
-            .AddControllers(AddModelBinders)
+            .AddControllers(static options =>
+            {
+                // Ahead of the list binder, behind every binder a binding source picks.
+                var collections = options.ModelBinderProviders.IndexOf(
+                    options.ModelBinderProviders.First(static provider => provider is CollectionModelBinderProvider));
+
+                options.ModelBinderProviders.Insert(collections, new ReadOnlyListModelBinderProvider());
+            })
             .AddApplicationPart(typeof(Bootstrap).Assembly);
 
         // Backs the 404 fallback below; [ApiController] builds its own responses through ProblemDetailsFactory.
@@ -73,8 +79,6 @@ public static class Bootstrap
 
                 document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(BearerSecurityScheme, document)] = [] }];
             });
-
-            options.AddSchemaTransformer<EnumSchemaTransformer>();
         });
 
         services.AddEvilCaseBusiness();
@@ -88,7 +92,7 @@ public static class Bootstrap
         services
             .AddMcpServer(static options => options.ServerInfo = new Implementation { Name = "EvilCase", Version = "1.0" })
             .WithHttpTransport(static options => options.Stateless = true)
-            .WithEvilCaseTools(McpToolTypes)
+            .WithTools(McpToolTypes, McpJson.ToolOptions())
             .WithRequestFilters(static filters => filters
                 .AddListToolsFilter(McpScopeFilters.ListTools)
 
@@ -152,19 +156,5 @@ public static class Bootstrap
             .AllowAnonymous();
 
         return endpoints;
-    }
-
-    private static void AddModelBinders(MvcOptions options)
-    {
-        // Ahead of the list binder, behind every binder a binding source picks.
-        var collections = options.ModelBinderProviders.IndexOf(
-            options.ModelBinderProviders.First(static provider => provider is CollectionModelBinderProvider));
-
-        options.ModelBinderProviders.Insert(collections, new ReadOnlyListModelBinderProvider());
-
-        var enums = options.ModelBinderProviders.IndexOf(
-            options.ModelBinderProviders.First(static provider => provider is EnumTypeModelBinderProvider));
-
-        options.ModelBinderProviders[enums] = new EnumNameModelBinderProvider(options.ModelBinderProviders[enums]);
     }
 }
