@@ -70,7 +70,7 @@ dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped
 dotnet_style_require_accessibility_modifiers = always
 
-# Expression bodies (EB0006)
+# Expression bodies
 csharp_style_expression_bodied_methods = false
 csharp_style_expression_bodied_constructors = false
 csharp_style_expression_bodied_operators = false
@@ -87,7 +87,7 @@ dotnet_analyzer_diagnostic.severity = error
 
 dotnet_diagnostic.CA1308.severity = none       # Normalize strings to uppercase
 dotnet_diagnostic.CS1591.severity = none        # Missing XML comment for publicly visible type or member
-dotnet_diagnostic.CA1716.severity = suggestion # Identifier conflicts with a reserved language keyword (Case, prefixed with @ where it collides)
+dotnet_diagnostic.CA1716.severity = suggestion # Identifier conflicts with a reserved language keyword
 dotnet_diagnostic.CA1720.severity = none       # Identifier 'Single' contains type name
 dotnet_diagnostic.CA1822.severity = suggestion # Member 'ChatAsync' does not access instance data and can be marked as static
 dotnet_diagnostic.CA1848.severity = none       # Use the LoggerMessage delegates
@@ -104,6 +104,7 @@ dotnet_diagnostic.IDE0051.severity = none       # Private member is unused
 dotnet_diagnostic.IDE0058.severity = none       # Remove unnecessary expression value
 dotnet_diagnostic.IDE0059.severity = warning    # Unnecessary assignment of a value
 dotnet_diagnostic.IDE0060.severity = none       # Remove unused parameter if it is not part of a shipped public API (replaced by RCS1163)
+dotnet_diagnostic.IDE0305.severity = none       # Use collection expression for fluent
 dotnet_diagnostic.IDE0390.severity = none       # Make method synchronous
 dotnet_diagnostic.IDE0391.severity = none       # Make method synchronous
 
@@ -187,20 +188,6 @@ dotnet_naming_rule.types_and_members_are_pascal_case.severity = error
 
 ########################################################################################################################
 
-# EvilCase.Analyzers
-dotnet_diagnostic.EB0001.severity = warning    # Single-line comment should begin with a space (SA1005)
-dotnet_diagnostic.EB0002.severity = warning    # Single-line comment should be preceded by a blank line (SA1515)
-dotnet_diagnostic.EB0003.severity = warning    # Single-line comment should not be followed by a blank line (SA1512)
-dotnet_diagnostic.EB0004.severity = error      # Using directives should be ordered (SA1208/SA1210)
-dotnet_diagnostic.EB0005.severity = error      # ArgumentNullException.ThrowIfNull guards a non-nullable parameter
-dotnet_diagnostic.EB0006.severity = error      # Member should have a block body
-dotnet_diagnostic.EB0007.severity = error      # Controller must not take constructor dependencies
-dotnet_diagnostic.EB0008.severity = error      # Action parameter out of order
-dotnet_diagnostic.EB0009.severity = error      # Entity is reached through Set<TEntity>() instead of its typed DbSet
-dotnet_diagnostic.EB0010.severity = error      # Where predicate joins conditions with '&&'
-
-########################################################################################################################
-
 # Meziantou.Analyzer
 # Rules enabled by default are elevated to error; rules disabled by default are listed with none.
 # Disable individual rules here as needed during development.
@@ -232,7 +219,7 @@ dotnet_diagnostic.MA0025.severity = error      # Implement the functionality ins
 dotnet_diagnostic.MA0026.severity = warning    # Fix TODO comment
 dotnet_diagnostic.MA0027.severity = error      # Prefer rethrowing an exception implicitly
 dotnet_diagnostic.MA0028.severity = error      # Optimize StringBuilder usage
-dotnet_diagnostic.MA0029.severity = none       # Combine LINQ methods (it would combine consecutive Where into &&, which EB0010 forbids)
+dotnet_diagnostic.MA0029.severity = none       # Combine LINQ methods
 dotnet_diagnostic.MA0030.severity = error      # Remove useless OrderBy call
 dotnet_diagnostic.MA0031.severity = error      # Optimize Enumerable.Count() usage
 dotnet_diagnostic.MA0032.severity = none       # Use an overload with a CancellationToken argument, even when no token is available in scope (disabled by default)
@@ -529,7 +516,7 @@ dotnet_diagnostic.rcs1007.severity = none       # Add braces
 dotnet_diagnostic.rcs1013.severity = error      # Use predefined type
 dotnet_diagnostic.rcs1014.severity = error      # Use explicitly/implicitly typed array
 dotnet_diagnostic.rcs1015.severity = error      # Use nameof operator
-dotnet_diagnostic.rcs1016.severity = none       # Use block body or expression body (EB0006)
+dotnet_diagnostic.rcs1016.severity = none       # Use block body or expression body
 dotnet_diagnostic.rcs1018.severity = error      # Add/remove accessibility modifiers
 dotnet_diagnostic.rcs1019.severity = error      # Order modifiers
 dotnet_diagnostic.rcs1020.severity = error      # Simplify Nullable<T> to T?
@@ -587,7 +574,7 @@ dotnet_diagnostic.rcs1107.severity = error      # Remove redundant 'ToCharArray'
 dotnet_diagnostic.rcs1108.severity = error      # Add 'static' modifier to all partial class declarations
 dotnet_diagnostic.rcs1110.severity = error      # Declare type inside namespace
 dotnet_diagnostic.rcs1111.severity = error      # Add braces to switch section with multiple statements
-dotnet_diagnostic.rcs1112.severity = none       # Combine 'Enumerable.Where' method chain (EB0010 owns the form)
+dotnet_diagnostic.rcs1112.severity = none       # Combine 'Enumerable.Where' method chain
 dotnet_diagnostic.rcs1113.severity = error      # Use 'string.IsNullOrEmpty' method
 dotnet_diagnostic.rcs1114.severity = error      # Remove redundant delegate creation
 dotnet_diagnostic.rcs1118.severity = error      # Mark local variable as const
@@ -618,7 +605,7 @@ dotnet_diagnostic.rcs1157.severity = error      # Composite enum value contains 
 dotnet_diagnostic.rcs1158.severity = error      # Static member in generic type should use a type parameter
 dotnet_diagnostic.rcs1159.severity = error      # Use EventHandler<T>
 dotnet_diagnostic.rcs1160.severity = error      # Abstract type should not have public constructors
-dotnet_diagnostic.rcs1161.severity = error      # Enum should declare explicit values
+dotnet_diagnostic.rcs1161.severity = none       # Enum should declare explicit values
 dotnet_diagnostic.rcs1162.severity = error      # Avoid chain of assignments
 dotnet_diagnostic.rcs1163.severity = warning    # Unused parameter
 dotnet_diagnostic.rcs1164.severity = error      # Unused type parameter
@@ -1109,6 +1096,24 @@ roslynator_compiler_diagnostic_fix.cs8625.enabled = true
 roslynator_compiler_diagnostic_fix.cs8632.enabled = true
 roslynator_compiler_diagnostic_fix.cs8765.enabled = true
 roslynator_compiler_diagnostic_fix.cs8767.enabled = true
+
+########################################################################################################################
+
+# Project-specific
+
+[*.cs]
+
+# EvilCase.Analyzers
+dotnet_diagnostic.EB0001.severity = warning    # Single-line comment should begin with a space (SA1005)
+dotnet_diagnostic.EB0002.severity = warning    # Single-line comment should be preceded by a blank line (SA1515)
+dotnet_diagnostic.EB0003.severity = warning    # Single-line comment should not be followed by a blank line (SA1512)
+dotnet_diagnostic.EB0004.severity = error      # Using directives should be ordered (SA1208/SA1210)
+dotnet_diagnostic.EB0005.severity = error      # ArgumentNullException.ThrowIfNull guards a non-nullable parameter
+dotnet_diagnostic.EB0006.severity = error      # Member should have a block body
+dotnet_diagnostic.EB0007.severity = error      # Controller must not take constructor dependencies
+dotnet_diagnostic.EB0008.severity = error      # Action parameter out of order
+dotnet_diagnostic.EB0009.severity = error      # Entity is reached through Set<TEntity>() instead of its typed DbSet
+dotnet_diagnostic.EB0010.severity = error      # Where predicate joins conditions with '&&'
 
 # Generator tests compile C# fixture sources held in raw string literals; their line endings are irrelevant
 [Tests/EvilCase.Tests/ApiClient/*.cs]

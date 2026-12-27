@@ -16,18 +16,14 @@ App → Api.Client → (HTTP) → Api → Business → Data
 `Tests/EvilCase.Tests/Architecture/LayerTests` pins every arrow and says what each one is for.
 What it cannot see:
 
-- The frontend renders and collects input. It never decides.
-- A business service returns the contract DTO — no second model set, no mapping layer.
+- There is no second model set.
 - `EvilCase.Auth` is a closed module behind `IAuthService`, exempt from the layering.
-- A pure rule is a static class with no `DbContext` in sight, tested without one.
-- A business write that can fail answers with an outcome enum, alone or as a case of its result
-  union, its own or the shared `DeleteOutcome`; the action maps every member.
+- The outcome of a business write is its own enum or the shared `DeleteOutcome`.
 
 ## Queries
 
 - One `IQueryable` extension step per rule, composed by a reader; a step returns `IQueryable`,
   and the last one projects into the contract DTO.
-- The reader composes the steps and calls `ToListAsync` once, at the end.
 - A read that yields one row is one step that returns the row, not an `IQueryable`.
 
 ## Tenancy
