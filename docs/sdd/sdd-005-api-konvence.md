@@ -40,8 +40,9 @@ Tvary API a klienta.
 
 ### Limity požadavků
 
-Limitem prochází celé `/api/auth/**`, přihlášené endpointy včetně; partition je adresa volajícího:
-přihlášení 5 za minutu, obnova tokenu 60, zbytek `/api/auth/**` 10.
+Limitem prochází přihlášení, obnova tokenu a ostatní zápisy pod `/api/auth/**`, přihlášené
+endpointy včetně; partition je adresa volajícího: přihlášení 5 za minutu, obnova tokenu 60,
+ostatní zápisy 10. Čtení (GET a HEAD) pod `/api/auth/**` limit nemá.
 Vše ostatní je bez limitu, health checks a požadavky s API tokenem včetně. Odmítnutí je 429
 s `Retry-After`.
 

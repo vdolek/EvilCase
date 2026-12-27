@@ -140,8 +140,8 @@ var refreshWindow = new FixedWindowRateLimiterOptions { PermitLimit = 60, Window
 
 var authWindow = new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) };
 
-// What a caller can make expensive: all of /api/auth, its signed-in endpoints included. Nothing else,
-// health probes included.
+// What a caller can make expensive: signing in, refreshing and every write under /api/auth, signed-in
+// ones included. Nothing else, reads and health probes included.
 builder.Services.AddRateLimiter(
     options =>
     {
@@ -157,8 +157,12 @@ builder.Services.AddRateLimiter(
                 if (context.Request.Path.StartsWithSegments(AuthRoute.RefreshPath, StringComparison.OrdinalIgnoreCase))
                     return RateLimitPartition.GetFixedWindowLimiter("refresh|" + ClientAddress(context), _ => refreshWindow);
 
-                if (context.Request.Path.StartsWithSegments(AuthRoute.Path, StringComparison.OrdinalIgnoreCase))
+                if (context.Request.Path.StartsWithSegments(AuthRoute.Path, StringComparison.OrdinalIgnoreCase)
+                    && !HttpMethods.IsGet(context.Request.Method)
+                    && !HttpMethods.IsHead(context.Request.Method))
+                {
                     return RateLimitPartition.GetFixedWindowLimiter("auth|" + ClientAddress(context), _ => authWindow);
+                }
 
                 return RateLimitPartition.GetNoLimiter("unlimited");
             });
