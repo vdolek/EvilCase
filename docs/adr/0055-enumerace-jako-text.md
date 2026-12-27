@@ -13,8 +13,9 @@ jméno a číslo.
 ## Rozhodnutí
 
 - Enumerace se ukládá a posílá jako jméno svého členu.
-- API číslo nepřijme. Text se čte jako enumerace, jen když je přesným jménem jednoho členu včetně
-  velikosti písmen; číslo, seznam jmen ani jiná velikost písmen neprojde.
+- API a MCP čtou enumeraci standardní cestou frameworku: `JsonStringEnumConverter` bez čísel v JSON,
+  výchozí vazba v query stringu. Neznámá hodnota neprojde.
+- Frontend čte enumeraci z adresy stránky a z ovládacích prvků jen jako přesné jméno jednoho členu.
 - Z číselné hodnoty členu se neodvozuje žádný klíč (klíč zámku, mezipaměti ani úložiště, index
   barvy nebo palety).
 - Pořadí deklarace smí rozhodovat jen o řazení.
@@ -31,20 +32,22 @@ Odvozené důvody:
 
 - **Čísla členů.**
 - **Čísla členů zapsaná v kódu explicitně.**
+- **Vlastní převodník a vazba, které berou jen přesné jméno jednoho členu.** Vlastník je odmítl, na
+  běžnou věc stačí framework.
 
-Proti oběma stojí odvozené důvody výše.
+Proti prvním dvěma stojí odvozené důvody výše.
 
 Dřív platilo: nativní typy `enum` v databázi (ADR-0010) a převodník na jména u enumerací kontraktu.
-Query string, argumenty nástrojů MCP a adresy stránek přijímaly i číslo, JSON i seznam jmen. Velikost písmen se nerozlišovala u JSON,
-query stringu a adres stránek.
+Argumenty nástrojů MCP a adresy stránek přijímaly i číslo; adresy stránek nerozlišovaly velikost
+písmen.
 
 ## Důsledky
 
 - Přejmenování členu mění uložená data i rozhraní: databáze chce migraci, export i klienti API
   staré jméno neznají.
 - Pořadí členů určuje pořadí hodnot typu `enum` v databázi a pořadí nabídek ve frontendu.
-- Vlastní převodník JSON nedává generátorům schématu jména, takže je do OpenAPI a do nástrojů MCP
-  doplňuje kód.
+- API a MCP přijmou jméno i s jinou velikostí písmen a seznam jmen oddělených čárkou, který se spojí
+  v jinou hodnotu. Query string přijme i číslo existujícího členu. Aplikace posílá přesná jména.
 
 ## Zdroje
 
@@ -53,4 +56,4 @@ query stringu a adres stránek.
 - [`ContractEnumTests.cs`](../../src/Tests/EvilCase.Tests/Architecture/ContractEnumTests.cs)
 - [`EnumName.cs`](../../src/Business/EvilCase.Domain/Enums/EnumName.cs)
 - [`StrictJsonStringEnumConverter.cs`](../../src/Business/EvilCase.Domain/Json/StrictJsonStringEnumConverter.cs)
-- [`EnumNameModelBinder.cs`](../../src/Api/EvilCase.Api/Binding/EnumNameModelBinder.cs)
+- [`McpJson.cs`](../../src/Api/EvilCase.Api/Mcp/McpJson.cs)
