@@ -1,12 +1,12 @@
-using System.Reflection;
-using System.Text.Json.Serialization;
+using System.Text.Json;
+using EvilBrains.EvilCase.Domain.Cases;
 
 namespace EvilBrains.EvilCase.Tests.Architecture;
 
 public class ContractEnumTests
 {
     [Test]
-    public void EveryEnumOnTheWireIsSerializedByName()
+    public void EveryContractAndDomainEnumTravelsInJsonByName()
     {
         var enums = WireEnums();
 
@@ -16,10 +16,16 @@ public class ContractEnumTests
         {
             foreach (var type in enums)
             {
+                var member = Enum.GetValues(type).GetValue(0);
+
                 Assert.That(
-                    type.GetCustomAttribute<JsonConverterAttribute>(),
-                    Is.Not.Null,
-                    $"{type.Name}: an enum the contract names is serialized by name");
+                    JsonSerializer.Serialize(member, type, JsonSerializerOptions.Web),
+                    Is.EqualTo($"\"{member}\""),
+                    $"{type.Name}: an enum is written as its member name");
+                Assert.That(
+                    () => JsonSerializer.Deserialize("0", type, JsonSerializerOptions.Web),
+                    Throws.TypeOf<JsonException>(),
+                    $"{type.Name}: a number is not read as an enum");
             }
         }
     }
@@ -28,23 +34,9 @@ public class ContractEnumTests
     {
         return
         [
-            .. typeof(Api.Contract.Cases.CaseListItem).Assembly
-                .GetExportedTypes()
-                .SelectMany(static type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
-                .SelectMany(static property => Unwrap(property.PropertyType))
-                .Where(static type => type.IsEnum)
-                .Distinct(),
+            .. new[] { typeof(Api.Contract.Cases.CaseListItem).Assembly, typeof(CaseStatus).Assembly }
+                .SelectMany(static assembly => assembly.GetExportedTypes())
+                .Where(static type => type.IsEnum),
         ];
-    }
-
-    private static IEnumerable<Type> Unwrap(Type type)
-    {
-        yield return Nullable.GetUnderlyingType(type) ?? type;
-
-        foreach (var argument in type.GetGenericArguments())
-        {
-            foreach (var unwrapped in Unwrap(argument))
-                yield return unwrapped;
-        }
     }
 }
