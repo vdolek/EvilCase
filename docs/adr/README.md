@@ -107,3 +107,4 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [0058](0058-ai-pracuje-v-hlavnim-checkoutu.md) | AI pracuje v hlavním checkoutu jako každá jiná session; delegace ani worktree nejsou povinné | Práce s AI | 2026-12-28 | Platí |
 | [0059](0059-otazky-vlastnikovi-jen-v-konverzaci.md) | Otázka vlastníkovi jde do konverzace, ne do issue; dotčený úkol čeká na odpověď | Práce s AI | 2026-12-28 | Platí |
 | [0060](0060-instrukce-pro-ai-strop-na-soubor.md) | Instrukce pro AI jsou krátké, načítají se podle oblasti a CI hlídá délku jednoho souboru | Práce s AI | 2026-12-27 | Platí |
+| [0061](0061-zmena-hesla-a-odhlaseni-vsude.md) | Uživatel si mění heslo v aplikaci a v nastavení se odhlásí ze všech zařízení | Bezpečnost a přihlášení | 2026-12-27 | Platí |
