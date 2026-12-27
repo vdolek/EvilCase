@@ -91,7 +91,8 @@
         {
             this.error = this.NotFoundText;
         }
-        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        // Nothing here passes a token that can be cancelled, so a cancellation is a timeout.
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
         {
             this.Logger.LogWarning(exception, "The confirmed action {Action} failed", this.ConfirmText);
 

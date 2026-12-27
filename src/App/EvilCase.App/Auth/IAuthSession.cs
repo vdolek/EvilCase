@@ -5,7 +5,8 @@ internal interface IAuthSession
     public Task<SignInOutcome> SignIn(string email, string password, CancellationToken token);
 
     /// <summary>
-    /// Local state is dropped even when the API call fails.
+    /// A sign-out of this device drops the local state even when the API call fails. A failed sign-out
+    /// everywhere throws and keeps it: the other devices are still signed in.
     /// </summary>
     public Task SignOut(bool everywhere, CancellationToken token);
 

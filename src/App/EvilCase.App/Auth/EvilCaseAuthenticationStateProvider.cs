@@ -78,7 +78,7 @@ internal sealed class EvilCaseAuthenticationStateProvider(
             else
                 await authClient.Logout(token);
         }
-        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (!everywhere && exception is ApiException or HttpRequestException or TaskCanceledException)
         {
             // The refresh token may outlive this, but the alternative is refusing to sign the user out
             // of the browser in front of them.

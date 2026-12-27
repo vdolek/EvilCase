@@ -148,6 +148,20 @@ public class SessionRenewalTests
         Assert.That(await provider.SignIn("user@example.com", "heslo", CancellationToken.None), Is.EqualTo(outcome));
     }
 
+    [Test]
+    public async Task AFailedSignOutEverywhereKeepsTheSession()
+    {
+        var authClient = Substitute.For<IAuthClient>();
+        authClient.LogoutAll(Arg.Any<CancellationToken>()).ThrowsAsync(new ApiException(HttpStatusCode.TooManyRequests, responseBody: null));
+        var store = ExpiringSession.Store();
+
+        using var provider = new EvilCaseAuthenticationStateProvider(store, authClient, new StubEarlyRefresh(refreshed: null), NullLogger<EvilCaseAuthenticationStateProvider>.Instance);
+
+        await Assert.ThrowsAsync<ApiException>(async () => await provider.SignOut(everywhere: true, CancellationToken.None));
+
+        Assert.That(store.Current, Is.Not.Null, "a device stays signed in until the server has ended every session");
+    }
+
     private static EvilCaseAuthenticationStateProvider Provider(ISessionStore tokens, StubEarlyRefresh refresh)
     {
         return new EvilCaseAuthenticationStateProvider(tokens, Substitute.For<IAuthClient>(), refresh, NullLogger<EvilCaseAuthenticationStateProvider>.Instance);

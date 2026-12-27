@@ -136,6 +136,54 @@
     white-space: nowrap;
 }
 
+/* The account section: two cards side by side. */
+.ec-account {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ec-space-6);
+    align-items: start;
+}
+
+.ec-account-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ec-space-6);
+    padding: 0 var(--ec-space-6) var(--ec-space-6);
+}
+
+.ec-account-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ec-space-6);
+    max-width: var(--ec-account-fields-max);
+}
+
+.ec-account-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ec-space-5);
+}
+
+.ec-account-note {
+    font-size: var(--ec-text-sm);
+    line-height: var(--ec-leading-body);
+    color: var(--ec-text-muted);
+}
+
+.ec-account-devices {
+    gap: var(--ec-space-5);
+
+    & .ec-button {
+        align-self: flex-start;
+    }
+}
+
+.ec-account-text {
+    margin: 0;
+    line-height: var(--ec-leading-body);
+}
+
 .ec-card-heading {
     display: flex;
     flex-direction: column;

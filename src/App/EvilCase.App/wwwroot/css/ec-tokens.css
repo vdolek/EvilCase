@@ -58,7 +58,10 @@
     --ec-person-bg: #E3F4E8;
     --ec-person-text: #1D6B36;
 
-    /* Warning and error */
+    /* Success, warning and error */
+    --ec-success-bg: var(--ec-active-bg);
+    --ec-success-border: #C3E4CD;
+    --ec-success-text: var(--ec-active-text);
     --ec-warning-bg: #FFF9EC;
     --ec-warning-border: #F3DDAE;
     --ec-warning-text: #6E4405;
@@ -216,6 +219,7 @@
     --ec-sidebar-width: 380px;
     --ec-settings-rail: 220px;
     --ec-export-text-max: 720px;
+    --ec-account-fields-max: 420px;
     --ec-popover-width: 320px;
     --ec-menu-width: 240px;
     --ec-combobox-max-height: 320px;

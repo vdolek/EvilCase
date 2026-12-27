@@ -39,8 +39,10 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
 
 - `EcPageHeader` — drobečky, název, stav, akce vpravo.
 - `EcCard` — bílá plocha s linkou a rádiusem 16 px, volitelnou hlavičkou a patičkou.
-- `EcButton` — varianty `primary`, `secondary`, `ghost`, `danger`; každé tlačítko nese ikonu
-  vlevo od textu. `danger` je plné tmavě červené tlačítko s bílým textem a potvrzuje smazání.
+- `EcButton` — varianty `primary`, `secondary`, `ghost`, `danger`, `danger-outline`; každé
+  tlačítko nese ikonu vlevo od textu. `danger` je plné tmavě červené tlačítko s bílým textem
+  a potvrzuje smazání a odhlášení všech zařízení; `danger-outline` je bílé s červeným rámečkem
+  i textem a takovou akci otevírá.
   Tlačítko jen s ikonou má `aria-label`. Tichá textová akce u položky nebo v liště (Upravit
   a Smazat u komentáře, Zrušit filtry) je výjimka: text bez ikony a bez plochy; mazání nese
   barvu chyby.

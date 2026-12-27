@@ -190,6 +190,18 @@ html {
     }
 }
 
+.ec-button-danger-outline {
+    background: var(--ec-surface);
+    border-color: var(--ec-danger-border);
+    color: var(--ec-danger-text);
+}
+
+@media (hover: hover) {
+    .ec-button-danger-outline:hover:enabled {
+        background: var(--ec-danger-bg);
+    }
+}
+
 .ec-card {
     display: flex;
     flex-direction: column;
@@ -1577,6 +1589,12 @@ html.ec-scroll-locked {
     background: var(--ec-danger-bg);
     color: var(--ec-danger-text);
     font-size: var(--ec-text-sm);
+}
+
+.ec-alert-success {
+    border-color: var(--ec-success-border);
+    background: var(--ec-success-bg);
+    color: var(--ec-success-text);
 }
 
 .ec-alert-text {

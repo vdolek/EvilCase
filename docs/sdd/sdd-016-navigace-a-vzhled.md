@@ -31,6 +31,7 @@ URL nesou UUID entit, nikdy jejich čísla:
 | `/settings/labels` | nastavení, štítky (SDD-019) |
 | `/settings/api-tokens` | nastavení, API tokeny (SDD-019) |
 | `/settings/export` | nastavení, export dat tenanta (SDD-019, SDD-022) |
+| `/settings/account` | nastavení, účet (SDD-019) |
 | `/login` | přihlášení |
 
 Neznámá routa vykreslí stav nenalezeno uvnitř aplikace, neznámé id v routě prázdný stav

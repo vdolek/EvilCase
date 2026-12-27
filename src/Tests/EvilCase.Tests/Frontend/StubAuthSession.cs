@@ -13,6 +13,8 @@ internal sealed class StubAuthSession : IAuthSession
 
     public List<bool> SignOuts { get; } = [];
 
+    public Exception? SignOutFailure { get; set; }
+
     public int FreshnessChecks { get; private set; }
 
     public List<CancellationToken> KeptFresh { get; } = [];
@@ -25,6 +27,9 @@ internal sealed class StubAuthSession : IAuthSession
     public Task SignOut(bool everywhere, CancellationToken token)
     {
         this.SignOuts.Add(everywhere);
+
+        if (this.SignOutFailure is { } failure)
+            throw failure;
 
         return Task.CompletedTask;
     }
