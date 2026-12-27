@@ -54,7 +54,7 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0007](0007-postgresql-pres-ef-core.md) | Stav drží PostgreSQL přes EF Core bez repozitářů; schéma migruje aplikace při startu | Data | 2026-08-01 | Platí |
 | [0008](0008-vynucena-tenance.md) | Izolaci tenantů vynucuje filtr na čtení a kontrola na zápisu; účty vznikají jen seedem | Data | 2026-08-21 | Platí |
 | [0009](0009-razitka-a-historie-v-databazi.md) | Razítka Created a Updated i historii změn píše databáze | Data | 2026-09-15 | Platí |
-| [0010](0010-nativni-vycty-postgresql.md) | Výčty jsou v databázi nativní výčtové typy PostgreSQL | Data | 2026-12-17 | Platí |
+| [0010](0010-nativni-enumerace-postgresql.md) | Enumerace jsou v databázi nativní typy `enum` PostgreSQL | Data | 2026-12-17 | Platí |
 | [0011](0011-soubory-na-disku-a-verze.md) | Bajty souborů leží na disku, bloby se nikdy nemažou a každý upload je verze | Data | 2026-10-29 | Platí |
 | [0012](0012-soubory-jen-na-ukonech.md) | Soubor patří právě jednomu úkonu; spis soubory nemá | Data | 2026-11-28 | Platí |
 | [0013](0013-export-dat-tenanta.md) | Data tenanta jdou ručně exportovat do ZIP ve vlastním verzovaném formátu | Data | 2026-10-30 | Platí |
@@ -99,5 +99,5 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0052](0052-dohled-a-navrat-verze-se-neresi.md) | Dohled, upozorňování a návrat ke starší verzi po migraci databáze se zatím neřeší | Nasazení a provoz | 2026-12-27 | Platí |
 | [0053](0053-predkompilovany-server.md) | Server v image je předkompilovaný (ReadyToRun) pro platformu image | Nasazení a provoz | 2026-12-27 | Platí |
 | [0054](0054-komprese-odpovedi-api.md) | Odpovědi API se komprimují; odpověď s tajemstvím ne | Bezpečnost a přihlášení | 2026-12-27 | Platí |
-| [0055](0055-vycty-jako-text.md) | Výčty se ukládají a posílají jako text a kód nezávisí na číslech členů | Architektura | 2026-12-27 | Platí |
+| [0055](0055-enumerace-jako-text.md) | Enumerace se ukládají a posílají jako text a kód nezávisí na číslech členů | Architektura | 2026-12-27 | Platí |
 | [0056](0056-bezpecnostni-hlavicky-a-jeden-origin.md) | Aplikace slouží jen vlastnímu originu a posílá co nejpřísnější sadu bezpečnostních hlaviček | Bezpečnost a přihlášení | 2026-12-27 | Platí |

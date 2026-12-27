@@ -1,4 +1,4 @@
-# ADR-0010: Výčty jsou v databázi nativní výčtové typy PostgreSQL
+# ADR-0010: Enumerace jsou v databázi nativní typy `enum` PostgreSQL
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-12-17
@@ -7,27 +7,27 @@
 
 ## Kontext
 
-Entity nesou výčty: stav spisu, směr a stav úkonu, druh kontaktu, barvu štítku a další. Sloupec
-výčtu má jít přečíst přímo v databázi a nemá přijmout hodnotu, kterou výčet nezná.
+Entity nesou enumerace: stav spisu, směr a stav úkonu, druh kontaktu, barvu štítku a další. Sloupec
+enumerace má jít přečíst přímo v databázi a nemá přijmout hodnotu, kterou enumerace nezná.
 
 ## Rozhodnutí
 
-Každý výčet entity je v databázi vlastní výčtový typ PostgreSQL. Typ se jmenuje jako výčet
+Každá enumerace entity je v databázi vlastní typ `enum` PostgreSQL. Typ se jmenuje jako enumerace
 v C# a jeho hodnoty jsou jména členů v pořadí deklarace. Stejné typy nesou i zrcadlové sloupce
 historie (ADR-0009).
 
 ## Zvažované alternativy
 
-- **Jména členů ve sloupci `varchar`.** Tak byly výčty uložené dřív. Nativní typ se čte
+- **Jména členů ve sloupci `varchar`.** Tak byly enumerace uložené dřív. Nativní typ se čte
   v databázi stejně jako na drátě a jinou hodnotu databáze odmítne (SDD-007).
 
 ## Důsledky
 
-- Řazení podle sloupce výčtu jde pořadím deklarace, ne abecedou.
-- Odvozeno: nový člen výčtu znamená migraci, která hodnotu do typu přidá; hodnoty typu deklaruje
+- Řazení podle sloupce enumerace jde pořadím deklarace, ne abecedou.
+- Odvozeno: nový člen enumerace znamená migraci, která hodnotu do typu přidá; hodnoty typu deklaruje
   model, takže jeho změna migraci vyžádá.
 - Kontext z továrny pro návrhový čas, který dostane připojovací řetězec až dodatečně, sloupce
-  výčtů nečte ani nezapisuje.
+  enumerací nečte ani nezapisuje.
 - Konvenční test modelu hlídá typy a pořadí hodnot; test migrace hlídá, že uložená jména převod
   přežila.
 
