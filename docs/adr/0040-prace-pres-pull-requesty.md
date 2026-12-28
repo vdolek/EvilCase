@@ -2,7 +2,7 @@
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-08-04
-- **Oblast:** Dokumentace a pravidla repozitáře
+- **Oblast:** Práce s AI
 - **Důvod:** doložený
 
 ## Kontext

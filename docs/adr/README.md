@@ -28,25 +28,27 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 
 ## Oblasti
 
-- Produkt a rozsah
-- Architektura
-- Data
-- API a integrace
-- Frontend a UI
-- Bezpečnost a přihlášení
-- Testování a kvalita
-- CI, verze a závislosti
-- Nasazení a provoz
-- Telemetrie
-- Práce s AI
-- Dokumentace a pravidla repozitáře
+Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
+
+- Produkt a rozsah: k čemu aplikace je a co nedělá
+- Architektura: vrstvy, procesy, stack
+- Data: schéma, úložiště, enumerace, export
+- API a integrace: smlouva API, vnější zdroje
+- Frontend a UI: vzhled, ovládání, podporované prohlížeče, hlášení chyb
+- Bezpečnost a přihlášení: přihlášení, hlavičky, vyhledávače, tajemství, výměna klíčů, zranitelnosti
+- Testování a kvalita: rozsah testů, styl kódu, lint
+- CI, verze a závislosti: brána CI, oprávnění workflow, číslování a publikace image, balíčky
+- Nasazení a provoz: image, proxy, prostředí, dohled
+- Telemetrie: logy a trasy
+- Práce s AI: pull requesty, review, štítky, plán, kresba, snímky, instrukce
+- Dokumentace a pravidla repozitáře: ADR, jazyk, veřejnost repozitáře
 
 ## Rejstřík
 
 | ADR | Rozhodnutí | Oblast | Datum | Stav |
 | --- | --- | --- | --- | --- |
 | [0001](0001-prvni-pouzitelny-zaklad.md) | První cíl je použitelný základ: jeden uživatel vede reálný spis ručně | Produkt a rozsah | 2026-08-04 | Platí |
-| [0002](0002-verejny-repozitar-bez-licence-a-realnych-dat.md) | Repozitář je veřejný ke čtení, bez licence k užití a bez reálných dat | Produkt a rozsah | 2026-08-01 | Platí |
+| [0002](0002-verejny-repozitar-bez-licence-a-realnych-dat.md) | Repozitář je veřejný ke čtení, bez licence k užití a bez reálných dat | Dokumentace a pravidla repozitáře | 2026-08-01 | Platí |
 | [0003](0003-domenovy-model.md) | Doménový model stojí na spisu, úkonu a souboru úkonu; id je UUIDv7 | Produkt a rozsah | 2026-08-10 | Platí |
 | [0004](0004-jeden-proces-a-blazor-webassembly.md) | Jeden proces obsluhuje API, MCP i frontend v Blazor WebAssembly | Architektura | 2026-08-01 | Platí |
 | [0005](0005-vrstvy-a-kontraktni-dto.md) | Vrstvy drží projekty a test vrstvení; služby vracejí kontraktní DTO | Architektura | 2026-08-04 | Platí |
@@ -74,7 +76,7 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0027](0027-jeden-image-za-reverzni-proxy.md) | Aplikace se nasazuje jako jeden kontejnerový image za reverzní proxy; databáze stojí mimo stack | Nasazení a provoz | 2026-08-01 | Platí |
 | [0028](0028-prostredi-a-automaticke-nasazeni.md) | Master se nasazuje na staging jako edge, vydání do produkce; nasazení spouští publikace image | Nasazení a provoz | 2026-12-24 | Platí |
 | [0029](0029-telemetrie-pres-opentelemetry.md) | Telemetrie jde přes OpenTelemetry a OTLP a nese identifikátory, ne obsah | Telemetrie | 2026-12-25 | Platí |
-| [0030](0030-instrukce-pro-ai.md) | Instrukce pro AI jsou krátké, načítají se podle oblasti a jejich délku hlídá CI | Práce s AI | 2026-08-04 | Platí |
+| [0030](0030-instrukce-pro-ai.md) | Instrukce pro AI jsou krátké, načítají se podle oblasti a jejich délku hlídá CI | Práce s AI | 2026-08-04 | Nahrazeno ADR-0060 |
 | [0031](0031-chranene-soubory-meni-jen-vlastnik.md) | CLAUDE.md a .claude/** mění jen vlastník; SDD mění agent se změnou chování | Práce s AI | 2026-12-16 | Platí |
 | [0032](0032-delegace-do-subagentu-ve-worktree.md) | Hlavní vlákno orchestruje; každou změnu repozitáře dělá subagent ve vlastním worktree | Práce s AI | 2026-08-07 | Nahrazeno ADR-0058 |
 | [0033](0033-pipeline-pojmenovanych-agentu.md) | Slice prochází agenty architect, coder a reviewer s připnutými modely; malá změna jde rychlou cestou | Práce s AI | 2026-10-30 | Zrušeno ([ADR-0042](0042-zruseni-vize-smycky-a-agentu.md)) |
@@ -84,7 +86,7 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0037](0037-produktova-smycka.md) | Produktová smyčka staví vizi po jednom slice z issues označených loop | Práce s AI | 2026-08-25 | Zrušeno ([ADR-0042](0042-zruseni-vize-smycky-a-agentu.md)) |
 | [0038](0038-sdd-a-adr.md) | SDD říká jak a ADR proč | Dokumentace a pravidla repozitáře | 2026-12-26 | Platí |
 | [0039](0039-jazyk-a-styl-textu.md) | Dokumentace je česky, kód a historie gitu anglicky, texty na GitHubu anglicky i česky; text říká jen to, co platí | Dokumentace a pravidla repozitáře | 2026-12-26 | Platí |
-| [0040](0040-prace-pres-pull-requesty.md) | Každá změna jde přes pull request z větve: jedno téma, commit po logických celcích | Dokumentace a pravidla repozitáře | 2026-08-04 | Platí |
+| [0040](0040-prace-pres-pull-requesty.md) | Každá změna jde přes pull request z větve: jedno téma, commit po logických celcích | Práce s AI | 2026-08-04 | Platí |
 | [0041](0041-navrh-predem-navazujici-pr-a-opravy-v-commitech.md) | Návrh se schvaluje předem, velká změna jde navazujícími pull requesty a opravy z review patří do původních commitů | Práce s AI | 2026-12-26 | Platí |
 | [0042](0042-zruseni-vize-smycky-a-agentu.md) | Vize, produktová smyčka a pojmenovaní agenti se ruší; práci zadává vlastník přímo | Práce s AI | 2026-12-26 | Platí |
 | [0043](0043-bezna-zavislost-a-pomocna-metoda.md) | Udržovanou a široce používanou závislost smí agent přidat sám; pomocná metoda smí mít jedno místo volání | Práce s AI | 2026-12-26 | Platí |
@@ -99,8 +101,10 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0052](0052-dohled-a-navrat-verze-se-neresi.md) | Dohled, upozorňování a návrat ke starší verzi po migraci databáze se zatím neřeší | Nasazení a provoz | 2026-12-27 | Platí |
 | [0053](0053-predkompilovany-server.md) | Server v image je předkompilovaný (ReadyToRun) pro platformu image | Nasazení a provoz | 2026-12-27 | Platí |
 | [0054](0054-komprese-odpovedi-api.md) | Odpovědi API se komprimují; odpověď s tajemstvím ne | Bezpečnost a přihlášení | 2026-12-27 | Platí |
-| [0055](0055-enumerace-jako-text.md) | Enumerace se ukládají a posílají jako text a kód nezávisí na číslech členů | Architektura | 2026-12-27 | Platí |
+| [0055](0055-enumerace-jako-text.md) | Enumerace se ukládají a posílají jako text a kód nezávisí na číslech členů | Data | 2026-12-27 | Platí |
 | [0056](0056-bezpecnostni-hlavicky-a-jeden-origin.md) | Aplikace slouží jen vlastnímu originu a posílá co nejpřísnější sadu bezpečnostních hlaviček | Bezpečnost a přihlášení | 2026-12-27 | Platí |
 | [0057](0057-prohlizec-pro-ai.md) | AI zkouší v prohlížeči přes rozšíření Claude in Chrome | Práce s AI | 2026-12-28 | Platí |
 | [0058](0058-ai-pracuje-v-hlavnim-checkoutu.md) | AI pracuje v hlavním checkoutu jako každá jiná session; delegace ani worktree nejsou povinné | Práce s AI | 2026-12-28 | Platí |
 | [0059](0059-otazky-vlastnikovi-jen-v-konverzaci.md) | Otázka vlastníkovi jde do konverzace, ne do issue; dotčený úkol čeká na odpověď | Práce s AI | 2026-12-28 | Platí |
+| [0060](0060-instrukce-pro-ai-strop-na-soubor.md) | Instrukce pro AI jsou krátké, načítají se podle oblasti a CI hlídá délku jednoho souboru | Práce s AI | 2026-12-27 | Platí |
+| [0061](0061-zmena-hesla-a-odhlaseni-vsude.md) | Uživatel si mění heslo v aplikaci a v nastavení se odhlásí ze všech zařízení | Bezpečnost a přihlášení | 2026-12-27 | Platí |

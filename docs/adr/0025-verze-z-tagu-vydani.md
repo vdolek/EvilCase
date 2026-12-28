@@ -22,7 +22,7 @@ verzi do PR #884 neukazovala.
   ([ADR-0044](0044-akce-na-commit-a-tydenni-edge.md)).
 - Verze, commit, jeho datum a datum sestavení přicházejí do sestavení image jako argumenty.
 - `GET /version` je vrací komukoli a aplikace je ukazuje v rozhraní.
-- Image nese podepsané potvrzení původu, uložené na GitHubu, ne v registru.
+- Image nese podepsanou attestation, uloženou na GitHubu, ne v registru.
 
 Proč je `/version` dostupné bez přihlášení, zdroje neuvádějí.
 

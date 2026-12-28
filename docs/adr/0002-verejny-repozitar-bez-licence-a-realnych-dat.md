@@ -2,7 +2,7 @@
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-08-01
-- **Oblast:** Produkt a rozsah
+- **Oblast:** Dokumentace a pravidla repozitáře
 - **Důvod:** doložený
 
 ## Kontext
