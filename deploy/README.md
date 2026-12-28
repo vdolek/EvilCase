@@ -187,10 +187,18 @@ adresář je `tmpfs`, takže žije v RAM a zaniká s kontejnerem.
 
 ## Lokální vývojová databáze
 
-`docker-compose.dev.yml` je samostatný stack (název projektu `evilcase-dev`), který spouští jen PostgreSQL na `127.0.0.1:5432` s přihlašovacími údaji, na které už míří `.env.example` hostu. Je pro vývoj, nikdy pro nasazení: heslo je konstanta a datový adresář je `tmpfs`, takže data žijí v RAM, `down` je smaže a další start znovu migruje a seeduje prázdnou databázi.
+`docker-compose.dev.yml` je samostatný stack (název projektu `evilcase-dev`), který spouští PostgreSQL na `127.0.0.1:5432` s přihlašovacími údaji, na které už míří `.env.example` hostu. Je pro vývoj, nikdy pro nasazení: heslo je konstanta a datový adresář je `tmpfs`, takže data žijí v RAM, `down` je smaže a další start znovu migruje a seeduje prázdnou databázi.
 
 ```
 docker compose -f deploy/docker-compose.dev.yml up -d --wait
 ```
 
 `--wait` se vrátí, až projde kontrola zdraví, takže host nemůže nastartovat dřív než databáze.
+
+Profil `telemetry` přidá Aspire Dashboard jako lokálního příjemce OTLP, rozhraní na `http://localhost:18888`, OTLP na `127.0.0.1:4317` (gRPC) a `4318` (HTTP):
+
+```
+docker compose -f deploy/docker-compose.dev.yml --profile telemetry up -d --wait
+```
+
+Host do něj exportuje, když se spustí s `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317`.

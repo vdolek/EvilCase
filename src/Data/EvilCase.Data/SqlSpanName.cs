@@ -4,7 +4,8 @@ using Npgsql;
 namespace EvilBrains.EvilCase.Data;
 
 /// <summary>
-/// Names the span of a command by its operation and its first table, never by its values.
+/// Names the span of a command by its operation and its first table, with the schema where the command names it, and
+/// never by a literal or a comment.
 /// </summary>
 internal static partial class SqlSpanName
 {
@@ -17,18 +18,23 @@ internal static partial class SqlSpanName
 
         try
         {
-            // A literal or a comment may read like a clause.
-            var code = LiteralOrComment.Replace(sql, static match => match.Value[0] == '"' ? match.Value : " ");
+            // A quoted name may hold what looks like a literal or a comment, so it is matched too and kept.
+            sql = LiteralCommentOrName.Replace(sql, static match => match.Value[0] == '"' ? match.Value : " ");
 
-            var operation = Operation.Match(code);
+            var operation = Operation.Match(sql);
 
             if (!operation.Success)
                 return Fallback;
 
-            var table = Table.Match(code);
+            var table = Table.Match(sql);
             var name = operation.Groups["operation"].Value.ToUpperInvariant();
 
-            return table.Success ? $"{name} {table.Groups["table"].Value}" : name;
+            if (!table.Success)
+                return name;
+
+            var schema = table.Groups["schema"];
+
+            return schema.Success ? $"{name} {schema.Value}.{table.Groups["table"].Value}" : $"{name} {table.Groups["table"].Value}";
         }
         catch (RegexMatchTimeoutException)
         {
@@ -51,13 +57,24 @@ internal static partial class SqlSpanName
         return names.Count == 0 ? Fallback : string.Join(", ", names);
     }
 
-    // A quoted identifier is matched so that a quote or a dash inside it opens nothing.
-    [GeneratedRegex(@"""[^""]*""|\b[Ee]'(?>\\.|''|[^'\\])*'|'(?>''|[^'])*'|--[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 100)]
-    private static partial Regex LiteralOrComment { get; }
+    // A quoted name, an escaped string, a string, a dollar-quoted string, a line comment and a block comment, which
+    // nests. One without its end runs to the end of the command.
+    [GeneratedRegex(
+        """
+        "(?:[^"]|"")*(?:"|\z)
+        | \b[eE]'(?:[^'\\]|\\.|'')*(?:'|\z)
+        | '(?:[^']|'')*(?:'|\z)
+        | (?<![A-Za-z0-9_$])\$(?<tag>(?:[A-Za-z_][A-Za-z0-9_]*)?)\$.*?(?:\$\k<tag>\$|\z)
+        | --[^\n]*
+        | /\*(?>/\*(?<depth>)|\*/(?<-depth>)|(?!/\*|\*/).)*(?:\*/|\z)
+        """,
+        RegexOptions.Singleline | RegexOptions.ExplicitCapture | RegexOptions.IgnorePatternWhitespace,
+        matchTimeoutMilliseconds: 100)]
+    private static partial Regex LiteralCommentOrName { get; }
 
     [GeneratedRegex(@"\A\s*(?<operation>[A-Za-z]+)", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 100)]
     private static partial Regex Operation { get; }
 
-    [GeneratedRegex(@"\b(FROM|INTO|UPDATE|JOIN)\s+(?>(""[^""]*""|[A-Za-z_][A-Za-z0-9_]*)\.)*""(?<table>[A-Za-z_][A-Za-z0-9_]{0,62})""", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 100)]
+    [GeneratedRegex(@"\b(FROM|INTO|UPDATE|JOIN)\s+(""(?<schema>[A-Za-z_][A-Za-z0-9_]{0,62})""\.)?""(?<table>[A-Za-z_][A-Za-z0-9_]{0,62})""", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 100)]
     private static partial Regex Table { get; }
 }
