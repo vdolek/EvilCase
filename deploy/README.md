@@ -76,6 +76,12 @@ Na GitHubu vznikne nový fine-grained token s *Actions: Read and write* jen na `
 
 Dokud secret nese neplatný token, publikovaný image nikdo nenasadí (sekce [Tagy v registru](#tagy-v-registru)). Image, který se mezitím publikoval, nasadí ruční spuštění `Update docker-home` z větve `master`.
 
+### Klíč GitHub App (`AUTOMERGE_APP_PRIVATE_KEY`)
+
+Privátní klíč GitHub App, přes kterou workflow `Renovate merge` slučuje pull requesty od Renovate ([SHR-0040](../docs/adr/shared/SHR-0040-renovate.md)). Je to secret prostředí `automerge` tohoto repozitáře a vedle něj je variable `AUTOMERGE_APP_CLIENT_ID`. Prostředí povoluje jen větev `master`.
+
+V nastavení App vygenerujte nový klíč (_Generate a private key_), nahraďte jím secret v každém prostředí `automerge`, které App používá, a starý klíč zrušte. Při úniku zrušte starý hned po vygenerování nového, až potom měňte secrety. Dokud secret neplatí, pull requesty od Renovate se samy neslučují.
+
 ### Heslo uživatele a heslo ze seedu
 
 `EVILCASE_SEED_PASSWORD` se čte jen při startu proti databázi bez uživatelů. Jeho změna v `.env` heslo existujícího účtu nezmění. Uživatel si heslo mění v aplikaci v *Nastavení → Účet*; zapomenuté heslo se mění v databázi. Hash vznikne mimo repozitář, protože jeho analyzátory sestavení skriptu zastaví. Heslo se zadá bez opisu na obrazovku a do historie shellu se nedostane:
