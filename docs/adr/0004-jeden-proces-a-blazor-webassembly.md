@@ -1,4 +1,4 @@
-# ADR-0004: Jeden proces obsluhuje API, MCP i frontend v Blazor WebAssembly
+# ADR-0004: Jeden proces obsluhuje API, MCP i frontend
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-08-01
@@ -14,9 +14,8 @@ adresy, politiku CORS a adresu API v konfiguraci frontendu.
 
 - `EvilCase.Host` je jediný spustitelný projekt a kompoziční root. Jeden proces obsluhuje `/api/**`
   jako REST API, `/mcp` jako MCP server pro AI agenty a na každé jiné cestě vrací `index.html`
-  frontendu.
-- Frontend je Blazor WebAssembly: běží v prohlížeči a se serverem mluví jen přes API. Server je
-  bezstavové API; stav drží databáze a souborový systém.
+  frontendu v Blazoru ([SHR-0032](shared/SHR-0032-frontend-v-blazoru.md)).
+- Stav drží databáze a souborový systém, server je bezstavový.
 - Vše je same-origin, CORS není nikde. Neznámá cesta pod `/api` odpoví 404, nikdy `index.html`.
 - Aplikace je monolit; hranice drží projekty a test vrstvení
   ([ADR-0005](0005-vrstvy-a-kontraktni-dto.md)).
@@ -27,13 +26,12 @@ tokenu. PR #26 sám uvádí jen, co odpadlo: CORS a konfigurace adresy API.
 ## Zvažované alternativy
 
 - **Frontend v druhém procesu.** Platilo do PR #26.
-- **Blazor Server.** SDD-001 volí WebAssembly a uvádí jen, že server je bezstavové API.
 - **Samostatné služby.** SDD-001 volí monolit. Zdroje důvod neuvádějí.
-- Proč Blazor, a ne jiný frontendový framework, zdroje neuvádějí.
 
 ## Důsledky
 
-- Nasazuje se jeden proces v jednom image ([ADR-0027](0027-jeden-image-za-reverzni-proxy.md)).
+- Nasazuje se jeden proces v jednom image
+  ([ADR-0064](0064-image-za-proxy-a-vyvojove-hodnoty.md)).
 - Závislost vede z hostu do API, nikdy z API do frontendu.
 - Obrana přihlášení přes cookie proti CSRF stojí na same-origin; druhý origin nebo CORS by vyžadoval
   jinou ([ADR-0019](0019-prihlaseni-cookie-a-rotujici-refresh-token.md)).

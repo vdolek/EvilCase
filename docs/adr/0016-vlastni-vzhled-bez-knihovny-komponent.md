@@ -1,4 +1,4 @@
-# ADR-0016: Vzhled stojí na vlastních tokenech a primitivech Ec, bez knihovny komponent
+# ADR-0016: Vzhled: tokeny `ec-tokens.css`, primitiva `Ec`, nativní datum
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-09-17
@@ -9,17 +9,19 @@
 
 Frontend začal na knihovně TabBlazor nad stylopisem Tabler (PR #19). Redesign v PR #501 nad něj
 přidal vrstvu vlastních tokenů. Žádný dokument neříkal, z čeho se obrazovka skládá (PR #507).
+Vlastní komponenty bez cizího vzhledu určuje [SHR-0033](shared/SHR-0033-vlastni-komponenty.md).
 
 ## Rozhodnutí
 
-- Jediný zdroj barev, písem a rozměrů je `ec-tokens.css`; komponenta nepíše hodnotu přímo.
-- Obrazovka skládá jen vlastní komponenty `Ec` a nepoužije třídu cizí knihovny ani inline styl.
-- Modál a datum jsou nativní prvky prohlížeče: `dialog` a `input type="date"`.
-- Ikony mají jediný zdroj `AppIcons`, který drží jen ikony, které aplikace používá.
-- Cizí kód smí jen pozicovat plovoucí prvky a je schovaný za vlastní komponentou.
+- Jediný zdroj barev, písem a rozměrů je `ec-tokens.css`.
+- Obrazovka se skládá z vlastních komponent `Ec`.
+- Datum je nativní `input type="date"`.
+- Ikony drží `AppIcons`.
+- Cizí kód smí rozkládat a umísťovat prvky nebo řešit jednu věc, například editor nebo náhled
+  souboru. Je schovaný za vlastní komponentou.
 - Vzhled řídí SDD-020 a tokeny; statické návrhy obrazovek repozitář nedrží.
+- Tmavá varianta není.
 
-Důvod potvrdil vlastník: aplikace nemá záviset na cizí knihovně komponent a cizím stylopisu.
 PR #19 píše, že TabBlazor měl jen beta sestavení, a PR #552 po jeho odchodu zpřísnil CSP.
 
 ## Zvažované alternativy
@@ -33,7 +35,6 @@ PR #19 píše, že TabBlazor měl jen beta sestavení, a PR #552 po jeho odchodu
 
 ## Důsledky
 
-- Každý nový prvek rozhraní, jeho stavy a ovládání klávesnicí píše aplikace sama.
 - CSP nenese hash skriptu a `img-src` nepovoluje `data:` (PR #552).
 - Tmavý režim není: paleta tokenů nemá tmavou variantu (PR #552).
 

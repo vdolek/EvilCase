@@ -212,8 +212,8 @@ a stejně velké jako na ikoně záložky.
 ### Bez cizí knihovny
 
 Vzhled se nestaví přebarvením cizího CSS. Aplikace nenese knihovnu komponent ani cizí stylopis
-a obrazovka nepoužije cizí třídu. Cizí kód přichází v úvahu jen na pozicování plovoucích prvků;
-komponenta ho schová za vlastní rozhraní, aby ho obrazovky neviděly.
+a obrazovka nepoužije cizí třídu. Cizí kód přichází v úvahu jen na rozložení a umístění prvků
+a na jednu věc, například editor nebo náhled souboru; komponenta ho schová za vlastní rozhraní, aby ho obrazovky neviděly.
 
 ## Rozhodnutí
 

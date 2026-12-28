@@ -22,6 +22,7 @@ Přepis reálného spisu do testovacích dat ukázal vlastnosti, které tehdejš
   Vlastní čísla přiděluje aplikace v pevném tvaru.
 - Id je UUIDv7 generované aplikací; URL nesou UUID, nikdy čísla.
 - Souběžný zápis nehlídá žádný token; poslední zápis vyhrává.
+- České pojmy domény a anglické názvy v kódu spojuje slovník v SDD-007.
 
 Důvod potvrdil vlastník: model kopíruje skladbu reálného spisu a vzorového případu. SDD
 uvádějí možnosti a volbu, ne důvod; k UUIDv7 říká SDD-007 jen, že pořadí vzniku je i pořadím id.
