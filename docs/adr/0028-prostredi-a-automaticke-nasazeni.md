@@ -18,7 +18,8 @@ leží mimo tento repozitář.
 - Staging se chová jako Production. Development je jen pro vývoj.
 - Image z masteru (`edge`) jde na staging, vydání do produkce.
 - Po úspěšné publikaci image spustí workflow tohoto repozitáře nasazení a předá mu `edge`,
-  nebo verzi vydání. Jde spustit i ručně.
+  nebo verzi vydání. Jde spustit i ručně, jen z větve `master`
+  ([ADR-0068](0068-token-nasazeni-v-prostredi.md)).
 - Mimo Production ukazuje aplikace název prostředí v horní liště.
 - Staging načítá vzorová data.
 
@@ -41,8 +42,9 @@ PR #881.
 - Každý commit na masteru, který projde CI, se dostane na staging bez zásahu člověka.
 - Produkci mění jen publikované vydání, nebo ruční spuštění. Vydání publikuje vlastník
   (ADR-0025).
-- Workflow potřebuje tajemství s tokenem, který smí nasazení spustit; bez něj nebo s prošlým
-  tokenem se image nenasadí, dokud workflow nespustí někdo ručně.
+- Workflow potřebuje tajemství s tokenem, který smí nasazení spustit
+  ([ADR-0068](0068-token-nasazeni-v-prostredi.md)); bez něj nebo s prošlým tokenem
+  se image nenasadí, dokud workflow nespustí někdo ručně.
 - Druhý stack na témže hostiteli potřebuje vlastní název projektu, jinak nahradí první.
 
 ## Zdroje
