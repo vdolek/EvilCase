@@ -8,7 +8,7 @@
 ## Kontext
 
 API, MCP server i frontend obsluhuje jeden proces (ADR-0004), takže jednotkou nasazení může být
-jeden image. TLS ukončuje proxy před aplikací. [ADR-0027](0027-jeden-image-za-reverzni-proxy.md)
+jeden image. TLS ukončuje proxy před aplikací. [ADR-0027](superseded/0027-jeden-image-za-reverzni-proxy.md)
 dával vývojové hodnoty jen do `.env`, takže po klonu aplikaci nešlo spustit bez dalšího nastavení.
 
 ## Rozhodnutí
@@ -28,12 +28,16 @@ dával vývojové hodnoty jen do `.env`, takže po klonu aplikaci nešlo spustit
 - Nastavení hostu se ověřuje při startu; neplatná hodnota host zastaví a jmenuje klíč.
 - Bajty souborů leží na pojmenovaném svazku na cestě pevně dané v image (ADR-0011).
 - Host je připravený na více instancí; manifesty orchestrátoru repozitář nenese.
+- Host se v image předkompiluje ([SHR-0015](shared/SHR-0015-predkompilovany-image-dotnet.md)).
+  `TieredPGO` zůstává zapnuté: na prvních požadavcích rozdíl naměřen nebyl.
 
 ## Zvažované alternativy
 
 - **Vývojové hodnoty jen v `.env`.** Po klonu je musel doplnit vývojář nebo hook.
 - **Infisical jako zdroj tajemství.** Pro potřeby aplikace zbytečně velký.
 - **Běhový image na Debianu.** Měl 416 MB proti 304 MB na Alpine s ICU.
+- **Bez předkompilace.** S 1 CPU trval restart nad migrovanou databází do `/health/ready` asi
+  3,1 s místo 2,1 s a prvních šest požadavků asi 1,3 s místo 1,0 s.
 
 ## Důsledky
 
@@ -43,6 +47,10 @@ dával vývojové hodnoty jen do `.env`, takže po klonu aplikaci nešlo spustit
   limit přihlášení.
 - Alpine nenese ICU ani časové zóny. Image je doplňuje.
 - Více instancí potřebuje sdílené úložiště souborů; limity požadavků se počítají na instanci.
+- Předkompilovaný image je větší: 490 MB místo 416 MB na disku, 152 MB místo 129 MB
+  komprimovaně. Na 4 jádrech bez cache se sestaví asi za 155 s místo 115 s.
+- Sestavení bez BuildKitu, které nenastaví `TARGETARCH`, selže.
+- `wwwroot` Blazoru je s předkompilací i bez ní shodné.
 
 ## Zdroje
 

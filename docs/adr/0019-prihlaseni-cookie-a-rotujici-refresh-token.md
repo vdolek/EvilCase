@@ -37,6 +37,7 @@ První přihlášení drželo access token v JavaScriptu stránky a posílalo ho
 - Záložky obnovují přihlášení po jedné pod zámkem prohlížeče; bez něj zbývá jedno opakování po
   odpovědi 409 (PR #631).
 - Aplikace nemá CORS a frontend nejde hostovat na jiném originu.
+- Výměna klíče JWT přeruší rozpracované požadavky.
 
 ## Zdroje
 

@@ -1,4 +1,4 @@
-# ADR-0020: Bezpečnostní funkce stojí na oficiálních knihovnách; vlastní kryptografie se nepíše
+# ADR-0020: Použité bezpečnostní knihovny
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-10-27
@@ -8,21 +8,17 @@
 ## Kontext
 
 Aplikace hashuje hesla, vydává a ověřuje tokeny, ověřuje elektronické podpisy a časová razítka
-a staví řetězce certifikátů. Hesla do PR #891 hashovala vlastní třída.
+a staví řetězce certifikátů. Hesla do PR #891 hashovala vlastní třída. Že bezpečnostní funkce stojí
+na oficiálních knihovnách, říká [SHR-0011](shared/SHR-0011-kod-a-testy.md).
 
 ## Rozhodnutí
 
-- Bezpečnostní funkce staví na oficiálních a běžně používaných knihovnách. Vlastní kryptografie
-  se nepíše.
 - Hesla hashuje `PasswordHasher` z ASP.NET Core Identity. JWT ověřuje JwtBearer od Microsoftu.
 - Podpisy a časová razítka čtou `SignedCms` a `Rfc3161TimestampToken`, cestu certifikátů staví
   BouncyCastle, podpisová pole PDF hledá PdfPig.
 - MCP server běží na oficiálním SDK.
 - Vlastní kód nad knihovnami jen rozhoduje o jejich výsledku: kdo smí pečetit, která autorita
   platí a jak se stav převede na verdikt.
-
-Důvod potvrdil vlastník: vlastnoručně psaný bezpečnostní kód je riziko, prověřeným knihovnám se
-dá věřit.
 
 ## Zvažované alternativy
 
@@ -32,9 +28,6 @@ dá věřit.
 
 ## Důsledky
 
-- Pravidlo nese `.claude/rules/code.md`.
-- Změnu závislosti i změnu autentizace rozhoduje vlastník předem.
-- Zranitelnost v knihovně se řeší její aktualizací (PR #794).
 - Co knihovna neumí, doplní malý vlastní kód; BouncyCastle nezpracuje rozšířené užití klíče, proto
   ho kontroluje `ExtendedKeyUsageChecker` (PR #652).
 

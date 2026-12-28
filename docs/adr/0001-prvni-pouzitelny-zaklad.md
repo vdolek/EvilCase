@@ -26,6 +26,12 @@ dokument, kontakt i poznámka žije v aplikaci místo ve složce na disku.
   pozvánky, více uživatelů v tenantu, billing a správu uživatelů nad rámec seedovaného
   administrátora. Model tomu nechává místo, nic se nestaví.
 - Základ je hotový, když jde reálný spis vést ručně od začátku do konce.
+- V repozitáři ani na GitHubu není reálný obsah spisů, jména, značky ani osobní údaje; reálné
+  složky spisů jsou jen podklad ke čtení
+  ([SHR-0010](shared/SHR-0010-verejne-repozitare-bez-licence.md)). Spisy jmenují úřední osoby a
+  advokáta, kteří k ničemu nedali souhlas (PR #80).
+- Testovací a vzorová data jsou syntetická nebo pseudonymizovaná; pseudonymizace drží strukturu
+  reálného spisu.
 
 ## Zvažované alternativy
 
@@ -33,6 +39,7 @@ dokument, kontakt i poznámka žije v aplikaci místo ve složce na disku.
   i import přesunul do non-goals. Základ je záměrně malý a zbytek přijde po krocích.
 - **Tenance mimo rozsah.** PR #145 ji řadil mezi non-goals; PR #270 ji vrátil jako vynucený model
   ([ADR-0008](0008-vynucena-tenance.md)).
+- **Reálný spis jako testovací data.** Vylučují ho údaje třetích osob ve spisu (PR #80).
 
 ## Důsledky
 
@@ -44,6 +51,6 @@ dokument, kontakt i poznámka žije v aplikaci místo ve složce na disku.
 
 ## Zdroje
 
-- PR #37, #145, #270
+- PR #37, #80, #145, #270
 - Dřívější `docs/product/vision.md`, oddíly Horizont, Priority a Non-goals pro teď
-  ([ADR-0042](0042-zruseni-vize-smycky-a-agentu.md))
+  ([ADR-0042](superseded/0042-zruseni-vize-smycky-a-agentu.md))

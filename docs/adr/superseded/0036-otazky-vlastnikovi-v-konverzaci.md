@@ -1,0 +1,40 @@
+# ADR-0036: Nejasnost je otázka vlastníkovi v konverzaci, ne issue; dotčený úkol čeká na odpověď
+
+- **Stav:** Nahrazeno ADR-0058
+- **Datum rozhodnutí:** 2026-10-30
+- **Oblast:** Práce s AI
+- **Důvod:** potvrzený vlastníkem
+
+## Kontext
+
+Agent při práci naráží na místa, která issue ani SDD nerozhodují. Dřív z každého udělal
+rozhodovací issue a pokračoval v jiné práci (PR #37, #81).
+
+## Rozhodnutí
+
+- Cokoli nejasného je otázka vlastníkovi v konverzaci, nikdy GitHub issue. Každá otázka je
+  vlastní zpráva s `PushNotification`.
+- Úkol, kterého se otázka týká, čeká na odpověď; ostatní práce pokračuje.
+- Subagent otázku vrací; ptá se orchestrátor.
+- Odpověď je vlastníkova zpráva v konverzaci nebo jeho komentář na položce.
+- Agent se ptá na to, co je nejasné, ne o svolení.
+
+Důvod potvrdil vlastník: otázky v issues se k němu spolehlivě nedostaly a práce pokračovala
+bez odpovědi.
+
+## Zvažované alternativy
+
+- **Rozhodovací issue a smyčka, která nečeká.** Platilo od PR #37 a #81; PR #691 šablonu
+  rozhodovacího issue odstranil.
+- **Otázka v konverzaci, na kterou čeká celé kolo.** Vlastník nepoznal, zda kolo pracuje, nebo
+  čeká na něj (PR #81). Dnes čeká jen dotčený úkol.
+
+## Důsledky
+
+- Otázka blokuje jen svůj úkol.
+- Bez odpovědi vlastníka úkol stojí.
+
+## Zdroje
+
+- PR #37, #81, #252, #691
+- `.claude/rules/agents.md`

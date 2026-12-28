@@ -1,4 +1,4 @@
-# ADR-0024: Plnou bránou je CI na GitHubu; sestavení bere nálezy analyzátorů a formátu jako chyby
+# ADR-0024: Vlastní analyzátory a nastavení sestavení
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-08-07
@@ -7,39 +7,35 @@
 
 ## Kontext
 
-Agenti opakovali bránu CI lokálně: před pushem pouštěli celé sestavení, testy a kontrolu formátu
-(PR #260). CI přitom běželo jen na pull requestech do `master`, takže vrstvy pull requestů
-postavených na sobě nekontroloval nikdo (PR #108).
+CI je plná brána ([SHR-0002](shared/SHR-0002-pull-requesty-review-a-slucovani.md),
+[SHR-0007](shared/SHR-0007-ci-a-zavislosti.md)). Toto ADR drží, co do ní patří v tomto repozitáři.
 
 ## Rozhodnutí
 
-- Plná brána je CI na GitHubu: limity délky AI instrukcí, kontrola formátu, sestavení, testy a SQL
-  skript migrací.
-- CI běží na každém pull requestu bez ohledu na cílovou větev. Image se publikuje jen z commitu,
-  který jím prošel.
 - Sestavení je Release s varováními jako chybami. Styl kódu a analyzátory se vynucují
   v sestavení: pravidla IDE, Meziantou, Roslynator a vlastní pravidla `EC`.
-- Lokálně běží jen jedna kontrola změny před posledním pushem: formát, sestavení a testovací
-  třídy změněných souborů. Na běh CI žádný agent nečeká.
+- Kontrolu null u nenulovatelného parametru hlásí analyzátor `EC0005` jako chybu.
+- CI kontroluje také SQL skript migrací.
+- Zranitelnost v tranzitivní závislosti, NuGet i npm, se řeší přímým odkazem na opravenou verzi.
+- Lokální kontrola změny je formát, sestavení a testovací třídy změněných souborů. Na běh CI žádný
+  agent nečeká.
+- Testy si PostgreSQL spouštějí samy přes Testcontainers a potřebují Docker.
+- Připravený kontejner Claude Code na webu bere verzi .NET SDK z `global.json`.
 
 ## Zvažované alternativy
 
-- **Plná brána lokálně před pull requestem.** Opakovala CI; brána se přesunula do CI (PR #260).
-- **CI jen pro pull requesty do `master`.** Čtyři pull requesty nebyly nikdy sestavené (PR #108).
 - **StyleCop.Analyzers.** Neudržovaný a neslučitelný s extension members; nahradila ho pravidla
   IDE, Meziantou.Analyzer a vlastní analyzátory (PR #16).
 - **Cache NuGet v CI.** Šetřila jen několik sekund (PR #679).
 
 ## Důsledky
 
-- Chyba se pozná až po pushi. Červený běh přidá pull requestu příznak `ci-failed` a řeší ho
-  hlavní vlákno (PR #366).
 - Nové pravidlo analyzátoru je chyba sestavení pro celý kód najednou.
 
 ## Zdroje
 
-- PR #16, #108, #260, #361, #366, #666, #679
-- [`CI.yml`](../../.github/workflows/CI.yml), [`Docker.yml`](../../.github/workflows/Docker.yml)
-- [`github.md`](../../.claude/rules/github.md)
+- PR #16, #343, #401, #679, #794
+- [`CI.yml`](../../.github/workflows/CI.yml),
+  [`session-start.sh`](../../.claude/hooks/session-start.sh)
 - [`Directory.Build.props`](../../src/Directory.Build.props),
   [`.editorconfig`](../../src/.editorconfig), [`global.json`](../../src/global.json) v `src/`

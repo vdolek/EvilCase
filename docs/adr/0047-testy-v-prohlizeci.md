@@ -9,7 +9,7 @@
 
 Testy v `Tests/EvilCase.Tests` běží proti testovacímu serveru. Start publikované aplikace pod
 Content Security Policy, ořezané sestavení WebAssembly a tok přes stránky neověří
-([ADR-0022](0022-rozsah-testu.md)).
+([SHR-0011](shared/SHR-0011-kod-a-testy.md)).
 
 ## Rozhodnutí
 

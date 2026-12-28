@@ -7,7 +7,7 @@ Aplikace běží jako jeden kontejnerový image publikovaný do `ghcr.io/vdolek/
 Sestavuje se z `Dockerfile` v kořeni repozitáře; kontext sestavení je kořen a solution leží v `src/`. `.dockerignore` vynechá vše mimo `src/` kromě `LICENSE.txt`.
 
 - `node:26-alpine` instaluje balíčky pnpm a spouští `build-libs.mjs`, `build-styles.mjs` a `build-icons.mjs`: knihovny frontendu, písma, moduly přeložené ze `src/App/EvilCase.App/ts`, balík stylopisů a ikony aplikace do `wwwroot`. Typy nekontroluje; to dělá sestavení v CI. Hlavní verzi Node.js pro CI určuje `src/App/EvilCase.App/.node-version`, pro image tag `node` v `Dockerfile`; změna hlavní verze mění obojí.
-- `sdk:11.0` obnoví a publikuje `EvilCase.Host` se `SkipFrontendLibs=true` a `wwwroot` bere z fáze Node. Balík Blazor WebAssembly přijde s ním. Host je předkompilovaný (ReadyToRun) pro `linux-musl` a architekturu z `TARGETARCH`, kterou nastavuje BuildKit ([ADR-0053](../docs/adr/0053-predkompilovany-server.md)).
+- `sdk:11.0` obnoví a publikuje `EvilCase.Host` se `SkipFrontendLibs=true` a `wwwroot` bere z fáze Node. Balík Blazor WebAssembly přijde s ním. Host je předkompilovaný (ReadyToRun) pro `linux-musl` a architekturu z `TARGETARCH`, kterou nastavuje BuildKit ([SHR-0015](../docs/adr/shared/SHR-0015-predkompilovany-image-dotnet.md)).
 - `aspnet:11.0-alpine` ho spouští pod uživatelem image bez práv roota na portu 8080. Vstupní bod je `EvilBrains.EvilCase.Host.dll`; `src/Directory.Build.props` assembly přejmenovává.
 - Publikace hostu vynechává `appsettings.Development.json` a `appsettings.Testing.json`.
 - `HEALTHCHECK` volá `/health/live` požadavkem HEAD přes `wget` z BusyBoxu.
@@ -28,7 +28,7 @@ Když publikuje image z `master` nebo z vydání, `.github/workflows/docker-home
 | Publikované předběžné vydání | jen verze, nikdy `latest` |
 | Ruční spuštění z jiné větve | název větve |
 
-Týdenní sestavení přináší do `edge` aktualizace balíčků, které poslední fáze instaluje přes `apk add`; `latest` je dostane s dalším vydáním. Základní image jsou v `Dockerfile` připnuté na digest a posouvá je až sloučený pull request Dependabota. Pull request, který zvedá `src/global.json`, neprojde CI, dokud se nesloučí image s tímto SDK. Nová hlavní verze SDK potřebuje image i `global.json` v jednom pull requestu ([ADR-0069](../docs/adr/0069-pripnute-zakladni-image.md)). Vydání se sestavuje bez sdílené cache, do které může zapsat kterékoli workflow repozitáře.
+Týdenní sestavení přináší do `edge` aktualizace balíčků, které poslední fáze instaluje přes `apk add`; `latest` je dostane s dalším vydáním. Základní image jsou v `Dockerfile` připnuté na digest a posouvá je až sloučený pull request Dependabota. Pull request, který zvedá `src/global.json`, neprojde CI, dokud se nesloučí image s tímto SDK. Nová hlavní verze SDK potřebuje image i `global.json` v jednom pull requestu ([SHR-0028](../docs/adr/shared/SHR-0028-pripnute-zakladni-image.md)). Vydání se sestavuje bez sdílené cache, do které může zapsat kterékoli workflow repozitáře.
 
 Pravidlo pro ruční spuštění zajišťuje, že takový běh odpovídá aspoň jednomu tagu: prázdný seznam tagů nic nepushne a atestace původu nemá digest k podpisu.
 
@@ -48,7 +48,7 @@ Jednorázové odkazy na soubory, které vydává MCP server, jsou absolutní URL
 
 ## Výměna klíčů a tokenů
 
-Klíč nebo token se mění jen při podezření na únik nebo při vypršení ([ADR-0050](../docs/adr/0050-vymena-klicu-jen-pri-uniku-nebo-vyprseni.md)). Proměnné níže jsou proměnné `.env` stacku Compose; po změně `.env` je nasadí `docker compose up -d`.
+Klíč nebo token se mění jen při podezření na únik nebo při vypršení ([SHR-0013](../docs/adr/shared/SHR-0013-zranitelnosti-a-klice.md)). Proměnné níže jsou proměnné `.env` stacku Compose; po změně `.env` je nasadí `docker compose up -d`.
 
 ### Klíč JWT (`EVILCASE_JWT_KEY`)
 
@@ -70,7 +70,7 @@ Aplikaci výměna nerozbije nic. Logy a trasy, které se odeslaly se smazaným k
 
 ### Token nasazení (`DOCKER_HOME_TOKEN`)
 
-Token je secret prostředí `docker-home` tohoto repozitáře (*Settings → Environments → docker-home*). Prostředí zakládá vlastník ručně a povoluje v něm jen větev `master` (*Deployment branches and tags → Selected branches and tags → `master`*). Secret repozitáře stejného jména existovat nesmí: přečetl by ho workflow z kterékoli větve ([ADR-0068](../docs/adr/0068-token-nasazeni-v-prostredi.md)).
+Token je secret prostředí `docker-home` tohoto repozitáře (*Settings → Environments → docker-home*). Prostředí zakládá vlastník ručně a povoluje v něm jen větev `master` (*Deployment branches and tags → Selected branches and tags → `master`*). Secret repozitáře stejného jména existovat nesmí: přečetl by ho workflow z kterékoli větve ([SHR-0027](../docs/adr/shared/SHR-0027-token-nasazeni-v-prostredi.md)).
 
 Na GitHubu vznikne nový fine-grained token s *Actions: Read and write* jen na `docker-home` a uloží se do secretu `DOCKER_HOME_TOKEN` v prostředí `docker-home`. Starý token se pak na GitHubu zruší.
 
