@@ -29,6 +29,9 @@ read. Detail sits next to what it describes: `docs/sdd/`, `docs/adr/`, `deploy/R
   owner's disk are read-only reference.
 - Code that falsifies an SDD beyond the change at hand is a question to the owner.
 - A pwsh script sets `Set-StrictMode` and `$ErrorActionPreference`.
+- A question to the owner goes to the conversation, never a GitHub issue, each its own message with a
+  `PushNotification`.
+- `add` and `commit` go in one call.
 
 ## Commands
 

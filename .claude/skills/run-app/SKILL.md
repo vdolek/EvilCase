@@ -5,9 +5,9 @@ description: Run EvilCase locally — one host serving the API and the Blazor fr
 
 # Run EvilCase
 
-`Start-EvilCase.ps1` next to this file is how a validation runs the app: agents run side by side,
-so every run takes a port and a database of its own. `dotnet r run` and the `evilcase` preview
-server share the fixed 5000 and belong to whoever took it first.
+`Start-EvilCase.ps1` next to this file is how a validation runs the app: every run takes a port and
+a database of its own, so two can run at once. `dotnet r run` and the `evilcase` preview server
+share the fixed 5000 and belong to whoever took it first.
 
 ## Prerequisites
 
@@ -19,11 +19,7 @@ storage root comes from `appsettings.Development.json`, not `.env`.
 
 In Claude Code on the web `.claude/hooks/session-start.sh` does all of it at session start, and
 `session-start.project.sh` beside it restates the connection string, the seed and the JWT keys; a
-change to any of them changes that hook in the same commit. The `.env` lands in the main checkout only, and a worktree copies it:
-
-```bash
-cp "$(git rev-parse --path-format=absolute --git-common-dir)/../src/EvilCase.Host/.env" src/EvilCase.Host/.env
-```
+change to any of them changes that hook in the same commit.
 
 ## Run
 
@@ -48,7 +44,8 @@ pwsh .claude/skills/run-app/Start-EvilCase.ps1 -Stop -Port 41449
   write check passes.
 - `curl -sk -b jar $url/api/cases` → `{"items":[]}` until cases exist, without the cookie `401`.
 - `GET /api/nope` → `404`, never the app's HTML.
-- `$url` redirects to `/login`; sign in, open `/cases`. The first WebAssembly load takes a few
+- By hand in a browser, through Claude in Chrome only (`.claude/rules/browser.md`): `$url`
+  redirects to `/login`; sign in, open `/cases`. The first WebAssembly load takes a few
   seconds.
 
 ## Screenshots

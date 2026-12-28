@@ -1,6 +1,6 @@
 # ADR-0036: Nejasnost je otázka vlastníkovi v konverzaci, ne issue; dotčený úkol čeká na odpověď
 
-- **Stav:** Platí
+- **Stav:** Nahrazeno ADR-0059
 - **Datum rozhodnutí:** 2026-10-30
 - **Oblast:** Práce s AI
 - **Důvod:** potvrzený vlastníkem
@@ -37,4 +37,4 @@ bez odpovědi.
 ## Zdroje
 
 - PR #37, #81, #252, #691
-- [`.claude/rules/agents.md`](../../.claude/rules/agents.md)
+- `.claude/rules/agents.md`

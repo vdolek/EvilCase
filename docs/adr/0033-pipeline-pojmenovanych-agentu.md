@@ -47,6 +47,6 @@ modelu session (PR #318).
 
 - PR #249, #318, #345, #524, #666
 - `.claude/agents/`
-- [`.claude/rules/agents.md`](../../.claude/rules/agents.md)
+- `.claude/rules/agents.md`
 - `slice-pipeline.js`, `pr-work.js`
 - `product-loop/SKILL.md`

@@ -76,11 +76,11 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0029](0029-telemetrie-pres-opentelemetry.md) | Telemetrie jde přes OpenTelemetry a OTLP a nese identifikátory, ne obsah | Telemetrie | 2026-12-25 | Platí |
 | [0030](0030-instrukce-pro-ai.md) | Instrukce pro AI jsou krátké, načítají se podle oblasti a jejich délku hlídá CI | Práce s AI | 2026-08-04 | Platí |
 | [0031](0031-chranene-soubory-meni-jen-vlastnik.md) | CLAUDE.md a .claude/** mění jen vlastník; SDD mění agent se změnou chování | Práce s AI | 2026-12-16 | Platí |
-| [0032](0032-delegace-do-subagentu-ve-worktree.md) | Hlavní vlákno orchestruje; každou změnu repozitáře dělá subagent ve vlastním worktree | Práce s AI | 2026-08-07 | Platí |
+| [0032](0032-delegace-do-subagentu-ve-worktree.md) | Hlavní vlákno orchestruje; každou změnu repozitáře dělá subagent ve vlastním worktree | Práce s AI | 2026-08-07 | Nahrazeno ADR-0058 |
 | [0033](0033-pipeline-pojmenovanych-agentu.md) | Slice prochází agenty architect, coder a reviewer s připnutými modely; malá změna jde rychlou cestou | Práce s AI | 2026-10-30 | Zrušeno ([ADR-0042](0042-zruseni-vize-smycky-a-agentu.md)) |
 | [0034](0034-code-review-pred-predanim.md) | Pull request měnící chování jde vlastníkovi až po jednom code review s opravenými nálezy | Práce s AI | 2026-10-21 | Platí |
 | [0035](0035-agent-nemerguje-stav-nesou-stitky.md) | Agent nikdy nemerguje ani neuzavírá konverzace; stav pull requestu nesou štítky | Práce s AI | 2026-10-27 | Platí |
-| [0036](0036-otazky-vlastnikovi-v-konverzaci.md) | Nejasnost je otázka vlastníkovi v konverzaci, ne issue; dotčený úkol čeká na odpověď | Práce s AI | 2026-10-30 | Platí |
+| [0036](0036-otazky-vlastnikovi-v-konverzaci.md) | Nejasnost je otázka vlastníkovi v konverzaci, ne issue; dotčený úkol čeká na odpověď | Práce s AI | 2026-10-30 | Nahrazeno ADR-0059 |
 | [0037](0037-produktova-smycka.md) | Produktová smyčka staví vizi po jednom slice z issues označených loop | Práce s AI | 2026-08-25 | Zrušeno ([ADR-0042](0042-zruseni-vize-smycky-a-agentu.md)) |
 | [0038](0038-sdd-a-adr.md) | SDD říká jak a ADR proč | Dokumentace a pravidla repozitáře | 2026-12-26 | Platí |
 | [0039](0039-jazyk-a-styl-textu.md) | Dokumentace je česky, kód a historie gitu anglicky, texty na GitHubu anglicky i česky; text říká jen to, co platí | Dokumentace a pravidla repozitáře | 2026-12-26 | Platí |
@@ -101,3 +101,6 @@ vybíralo. Co už říká jiný dokument nebo pravidlo, neopisuje a odkazuje na 
 | [0054](0054-komprese-odpovedi-api.md) | Odpovědi API se komprimují; odpověď s tajemstvím ne | Bezpečnost a přihlášení | 2026-12-27 | Platí |
 | [0055](0055-enumerace-jako-text.md) | Enumerace se ukládají a posílají jako text a kód nezávisí na číslech členů | Architektura | 2026-12-27 | Platí |
 | [0056](0056-bezpecnostni-hlavicky-a-jeden-origin.md) | Aplikace slouží jen vlastnímu originu a posílá co nejpřísnější sadu bezpečnostních hlaviček | Bezpečnost a přihlášení | 2026-12-27 | Platí |
+| [0057](0057-prohlizec-pro-ai.md) | AI zkouší v prohlížeči přes rozšíření Claude in Chrome | Práce s AI | 2026-12-28 | Platí |
+| [0058](0058-ai-pracuje-v-hlavnim-checkoutu.md) | AI pracuje v hlavním checkoutu jako každá jiná session; delegace ani worktree nejsou povinné | Práce s AI | 2026-12-28 | Platí |
+| [0059](0059-otazky-vlastnikovi-jen-v-konverzaci.md) | Otázka vlastníkovi jde do konverzace, ne do issue; dotčený úkol čeká na odpověď | Práce s AI | 2026-12-28 | Platí |

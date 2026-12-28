@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 <#
-    Runs the host on a port and a database of its own, so parallel agents cannot take each
+    Runs the host on a port and a database of its own, so runs side by side cannot take each
     other's; any number of runs share one checkout. Prints the URL, and nothing else, on stdout.
 
         ./.claude/skills/run-app/Start-EvilCase.ps1                    # prints https://localhost:<port>
@@ -8,7 +8,7 @@
         ./.claude/skills/run-app/Start-EvilCase.ps1 -Stop -All         # every run of this checkout
 
     -Stop kills the host, drops the database and removes the run's files. It takes -Port, the port
-    the start printed — the runs beside it belong to other agents, and a -Port naming none of them
+    the start printed — the runs beside it belong to others, and a -Port naming none of them
     fails. -All is for the checkout, not for one's own run. A start that failed needs -Stop too:
     whatever it got as far as creating is still there, and it says so.
 

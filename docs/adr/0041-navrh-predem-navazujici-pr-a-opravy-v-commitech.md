@@ -17,8 +17,9 @@ Vlastník čte pull request commit po commitu.
   vzhledu se nejdřív navrhne na návrhovém plátně mimo repozitář, v desktopové i mobilní velikosti,
   a pull request pak nese snímky výsledku.
 - Plánuje jiný model, než implementuje.
-- Práce větší než jedno téma jde řadou navazujících pull requestů: každý je jedno téma a míří
-  na větev pod sebou. CI běží na každé vrstvě (ADR-0024).
+- Práce větší než jedno téma nebo moc velká na jedno přečtení končí vždy řadou navazujících pull
+  requestů: každý je jedno téma, míří na větev pod sebou a vlastník je dostane všechny najednou
+  v pořadí sloučení. CI běží na každé vrstvě (ADR-0024).
 - Opravy z review se skládají do původních commitů, aby každý commit dával smysl jako celek.
   Vlastní commit dostane jen oprava, která stojí sama.
 
@@ -47,6 +48,7 @@ merge. U těchto dvou zdroje důvod neuvádějí.
 ## Zdroje
 
 - PR #108, #318, #666, #880
+- Rozhodnutí vlastníka z 2026-12-27, mimo repozitář
 - [`.claude/rules/workflow.md`](../../.claude/rules/workflow.md),
   [`.claude/rules/screens.md`](../../.claude/rules/screens.md),
   [`.claude/rules/github.md`](../../.claude/rules/github.md)
