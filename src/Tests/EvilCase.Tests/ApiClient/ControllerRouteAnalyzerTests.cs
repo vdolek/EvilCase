@@ -34,7 +34,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1001");
+        AssertIds(diagnostics, "EC1001");
     }
 
     [Test]
@@ -50,7 +50,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1002");
+        AssertIds(diagnostics, "EC1002");
     }
 
     [Test]
@@ -66,7 +66,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1003");
+        AssertIds(diagnostics, "EC1003");
     }
 
     [Test]
@@ -82,7 +82,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1003");
+        AssertIds(diagnostics, "EC1003");
     }
 
     [Test]
@@ -98,7 +98,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1003");
+        AssertIds(diagnostics, "EC1003");
     }
 
     [Test]
@@ -114,7 +114,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1004");
+        AssertIds(diagnostics, "EC1004");
     }
 
     [Test]
@@ -130,7 +130,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1006");
+        AssertIds(diagnostics, "EC1006");
     }
 
     [Test]
@@ -146,7 +146,7 @@ public class ControllerRouteAnalyzerTests
             }
             """);
 
-        AssertIds(diagnostics, "EB1006");
+        AssertIds(diagnostics, "EC1006");
     }
 
     [Test]

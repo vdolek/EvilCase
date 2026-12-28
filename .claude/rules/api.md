@@ -15,7 +15,7 @@ One process serves everything: `/api/**` is the API,
 ## API client
 
 Controllers are the single source of truth and DTOs live in `EvilCase.Api.Contract`; the client
-is generated from the controller sources. The `EB0xxx` and `EB1xxx` diagnostics are the spec for
+is generated from the controller sources. The `EC0xxx` and `EC1xxx` diagnostics are the spec for
 both: read the diagnostic, never work around it.
 
 ## Secrets and logging

@@ -16,7 +16,7 @@ tvarech dat. První řešení drželo zdroj pravdy v rozhraních Refit, která k
 - Kontrolery jsou jediný zdroj pravdy o API. Generátor zdrojového kódu čte při sestavení jejich
   zdroje a vytváří typované klienty v `EvilCase.Api.Client`; klient na projektu API nezávisí.
 - DTO sdílí server i klient přes `EvilCase.Api.Contract`.
-- Tvar kontrolerů hlídají analyzátory jako chyby sestavení. Diagnostika `EB0xxx` a `EB1xxx` je
+- Tvar kontrolerů hlídají analyzátory jako chyby sestavení. Diagnostika `EC0xxx` a `EC1xxx` je
   specifikací; neobchází se.
 - Upload a download souborů jdou ručně psaným klientem: generátor neumí multipart formulář ani proud
   bajtů.

@@ -1104,16 +1104,16 @@ roslynator_compiler_diagnostic_fix.cs8767.enabled = true
 [*.cs]
 
 # EvilCase.Analyzers
-dotnet_diagnostic.EB0001.severity = warning    # Single-line comment should begin with a space (SA1005)
-dotnet_diagnostic.EB0002.severity = warning    # Single-line comment should be preceded by a blank line (SA1515)
-dotnet_diagnostic.EB0003.severity = warning    # Single-line comment should not be followed by a blank line (SA1512)
-dotnet_diagnostic.EB0004.severity = error      # Using directives should be ordered (SA1208/SA1210)
-dotnet_diagnostic.EB0005.severity = error      # ArgumentNullException.ThrowIfNull guards a non-nullable parameter
-dotnet_diagnostic.EB0006.severity = error      # Member should have a block body
-dotnet_diagnostic.EB0007.severity = error      # Controller must not take constructor dependencies
-dotnet_diagnostic.EB0008.severity = error      # Action parameter out of order
-dotnet_diagnostic.EB0009.severity = error      # Entity is reached through Set<TEntity>() instead of its typed DbSet
-dotnet_diagnostic.EB0010.severity = error      # Where predicate joins conditions with '&&'
+dotnet_diagnostic.EC0001.severity = warning    # Single-line comment should begin with a space (SA1005)
+dotnet_diagnostic.EC0002.severity = warning    # Single-line comment should be preceded by a blank line (SA1515)
+dotnet_diagnostic.EC0003.severity = warning    # Single-line comment should not be followed by a blank line (SA1512)
+dotnet_diagnostic.EC0004.severity = error      # Using directives should be ordered (SA1208/SA1210)
+dotnet_diagnostic.EC0005.severity = error      # ArgumentNullException.ThrowIfNull guards a non-nullable parameter
+dotnet_diagnostic.EC0006.severity = error      # Member should have a block body
+dotnet_diagnostic.EC0007.severity = error      # Controller must not take constructor dependencies
+dotnet_diagnostic.EC0008.severity = error      # Action parameter out of order
+dotnet_diagnostic.EC0009.severity = error      # Entity is reached through Set<TEntity>() instead of its typed DbSet
+dotnet_diagnostic.EC0010.severity = error      # Where predicate joins conditions with '&&'
 
 # Generator tests compile C# fixture sources held in raw string literals; their line endings are irrelevant
 [Tests/EvilCase.Tests/ApiClient/*.cs]

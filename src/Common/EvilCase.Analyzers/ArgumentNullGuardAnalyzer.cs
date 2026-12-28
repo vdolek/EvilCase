@@ -10,7 +10,7 @@ namespace EvilBrains.EvilCase.Analyzers;
 public sealed class ArgumentNullGuardAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor GuardsNonNullable = new(
-        "EB0005",
+        "EC0005",
         "ArgumentNullException.ThrowIfNull guards a non-nullable parameter",
         "ArgumentNullException.ThrowIfNull guards '{0}', which the nullable context already keeps non-null",
         "EvilBrains.Usage",

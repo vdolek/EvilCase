@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace EvilBrains.EvilCase.Analyzers;
 
 /// <summary>
-/// An unattributed parameter ranks with the CancellationToken; EB1005 keeps every other one attributed.
+/// An unattributed parameter ranks with the CancellationToken; EC1005 keeps every other one attributed.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ActionParameterOrderAnalyzer : DiagnosticAnalyzer
@@ -27,7 +27,7 @@ public sealed class ActionParameterOrderAnalyzer : DiagnosticAnalyzer
     private const int TokenRank = 4;
 
     private static readonly DiagnosticDescriptor ParameterOutOfOrder = new(
-        "EB0008",
+        "EC0008",
         "Action parameter out of order",
         "Parameter '{0}' must come before '{1}': action parameters run [FromServices], [FromRoute], [FromQuery], [FromBody], CancellationToken",
         "EvilBrains.Design",

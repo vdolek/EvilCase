@@ -11,7 +11,7 @@ namespace EvilBrains.EvilCase.Analyzers;
 public sealed class WhereConjunctionAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor Conjunction = new(
-        "EB0010",
+        "EC0010",
         "Where predicate joins conditions with '&&'",
         "Split the Where predicate into consecutive Where calls, one per condition",
         "EvilBrains.Usage",

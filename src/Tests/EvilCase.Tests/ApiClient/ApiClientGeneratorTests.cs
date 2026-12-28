@@ -339,7 +339,7 @@ public class ApiClientGeneratorTests
             }
             """);
 
-        var diagnostic = diagnostics.Single(static x => string.Equals(x.Id, "EB1001", StringComparison.Ordinal));
+        var diagnostic = diagnostics.Single(static x => string.Equals(x.Id, "EC1001", StringComparison.Ordinal));
         var lineSpan = diagnostic.Location.GetLineSpan();
 
         using (Assert.EnterMultipleScope())
@@ -352,14 +352,14 @@ public class ApiClientGeneratorTests
     [Test]
     public void MissingControllerRouteIsReportedTest()
     {
-        AssertDiagnosticInController("EB1001", "", route: null);
+        AssertDiagnosticInController("EC1001", "", route: null);
     }
 
     [Test]
     public void MissingActionRouteIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1002",
+            "EC1002",
             """
             [HttpGet]
             public Task<ItemResponse> GetItems() => throw null!;
@@ -370,7 +370,7 @@ public class ApiClientGeneratorTests
     public void MultipleHttpMethodAttributesAreReportedTest()
     {
         AssertDiagnostic(
-            "EB1002",
+            "EC1002",
             """
             [HttpGet("")]
             [HttpPost("")]
@@ -382,7 +382,7 @@ public class ApiClientGeneratorTests
     public void LeadingSlashRouteIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1003",
+            "EC1003",
             """
             [HttpGet("/items")]
             public Task<ItemResponse> GetItems() => throw null!;
@@ -393,7 +393,7 @@ public class ApiClientGeneratorTests
     public void RouteTokenIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1003",
+            "EC1003",
             """
             [HttpGet("[action]")]
             public Task<ItemResponse> GetItems() => throw null!;
@@ -404,7 +404,7 @@ public class ApiClientGeneratorTests
     public void CatchAllRoutePlaceholderIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1003",
+            "EC1003",
             """
             [HttpGet("{*path}")]
             public Task<ItemResponse> GetItems() => throw null!;
@@ -415,7 +415,7 @@ public class ApiClientGeneratorTests
     public void NonKebabCaseRouteIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1004",
+            "EC1004",
             """
             [HttpGet("items_list")]
             public Task<ItemResponse> GetItems() => throw null!;
@@ -426,7 +426,7 @@ public class ApiClientGeneratorTests
     public void ControllerRouteWithoutApiPrefixIsReportedTest()
     {
         AssertDiagnosticInController(
-            "EB1006",
+            "EC1006",
             """
             [HttpGet("")]
             public Task<ItemResponse> GetItems() => throw null!;
@@ -464,7 +464,7 @@ public class ApiClientGeneratorTests
     public void MissingBindingAttributeIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1005",
+            "EC1005",
             """
             [HttpGet("")]
             public Task<ItemResponse> GetItems(string filter) => throw null!;
@@ -498,7 +498,7 @@ public class ApiClientGeneratorTests
     public void UnresolvableReturnTypeIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1014",
+            "EC1014",
             """
             [HttpGet("")]
             public Task<ActionResult<ServerOnlyResponse>> GetItems() => throw null!;
@@ -509,7 +509,7 @@ public class ApiClientGeneratorTests
     public void UnmatchedRoutePlaceholderIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1010",
+            "EC1010",
             """
             [HttpGet("{itemId}")]
             public Task<ItemResponse> GetItem() => throw null!;
@@ -520,7 +520,7 @@ public class ApiClientGeneratorTests
     public void RouteParameterWithoutPlaceholderIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1010",
+            "EC1010",
             """
             [HttpGet("")]
             public Task<ItemResponse> GetItem([FromRoute] Guid id) => throw null!;
@@ -531,7 +531,7 @@ public class ApiClientGeneratorTests
     public void MultipleBodyParametersAreReportedTest()
     {
         AssertDiagnostic(
-            "EB1011",
+            "EC1011",
             """
             [HttpPost("")]
             public Task Create([FromBody] ItemRequest first, [FromBody] ItemRequest second) => throw null!;
@@ -542,7 +542,7 @@ public class ApiClientGeneratorTests
     public void FromFormParameterIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1012",
+            "EC1012",
             """
             [HttpPost("")]
             public Task Create([FromForm] string name) => throw null!;
@@ -553,7 +553,7 @@ public class ApiClientGeneratorTests
     public void NullableRouteParameterIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1013",
+            "EC1013",
             """
             [HttpGet("{id}")]
             public Task<ItemResponse> GetItem([FromRoute] int? id) => throw null!;
@@ -564,7 +564,7 @@ public class ApiClientGeneratorTests
     public void TypeNotVisibleToClientIsReportedTest()
     {
         AssertDiagnostic(
-            "EB1014",
+            "EC1014",
             """
             [HttpPost("")]
             public Task Create([FromBody] ServerOnlyRequest request) => throw null!;
@@ -589,7 +589,7 @@ public class ApiClientGeneratorTests
             """;
 
         AssertDiagnostic(
-            "EB1015",
+            "EC1015",
             """
             [HttpGet("")]
             public Task<ItemResponse> GetItems([FromQuery] ComplexQuery query) => throw null!;
@@ -757,7 +757,7 @@ public class ApiClientGeneratorTests
             """;
 
         AssertDiagnostic(
-            "EB1015",
+            "EC1015",
             """
             [HttpGet("")]
             public Task<ItemResponse> GetItems([FromQuery] ComplexQuery query) => throw null!;
@@ -770,7 +770,7 @@ public class ApiClientGeneratorTests
     {
         var (diagnostics, _) = GeneratorTestHost.Run(DuplicateControllers);
 
-        Assert.That(diagnostics.Select(static x => x.Id), Does.Contain("EB1016"));
+        Assert.That(diagnostics.Select(static x => x.Id), Does.Contain("EC1016"));
     }
 
     private static string GeneratedClient(Compilation output)

@@ -9,7 +9,7 @@ namespace EvilBrains.EvilCase.Analyzers;
 public sealed class ControllerConstructorAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor NoConstructorDependencies = new(
-        "EB0007",
+        "EC0007",
         "Controller must not take constructor dependencies",
         "Controller '{0}' takes '{1}' in its constructor; an action takes it as a [FromServices] parameter",
         "EvilBrains.Design",
