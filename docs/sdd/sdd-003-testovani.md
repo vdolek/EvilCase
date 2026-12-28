@@ -20,7 +20,7 @@ Vrstvy testů a povinné testy.
 - Hosting testy nad reálnou pipeline: autentizace, hlavičky, rate limiting, routing.
 - Netriviální čistá doménová logika se testuje bez databáze.
 - Playwright v `App/EvilCase.App/e2e` proti publikovanému hostu na desktopu a mobilu: co ukáže až
-  produkční sestavení (ADR-0047).
+  produkční sestavení (EC-0034).
 
 ### Povinné testy
 

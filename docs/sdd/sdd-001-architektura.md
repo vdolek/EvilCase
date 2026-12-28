@@ -26,7 +26,8 @@ a rotující refresh token v `__Host-` cookie (SDD-006).
 Aplikace slouží jen vlastnímu originu a nemá CORS. Host posílá s každou odpovědí bezpečnostní
 hlavičky; obsah souboru nese místo CSP aplikace vlastní `sandbox`. `Strict-Transport-Security`
 posílá jen reverzní proxy. Sadu hlaviček popisuje
-[ADR-0056](../adr/0056-bezpecnostni-hlavicky-a-jeden-origin.md).
+[SHR-0018](../adr/shared/SHR-0018-bezpecnostni-hlavicky.md), výjimky
+[EC-0038](../adr/EC-0038-bezpecnostni-hlavicky-a-jeden-origin.md).
 
 Nasazení je jeden kontejnerový image v compose stacku. Databáze do stacku nepatří;
 connection string míří na existující PostgreSQL (`deploy/README.md`).
@@ -86,7 +87,7 @@ přes OTLP je volitelný a zapíná ho prostředí (SDD-002).
 Nastavení bez tajemství — vydavatel a publikum tokenu, jeho platnosti, lockout, přepínače
 migrace a seedu — jsou v `appsettings.json` a přepisují se proměnnými prostředí s prefixem
 `EvilBrains__EvilCase__`. Secrets nasazených prostředí přicházejí jen z proměnných prostředí. Vývojové
-hodnoty nese `appsettings.Development.json`, vlastní `src/EvilCase.Host/.env` (ADR-0064).
+hodnoty nese `appsettings.Development.json`, vlastní `src/EvilCase.Host/.env` (EC-0041).
 Neplatné nastavení hostu zastaví start a jmenuje klíč.
 
 Aplikace běží v prostředí Production, Staging nebo Development; určuje ho

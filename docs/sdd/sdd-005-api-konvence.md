@@ -18,7 +18,8 @@ Tvary API a klienta.
   Neznámá cesta pod `/api` je 404 jako Problem Details, nikdy `index.html` frontendu.
 - Každá odpověď pod `/api`, i chybová, nese `Cache-Control: no-store`.
 - JSON a Problem Details pod `/api` se komprimují Brotli nebo gzipem, i přes HTTPS
-  ([ADR-0054](../adr/0054-komprese-odpovedi-api.md)). Obsah souborů a archivy se nekomprimují.
+  ([SHR-0029](../adr/shared/SHR-0029-komprese-odpovedi-api.md),
+  [EC-0036](../adr/EC-0036-komprese-odpovedi-api.md)). Obsah souborů a archivy se nekomprimují.
 - Odpověď nesoucí tajemství se nekomprimuje: `/api/api-tokens`. `/mcp` se nekomprimuje vůbec.
   Nový endpoint s tajemstvím v těle odpovědi se z komprese vyjímá.
 - Business služba vrací kontraktní DTO; žádná druhá sada modelů.
