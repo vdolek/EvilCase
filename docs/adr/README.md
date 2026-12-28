@@ -111,3 +111,4 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [0062](0062-lint-a-format-typescriptu.md) | Vlastní TypeScript kontroluje ESLint a Prettier, i v CI | Testování a kvalita | 2026-12-28 | Platí |
 | [0063](0063-presne-verze-balicku-npm.md) | Balíčky npm mají přesné verze | CI, verze a závislosti | 2026-12-28 | Platí |
 | [0064](0064-image-za-proxy-a-vyvojove-hodnoty.md) | Aplikace se nasazuje jako jeden image za reverzní proxy a po klonu běží s vývojovými hodnotami z repozitáře | Nasazení a provoz | 2026-12-28 | Platí |
+| [0065](0065-zakaz-indexovani.md) | Aplikace zakazuje indexování všem vyhledávačům | Bezpečnost a přihlášení | 2026-12-28 | Platí |
