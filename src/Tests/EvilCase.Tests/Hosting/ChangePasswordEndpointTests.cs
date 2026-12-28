@@ -8,7 +8,7 @@ namespace EvilBrains.EvilCase.Tests.Hosting;
 
 public class ChangePasswordEndpointTests
 {
-    private const string Path = AuthRoute.Path + "/change-password";
+    private const string Path = AuthRoute.Path + "/password";
 
     private readonly IAuthService authService = Substitute.For<IAuthService>();
 
@@ -77,7 +77,7 @@ public class ChangePasswordEndpointTests
     {
         var body = new ChangePasswordRequest { CurrentPassword = "current", NewPassword = newPassword };
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Path, UriKind.Relative)) { Content = JsonContent.Create(body) };
+        using var request = new HttpRequestMessage(HttpMethod.Put, new Uri(Path, UriKind.Relative)) { Content = JsonContent.Create(body) };
 
         if (accessToken is not null)
             request.Headers.Authorization = new("Bearer", accessToken);

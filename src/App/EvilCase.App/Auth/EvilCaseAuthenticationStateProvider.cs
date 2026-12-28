@@ -74,7 +74,7 @@ internal sealed class EvilCaseAuthenticationStateProvider(
         try
         {
             if (everywhere)
-                await authClient.LogoutAll(token);
+                await authClient.LogoutEverywhere(token);
             else
                 await authClient.Logout(token);
         }

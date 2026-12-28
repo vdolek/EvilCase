@@ -152,7 +152,7 @@ public class SessionRenewalTests
     public async Task AFailedSignOutEverywhereKeepsTheSession()
     {
         var authClient = Substitute.For<IAuthClient>();
-        authClient.LogoutAll(Arg.Any<CancellationToken>()).ThrowsAsync(new ApiException(HttpStatusCode.TooManyRequests, responseBody: null));
+        authClient.LogoutEverywhere(Arg.Any<CancellationToken>()).ThrowsAsync(new ApiException(HttpStatusCode.TooManyRequests, responseBody: null));
         var store = ExpiringSession.Store();
 
         using var provider = new EvilCaseAuthenticationStateProvider(store, authClient, new StubEarlyRefresh(refreshed: null), NullLogger<EvilCaseAuthenticationStateProvider>.Instance);

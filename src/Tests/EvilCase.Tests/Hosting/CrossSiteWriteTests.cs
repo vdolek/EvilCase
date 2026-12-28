@@ -97,7 +97,7 @@ public class CrossSiteWriteTests
     [Test]
     public async Task AReadIsNeverChecked()
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthRoute.Path + "/user-info", UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(AuthRoute.Path + "/me", UriKind.Relative));
         request.Headers.Add("Sec-Fetch-Site", "cross-site");
 
         using var response = await this.client.SendAsync(request);

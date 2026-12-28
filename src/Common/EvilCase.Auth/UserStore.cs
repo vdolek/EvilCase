@@ -35,6 +35,17 @@ internal sealed class UserStore(IDbSession dbSession) : IUserStore
         await dbSession.Current.SaveChangesAsync(token);
     }
 
+    public async Task RehashPassword(Guid userId, string currentHash, string newHash, CancellationToken token)
+    {
+        await dbSession.Current.Users
+            .IgnoreQueryFilters()
+            .Where(user => user.Id == userId)
+            .Where(user => user.PasswordHash == currentHash)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(static user => user.PasswordHash, newHash),
+                token);
+    }
+
     public async Task SetPasswordHash(Guid userId, string passwordHash, CancellationToken token)
     {
         await dbSession.Current.Users

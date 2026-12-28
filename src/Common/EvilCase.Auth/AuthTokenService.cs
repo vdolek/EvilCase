@@ -12,6 +12,9 @@ namespace EvilBrains.EvilCase.Auth;
 // a config reload would sign tokens the validation side rejects.
 internal sealed class AuthTokenService(IOptions<AuthSettings> options, TimeProvider timeProvider) : IAuthTokenService
 {
+    // Validation has no clock skew, so a token must already be valid on an instance whose clock runs behind.
+    private static readonly TimeSpan NotBeforeLeeway = TimeSpan.FromSeconds(30);
+
     private static readonly JsonWebTokenHandler TokenHandler = new();
 
     public AccessToken Generate(User user, Guid authSessionId)
@@ -27,6 +30,7 @@ internal sealed class AuthTokenService(IOptions<AuthSettings> options, TimeProvi
             Issuer = jwt.Issuer,
             Audience = jwt.Audience,
             IssuedAt = now,
+            NotBefore = now.Subtract(NotBeforeLeeway),
             Expires = expires,
             SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256),
             Claims = new Dictionary<string, object>(StringComparer.Ordinal)

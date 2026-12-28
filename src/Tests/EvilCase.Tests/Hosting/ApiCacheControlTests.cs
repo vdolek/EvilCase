@@ -52,10 +52,10 @@ public class ApiCacheControlTests
 
         for (var i = 0; i < 10; i++)
         {
-            using var spent = await caller.PostAsync(new Uri("/api/auth/logout-all", UriKind.Relative), content: null);
+            using var spent = await caller.PostAsync(new Uri("/api/auth/logout-everywhere", UriKind.Relative), content: null);
         }
 
-        using var response = await caller.PostAsync(new Uri("/api/auth/logout-all", UriKind.Relative), content: null);
+        using var response = await caller.PostAsync(new Uri("/api/auth/logout-everywhere", UriKind.Relative), content: null);
 
         using (Assert.EnterMultipleScope())
         {

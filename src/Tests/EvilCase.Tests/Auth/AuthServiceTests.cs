@@ -1,4 +1,6 @@
 using EvilBrains.EvilCase.Auth;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 
 namespace EvilBrains.EvilCase.Tests.Auth;
 
@@ -26,6 +28,26 @@ public class AuthServiceTests
             Assert.That(session.Email, Is.EqualTo(AuthTestHarness.Email));
             Assert.That(session.Role, Is.EqualTo(this.harness.User.Role));
             Assert.That(this.harness.RefreshTokens.All, Has.Count.EqualTo(1));
+        }
+    }
+
+    [Test]
+    public async Task SigningInRehashesAPasswordStoredInAnOlderFormat()
+    {
+        var older = new PasswordHasher<object>(Options.Create(new PasswordHasherOptions { CompatibilityMode = PasswordHasherCompatibilityMode.IdentityV2 }));
+        var stored = older.HashPassword(null!, AuthTestHarness.Password);
+        await this.harness.Users.SetPasswordHash(this.harness.User.Id, stored, CancellationToken.None);
+
+        await this.harness.SignIn();
+
+        var rehashed = this.harness.Users.GetUser(this.harness.User.Id).PasswordHash;
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(rehashed, Is.Not.EqualTo(stored));
+            Assert.That(
+                AuthTestHarness.PasswordHasher.VerifyHashedPassword(null!, rehashed, AuthTestHarness.Password),
+                Is.EqualTo(PasswordVerificationResult.Success));
         }
     }
 

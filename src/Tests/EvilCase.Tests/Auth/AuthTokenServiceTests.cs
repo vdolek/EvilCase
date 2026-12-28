@@ -62,4 +62,15 @@ public class AuthTokenServiceTests
             Assert.That(token.ValidTo, Is.EqualTo(generated.ExpiresAt).Within(TimeSpan.FromSeconds(1)));
         }
     }
+
+    [Test]
+    public void TheTokenIsValidOnAnInstanceWhoseClockRunsBehind()
+    {
+        var harness = new AuthTestHarness();
+        var service = new AuthTokenService(Options.Create(harness.Settings), harness.Time);
+
+        var token = new JsonWebTokenHandler().ReadJsonWebToken(service.Generate(harness.User, AuthSessionId).Value);
+
+        Assert.That(token.ValidFrom, Is.EqualTo(harness.Time.UtcNow.AddSeconds(-30)).Within(TimeSpan.FromSeconds(1)));
+    }
 }

@@ -16,4 +16,9 @@ internal interface IUserStore
     /// For the signed-in tenant's user only.
     /// </summary>
     public Task SetPasswordHash(Guid userId, string passwordHash, CancellationToken token);
+
+    /// <summary>
+    /// At sign-in, before a tenant is known. Writes nothing when the password changed meanwhile.
+    /// </summary>
+    public Task RehashPassword(Guid userId, string currentHash, string newHash, CancellationToken token);
 }

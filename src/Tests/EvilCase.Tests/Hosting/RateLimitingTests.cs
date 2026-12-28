@@ -51,7 +51,7 @@ public class RateLimitingTests
 
         for (var i = 0; i < AuthPermitLimit + 1; i++)
         {
-            using var response = await this.client.PostAsync(new Uri("/api/auth/logout-all", UriKind.Relative), content: null);
+            using var response = await this.client.PostAsync(new Uri("/api/auth/logout-everywhere", UriKind.Relative), content: null);
 
             statusCodes.Add(response.StatusCode);
         }
@@ -71,7 +71,7 @@ public class RateLimitingTests
 
         for (var i = 0; i < PastTheLimit; i++)
         {
-            using var request = new HttpRequestMessage(new HttpMethod(method), new Uri("/api/auth/user-info", UriKind.Relative));
+            using var request = new HttpRequestMessage(new HttpMethod(method), new Uri("/api/auth/me", UriKind.Relative));
             using var response = await this.client.SendAsync(request);
 
             statusCodes.Add(response.StatusCode);
