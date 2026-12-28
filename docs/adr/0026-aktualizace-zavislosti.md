@@ -13,10 +13,12 @@ GitHub Actions a základní image v `Dockerfile`. Dřív měly skupinu jen těsn
 ## Rozhodnutí
 
 - Dependabot kontroluje všech pět zdrojů jednou týdně, s odkladem sedm dní od vydání.
-  Bezpečnostní aktualizace odklad nemají (PR #805).
+  Odklad nemají bezpečnostní aktualizace (PR #805) a základní image
+  ([ADR-0069](0069-pripnute-zakladni-image.md)).
 - Aktualizace minor a patch jdou za každý ze zdrojů NuGet, npm, akce a základní image v jednom pull requestu.
   Major jde zvlášť; u NuGet spolu jen těsně svázané balíčky.
 - Verze NuGet drží `Directory.Packages.props`, verze npm jsou přesné, SDK připíná `global.json`.
+- Základní image jsou připnuté na tag a digest ([ADR-0069](0069-pripnute-zakladni-image.md)).
 - Akce v CI jsou připnuté na commit ([ADR-0044](0044-akce-na-commit-a-tydenni-edge.md)).
 - Kdo rozhoduje o jiné změně závislosti, určuje
   [ADR-0043](0043-bezna-zavislost-a-pomocna-metoda.md).
@@ -31,10 +33,10 @@ nekompatibilní, se posuzují jednotlivě. Proč má aktualizace odklad, zdroje 
 
 ## Důsledky
 
-- Běžná aktualizace dorazí nejdřív sedm dní po vydání (PR #805).
+- Běžná aktualizace mimo základní image dorazí nejdřív sedm dní po vydání (PR #805).
 - Zranitelnost v tranzitivní závislosti se řeší přímým odkazem na opravenou verzi (PR #794).
-- Běhový image bere plovoucí tag základního image; opravu runtime přinese až nové sestavení
-  (PR #794).
+- Opravu runtime přinese až sloučený pull request, který posune základní image
+  ([ADR-0069](0069-pripnute-zakladni-image.md)).
 
 ## Zdroje
 

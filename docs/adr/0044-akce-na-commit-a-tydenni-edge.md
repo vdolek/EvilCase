@@ -16,7 +16,8 @@ s nainstalovanými balíčky mohla dál držet cache.
 - Každá akce ve workflow je připnutá na commit, s verzí v komentáři. Novou verzi přináší
   Dependabot (ADR-0026).
 - Právo publikovat image má jen job, který ho publikuje. Token po checkoutu nezůstává.
-- `edge` se v pondělí v 03:17 UTC sestaví z `master` bez cache a s čerstvým základním image.
+- `edge` se v pondělí v 03:17 UTC sestaví z `master` bez cache. Základní image určuje digest
+  v `Dockerfile` ([ADR-0069](0069-pripnute-zakladni-image.md)).
 - Plán drží vlastní workflow `weekly-edge.yml`, které volá `Docker.yml`.
 - Vydání sdílenou cache nečte ani do ní nezapisuje.
 - Sestavení z jedné větve čekají ve frontě, takže se žádné neztratí a starší commit
@@ -35,7 +36,8 @@ s nainstalovanými balíčky mohla dál držet cache.
 
 ## Důsledky
 
-- Týdenní sestavení opraví jen staging. Produkce opravy dostane s dalším vydáním.
+- Týdenní sestavení opraví jen staging, a to balíčky z `apk add`; základní image nemění
+  ([ADR-0069](0069-pripnute-zakladni-image.md)). Produkce opravy dostane s dalším vydáním.
   Když na stagingu běží vydání ze stejného commitu, týdenní `edge` ho nenahradí.
 - Po 60 dnech bez aktivity se týdenní sestavení zastaví, dokud ho někdo znovu nezapne.
 - Sestavení vydání trvá déle.
