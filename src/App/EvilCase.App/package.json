@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Third-party browser libraries and fonts of the frontend and the compiler of its TypeScript, built into wwwroot by build-libs.mjs, and the renderer of the app icons, build-icons.mjs; and the browser tests of e2e/.",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=26"
   },
@@ -28,13 +28,13 @@
     "@codemirror/merge": "6.13.0",
     "@codemirror/search": "6.7.3",
     "@codemirror/state": "6.7.6",
-    "@codemirror/view": "6.44.3",
+    "@codemirror/view": "6.44.5",
     "@floating-ui/dom": "1.8.1",
     "@fontsource-variable/instrument-sans": "6.0.0",
     "@fontsource-variable/jetbrains-mono": "6.0.0",
     "@lezer/highlight": "1.2.5",
-    "@milkdown/kit": "7.26.0",
-    "@milkdown/prose": "7.26.0",
+    "@milkdown/kit": "7.27.0",
+    "@milkdown/prose": "7.27.0",
     "@prettier/plugin-xml": "3.4.2",
     "docx-preview": "0.4.1",
     "jszip": "3.10.2",
@@ -55,6 +55,6 @@
     "eslint-config-prettier": "10.2.0",
     "jiti": "2.7.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.77.0"
   }
 }
