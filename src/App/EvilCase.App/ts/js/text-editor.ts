@@ -1,5 +1,7 @@
 // The editor and the read-only view of a text file. CodeMirror is loaded from ../lib the first time either opens; the
 // text leaves the browser only as what a save reads.
+import { ignore } from './ignore.js';
+import { required } from './required.js';
 import { onSave } from './ec-shortcut.js';
 import { stepZoom, touchZoom, wheelZoom } from './preview-shared.js';
 import { debouncedFind, findMatches, foldText } from './text-search.js';
@@ -41,7 +43,9 @@ const editors = new Map<HTMLElement, EditorEntry | ViewerEntry>();
 let library: Promise<CodeMirrorLibrary> | null = null;
 
 export function loadLibrary() {
-    library ??= (import(new URL('../lib/codemirror/codemirror.min.js', import.meta.url).href) as Promise<CodeMirrorLibrary>).catch((error: unknown) => {
+    library ??= (
+        import(new URL('../lib/codemirror/codemirror.min.js', import.meta.url).href) as Promise<CodeMirrorLibrary>
+    ).catch((error: unknown) => {
         library = null;
         throw error;
     });
@@ -52,7 +56,14 @@ export function loadLibrary() {
 // Opens an editor of the text in host. Ctrl+S or Cmd+S anywhere in the dialog asks the owner to save. The owner hears
 // NotifyChanged(dirty, canUndo, canRedo), NotifyMatches(current, total) of its search, NotifyFind on Ctrl+F, NotifySave
 // and NotifyCompared(added, removed, changes) of the changes it shows.
-export async function openEditor(host: HTMLElement, text: string, language: Language | null, indentUnit: string, label: string, owner: DotNetObject) {
+export async function openEditor(
+    host: HTMLElement,
+    text: string,
+    language: Language | null,
+    indentUnit: string,
+    label: string,
+    owner: DotNetObject,
+) {
     const { createEditor } = await loadLibrary();
 
     // Closed while the library loaded.
@@ -60,11 +71,25 @@ export async function openEditor(host: HTMLElement, text: string, language: Lang
 
     closeEditor(host);
 
-    const editor = createEditor(host, text, language, indentUnit, label,
-        (dirty, canUndo, canRedo) => owner.invokeMethodAsync('NotifyChanged', dirty, canUndo, canRedo),
-        () => owner.invokeMethodAsync('NotifyFind'),
-        (current, total) => owner.invokeMethodAsync('NotifyMatches', current, total),
-        (added, removed, changes) => owner.invokeMethodAsync('NotifyCompared', added, removed, changes));
+    const editor = createEditor(
+        host,
+        text,
+        language,
+        indentUnit,
+        label,
+        (dirty, canUndo, canRedo) => {
+            void owner.invokeMethodAsync('NotifyChanged', dirty, canUndo, canRedo);
+        },
+        () => {
+            void owner.invokeMethodAsync('NotifyFind');
+        },
+        (current, total) => {
+            void owner.invokeMethodAsync('NotifyMatches', current, total);
+        },
+        (added, removed, changes) => {
+            void owner.invokeMethodAsync('NotifyCompared', added, removed, changes);
+        },
+    );
     const stop = new AbortController();
     const { signal } = stop;
 
@@ -77,18 +102,22 @@ export async function openEditor(host: HTMLElement, text: string, language: Lang
         editor.tabFocus(false);
     };
     host.addEventListener('focusin', release, { signal });
-    host.addEventListener('keydown', (event) => {
-        if (event.isComposing) return;
-        if (event.key !== 'Escape') {
-            if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) release();
-        } else if (!escaped || event.repeat) {
-            escaped = true;
-            editor.tabFocus(true);
-            event.preventDefault();
-        } else {
-            release();
-        }
-    }, { signal });
+    host.addEventListener(
+        'keydown',
+        (event) => {
+            if (event.isComposing) return;
+            if (event.key !== 'Escape') {
+                if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) release();
+            } else if (!escaped || event.repeat) {
+                escaped = true;
+                editor.tabFocus(true);
+                event.preventDefault();
+            } else {
+                release();
+            }
+        },
+        { signal },
+    );
     onSave(host, owner, signal);
 
     editors.set(host, { editor, stop });
@@ -97,7 +126,14 @@ export async function openEditor(host: HTMLElement, text: string, language: Lang
 
 // Opens a read-only view of the text in host, formatted by the worker first with format; answers { formatted, invalid }.
 // view, the preview toolbar's .NET reference, hears NotifyZoom, NotifyMatches and NotifyFind.
-export async function openViewer(host: HTMLElement, text: string, language: Language | null, format: boolean, label: string, view: DotNetObject) {
+export async function openViewer(
+    host: HTMLElement,
+    text: string,
+    language: Language | null,
+    format: boolean,
+    label: string,
+    view: DotNetObject,
+) {
     const { createViewer } = await loadLibrary();
 
     // Closed while the library loaded.
@@ -106,7 +142,19 @@ export async function openViewer(host: HTMLElement, text: string, language: Lang
     closeEditor(host);
 
     const stop = new AbortController();
-    const entry: ViewerEntry = { viewer: null, stop, view, original: text, formatted: null, zoom: 1, folded: null, query: '', matches: [], current: 0, typing: null };
+    const entry: ViewerEntry = {
+        viewer: null,
+        stop,
+        view,
+        original: text,
+        formatted: null,
+        zoom: 1,
+        folded: null,
+        query: '',
+        matches: [],
+        current: 0,
+        typing: null,
+    };
 
     editors.set(host, entry);
 
@@ -116,11 +164,26 @@ export async function openViewer(host: HTMLElement, text: string, language: Lang
     if (editors.get(host) !== entry) return { formatted: false, invalid: false };
 
     entry.formatted = answer.formatted ?? null;
-    entry.viewer = createViewer(host, host.parentElement ?? host, entry.formatted ?? text, language, label,
-        () => view.invokeMethodAsync('NotifyFind').catch(() => {}));
+    entry.viewer = createViewer(host, host.parentElement ?? host, entry.formatted ?? text, language, label, () => {
+        void view.invokeMethodAsync('NotifyFind').catch(ignore);
+    });
 
-    wheelZoom(host.parentElement ?? host, stop.signal, () => entry.zoom, (zoom) => setZoom(host, entry, zoom));
-    touchZoom(host.parentElement ?? host, stop.signal, () => entry.zoom, (zoom) => setZoom(host, entry, zoom));
+    wheelZoom(
+        host.parentElement ?? host,
+        stop.signal,
+        () => entry.zoom,
+        (zoom) => {
+            setZoom(host, entry, zoom);
+        },
+    );
+    touchZoom(
+        host.parentElement ?? host,
+        stop.signal,
+        () => entry.zoom,
+        (zoom) => {
+            setZoom(host, entry, zoom);
+        },
+    );
 
     return { formatted: entry.formatted !== null, invalid: answer.invalid === true };
 }
@@ -139,7 +202,9 @@ export function formatInWorker(text: string, language: Language | null, signal: 
             return;
         }
 
-        const stop = () => finish({ failed: true });
+        const stop = () => {
+            finish({ failed: true });
+        };
         const finish = (data: FormatAnswer) => {
             worker.terminate();
             signal.removeEventListener('abort', stop);
@@ -147,8 +212,12 @@ export function formatInWorker(text: string, language: Language | null, signal: 
         };
 
         signal.addEventListener('abort', stop);
-        worker.onmessage = ({ data }: MessageEvent<FormatAnswer>) => finish(data);
-        worker.onerror = () => finish({ failed: true });
+        worker.onmessage = ({ data }: MessageEvent<FormatAnswer>) => {
+            finish(data);
+        };
+        worker.onerror = () => {
+            finish({ failed: true });
+        };
         worker.postMessage({ text, language });
     });
 }
@@ -178,12 +247,12 @@ export function zoomViewer(host: HTMLElement, zoom: string) {
 function setZoom(host: HTMLElement, entry: ViewerEntry, zoom: number) {
     if (zoom === entry.zoom) return;
 
-    const anchor = entry.viewer!.firstVisible();
+    const anchor = required(entry.viewer).firstVisible();
 
     entry.zoom = zoom;
     host.style.setProperty('--ec-preview-zoom', String(zoom));
-    entry.viewer!.remeasure(anchor);
-    entry.view.invokeMethodAsync('NotifyZoom', Math.round(zoom * 100), '').catch(() => {});
+    required(entry.viewer).remeasure(anchor);
+    entry.view.invokeMethodAsync('NotifyZoom', Math.round(zoom * 100), '').catch(ignore);
 }
 
 // The search counts the matches in all of the text and wraps around.
@@ -195,9 +264,11 @@ export function findInViewer(host: HTMLElement, query: string, again: boolean, p
     debouncedFind(entry, query, again, {
         clear: () => {
             entry.matches = [];
-            entry.viewer!.setMatches([]);
+            required(entry.viewer).setMatches([]);
         },
-        search: () => search(entry),
+        search: () => {
+            search(entry);
+        },
         step: () => {
             const count = entry.matches.length;
 
@@ -209,26 +280,33 @@ export function findInViewer(host: HTMLElement, query: string, again: boolean, p
 
 // The first match of a new query is the first one not above the top of the view.
 function search(entry: ViewerEntry) {
-    entry.folded ??= foldText(entry.viewer!.text());
+    entry.folded ??= foldText(required(entry.viewer).text());
     entry.matches = findMatches(entry.folded, entry.query);
-    entry.viewer!.setMatches(entry.matches);
+    required(entry.viewer).setMatches(entry.matches);
 
-    const top = entry.viewer!.firstVisible();
+    const top = required(entry.viewer).firstVisible();
 
-    if (entry.matches.length > 0) show(entry, Math.max(entry.matches.findIndex(([from]) => from >= top), 0));
+    if (entry.matches.length > 0)
+        show(
+            entry,
+            Math.max(
+                entry.matches.findIndex(([from]) => from >= top),
+                0,
+            ),
+        );
     else report(entry);
 }
 
 function show(entry: ViewerEntry, number: number) {
     entry.current = number;
-    entry.viewer!.showMatch(entry.matches[number]);
+    required(entry.viewer).showMatch(entry.matches[number]);
     report(entry);
 }
 
 function report(entry: ViewerEntry) {
     const count = entry.matches.length;
 
-    entry.view.invokeMethodAsync('NotifyMatches', count > 0 ? entry.current + 1 : 0, count, false).catch(() => {});
+    entry.view.invokeMethodAsync('NotifyMatches', count > 0 ? entry.current + 1 : 0, count, false).catch(ignore);
 }
 
 // A new query selects its first match from the cursor on; again steps to the next or, with previous, the previous match.
@@ -257,7 +335,7 @@ export function focusEditor(host: HTMLElement) {
 }
 
 export function readEditorText(host: HTMLElement) {
-    return editors.get(host)!.editor!.text();
+    return required(required(editors.get(host)).editor).text();
 }
 
 export function undoEdit(host: HTMLElement) {

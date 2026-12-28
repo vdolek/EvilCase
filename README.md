@@ -64,7 +64,7 @@ Registrace je zavřená, takže přihlášení potřebuje administrátora ze see
 ```
 dotnet r test                # jen testy
 dotnet r e2e                 # testy v prohlížeči; potřebují vývojovou databázi výše
-dotnet r ci                  # ai-check + format-check + build + test + e2e
+dotnet r ci                  # ai-check + app-verify + format-check + build + test + e2e
 ```
 
 `dotnet r e2e` publikuje host v konfiguraci Release, spustí ho v prostředí Production na `http://127.0.0.1:5180` proti databázi `evilcase_e2e` a projde ho Playwright na desktopu i mobilu. Databáze je jen pro tyto testy: host zakládá jejich uživatele jen do databáze bez uživatelů. Chromium se nainstaluje jednou příkazem `pnpm exec playwright install chromium` v `src/App/EvilCase.App`; `E2E_CHROMIUM_PATH` nasměruje Playwright na jiné nainstalované Chromium.

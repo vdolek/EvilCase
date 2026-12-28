@@ -10,8 +10,9 @@
         "format": "dotnet build Api/EvilCase.Api.Client.Generator/EvilCase.Api.Client.Generator.csproj && dotnet format",
         "format-check": "dotnet build Api/EvilCase.Api.Client.Generator/EvilCase.Api.Client.Generator.csproj && dotnet format --verify-no-changes",
         "ai-check": "../.github/scripts/Check-InstructionLimits.ps1",
+        "app-verify": "pnpm --dir App/EvilCase.App install --frozen-lockfile && pnpm --dir App/EvilCase.App verify",
         "e2e": "$env:E2E_START_HOST = '1'; pnpm --dir App/EvilCase.App e2e",
-        "ci": "dotnet r ai-check && dotnet r format-check && dotnet r build && dotnet r test && dotnet r e2e",
+        "ci": "dotnet r ai-check && dotnet r app-verify && dotnet r format-check && dotnet r build && dotnet r test && dotnet r e2e",
 
         "add-migration": "dotnet ef migrations add (Read-Host 'Migration name') --project Data/EvilCase.Data.Migrations --configuration Release",
         "remove-migration": "dotnet ef migrations remove --force --project Data/EvilCase.Data.Migrations --configuration Release",
@@ -22,6 +23,7 @@
 
         "r": "dotnet r run",
         "rd": "dotnet r run-docker",
+        "av": "dotnet r app-verify",
         "b": "dotnet r build",
         "t": "dotnet r test",
         "e": "dotnet r e2e",

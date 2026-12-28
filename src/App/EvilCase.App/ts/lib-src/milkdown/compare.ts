@@ -1,4 +1,6 @@
 // The compare of two Markdown texts, in one column or side by side.
+import { ignore } from '../../js/ignore.js';
+import { required } from '../../js/required.js';
 import { editorViewCtx, parserCtx } from '@milkdown/kit/core';
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
@@ -83,8 +85,22 @@ export interface Blocks {
 // A difference marked over text { from, to } or over a block, row or cell { node, end }; a change of format or type
 // carries its title.
 export type DifferenceMark =
-    | { type: 'deleted' | 'inserted' | 'format' | 'restyled'; from: number; to: number; title?: string; node?: undefined; end?: undefined }
-    | { type: 'removed' | 'added' | 'changed' | 'restyled'; node: number; end: number; title?: string; from?: undefined; to?: undefined };
+    | {
+          type: 'deleted' | 'inserted' | 'format' | 'restyled';
+          from: number;
+          to: number;
+          title?: string;
+          node?: undefined;
+          end?: undefined;
+      }
+    | {
+          type: 'removed' | 'added' | 'changed' | 'restyled';
+          node: number;
+          end: number;
+          title?: string;
+          from?: undefined;
+          to?: undefined;
+      };
 
 // What one column shows of the older document at { at } of the newer: removed text { from, to }, or a removed block,
 // row or cell { node } wrapped in the blocks at wrap.
@@ -144,9 +160,14 @@ function blocksOf(doc: ProseNode): Blocks {
             const node = $pos.node(depth);
             const entry: ChainEntry = { type: node.type.name, pos: $pos.before(depth) };
             if (entry.type === 'list_item') {
-                entry.kind = node.attrs.checked == null
-                    ? ($pos.node(depth - 1).type.name === 'ordered_list' ? 'ordered' : 'bullet')
-                    : (node.attrs.checked ? 'done' : 'task');
+                entry.kind =
+                    node.attrs.checked == null
+                        ? $pos.node(depth - 1).type.name === 'ordered_list'
+                            ? 'ordered'
+                            : 'bullet'
+                        : node.attrs.checked
+                          ? 'done'
+                          : 'task';
             }
             chain.push(entry);
         }
@@ -157,17 +178,32 @@ function blocksOf(doc: ProseNode): Blocks {
         node.forEach((child, offset) => {
             if (!child.isText) return;
             const marks: Marks = {};
-            for (const mark of child.marks) marks[mark.type.name] = mark.type.name === 'link' ? mark.attrs.href : true;
+            for (const mark of child.marks)
+                marks[mark.type.name] = mark.type.name === 'link' ? (mark.attrs.href as string) : true;
             runs.push([offset, offset + child.nodeSize, marks]);
         });
         return {
-            type: node.type.name as TextBlock['type'], level: node.attrs.level ?? 0, node: pos, end: pos + node.nodeSize, pos: pos + 1, chain,
-            text: node.textBetween(0, node.content.size, null, '\uFFFC'), runs,
+            type: node.type.name as TextBlock['type'],
+            level: (node.attrs.level as number | undefined) ?? 0,
+            node: pos,
+            end: pos + node.nodeSize,
+            pos: pos + 1,
+            chain,
+            text: node.textBetween(0, node.content.size, null, '\uFFFC'),
+            runs,
         };
     };
     const properties = (node: ProseNode, pos: number): PropertiesBlock => {
-        const inner = node.firstChild!;
-        const block: PropertiesBlock = { type: 'properties', node: pos, end: pos + node.nodeSize, chain: [], table: pos + inner.nodeSize, entries: [], raw: null };
+        const inner = required(node.firstChild);
+        const block: PropertiesBlock = {
+            type: 'properties',
+            node: pos,
+            end: pos + node.nodeSize,
+            chain: [],
+            table: pos + inner.nodeSize,
+            entries: [],
+            raw: null,
+        };
         if (inner.type.name === 'property_raw') {
             block.raw = textBlock(inner, pos + 1, []);
             return block;
@@ -177,8 +213,14 @@ function blocksOf(doc: ProseNode): Blocks {
             const [key, value] = [row.child(0), row.child(1)];
             const valuePos = rowPos + 1 + key.nodeSize;
             block.entries.push({
-                key: key.textContent, node: rowPos, end: rowPos + row.nodeSize, value: JSON.stringify(value.toJSON()),
-                text: value.firstChild!.type.name === 'property_text' ? textBlock(value.firstChild!, valuePos + 1, []) : null,
+                key: key.textContent,
+                node: rowPos,
+                end: rowPos + row.nodeSize,
+                value: JSON.stringify(value.toJSON()),
+                text:
+                    required(value.firstChild).type.name === 'property_text'
+                        ? textBlock(required(value.firstChild), valuePos + 1, [])
+                        : null,
             });
         });
         return block;
@@ -195,7 +237,11 @@ function blocksOf(doc: ProseNode): Blocks {
                 const cells: TableCell[] = [];
                 row.forEach((cell, cellOffset) => {
                     const cellPos = rowPos + 1 + cellOffset;
-                    cells.push({ node: cellPos, end: cellPos + cell.nodeSize, block: textBlock(cell.firstChild!, cellPos + 1, []) });
+                    cells.push({
+                        node: cellPos,
+                        end: cellPos + cell.nodeSize,
+                        block: textBlock(required(cell.firstChild), cellPos + 1, []),
+                    });
                 });
                 rows.push({ node: rowPos, end: rowPos + row.nodeSize, cells });
             });
@@ -224,12 +270,28 @@ function differenceMarks(marks: DifferenceMark[]) {
     const decorations: Decoration[] = [];
     for (const mark of marks) {
         if (mark.type === 'deleted' || mark.type === 'inserted') {
-            decorations.push(Decoration.inline(mark.from, mark.to, { nodeName: mark.type === 'deleted' ? 'del' : 'ins', class: 'ec-markdown-compare-' + mark.type }));
+            decorations.push(
+                Decoration.inline(mark.from, mark.to, {
+                    nodeName: mark.type === 'deleted' ? 'del' : 'ins',
+                    class: 'ec-markdown-compare-' + mark.type,
+                }),
+            );
         } else if (mark.type === 'format' || mark.type === 'restyled') {
-            const attrs = { class: 'ec-markdown-compare-format', 'data-tooltip': mark.title, 'data-tooltip-tap': '', tabindex: '-1' };
-            decorations.push(mark.from !== undefined ? Decoration.inline(mark.from, mark.to, attrs) : Decoration.node(mark.node, mark.end, attrs));
+            const attrs = {
+                class: 'ec-markdown-compare-format',
+                'data-tooltip': mark.title,
+                'data-tooltip-tap': '',
+                tabindex: '-1',
+            };
+            decorations.push(
+                mark.from !== undefined
+                    ? Decoration.inline(mark.from, mark.to, attrs)
+                    : Decoration.node(mark.node, mark.end, attrs),
+            );
         } else {
-            decorations.push(Decoration.node(mark.node!, mark.end!, { class: 'ec-markdown-compare-' + mark.type }));
+            decorations.push(
+                Decoration.node(required(mark.node), required(mark.end), { class: 'ec-markdown-compare-' + mark.type }),
+            );
         }
     }
     return decorations;
@@ -239,18 +301,31 @@ function differenceMarks(marks: DifferenceMark[]) {
 // blocks, rows and cells before what follows them, in the blocks around them that the newer lacks.
 function deletionMarks(older: ProseNode, deletions: Deletion[]) {
     const serializer = DOMSerializer.fromSchema(older.type.schema);
-    return deletions.map((deletion, index) => Decoration.widget(deletion.at, () => {
-        if (deletion.from !== undefined) {
-            const $from = older.resolve(deletion.from);
-            const dom = element('del', 'ec-markdown-compare-deleted');
-            dom.append(serializer.serializeFragment($from.parent.content.cut(deletion.from - $from.start(), deletion.to - $from.start())));
-            return dom;
-        }
-        const node = deletion.wrap.reduceRight((inner, pos) => older.nodeAt(pos)!.copy(Fragment.from(inner)), older.nodeAt(deletion.node)!);
-        const dom = serializer.serializeNode(node) as HTMLElement;
-        dom.classList.add('ec-markdown-compare-removed');
-        return dom;
-    }, { side: index - deletions.length, ignoreSelection: true }));
+    return deletions.map((deletion, index) =>
+        Decoration.widget(
+            deletion.at,
+            () => {
+                if (deletion.from !== undefined) {
+                    const $from = older.resolve(deletion.from);
+                    const dom = element('del', 'ec-markdown-compare-deleted');
+                    dom.append(
+                        serializer.serializeFragment(
+                            $from.parent.content.cut(deletion.from - $from.start(), deletion.to - $from.start()),
+                        ),
+                    );
+                    return dom;
+                }
+                const node = deletion.wrap.reduceRight(
+                    (inner, pos) => required(older.nodeAt(pos)).copy(Fragment.from(inner)),
+                    required(older.nodeAt(deletion.node)),
+                );
+                const dom = serializer.serializeNode(node) as HTMLElement;
+                dom.classList.add('ec-markdown-compare-removed');
+                return dom;
+            },
+            { side: index - deletions.length, ignoreSelection: true },
+        ),
+    );
 }
 
 // Opens a read-only compare of the Markdown texts older and newer in parent: side by side with the blocks that face each
@@ -258,11 +333,22 @@ function deletionMarks(older: ProseNode, deletions: Deletion[]) {
 // the differences of the blocks of two documents (blocksOf); match(text, query) the search's matches in the text of one
 // block. labels names the older, the newer and the one-column text; scroller is the element the compare scrolls in;
 // onFind runs on Ctrl+F or Cmd+F.
-export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLElement, older: string, newer: string, unified: boolean, labels: string[],
-    onFind: () => void, match: (text: string, query: string) => Match[], differences: (older: Blocks, newer: Blocks) => Differences) {
-    const holder = parent.appendChild(element('div', unified ? 'ec-markdown-compare-column' : 'ec-markdown-compare-columns'));
+export async function createMarkdownCompare(
+    parent: HTMLElement,
+    scroller: HTMLElement,
+    older: string,
+    newer: string,
+    unified: boolean,
+    labels: string[],
+    onFind: () => void,
+    match: (text: string, query: string) => Match[],
+    differences: (older: Blocks, newer: Blocks) => Differences,
+) {
+    const holder = parent.appendChild(
+        element('div', unified ? 'ec-markdown-compare-column' : 'ec-markdown-compare-columns'),
+    );
     const editors: Editor[] = [];
-    let level = () => {};
+    let level: () => void = ignore;
     let views: EditorView[] = [];
     // Side by side the front matter opens and closes on both sides at once.
     const showBoth = (open: boolean) => {
@@ -270,20 +356,29 @@ export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLE
         level();
     };
     try {
-        for (const [text, label, side] of unified ? [[newer, labels[2], 'newer']] : [[older, labels[0], 'older'], [newer, labels[1], 'newer']]) {
-            const article = holder.appendChild(element('article', 'ec-preview-markdown ec-markdown-compare-text ec-markdown-compare-' + side));
+        for (const [text, label, side] of unified
+            ? [[newer, labels[2], 'newer']]
+            : [
+                  [older, labels[0], 'older'],
+                  [newer, labels[1], 'newer'],
+              ]) {
+            const article = holder.appendChild(
+                element('article', 'ec-preview-markdown ec-markdown-compare-text ec-markdown-compare-' + side),
+            );
             article.setAttribute('role', 'document');
             article.setAttribute('aria-label', label);
             article.tabIndex = 0;
-            editors.push(await markdownEditor(article, text, {
-                editable: () => false,
-                attributes: () => ({ class: 'ec-markdown-content' }),
-                plugins: [marksOf(differencesKey), marksOf(hitsKey), marksOf(spacersKey)],
-                onProperties: showBoth,
-            }));
+            editors.push(
+                await markdownEditor(article, text, {
+                    editable: () => false,
+                    attributes: () => ({ class: 'ec-markdown-content' }),
+                    plugins: [marksOf(differencesKey), marksOf(hitsKey), marksOf(spacersKey)],
+                    onProperties: showBoth,
+                }),
+            );
         }
     } catch (error) {
-        for (const editor of editors) editor.destroy();
+        for (const editor of editors) void editor.destroy();
         holder.remove();
         throw error;
     }
@@ -294,33 +389,52 @@ export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLE
         view.dom.removeAttribute('role');
         view.dispatch(view.state.tr);
     }
-    const newerView = views.at(-1)!;
+    const newerView = required(views.at(-1));
     const olderDoc = unified ? editors[0].action((ctx) => ctx.get(parserCtx))(older) : views[0].state.doc;
     const result = differences(blocksOf(olderDoc), blocksOf(newerView.state.doc));
 
     if (unified) {
-        setMarks(newerView, differencesKey, [...differenceMarks(result.newer), ...deletionMarks(olderDoc, result.deletions)]);
+        setMarks(newerView, differencesKey, [
+            ...differenceMarks(result.newer),
+            ...deletionMarks(olderDoc, result.deletions),
+        ]);
     } else {
         setMarks(views[0], differencesKey, differenceMarks(result.older));
         setMarks(views[1], differencesKey, differenceMarks(result.newer));
     }
     // The front matter opens where the properties differ.
     const ends = [propertiesEnd(views[0]), propertiesEnd(newerView)];
-    const inside = (marks: DifferenceMark[], end: number) => marks.some((mark) => (mark.node ?? mark.from!) < end);
-    if (inside(unified ? [] : result.older, ends[0]) || inside(result.newer, ends[1]) || (unified && result.deletions.some((deletion) => deletion.at < ends[1]))) {
+    const inside = (marks: DifferenceMark[], end: number) => marks.some((mark) => (mark.node ?? mark.from) < end);
+    if (
+        inside(unified ? [] : result.older, ends[0]) ||
+        inside(result.newer, ends[1]) ||
+        (unified && result.deletions.some((deletion) => deletion.at < ends[1]))
+    ) {
         showBoth(true);
     }
 
     // Side by side a spacer stands at the start of each block that faces one on the other side; its height brings the two
     // level. A text block holds it before its text, any other block stands after it.
-    const spacers = unified ? [] : result.pairs.map(() => [element('span', 'ec-markdown-compare-spacer'), element('span', 'ec-markdown-compare-spacer')]);
+    const spacers = unified
+        ? []
+        : result.pairs.map(() => [
+              element('span', 'ec-markdown-compare-spacer'),
+              element('span', 'ec-markdown-compare-spacer'),
+          ]);
     views.forEach((view, side) => {
         if (unified) return;
         const { doc } = view.state;
-        setMarks(view, spacersKey, result.pairs.map((pair, index) => {
-            const at = pair[side];
-            return Decoration.widget(doc.nodeAt(at)!.isTextblock ? at + 1 : at, spacers[index][side], { side: -1, ignoreSelection: true });
-        }));
+        setMarks(
+            view,
+            spacersKey,
+            result.pairs.map((pair, index) => {
+                const at = pair[side];
+                return Decoration.widget(required(doc.nodeAt(at)).isTextblock ? at + 1 : at, spacers[index][side], {
+                    side: -1,
+                    ignoreSelection: true,
+                });
+            }),
+        );
     });
     // Two rounds: a spacer that grows from nothing can change how the margins around it collapse.
     level = () => {
@@ -339,7 +453,7 @@ export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLE
                 shift[side] += Math.abs(gap);
                 grown.push([index, side]);
             });
-            for (const [index, side] of grown) spacers[index][side].style.height = heights[index][side] + 'px';
+            for (const [index, side] of grown) spacers[index][side].style.height = `${String(heights[index][side])}px`;
         }
     };
     let width = 0;
@@ -349,16 +463,29 @@ export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLE
         level();
     });
     observer.observe(holder);
-    document.fonts?.ready.then(() => {
+    void document.fonts.ready.then(() => {
         if (!unified && holder.isConnected) level();
     });
 
     onShortcut(holder, { key: 'f', command: true }, onFind);
 
     let hits: Match[][] = views.map(() => []);
-    const paint = (shown: { index: number; from: number } | null) => views.forEach((view, index) => setMarks(view, hitsKey, hits[index].map(([from, to]) => Decoration.inline(from, to, {
-        class: shown && shown.index === index && shown.from === from ? 'ec-markdown-hit-current' : 'ec-markdown-hit',
-    }))));
+    const paint = (shown: { index: number; from: number } | null) => {
+        views.forEach((view, index) => {
+            setMarks(
+                view,
+                hitsKey,
+                hits[index].map(([from, to]) =>
+                    Decoration.inline(from, to, {
+                        class:
+                            shown?.index === index && shown.from === from
+                                ? 'ec-markdown-hit-current'
+                                : 'ec-markdown-hit',
+                    }),
+                ),
+            );
+        });
+    };
     const scrollTo = (view: EditorView, pos: number) => {
         const box = scroller.getBoundingClientRect();
         scroller.scrollTop += view.coordsAtPos(pos, 1).top - box.top - box.height / 2;
@@ -383,13 +510,13 @@ export async function createMarkdownCompare(parent: HTMLElement, scroller: HTMLE
         // A change comes to the middle of the compare where the newer shows it, else where the older does.
         showChange(number: number) {
             const change = result.changes[number];
-            if (unified) scrollTo(newerView, change.newer ?? change.at!);
+            if (unified) scrollTo(newerView, change.newer ?? required(change.at));
             else if (change.newer !== null) scrollTo(views[1], change.newer);
-            else scrollTo(views[0], change.older!);
+            else scrollTo(views[0], required(change.older));
         },
         destroy() {
             observer.disconnect();
-            for (const editor of editors) editor.destroy();
+            for (const editor of editors) void editor.destroy();
             holder.remove();
         },
     };

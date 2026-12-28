@@ -1,5 +1,15 @@
 // The app's one tooltip bubble for [data-tooltip] and cut-short [data-tooltip-overflow] hosts; index.html loads it.
-import { arrow, autoUpdate, computePosition, flip, hide, inline, offset, shift } from '../lib/floating-ui/floating-ui.min.js';
+import { required } from './required.js';
+import {
+    arrow,
+    autoUpdate,
+    computePosition,
+    flip,
+    hide,
+    inline,
+    offset,
+    shift,
+} from '../lib/floating-ui/floating-ui.min.js';
 
 interface Point {
     x: number;
@@ -47,8 +57,9 @@ function textOf(element: Element) {
     // The laid-out text measures a fraction of a pixel that scrollWidth rounds away.
     const range = document.createRange();
     range.selectNodeContents(element);
-    const cut = element.scrollHeight > element.clientHeight
-        || range.getBoundingClientRect().width > element.getBoundingClientRect().width;
+    const cut =
+        element.scrollHeight > element.clientHeight ||
+        range.getBoundingClientRect().width > element.getBoundingClientRect().width;
     return cut ? element.textContent.trim() : '';
 }
 
@@ -72,11 +83,12 @@ async function place(target: Element, point: Point | undefined) {
     if (host !== target) return;
 
     bubble.dataset.side = placement;
-    bubble.style.left = `${x}px`;
-    bubble.style.top = `${y}px`;
-    bubble.style.visibility = middlewareData.hide!.referenceHidden ? 'hidden' : '';
-    tip.style.left = middlewareData.arrow!.x === undefined ? '' : `${middlewareData.arrow!.x}px`;
-    tip.style.top = middlewareData.arrow!.y === undefined ? '' : `${middlewareData.arrow!.y}px`;
+    bubble.style.left = `${String(x)}px`;
+    bubble.style.top = `${String(y)}px`;
+    bubble.style.visibility = required(middlewareData.hide).referenceHidden ? 'hidden' : '';
+    const pointed = required(middlewareData.arrow);
+    tip.style.left = pointed.x === undefined ? '' : `${String(pointed.x)}px`;
+    tip.style.top = pointed.y === undefined ? '' : `${String(pointed.y)}px`;
 }
 
 function cancelPending() {
@@ -100,14 +112,21 @@ function showBubble(target: Element, byFocus: boolean, point?: Point) {
     label.textContent = text;
     // A cut-short text already reads whole to assistive technology.
     describedBy = target.getAttribute('aria-describedby');
-    if (target.hasAttribute('data-tooltip')) target.setAttribute('aria-describedby', describedBy ? `${describedBy} ${bubble.id}` : bubble.id);
+    if (target.hasAttribute('data-tooltip'))
+        target.setAttribute('aria-describedby', describedBy ? `${describedBy} ${bubble.id}` : bubble.id);
     // Inside a modal dialog the rest of the page is inert, so the bubble joins the dialog.
     (target.closest('dialog[open]') ?? document.body).append(bubble);
     bubble.showPopover();
     changes.observe(document.body, {
-        childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-tooltip', 'data-tooltip-overflow'],
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['data-tooltip', 'data-tooltip-overflow'],
     });
-    stopUpdates = autoUpdate(target, bubble, () => place(target, point));
+    stopUpdates = autoUpdate(target, bubble, () => {
+        void place(target, point);
+    });
 }
 
 function hideBubble() {
@@ -118,7 +137,7 @@ function hideBubble() {
     else host.removeAttribute('aria-describedby');
     host = null;
     shownByFocus = false;
-    stopUpdates!();
+    required(stopUpdates)();
     changes.disconnect();
     bubble.hidePopover();
     document.body.append(bubble);
@@ -131,7 +150,15 @@ function hostOf(event: Event) {
 // A touch shows no bubble on hover; a tap leaves the hover on. A hover never takes a keyboard focus's bubble.
 document.addEventListener('pointerover', (event) => {
     const target = hostOf(event);
-    if (event.pointerType === 'touch' || shownByFocus || !target || target === host || target === pending?.host || target === clicked) return;
+    if (
+        event.pointerType === 'touch' ||
+        shownByFocus ||
+        !target ||
+        target === host ||
+        target === pending?.host ||
+        target === clicked
+    )
+        return;
 
     const point = { x: event.clientX, y: event.clientY };
     if (host || performance.now() - hiddenAt < handoff) {
@@ -140,7 +167,12 @@ document.addEventListener('pointerover', (event) => {
     }
 
     cancelPending();
-    pending = { host: target, timer: setTimeout(() => showBubble(target, false, point), hoverDelay) };
+    pending = {
+        host: target,
+        timer: setTimeout(() => {
+            showBubble(target, false, point);
+        }, hoverDelay),
+    };
 });
 
 document.addEventListener('pointerout', (event) => {
@@ -155,13 +187,17 @@ document.addEventListener('pointerout', (event) => {
     }
 });
 
-document.addEventListener('pointerdown', (event) => {
-    tabbing = false;
-    if (host?.hasAttribute('data-tooltip-tap') && host.contains(event.target as Node)) return;
+document.addEventListener(
+    'pointerdown',
+    (event) => {
+        tabbing = false;
+        if (host?.hasAttribute('data-tooltip-tap') && host.contains(event.target as Node)) return;
 
-    clicked = hostOf(event);
-    hideBubble();
-}, true);
+        clicked = hostOf(event);
+        hideBubble();
+    },
+    true,
+);
 
 // A focus shows the bubble only when Tab moved it, never a focus the app set; a tap host shows it on any focus.
 document.addEventListener('focusin', (event) => {
@@ -176,11 +212,15 @@ document.addEventListener('focusout', (event) => {
 });
 
 // While a bubble shows, Escape only hides it and reaches neither the dialog nor the app.
-window.addEventListener('keydown', (event) => {
-    tabbing = event.key === 'Tab';
-    if (event.key !== 'Escape' || !host) return;
+window.addEventListener(
+    'keydown',
+    (event) => {
+        tabbing = event.key === 'Tab';
+        if (event.key !== 'Escape' || !host) return;
 
-    event.preventDefault();
-    event.stopPropagation();
-    hideBubble();
-}, true);
+        event.preventDefault();
+        event.stopPropagation();
+        hideBubble();
+    },
+    true,
+);

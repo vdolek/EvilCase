@@ -1,3 +1,5 @@
+import { ignore } from './ignore.js';
+import { required } from './required.js';
 import { stepZoom, touchZoom, wheelZoom } from './preview-shared.js';
 import { debouncedFind, fold, foldText } from './text-search.js';
 import type { FindEntry } from './text-search.js';
@@ -50,18 +52,22 @@ export const documentUrls = new Map<Element, string[]>();
 // document also the page in view.
 export const fitModes = ['page-width', 'page-fit'];
 const views = new Map<Element, ViewState>();
-const highlights: HighlightRegistry | undefined = globalThis.CSS?.highlights;
+const highlights: HighlightRegistry | undefined =
+    'CSS' in globalThis && 'highlights' in CSS ? CSS.highlights : undefined;
 const hitName = 'ec-preview-hit';
 const currentHitName = 'ec-preview-hit-current';
 export const highlightRules = `::highlight(${hitName}) { background-color: var(--ec-preview-hit); }
 ::highlight(${currentHitName}) { background-color: var(--ec-preview-hit-current); }`;
 // Text in two of these never forms one match.
-export const blocks = 'address, article, blockquote, dd, div, dl, dt, figcaption, h1, h2, h3, h4, h5, h6, li, ol, p, pre, section, table, td, th, tr, ul';
+export const blocks =
+    'address, article, blockquote, dd, div, dl, dt, figcaption, h1, h2, h3, h4, h5, h6, li, ol, p, pre, section, table, td, th, tr, ul';
 
 export function release() {
     for (const [host, urls] of documentUrls) {
         if (!host.isConnected) {
-            urls.forEach(url => URL.revokeObjectURL(url));
+            urls.forEach((url) => {
+                URL.revokeObjectURL(url);
+            });
             documentUrls.delete(host);
         }
     }
@@ -91,17 +97,64 @@ export function disposeView(element: Element | null) {
 }
 
 // A view with a page scales it rather than reflowing, so two fingers also pan it; `opening` is the fit it opens at.
-export function openView(element: Element, stage: HTMLElement, content: HTMLElement, root: Node, view: DotNetObject, page: PageSize | null, opening = 'page-width') {
+export function openView(
+    element: Element,
+    stage: HTMLElement,
+    content: HTMLElement,
+    root: Node,
+    view: DotNetObject,
+    page: PageSize | null,
+    opening = 'page-width',
+) {
     disposeView(element);
 
     const abort = new AbortController();
-    const state: ViewState = { element, stage, content, root, view, page, opening, abort, zoom: 1, fit: null, index: null, query: '', search: null, typing: null, sections: [], current: 0, pinned: null };
+    const state: ViewState = {
+        element,
+        stage,
+        content,
+        root,
+        view,
+        page,
+        opening,
+        abort,
+        zoom: 1,
+        fit: null,
+        index: null,
+        query: '',
+        search: null,
+        typing: null,
+        sections: [],
+        current: 0,
+        pinned: null,
+    };
 
     views.set(element, state);
 
-    wheelZoom(stage, abort.signal, () => state.zoom, (zoom, x, y) => setZoom(state, zoom, null, x, y));
-    touchZoom(stage, abort.signal, () => state.zoom, (zoom, x, y) => setZoom(state, zoom, null, x, y),
-        page ? { reset: () => fitPage(state, 'opening'), pan: true } : {});
+    wheelZoom(
+        stage,
+        abort.signal,
+        () => state.zoom,
+        (zoom, x, y) => {
+            setZoom(state, zoom, null, x, y);
+        },
+    );
+    touchZoom(
+        stage,
+        abort.signal,
+        () => state.zoom,
+        (zoom, x, y) => {
+            setZoom(state, zoom, null, x, y);
+        },
+        page
+            ? {
+                  reset: () => {
+                      fitPage(state, 'opening');
+                  },
+                  pan: true,
+              }
+            : {},
+    );
 
     return state;
 }
@@ -120,22 +173,23 @@ function setZoom(state: ViewState, zoom: number, fit: string | null, x = 0, y = 
     stage.scrollTop = (top * stage.scrollHeight) / Math.max(height, 1) - y;
     stage.scrollLeft = (left * stage.scrollWidth) / Math.max(width, 1) - x;
 
-    const preset = fit === 'opening' ? (zoom < 1 ? state.opening : '') : fit ?? '';
+    const preset = fit === 'opening' ? (zoom < 1 ? state.opening : '') : (fit ?? '');
 
     if (views.get(state.element) === state) {
-        state.view.invokeMethodAsync('NotifyZoom', Math.round(zoom * 100), preset).catch(() => {});
+        state.view.invokeMethodAsync('NotifyZoom', Math.round(zoom * 100), preset).catch(ignore);
     }
 }
 
 // The opening zoom is the view's opening fit, at most 100 %; it follows the stage's size until the zoom changes.
 export function fitPage(state: ViewState, fit: string) {
     const { stage } = state;
-    const page = state.page!;
+    const page = required(state.page);
     const style = getComputedStyle(stage);
     const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const height = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const toWidth = width / page.width;
-    const fitted = (fit === 'opening' ? state.opening : fit) === 'page-fit' ? Math.min(toWidth, height / page.height) : toWidth;
+    const fitted =
+        (fit === 'opening' ? state.opening : fit) === 'page-fit' ? Math.min(toWidth, height / page.height) : toWidth;
     const zoom = fit === 'opening' ? Math.min(fitted, 1) : fitted;
 
     if (zoom > 0) {
@@ -152,7 +206,13 @@ export function followStage(state: ViewState) {
     });
 
     resize.observe(state.stage);
-    state.abort.signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+    state.abort.signal.addEventListener(
+        'abort',
+        () => {
+            resize.disconnect();
+        },
+        { once: true },
+    );
 }
 
 // An image zooms by its size, so it stays sharp; 100 % is its own pixels, an image without them keeps the size it
@@ -166,8 +226,8 @@ export function openImageView(stage: HTMLElement, image: HTMLImageElement, view:
         return false;
     }
 
-    image.style.setProperty('--ec-preview-image-width', `${page.width}px`);
-    image.style.setProperty('--ec-preview-image-height', `${page.height}px`);
+    image.style.setProperty('--ec-preview-image-width', `${String(page.width)}px`);
+    image.style.setProperty('--ec-preview-image-height', `${String(page.height)}px`);
 
     const state = openView(stage, stage, image, image, view, page, 'page-fit');
 
@@ -233,7 +293,7 @@ export function reportPage(state: ViewState) {
 
     if (number !== state.current && views.get(state.element) === state) {
         state.current = number;
-        state.view.invokeMethodAsync('NotifyPage', number).catch(() => {});
+        state.view.invokeMethodAsync('NotifyPage', number).catch(ignore);
     }
 }
 
@@ -246,15 +306,18 @@ export function goToViewPage(element: Element, page: number) {
         return;
     }
 
-    const { stage } = state!;
+    const { stage } = state;
     const top = stage.scrollTop;
 
-    stage.scrollTop += section.getBoundingClientRect().top - stage.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).paddingTop);
-    state!.pinned = page;
+    stage.scrollTop +=
+        section.getBoundingClientRect().top -
+        stage.getBoundingClientRect().top -
+        parseFloat(getComputedStyle(stage).paddingTop);
+    state.pinned = page;
 
     // Without a scroll there is no scroll event to report the page.
     if (stage.scrollTop === top) {
-        reportPage(state!);
+        reportPage(state);
     }
 }
 
@@ -279,7 +342,10 @@ export function zoomView(element: Element, zoom: string) {
 // The folded text of the content, with the text node and offsets of each of its characters.
 function indexText(root: Node) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode: node => (node.parentElement?.closest('style, script, [aria-hidden="true"]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+        acceptNode: (node) =>
+            node.parentElement?.closest('style, script, [aria-hidden="true"]')
+                ? NodeFilter.FILTER_REJECT
+                : NodeFilter.FILTER_ACCEPT,
     });
     const index: TextIndex = { text: '', textNodes: [], nodes: [], starts: [], ends: [] };
     const parts: string[] = [];
@@ -325,11 +391,11 @@ function rangeOf(index: TextIndex, start: number, end: number) {
 
 // The views shown side by side share the two highlights; each adds and removes only its own matches.
 function sharedHighlight(name: string) {
-    if (!highlights!.has(name)) {
-        highlights!.set(name, new Highlight());
+    if (!required(highlights).has(name)) {
+        required(highlights).set(name, new Highlight());
     }
 
-    return highlights!.get(name)!;
+    return required(required(highlights).get(name));
 }
 
 function clearSearch(state: ViewState) {
@@ -348,7 +414,7 @@ function clearSearch(state: ViewState) {
 // The match shown is drawn apart from the rest and scrolled to the middle of the stage when it is out of view.
 function showMatch(state: ViewState, number: number) {
     const { stage } = state;
-    const search = state.search!;
+    const search = required(state.search);
     const previous = search.ranges[search.current];
     const range = search.ranges[number];
 
@@ -362,7 +428,7 @@ function showMatch(state: ViewState, number: number) {
             hits.add(previous);
             currentHits.delete(previous);
         } else {
-            search.ranges.forEach(each => hits.add(each));
+            search.ranges.forEach((each) => hits.add(each));
             search.painted = true;
         }
 
@@ -379,7 +445,8 @@ function showMatch(state: ViewState, number: number) {
         const outer = block.getBoundingClientRect();
 
         if (inner.left < outer.left || inner.right > outer.right) {
-            block.scrollLeft += ((inner.left - outer.left - (outer.width - inner.width) / 2) * block.offsetWidth) / outer.width;
+            block.scrollLeft +=
+                ((inner.left - outer.left - (outer.width - inner.width) / 2) * block.offsetWidth) / outer.width;
         }
     }
 
@@ -397,7 +464,7 @@ function showMatch(state: ViewState, number: number) {
 
 // The first match of a new query is the first one not above the top of the stage.
 function firstInView(state: ViewState) {
-    const { ranges } = state.search!;
+    const { ranges } = required(state.search);
     const top = state.stage.getBoundingClientRect().top;
     let low = 0;
     let high = ranges.length;
@@ -424,10 +491,14 @@ export function findInView(element: Element, query: string, again: boolean, prev
     }
 
     debouncedFind(state, query, again, {
-        clear: () => clearSearch(state),
-        search: () => search(state),
+        clear: () => {
+            clearSearch(state);
+        },
+        search: () => {
+            search(state);
+        },
         step: () => {
-            const { ranges, current } = state.search!;
+            const { ranges, current } = required(state.search);
 
             if (ranges.length > 0) {
                 showMatch(state, (current + (previous ? ranges.length - 1 : 1)) % ranges.length);
@@ -439,7 +510,7 @@ export function findInView(element: Element, query: string, again: boolean, prev
 }
 
 function search(state: ViewState) {
-    if (!state.index || !state.index.textNodes.every(node => node.isConnected)) {
+    if (!state.index?.textNodes.every((node) => node.isConnected)) {
         state.index = indexText(state.root);
     }
 
@@ -447,7 +518,11 @@ function search(state: ViewState) {
     const needle = fold(state.query);
     const ranges: Range[] = [];
 
-    for (let start = index.text.indexOf(needle); needle.length > 0 && start >= 0; start = index.text.indexOf(needle, start + needle.length)) {
+    for (
+        let start = index.text.indexOf(needle);
+        needle.length > 0 && start >= 0;
+        start = index.text.indexOf(needle, start + needle.length)
+    ) {
         ranges.push(rangeOf(index, start, start + needle.length));
     }
 
@@ -462,7 +537,9 @@ function search(state: ViewState) {
 }
 
 function reportMatches(state: ViewState) {
-    const { ranges, current } = state.search!;
+    const { ranges, current } = required(state.search);
 
-    state.view.invokeMethodAsync('NotifyMatches', ranges.length > 0 ? current + 1 : 0, ranges.length, false).catch(() => {});
+    state.view
+        .invokeMethodAsync('NotifyMatches', ranges.length > 0 ? current + 1 : 0, ranges.length, false)
+        .catch(ignore);
 }

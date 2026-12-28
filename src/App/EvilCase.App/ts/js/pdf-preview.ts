@@ -1,3 +1,5 @@
+import { ignore } from './ignore.js';
+import { required } from './required.js';
 import { loadStylesheet, safeLink, stepZoom, touchZoom, wheelZoom } from './preview-shared.js';
 import { fitModes } from './preview-view.js';
 import type { DocumentInitParameters, PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api.js';
@@ -27,9 +29,11 @@ interface MatchesCount {
 // and search, and links. Forms, scripts and the editor stay off. The document loads from its content URL with the
 // session cookie; the view reports its page, zoom and search matches to `view`, a .NET object reference.
 // The canvas limit PDF.js sets itself on phones and tablets, whose browsers fail on larger canvases.
-const pdfCanvasPixels = /Android|\b(?:iPad|iPhone|iPod)(?=;)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    ? 5242880
-    : 16 * 1024 * 1024;
+const pdfCanvasPixels =
+    /Android|\b(?:iPad|iPhone|iPod)(?=;)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        ? 5242880
+        : 16 * 1024 * 1024;
 const pdfs = new Map<HTMLDivElement, Pdf>();
 let pdfjs: PdfJs | undefined;
 let pdfViewerModule: PdfViewerModule | undefined;
@@ -61,12 +65,12 @@ async function loadPdfViewer() {
 const czechL10n = {
     getLanguage: () => 'cs',
     getDirection: () => 'ltr',
-    get: async (ids: string | string[]) => (Array.isArray(ids) ? ids.map(() => '') : ''),
-    translate: async () => {},
-    translateOnce: async () => {},
-    destroy: async () => {},
-    pause: () => {},
-    resume: () => {},
+    get: (ids: string | string[]) => Promise.resolve(Array.isArray(ids) ? ids.map(() => '') : ''),
+    translate: () => Promise.resolve(),
+    translateOnce: () => Promise.resolve(),
+    destroy: () => Promise.resolve(),
+    pause: ignore,
+    resume: ignore,
 };
 
 export function disposePdf(host: HTMLDivElement | null) {
@@ -115,12 +119,19 @@ async function showPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
     }
 }
 
-function on<T>(eventBus: EventBus, name: string, signal: AbortSignal, listener: (event: T) => void) {
+function on(eventBus: EventBus, name: string, signal: AbortSignal, listener: (event: never) => void) {
     eventBus.on(name, listener, { signal });
 }
 
 function next<T>(eventBus: EventBus, name: string, signal: AbortSignal) {
-    return new Promise<T>(resolve => eventBus.on(name, resolve, { once: true, signal }));
+    return new Promise<T>((resolve) => {
+        eventBus.on(name, resolve, { once: true, signal });
+    });
+}
+
+// Read through a call: the answer changes across every await.
+function isDisposed(pdf: Pdf) {
+    return pdf.disposed;
 }
 
 async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, view: DotNetObject) {
@@ -179,7 +190,12 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
     });
     // The opening zoom is the page width, at most 100 %; it follows the preview's size until the zoom changes.
     const pdf: Pdf = {
-        disposed: false, ready: false, opening: true, viewer, eventBus, document: null,
+        disposed: false,
+        ready: false,
+        opening: true,
+        viewer,
+        eventBus,
+        document: null,
         dispose: () => {
             pdf.disposed = true;
             abort.abort();
@@ -187,28 +203,40 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
             linkService.setDocument(null);
             host.replaceChildren();
             // Destroys the document and terminates its worker.
-            task.destroy();
+            void task.destroy();
         },
     };
-    const frame = host.parentElement!;
+    const frame = required(host.parentElement);
     pdfs.set(host, pdf);
 
     const notify = (method: string, ...args: unknown[]) => {
         if (!pdf.disposed) {
-            view.invokeMethodAsync(method, ...args).catch(() => {});
+            view.invokeMethodAsync(method, ...args).catch(ignore);
         }
     };
 
-    on(eventBus, 'pagechanging', signal, ({ pageNumber }: { pageNumber: number }) => notify('NotifyPage', pageNumber));
-    on(eventBus, 'scalechanging', signal, ({ scale, presetValue }: { scale: number; presetValue?: string }) => notify('NotifyZoom', Math.round(scale * 100), presetValue ?? ''));
-    on(eventBus, 'updatefindmatchescount', signal, ({ matchesCount }: { matchesCount: MatchesCount }) => notify('NotifyMatches', matchesCount.current, matchesCount.total, false));
-    on(eventBus, 'updatefindcontrolstate', signal, ({ state, matchesCount }: { state: number; matchesCount: MatchesCount }) =>
-        notify('NotifyMatches', matchesCount.current, matchesCount.total, state === viewerLib.FindState.PENDING));
+    on(eventBus, 'pagechanging', signal, ({ pageNumber }: { pageNumber: number }) => {
+        notify('NotifyPage', pageNumber);
+    });
+    on(eventBus, 'scalechanging', signal, ({ scale, presetValue }: { scale: number; presetValue?: string }) => {
+        notify('NotifyZoom', Math.round(scale * 100), presetValue ?? '');
+    });
+    on(eventBus, 'updatefindmatchescount', signal, ({ matchesCount }: { matchesCount: MatchesCount }) => {
+        notify('NotifyMatches', matchesCount.current, matchesCount.total, false);
+    });
+    on(
+        eventBus,
+        'updatefindcontrolstate',
+        signal,
+        ({ state, matchesCount }: { state: number; matchesCount: MatchesCount }) => {
+            notify('NotifyMatches', matchesCount.current, matchesCount.total, state === viewerLib.FindState.PENDING);
+        },
+    );
 
     // A password-protected or damaged file rejects here, and nothing is shown of it.
     pdf.document = await task.promise;
 
-    if (pdf.disposed) {
+    if (isDisposed(pdf)) {
         return 0;
     }
 
@@ -219,14 +247,14 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
     linkService.setDocument(pdf.document, null);
     await initialized;
 
-    if (pdf.disposed) {
+    if (isDisposed(pdf)) {
         return 0;
     }
 
     const count = pdf.document.numPages;
 
     for (const page of pages.querySelectorAll<HTMLElement>('.page[data-page-number]')) {
-        page.setAttribute('aria-label', `Strana ${page.dataset.pageNumber} z ${count}`);
+        page.setAttribute('aria-label', `Strana ${String(page.dataset.pageNumber)} z ${String(count)}`);
     }
 
     fitOpening(viewer);
@@ -238,7 +266,7 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
         throw error;
     }
 
-    if (pdf.disposed) {
+    if (isDisposed(pdf)) {
         return 0;
     }
 
@@ -249,14 +277,21 @@ async function openPdf(host: HTMLDivElement, source: DocumentInitParameters, vie
         if (pdf.opening) {
             fitOpening(viewer);
         } else if (fitModes.includes(viewer.currentScaleValue)) {
-            viewer.currentScaleValue = viewer.currentScaleValue;
+            const fit = viewer.currentScaleValue;
+            viewer.currentScaleValue = fit;
         } else {
             viewer.update();
         }
     });
 
     resize.observe(frame);
-    signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+    signal.addEventListener(
+        'abort',
+        () => {
+            resize.disconnect();
+        },
+        { once: true },
+    );
 
     const scaleTo = (scale: number, x: number, y: number) => {
         pdf.opening = false;

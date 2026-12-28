@@ -24,8 +24,8 @@ v konverzaci a agent ji dělá přes pull requesty
 - Pojmenovaní agenti architect, coder a reviewer v `.claude/agents/` zanikají.
 - Povinné code review ([ADR-0034](0034-code-review-pred-predanim.md)) platí dál; delegaci do
   subagentů ruší [ADR-0058](0058-ai-pracuje-v-hlavnim-checkoutu.md).
-- Skripty na snímky obrazovek patří ke skillu run-app; postup popisuje
-  [docs/visual-proof.md](../visual-proof.md).
+- Snímky obrazovek pořizuje `pnpm screenshots` (`src/App/EvilCase.App/screenshots.ts`); postup
+  popisuje [docs/visual-proof.md](../visual-proof.md).
 - SDD nejmenují milníky.
 
 Důvod potvrdil vlastník: vize, smyčka ani pojmenovaní agenti se již nepoužívají.

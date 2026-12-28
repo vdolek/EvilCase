@@ -50,11 +50,11 @@ pwsh .claude/skills/run-app/Start-EvilCase.ps1 -Stop -Port 41449
 
 ## Screenshots
 
-`screenshots.mjs` writes `<file>-desktop.png` (1440×900) and `<file>-mobile.png` (390×844) of every
-target and exits non-zero when a page threw; its header documents the target list and the variables.
-Extend it, never write a second one. Playwright is installed; never run `playwright install`.
+`pnpm screenshots` in `src/App/EvilCase.App` writes `<name>-desktop.png` (1440×900) and
+`<name>-mobile.png` (390×844) of every target, signed in, and exits non-zero when a page threw; the
+header of `screenshots.ts` documents it. Extend it, never write a second one. Playwright is
+installed; never run `playwright install`.
 
 ```bash
-EVILCASE_URL=$url PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers /opt/node26/bin/node \
-  .claude/skills/run-app/screenshots.mjs /tmp/shots/<branch> targets.json
+E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm screenshots $url /tmp/shots/<branch> cases=/cases
 ```

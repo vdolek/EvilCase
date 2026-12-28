@@ -1,5 +1,7 @@
 // The compare of two versions of a text file, read-only: text and code with the text editor's library, a Markdown text
 // formatted with the Markdown library besides. The texts never leave the browser.
+import { ignore } from './ignore.js';
+import { required } from './required.js';
 import { diffMarkdown } from './markdown-diff.js';
 import { loadLibrary as loadMarkdownLibrary } from './markdown-editor.js';
 import { debouncedFind, findMatches, foldText } from './text-search.js';
@@ -7,7 +9,7 @@ import { formatInWorker, loadLibrary } from './text-editor.js';
 import type { FindEntry, FoldedText, Match } from './text-search.js';
 import type { Language, Summary } from '../lib-src/codemirror.js';
 
-type CodeCompare = ReturnType<typeof import('../lib-src/codemirror.js')['createCompare']>;
+type CodeCompare = ReturnType<(typeof import('../lib-src/codemirror.js'))['createCompare']>;
 
 // A compare of either library.
 interface Compare {
@@ -51,7 +53,19 @@ function start(host: HTMLElement, owner: DotNetObject, create: CompareEntry['cre
     closeCompare(host);
 
     const stop = new AbortController();
-    const entry: CompareEntry = { host, owner, create, stop, layouts: [], active: null, query: '', matches: [], current: 0, change: -1, typing: null };
+    const entry: CompareEntry = {
+        host,
+        owner,
+        create,
+        stop,
+        layouts: [],
+        active: null,
+        query: '',
+        matches: [],
+        current: 0,
+        change: -1,
+        typing: null,
+    };
 
     compares.set(host, entry);
 
@@ -65,14 +79,26 @@ function layOut(entry: CompareEntry) {
         return { parent, unified, compare: null, building: null };
     });
 
-    const observer = new ResizeObserver(() => build(entry).catch(() => {}));
+    const observer = new ResizeObserver(() => {
+        void build(entry).catch(ignore);
+    });
     for (const layout of entry.layouts) observer.observe(layout.parent);
-    entry.stop.signal.addEventListener('abort', () => observer.disconnect());
+    entry.stop.signal.addEventListener('abort', () => {
+        observer.disconnect();
+    });
 }
 
 // Opens the compare of older and newer in host, both formatted in language by the worker first with format; answers
 // { formatted, formattable, added, removed, changes }. labels names the older, the newer and the one-column text.
-export async function openCompare(host: HTMLElement, older: string, newer: string, language: Language | null, format: boolean, labels: string[], owner: DotNetObject) {
+export async function openCompare(
+    host: HTMLElement,
+    older: string,
+    newer: string,
+    language: Language | null,
+    format: boolean,
+    labels: string[],
+    owner: DotNetObject,
+) {
     const library = await loadLibrary();
 
     // Closed while the library loaded.
@@ -82,7 +108,15 @@ export async function openCompare(host: HTMLElement, older: string, newer: strin
     let texts = original;
     let formatted: [string, string] | null = null;
     const entry = start(host, owner, (layout, onFind) => {
-        const compare = library.createCompare(layout.parent, scroller(host), ...texts, language, layout.unified, labels, onFind) as CodeCompare & Pick<Compare, 'matches'>;
+        const compare = library.createCompare(
+            layout.parent,
+            scroller(host),
+            ...texts,
+            language,
+            layout.unified,
+            labels,
+            onFind,
+        ) as CodeCompare & Pick<Compare, 'matches'>;
         let folded: FoldedText[] | null = null;
         compare.matches = (query) => {
             if (!query) return compare.texts().map(() => []);
@@ -99,13 +133,14 @@ export async function openCompare(host: HTMLElement, older: string, newer: strin
         if (compares.get(host) !== entry) return none;
 
         // Both sides compare formatted or neither does.
-        if (answers.every((answer) => typeof answer.formatted === 'string')) formatted = answers.map((answer) => answer.formatted) as [string, string];
+        if (answers.every((answer) => typeof answer.formatted === 'string'))
+            formatted = answers.map((answer) => answer.formatted) as [string, string];
     }
 
     // Versions equal formatted show their original difference.
     const formattedSummary = formatted && library.compareSummary(...formatted);
     const shownFormatted = formattedSummary !== null && formattedSummary.changes > 0;
-    texts = shownFormatted ? formatted! : original;
+    texts = shownFormatted ? required(formatted) : original;
 
     // Shows the formatted or the original texts; the layouts are built again.
     entry.show = (shown) => {
@@ -116,21 +151,40 @@ export async function openCompare(host: HTMLElement, older: string, newer: strin
     layOut(entry);
     await build(entry);
 
-    return { formatted: shownFormatted, formattable: formatted !== null, ...(shownFormatted ? formattedSummary : library.compareSummary(...texts)) };
+    return {
+        formatted: shownFormatted,
+        formattable: formatted !== null,
+        ...(shownFormatted ? formattedSummary : library.compareSummary(...texts)),
+    };
 }
 
 // Opens the compare of the Markdown texts older and newer in host, formatted; answers { added, removed, changes } in
 // blocks. labels names the older, the newer and the one-column text.
-export async function openMarkdownCompare(host: HTMLElement, older: string, newer: string, labels: string[], owner: DotNetObject) {
+export async function openMarkdownCompare(
+    host: HTMLElement,
+    older: string,
+    newer: string,
+    labels: string[],
+    owner: DotNetObject,
+) {
     const [library, markdown] = await Promise.all([loadLibrary(), loadMarkdownLibrary()]);
 
     // Closed while the libraries loaded.
     if (!host.isConnected) return none;
 
-    const entry = start(host, owner, (layout, onFind) => markdown.createMarkdownCompare(
-        layout.parent, scroller(host), older, newer, layout.unified, labels, onFind,
-        (text, query) => findMatches(foldText(text), query),
-        (olderBlocks, newerBlocks) => diffMarkdown(olderBlocks, newerBlocks, library.diffTexts)));
+    const entry = start(host, owner, (layout, onFind) =>
+        markdown.createMarkdownCompare(
+            layout.parent,
+            scroller(host),
+            older,
+            newer,
+            layout.unified,
+            labels,
+            onFind,
+            (text, query) => findMatches(foldText(text), query),
+            (olderBlocks, newerBlocks) => diffMarkdown(olderBlocks, newerBlocks, library.diffTexts),
+        ),
+    );
 
     layOut(entry);
 
@@ -152,7 +206,11 @@ async function build(entry: CompareEntry): Promise<Compare | null> {
     entry.active = layout;
     entry.change = -1;
 
-    const building = (layout.building ??= Promise.resolve(entry.create(layout, () => entry.owner.invokeMethodAsync('NotifyFind').catch(() => {}))));
+    const building = (layout.building ??= Promise.resolve(
+        entry.create(layout, () => {
+            void entry.owner.invokeMethodAsync('NotifyFind').catch(ignore);
+        }),
+    ));
     const compare = await building;
 
     // Closed, or shown in other texts, while it was built.
@@ -200,8 +258,12 @@ export function stepCompareChange(host: HTMLElement, previous: boolean) {
 
     if (count === 0) return;
 
-    entry!.change = previous ? (entry!.change <= 0 ? count - 1 : entry!.change - 1) : (entry!.change + 1) % count;
-    compare!.showChange(entry!.change);
+    required(entry).change = previous
+        ? required(entry).change <= 0
+            ? count - 1
+            : required(entry).change - 1
+        : (required(entry).change + 1) % count;
+    required(compare).showChange(required(entry).change);
 }
 
 // The search counts the matches in every text the layout shows, in their order down the compare, and wraps around. A
@@ -218,7 +280,9 @@ export function findInCompare(host: HTMLElement, query: string, again: boolean, 
             entry.matches = [];
             compare?.setMatches(compare.matches(''));
         },
-        search: () => search(entry),
+        search: () => {
+            search(entry);
+        },
         step: () => {
             const count = entry.matches.length;
 
@@ -249,14 +313,14 @@ function show(entry: CompareEntry, number: number) {
     const { index, range } = entry.matches[number];
 
     entry.current = number;
-    entry.active!.compare!.showMatch(index, range);
+    required(required(entry.active).compare).showMatch(index, range);
     report(entry);
 }
 
 function report(entry: CompareEntry) {
     const count = entry.matches.length;
 
-    entry.owner.invokeMethodAsync('NotifyMatches', count > 0 ? entry.current + 1 : 0, count).catch(() => {});
+    entry.owner.invokeMethodAsync('NotifyMatches', count > 0 ? entry.current + 1 : 0, count).catch(ignore);
 }
 
 // Closes a compare, and stops a formatting still under way.

@@ -1,6 +1,13 @@
 // The schema, the commands and the helpers every Markdown view shares.
 import { Editor, defaultValueCtx, editorViewOptionsCtx, rootCtx } from '@milkdown/kit/core';
-import { commonmark, headingSchema, htmlSchema, imageSchema, linkSchema, remarkPreserveEmptyLinePlugin } from '@milkdown/kit/preset/commonmark';
+import {
+    commonmark,
+    headingSchema,
+    htmlSchema,
+    imageSchema,
+    linkSchema,
+    remarkPreserveEmptyLinePlugin,
+} from '@milkdown/kit/preset/commonmark';
 import { gfm } from '@milkdown/kit/preset/gfm';
 import { history } from '@milkdown/kit/plugin/history';
 import { clipboard } from '@milkdown/kit/plugin/clipboard';
@@ -14,6 +21,11 @@ import { frontMatterPlugins, keepFrontMatter, propertiesView } from './propertie
 import { safeLink } from '../../js/preview-shared.js';
 import type { Match } from '../../js/text-search.js';
 
+// An empty or absent attribute is written as none.
+function orNull(value: unknown) {
+    return value === '' ? null : ((value ?? null) as string | null);
+}
+
 // The kind of a list: bullet, ordered or task.
 export type ListKind = 'bullet' | 'ordered' | 'task';
 
@@ -22,27 +34,56 @@ type Dispatch = (tr: Transaction) => void;
 // Pasted HTML keeps only safe links; a Markdown link to anything else keeps its address in the file and shows as text.
 const links = linkSchema.extendSchema((prev) => (ctx) => ({
     ...prev(ctx),
-    parseDOM: [{
-        tag: 'a[href]',
-        getAttrs: (dom) => (safeLink.test(dom.getAttribute('href') || '') ? { href: dom.getAttribute('href'), title: dom.getAttribute('title') } : false),
-    }],
-    toDOM: (mark) => (safeLink.test(mark.attrs.href)
-        ? ['a', { href: mark.attrs.href, title: mark.attrs.title || null, target: '_blank', rel: 'noopener noreferrer' }, 0]
-        : ['span', 0]),
+    parseDOM: [
+        {
+            tag: 'a[href]',
+            getAttrs: (dom) =>
+                safeLink.test(dom.getAttribute('href') ?? '')
+                    ? { href: dom.getAttribute('href'), title: dom.getAttribute('title') }
+                    : false,
+        },
+    ],
+    toDOM: (mark) =>
+        safeLink.test(mark.attrs.href as string)
+            ? [
+                  'a',
+                  {
+                      href: mark.attrs.href as string,
+                      title: orNull(mark.attrs.title),
+                      target: '_blank',
+                      rel: 'noopener noreferrer',
+                  },
+                  0,
+              ]
+            : ['span', 0],
 }));
 
 // An image is never loaded: it shows its description, or the word obrázek, and keeps its address in the file. A pasted
 // img is dropped.
 const images = imageSchema.extendSchema((prev) => (ctx) => ({
     ...prev(ctx),
-    parseDOM: [{
-        tag: 'span[data-type="image"]',
-        getAttrs: (dom) => ({ src: dom.getAttribute('data-src') || '', alt: dom.getAttribute('data-alt') || '', title: dom.getAttribute('data-title') || '' }),
-    }],
-    toDOM: (node) => ['span', {
-        class: 'ec-markdown-image', 'data-type': 'image', 'data-src': node.attrs.src, 'data-alt': node.attrs.alt,
-        'data-title': node.attrs.title, title: node.attrs.title || null,
-    }, node.attrs.alt || 'obrázek'],
+    parseDOM: [
+        {
+            tag: 'span[data-type="image"]',
+            getAttrs: (dom) => ({
+                src: dom.getAttribute('data-src') ?? '',
+                alt: dom.getAttribute('data-alt') ?? '',
+                title: dom.getAttribute('data-title') ?? '',
+            }),
+        },
+    ],
+    toDOM: (node) => [
+        'span',
+        {
+            class: 'ec-markdown-image',
+            'data-type': 'image',
+            'data-src': node.attrs.src as string,
+            'data-alt': node.attrs.alt as string,
+            'data-title': node.attrs.title as string,
+            title: orNull(node.attrs.title),
+        },
+        orNull(node.attrs.alt) ?? 'obrázek',
+    ],
 }));
 
 // Raw HTML never runs: it shows as its text and stays in the file as written; pasted HTML never becomes raw HTML.
@@ -55,7 +96,7 @@ const html = htmlSchema.extendSchema((prev) => (ctx) => ({
 // A heading carries no id, so the text of a file never names an element of the page.
 const headings = headingSchema.extendSchema((prev) => (ctx) => ({
     ...prev(ctx),
-    toDOM: (node) => ['h' + node.attrs.level, 0],
+    toDOM: (node) => [`h${String(node.attrs.level)}`, 0],
 }));
 
 export function within(state: EditorState, name: string) {
@@ -68,14 +109,16 @@ export function within(state: EditorState, name: string) {
 
 function headingLevel(state: EditorState): number {
     const { parent } = state.selection.$from;
-    return parent.type.name === 'heading' ? parent.attrs.level : 0;
+    return parent.type.name === 'heading' ? (parent.attrs.level as number) : 0;
 }
 
 function markOn(name: string) {
     return (state: EditorState) => {
         const type = state.schema.marks[name];
         const { from, to, empty, $from } = state.selection;
-        return empty ? Boolean(type.isInSet(state.storedMarks || $from.marks())) : state.doc.rangeHasMark(from, to, type);
+        return empty
+            ? Boolean(type.isInSet(state.storedMarks ?? $from.marks()))
+            : state.doc.rangeHasMark(from, to, type);
     };
 }
 
@@ -86,7 +129,11 @@ function listAt(state: { selection: Selection }): { node: ProseNode; pos: number
         const node = $from.node(depth);
         if (node.type.name === 'ordered_list') return { node, pos: $from.before(depth), kind: 'ordered' };
         if (node.type.name === 'bullet_list') {
-            return { node, pos: $from.before(depth), kind: node.firstChild && node.firstChild.attrs.checked != null ? 'task' : 'bullet' };
+            return {
+                node,
+                pos: $from.before(depth),
+                kind: node.firstChild?.attrs.checked != null ? 'task' : 'bullet',
+            };
         }
     }
     return null;
@@ -97,7 +144,9 @@ function retype(tr: Transaction, kind: ListKind) {
     const found = listAt(tr);
     if (!found) return;
     const { nodes } = tr.doc.type.schema;
-    tr.setNodeMarkup(found.pos, kind === 'ordered' ? nodes.ordered_list : nodes.bullet_list, { spread: found.node.attrs.spread });
+    tr.setNodeMarkup(found.pos, kind === 'ordered' ? nodes.ordered_list : nodes.bullet_list, {
+        spread: found.node.attrs.spread as boolean | string,
+    });
     let pos = found.pos + 1;
     found.node.forEach((item) => {
         tr.setNodeMarkup(pos, undefined, {
@@ -129,13 +178,14 @@ export function linkAt(state: EditorState) {
     for (let i = 0; i < first; i++) from += parent.child(i).nodeSize;
     let to = from;
     for (let i = first; i <= last; i++) to += parent.child(i).nodeSize;
-    return { from, to, href: found.attrs.href };
+    return { from, to, href: found.attrs.href as string };
 }
 
 export function heading(level: number): Command {
-    return (state, dispatch) => (headingLevel(state) === level
-        ? setBlockType(state.schema.nodes.paragraph)(state, dispatch)
-        : setBlockType(state.schema.nodes.heading, { level })(state, dispatch));
+    return (state, dispatch) =>
+        headingLevel(state) === level
+            ? setBlockType(state.schema.nodes.paragraph)(state, dispatch)
+            : setBlockType(state.schema.nodes.heading, { level })(state, dispatch);
 }
 
 export function mark(name: string): Command {
@@ -146,7 +196,7 @@ export function mark(name: string): Command {
 export function list(kind: ListKind): Command {
     return (state, dispatch) => {
         const found = listAt(state);
-        if (found && found.kind === kind) return liftListItem(state.schema.nodes.list_item)(state, dispatch);
+        if (found?.kind === kind) return liftListItem(state.schema.nodes.list_item)(state, dispatch);
         if (found) {
             if (dispatch) {
                 const tr = state.tr;
@@ -156,10 +206,14 @@ export function list(kind: ListKind): Command {
             return true;
         }
         const type = kind === 'ordered' ? state.schema.nodes.ordered_list : state.schema.nodes.bullet_list;
-        return wrapInList(type)(state, dispatch && ((tr: Transaction) => {
-            retype(tr, kind);
-            dispatch(tr);
-        }));
+        return wrapInList(type)(
+            state,
+            dispatch &&
+                ((tr: Transaction) => {
+                    retype(tr, kind);
+                    dispatch(tr);
+                }),
+        );
     };
 }
 
@@ -222,7 +276,9 @@ function taskItemView(editable: () => boolean) {
             dom.setAttribute('data-checked', String(current.attrs.checked === true));
             markBox(box, editable());
         };
-        box.addEventListener('mousedown', (event) => event.preventDefault());
+        box.addEventListener('mousedown', (event) => {
+            event.preventDefault();
+        });
         box.addEventListener('click', (event) => {
             if (!editable()) event.preventDefault();
         });
@@ -242,8 +298,9 @@ function taskItemView(editable: () => boolean) {
                 return true;
             },
             stopEvent: (event: Event) => holder.contains(event.target as Node),
-            ignoreMutation: (mutation: ViewMutationRecord) => mutation.type !== 'selection'
-                && (holder.contains(mutation.target) || (mutation.type === 'attributes' && mutation.target === dom)),
+            ignoreMutation: (mutation: ViewMutationRecord) =>
+                mutation.type !== 'selection' &&
+                (holder.contains(mutation.target) || (mutation.type === 'attributes' && mutation.target === dom)),
         };
     };
 }
@@ -251,13 +308,23 @@ function taskItemView(editable: () => boolean) {
 // Makes a Milkdown editor of text in parent with the schema every Markdown view shares. editable() and attributes()
 // answer the view's state now; plugins are ProseMirror plugins of its own; onProperties(open) hears the front matter's
 // button.
-export function markdownEditor(parent: HTMLElement, text: string, { editable, attributes, plugins, history: withHistory, onProperties }: {
-    editable: () => boolean;
-    attributes: () => Record<string, string>;
-    plugins: Plugin[];
-    history?: boolean;
-    onProperties?: (open: boolean) => void;
-}) {
+export function markdownEditor(
+    parent: HTMLElement,
+    text: string,
+    {
+        editable,
+        attributes,
+        plugins,
+        history: withHistory,
+        onProperties,
+    }: {
+        editable: () => boolean;
+        attributes: () => Record<string, string>;
+        plugins: Plugin[];
+        history?: boolean;
+        onProperties?: (open: boolean) => void;
+    },
+) {
     let editor = Editor.make()
         .config((ctx) => {
             ctx.set(rootCtx, parent);
@@ -266,7 +333,10 @@ export function markdownEditor(parent: HTMLElement, text: string, { editable, at
                 ...options,
                 editable,
                 attributes,
-                nodeViews: { list_item: taskItemView(editable) as NodeViewConstructor, front_matter: propertiesView(onProperties) },
+                nodeViews: {
+                    list_item: taskItemView(editable) as NodeViewConstructor,
+                    front_matter: propertiesView(onProperties),
+                },
                 // A dropped file is not inserted.
                 handleDrop: (view, event) => Boolean(event.dataTransfer && event.dataTransfer.files.length > 0),
             }));
@@ -276,12 +346,7 @@ export function markdownEditor(parent: HTMLElement, text: string, { editable, at
         .use(gfm)
         .use(frontMatterPlugins);
     if (withHistory) editor = editor.use(history);
-    editor = editor
-        .use(clipboard)
-        .use(links)
-        .use(images)
-        .use(html)
-        .use(headings);
+    editor = editor.use(clipboard).use(links).use(images).use(html).use(headings);
     for (const plugin of [keepFrontMatter(editable), ...plugins]) editor = editor.use($prose(() => plugin));
     return editor.create();
 }
@@ -304,11 +369,14 @@ export function matchesIn(doc: ProseNode, query: string, match: (text: string, q
 // The range comes into the middle of scroller, after a code block or table that scrolls sideways brings it in.
 export function reveal(view: EditorView, scroller: HTMLElement, from: number, to: number) {
     const { node } = view.domAtPos(from);
-    const block = (node.nodeType === Node.ELEMENT_NODE ? node as Element : node.parentElement)?.closest('pre, .tableWrapper');
+    const block = (node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement)?.closest(
+        'pre, .tableWrapper',
+    );
     if (block && block.scrollWidth > block.clientWidth) {
         const inner = view.coordsAtPos(from, 1);
         const outer = block.getBoundingClientRect();
-        if (inner.left < outer.left || inner.right > outer.right) block.scrollLeft += inner.left - outer.left - outer.width / 2;
+        if (inner.left < outer.left || inner.right > outer.right)
+            block.scrollLeft += inner.left - outer.left - outer.width / 2;
     }
     const start = view.coordsAtPos(from, 1);
     const end = view.coordsAtPos(to, -1);

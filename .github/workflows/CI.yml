@@ -1,9 +1,7 @@
 name: CI
 
-# Run the workflow on every pull request, whatever it targets. Filtering to master would leave every
-# layer of a stacked pull request unchecked, since those target the branch below them - four of them
-# had never been built when this filter was removed. The master and release paths call it from
-# Docker.yml instead, so the image is only published from a commit that passed this workflow.
+# Every pull request; Docker.yml calls it for master and releases, so a published image passed it.
+# The steps run the `dotnet r` scripts of src/global.json in the order of its `ci` script.
 on:
   pull_request:
   workflow_call:
@@ -20,25 +18,25 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Define the jobs for the workflow
 jobs:
-  lint-and-build-test:
+  ci:
     name: Lint, Build and Test
     runs-on: ubuntu-latest
     # A hung test fails the run instead of holding the runner for hours
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: src
 
     steps:
-      # Checkout the repository
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Check instruction length limits
-        run: pwsh -NoProfile -File .github/scripts/Check-InstructionLimits.ps1
+        run: pwsh -NoProfile -File ../.github/scripts/Check-InstructionLimits.ps1
 
-      # Setup .NET Core
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -50,7 +48,6 @@ jobs:
         with:
           package_json_file: src/App/EvilCase.App/package.json
 
-      # Node.js builds the frontend libraries, fonts and modules and checks the modules' types during the .NET build
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -58,27 +55,22 @@ jobs:
           cache: pnpm
           cache-dependency-path: src/App/EvilCase.App/pnpm-lock.yaml
 
-      # Restore tools
       - name: Restore .NET tools
         run: dotnet tool restore
-        working-directory: ./src
 
-      # Fails on code that dotnet format would change
-      - name: Check formatting
+      # Install, format check, lint and type check of the TypeScript
+      - name: Verify the frontend
+        run: dotnet r app-verify
+
+      - name: Check .NET formatting
         run: dotnet r format-check
-        working-directory: ./src
 
-      # Build the solution; it enforces code style and analyzers as errors
       - name: Build the solution
         run: dotnet r build
-        working-directory: ./src
 
-      # Test the solution
       - name: Run tests
         run: dotnet r test -- --no-build --logger "trx;LogFileName=test-results.trx" --blame-hang-timeout 10m
-        working-directory: ./src
 
-      # Upload test results
       - name: Test Report
         uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         if: success() || failure()
@@ -87,18 +79,16 @@ jobs:
           path: "**/test-results.trx"
           reporter: dotnet-trx
 
-      # The database of the browser tests; the .NET tests start their own
       - name: Start PostgreSQL
-        run: docker compose -f deploy/docker-compose.dev.yml up -d --wait
+        run: docker compose -f ../deploy/docker-compose.dev.yml up -d --wait
 
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium
-        working-directory: ./src/App/EvilCase.App
+        working-directory: src/App/EvilCase.App
 
       # Publishes the host in Release and runs the desktop and mobile projects against it
       - name: E2E tests
         run: dotnet r e2e
-        working-directory: ./src
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -108,13 +98,10 @@ jobs:
           path: src/App/EvilCase.App/playwright-report/
           retention-days: 14
 
-      # Generate SQL script
       - name: Generate SQL script
         run: dotnet r generate-sql-script -- --no-build
-        working-directory: ./src
 
-      # Upload the SQL script
-      - name: Upload artifact
+      - name: Upload SQL script
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SQL

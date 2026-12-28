@@ -1,5 +1,7 @@
 // The YAML front matter of a Markdown text: the first block of the document, shown as its properties and written back
 // as it stood in the file. Its YAML is read only to show it; it never changes in a formatted view.
+import { ignore } from '../../js/ignore.js';
+import { required } from '../../js/required.js';
 import remarkFrontmatter from 'remark-frontmatter';
 import { isAlias, isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import { docSchema } from '@milkdown/kit/preset/commonmark';
@@ -23,15 +25,23 @@ const deepest = 8;
 
 // A scalar shows as it is written in the file, a quoted or block one as its text; null shows empty.
 function textOf(node: unknown, source: string): string {
-    if (isScalar(node)) return node.value === null ? '' : (node.source ?? String(node.value)).replace(/\n+$/, '');
+    if (isScalar(node))
+        return node.value === null
+            ? ''
+            : (node.source ?? (typeof node.value === 'string' ? node.value : JSON.stringify(node.value))).replace(
+                  /\n+$/,
+                  '',
+              );
     if (isAlias(node)) return '*' + node.source;
     if ((isMap(node) || isSeq(node)) && node.range) return source.slice(node.range[0], node.range[1]).trimEnd();
     return '';
 }
 
 function valueOf(node: unknown, source: string, depth: number): PropertyValue {
-    if (depth < deepest && isMap(node) && node.items.length > 0) return { properties: propertiesIn(node.items, source, depth + 1) };
-    if (depth < deepest && isSeq(node) && node.items.length > 0) return { items: node.items.map((item) => valueOf(item, source, depth + 1)) };
+    if (depth < deepest && isMap(node) && node.items.length > 0)
+        return { properties: propertiesIn(node.items, source, depth + 1) };
+    if (depth < deepest && isSeq(node) && node.items.length > 0)
+        return { items: node.items.map((item) => valueOf(item, source, depth + 1)) };
     if ((isMap(node) || isSeq(node)) && node.items.length === 0) return { text: '' };
     return { text: textOf(node, source) };
 }
@@ -58,14 +68,23 @@ export function propertiesOf(source: string): Property[] | null {
 function propertiesNode(schema: Schema, source: string): ProseNode {
     const { nodes } = schema;
     const text = (value: string) => (value ? [schema.text(value)] : []);
-    const table = (properties: Property[]): ProseNode => nodes.property_table.create(null, properties.map((property) => nodes.property_row.create(null, [
-        nodes.property_key.create(null, text(property.key)),
-        nodes.property_value.create(null, value(property.value)),
-    ])));
+    const table = (properties: Property[]): ProseNode =>
+        nodes.property_table.create(
+            null,
+            properties.map((property) =>
+                nodes.property_row.create(null, [
+                    nodes.property_key.create(null, text(property.key)),
+                    nodes.property_value.create(null, value(property.value)),
+                ]),
+            ),
+        );
     const value = (shown: PropertyValue): ProseNode => {
         if ('text' in shown) return nodes.property_text.create(null, text(shown.text));
         if ('properties' in shown) return table(shown.properties);
-        return nodes.property_list.create({ tables: shown.items.every((item) => 'properties' in item) }, shown.items.map((item) => nodes.property_item.create(null, value(item))));
+        return nodes.property_list.create(
+            { tables: shown.items.every((item) => 'properties' in item) },
+            shown.items.map((item) => nodes.property_item.create(null, value(item))),
+        );
     };
     const properties = propertiesOf(source);
     return properties ? table(properties) : nodes.property_raw.create(null, text(source));
@@ -77,8 +96,8 @@ function part(id: string, spec: NodeSpec) {
     return $node(id, (): NodeSchema => ({
         ...spec,
         parseDOM: [],
-        parseMarkdown: { match: () => false, runner: () => {} },
-        toMarkdown: { match: () => false, runner: () => {} },
+        parseMarkdown: { match: () => false, runner: ignore },
+        toMarkdown: { match: () => false, runner: ignore },
     }));
 }
 
@@ -96,8 +115,12 @@ const frontMatter = $node('front_matter', (): NodeSchema => ({
     content: 'property_table | property_raw',
     attrs: { value: { default: '', validate: 'string' } },
     parseDOM: [],
-    toDOM: (): DOMOutputSpec => ['section', { class: 'ec-markdown-properties' },
-        ['div', { class: 'ec-markdown-properties-header' }, 'Vlastnosti'], ['div', { class: 'ec-markdown-properties-body' }, 0]],
+    toDOM: (): DOMOutputSpec => [
+        'section',
+        { class: 'ec-markdown-properties' },
+        ['div', { class: 'ec-markdown-properties-header' }, 'Vlastnosti'],
+        ['div', { class: 'ec-markdown-properties-body' }, 0],
+    ],
     parseMarkdown: {
         match: ({ type }) => type === 'yaml',
         runner: (state, node, type) => {
@@ -109,7 +132,7 @@ const frontMatter = $node('front_matter', (): NodeSchema => ({
     toMarkdown: {
         match: (node) => node.type.name === 'front_matter',
         runner: (state, node) => {
-            state.addNode('yaml', undefined, node.attrs.value);
+            state.addNode('yaml', undefined, node.attrs.value as string);
         },
     },
 }));
@@ -119,7 +142,10 @@ export const frontMatterPlugins: MilkdownPlugin[] = [
     ...$remark('remarkFrontmatter', () => remarkFrontmatter, 'yaml'),
     doc,
     frontMatter,
-    part('property_table', { content: 'property_row*', toDOM: () => ['table', { class: 'ec-markdown-property-table' }, ['tbody', 0]] }),
+    part('property_table', {
+        content: 'property_row*',
+        toDOM: () => ['table', { class: 'ec-markdown-property-table' }, ['tbody', 0]],
+    }),
     part('property_row', { content: 'property_key property_value', toDOM: () => ['tr', 0] }),
     part('property_key', { ...textual, toDOM: () => ['th', { scope: 'row' }, 0] }),
     part('property_value', { content: cell, toDOM: () => ['td', 0] }),
@@ -127,14 +153,22 @@ export const frontMatterPlugins: MilkdownPlugin[] = [
     part('property_list', {
         content: 'property_item*',
         attrs: { tables: { default: false } },
-        toDOM: (node) => ['ul', { class: node.attrs.tables ? 'ec-markdown-property-tables' : 'ec-markdown-property-list' }, 0],
+        toDOM: (node) => [
+            'ul',
+            { class: node.attrs.tables ? 'ec-markdown-property-tables' : 'ec-markdown-property-list' },
+            0,
+        ],
     }),
     part('property_item', { content: cell, toDOM: () => ['li', 0] }),
     part('property_raw', {
         ...textual,
         code: true,
-        toDOM: () => ['div', { class: 'ec-markdown-properties-invalid' },
-            ['p', { class: 'ec-markdown-properties-note' }, 'Vlastnosti nejsou platný YAML.'], ['pre', ['code', 0]]],
+        toDOM: () => [
+            'div',
+            { class: 'ec-markdown-properties-invalid' },
+            ['p', { class: 'ec-markdown-properties-note' }, 'Vlastnosti nejsou platný YAML.'],
+            ['pre', ['code', 0]],
+        ],
     }),
 ];
 
@@ -151,7 +185,7 @@ export function keepFrontMatter(editable: () => boolean) {
             const was = frontMatterOf(before.doc);
             const now = frontMatterOf(after.doc);
             if (was === now || (was && now && was.eq(now))) return null;
-            if (!now) return after.tr.insert(0, was!);
+            if (!now) return after.tr.insert(0, required(was));
             return was ? after.tr.replaceWith(0, now.nodeSize, was) : after.tr.delete(0, now.nodeSize);
         },
     });
@@ -181,9 +215,13 @@ export function propertiesView(onToggle?: (open: boolean) => void) {
         dom.contentEditable = 'false';
         toggle.type = 'button';
         toggle.className = 'ec-markdown-properties-toggle';
-        toggle.append(span('ec-markdown-properties-chevron'), span('ec-markdown-properties-title', 'Vlastnosti'), count);
+        toggle.append(
+            span('ec-markdown-properties-chevron'),
+            span('ec-markdown-properties-title', 'Vlastnosti'),
+            count,
+        );
         contentDOM.className = 'ec-markdown-properties-body';
-        contentDOM.id = 'ec-markdown-properties-' + ++views;
+        contentDOM.id = `ec-markdown-properties-${String(++views)}`;
         toggle.setAttribute('aria-controls', contentDOM.id);
         dom.append(toggle, contentDOM);
         let opened = false;
@@ -214,8 +252,11 @@ export function propertiesView(onToggle?: (open: boolean) => void) {
                 return true;
             },
             stopEvent: (event: Event) => toggle.contains(event.target as Node),
-            ignoreMutation: (mutation: ViewMutationRecord) => mutation.type !== 'selection'
-                && (mutation.target === contentDOM ? mutation.type === 'attributes' : !contentDOM.contains(mutation.target)),
+            ignoreMutation: (mutation: ViewMutationRecord) =>
+                mutation.type !== 'selection' &&
+                (mutation.target === contentDOM
+                    ? mutation.type === 'attributes'
+                    : !contentDOM.contains(mutation.target)),
         };
     };
 }
@@ -227,5 +268,5 @@ export function propertiesEnd(view: EditorView) {
 
 // Opens or closes the front matter of the document in view.
 export function showProperties(view: EditorView, open: boolean) {
-    if (propertiesEnd(view) > 0) shown.get(view.nodeDOM(0)!)?.(open);
+    if (propertiesEnd(view) > 0) shown.get(required(view.nodeDOM(0)))?.(open);
 }

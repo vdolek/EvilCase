@@ -8,7 +8,6 @@
 require() { [ -e "$1" ] || { log "ERROR: $1 is missing — $2"; exit 1; }; }
 
 require /opt/node26/bin/node "screenshots need Node 26"
-require /opt/node22/lib/node_modules/playwright "screenshots need Playwright"
 require /opt/pw-browsers "screenshots need the Playwright browsers"
 
 # --- Secrets --------------------------------------------------------------------------------

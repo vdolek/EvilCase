@@ -2,6 +2,7 @@
   "name": "evilcase-app-libs",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "description": "Third-party browser libraries and fonts of the frontend and the compiler of its TypeScript, built into wwwroot by build-libs.mjs, and the renderer of the app icons, build-icons.mjs; and the browser tests of e2e/.",
   "packageManager": "pnpm@12.26.0",
   "engines": {
@@ -9,7 +10,12 @@
   },
   "scripts": {
     "e2e": "playwright test",
-    "typecheck": "tsc -p ts/tsconfig.json && tsc -p ts/worker/tsconfig.json"
+    "typecheck": "tsc -p ts/tsconfig.json && tsc -p ts/worker/tsconfig.json",
+    "lint": "eslint --max-warnings 0 . && tsc -p tsconfig.json",
+    "format": "prettier --write \"**/*.ts\"",
+    "format:check": "prettier --check \"**/*.ts\"",
+    "screenshots": "node screenshots.ts",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
@@ -40,9 +46,15 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@resvg/resvg-js": "2.6.2",
+    "@types/node": "26.6.12",
     "esbuild": "0.28.2",
-    "typescript": "7.1.2"
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "jiti": "2.7.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
   }
 }
