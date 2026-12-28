@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 
-ARG DOTNET_VERSION=11.0
+FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS sdk
 
 # Everything the restore reads and nothing else. This stage reruns on every source change, but as
 # long as no project file changed its output is byte for byte the same, and the cache key of the
 # COPY below is computed from that output — which is what keeps the restore cached.
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS projects
+FROM sdk AS projects
 COPY src/ /projects/
 RUN find /projects -type f \
         ! -name '*.csproj' \
@@ -15,7 +15,7 @@ RUN find /projects -type f \
     && find /projects -depth -type d -empty -delete
 
 # The frontend libraries, fonts, compiled modules, stylesheet bundle and app icons the build stage would otherwise generate with its own Node.js.
-FROM node:26-alpine AS libs
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS libs
 WORKDIR /libs
 COPY src/App/EvilCase.App/package.json src/App/EvilCase.App/pnpm-lock.yaml src/App/EvilCase.App/pnpm-workspace.yaml src/App/EvilCase.App/build-libs.mjs ./
 COPY src/App/EvilCase.App/ts/ ./ts/
@@ -29,7 +29,7 @@ COPY src/App/EvilCase.App/build-icons.mjs ./
 COPY src/App/EvilCase.App/wwwroot/favicon.svg src/App/EvilCase.App/wwwroot/manifest.webmanifest ./wwwroot/
 RUN node build-icons.mjs
 
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
+FROM sdk AS build
 
 # The SDK is resolved from the working directory, not from the project, so this has to be the directory
 # holding global.json — otherwise the pin is silently ignored and the image builds on whatever SDK the
@@ -64,7 +64,7 @@ RUN dotnet publish EvilCase.Host/EvilCase.Host.csproj \
         -p:SourceDate=${SOURCE_DATE} \
         -p:BuildDate=${BUILD_DATE}
 
-FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-alpine AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-alpine@sha256:2ed709f1f77e0d3fd033bbf28d8b183ad636e0fe7aae11eb6a58c78b5d5ea11c AS final
 
 # ICU: the Alpine image turns globalization off and carries no ICU, which silently makes every
 # culture aware comparison ordinal — wrong for Czech data. tzdata: the Alpine image carries no time

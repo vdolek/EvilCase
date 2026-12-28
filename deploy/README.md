@@ -28,7 +28,7 @@ Když publikuje image z `master` nebo z vydání, `.github/workflows/docker-home
 | Publikované předběžné vydání | jen verze, nikdy `latest` |
 | Ruční spuštění z jiné větve | název větve |
 
-Týdenní sestavení přináší bezpečnostní aktualizace základních image jen do `edge`; `latest` je dostane s dalším vydáním. Vydání se sestavuje bez sdílené cache, do které může zapsat kterékoli workflow repozitáře.
+Týdenní sestavení přináší do `edge` aktualizace balíčků, které poslední fáze instaluje přes `apk add`; `latest` je dostane s dalším vydáním. Základní image jsou v `Dockerfile` připnuté na digest a posouvá je až sloučený pull request Dependabota. Pull request, který zvedá `src/global.json`, neprojde CI, dokud se nesloučí image s tímto SDK. Nová hlavní verze SDK potřebuje image i `global.json` v jednom pull requestu ([ADR-0069](../docs/adr/0069-pripnute-zakladni-image.md)). Vydání se sestavuje bez sdílené cache, do které může zapsat kterékoli workflow repozitáře.
 
 Pravidlo pro ruční spuštění zajišťuje, že takový běh odpovídá aspoň jednomu tagu: prázdný seznam tagů nic nepushne a atestace původu nemá digest k podpisu.
 
