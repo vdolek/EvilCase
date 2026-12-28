@@ -22,7 +22,7 @@ Když publikuje image z `master` nebo z vydání, `.github/workflows/docker-home
 
 | Spouštěč | Tagy |
 | --- | --- |
-| Push do `master` | `edge`, `master-<sha>` |
+| Push do `master`, který mění i něco mimo `docs/adr/` | `edge`, `master-<sha>` |
 | Týdně, v pondělí 03:17 UTC, z `master` bez cache sestavení | `edge` |
 | Publikované vydání `v1.2.3` | `1.2.3`, `1.2`, `1`, `latest` |
 | Publikované předběžné vydání | jen verze, nikdy `latest` |
