@@ -6,10 +6,8 @@ namespace EvilBrains.EvilCase.Tests.Frontend;
 
 public class MarkdownEditorLibraryTests
 {
-    // Opens each text read-only in the least DOM the Markdown library needs and prints the Markdown a save writes of it and
-    // the properties shown: [count, value] with a table as [[key, value]], a list as [value] and invalid YAML as
-    // { invalid: text }, or null without them.
-    private const string Script = """
+    // The least DOM the Markdown library needs, and the library itself.
+    private const string Dom = """
         class Node {
             nodeType = 1; childNodes = []; parentNode = null; attributes = new Map(); style = {};
             classList = { add: (name) => this.setAttribute('class', (this.className + ' ' + name).trim()), remove() {}, contains: () => false };
@@ -25,7 +23,7 @@ public class MarkdownEditorLibraryTests
             set textContent(value) { this.childNodes = []; if (value) this.appendChild(new Node('#text', value)); }
             get className() { return this.getAttribute('class') ?? ''; }
             set className(value) { this.setAttribute('class', value); }
-            insertBefore(node, before) { node.parentNode?.removeChild(node); this.childNodes.splice(before ? this.childNodes.indexOf(before) : this.childNodes.length, 0, node); node.parentNode = this; return node; }
+            insertBefore(node, before) { if (node.nodeType === 11) { for (const child of [...node.childNodes]) this.insertBefore(child, before); return node; } node.parentNode?.removeChild(node); this.childNodes.splice(before ? this.childNodes.indexOf(before) : this.childNodes.length, 0, node); node.parentNode = this; return node; }
             appendChild(node) { return this.insertBefore(node, null); }
             append(...nodes) { for (const node of nodes) this.appendChild(typeof node === 'string' ? new Node('#text', node) : node); }
             removeChild(node) { this.childNodes.splice(this.childNodes.indexOf(node), 1); node.parentNode = null; return node; }
@@ -36,32 +34,63 @@ public class MarkdownEditorLibraryTests
             setAttribute(name, value) { this.attributes.set(name, String(value)); }
             getAttribute(name) { return this.attributes.get(name) ?? null; }
             removeAttribute(name) { this.attributes.delete(name); }
+            hasAttribute(name) { return this.attributes.has(name); }
+            matches(selector) { return selector.split(',').some((each) => { const [, name, value] = /^\s*([\w-]*)(?:\[([^\]]+)\])?\s*$/.exec(each) ?? [null, '?']; return (!name || name.toUpperCase() === this.nodeName) && (!value || this.attributes.has(value)); }); }
+            querySelector() { return null; }
             querySelectorAll() { return []; }
             getBoundingClientRect() { return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
-            addEventListener() {}
+            addEventListener(type, listener) { (this.listeners ??= {})[type] = listener; }
             removeEventListener() {}
         }
         const events = new EventTarget();
-        globalThis.document = { body: new Node('body'), documentElement: new Node('html'), activeElement: null, getSelection: () => null, createElement: (name) => new Node(name), createTextNode: (value) => new Node('#text', value), addEventListener() {}, removeEventListener() {} };
+        globalThis.document = { implementation: { createHTMLDocument: () => document }, body: new Node('body'), documentElement: new Node('html'), activeElement: null, getSelection: () => null, createElement: (name) => new Node(name), createTextNode: (value) => new Node('#text', value), createDocumentFragment: () => Object.assign(new Node('#document-fragment'), { nodeType: 11 }), addEventListener() {}, removeEventListener() {} };
         Object.assign(globalThis, { window: globalThis, innerWidth: 0, innerHeight: 0, MutationObserver: class { observe() {} disconnect() {} takeRecords() { return []; } } });
         for (const name of ['addEventListener', 'removeEventListener', 'dispatchEvent']) globalThis[name] = events[name].bind(events);
 
         const { createMarkdown } = await import(process.argv[1]);
+        const find = (node, name) => (node.className.split(' ').includes(name) ? node : node.childNodes.map((child) => find(child, name)).find(Boolean));
+
+        """;
+
+    // After Dom, opens each text read-only and prints the Markdown a save writes of it and the properties shown: [count, value] with
+    // a table as [[key, value]], a list as [value] and invalid YAML as { invalid: text }, or null without them.
+    private const string Script = """
         const opened = [];
         for (const text of JSON.parse(process.argv[2])) {
             const parent = document.body.appendChild(new Node('div'));
             const markdown = await createMarkdown(parent, text, false, 'Text', () => {}, () => {}, () => {}, () => []);
-            const find = (node) => (node.className.split(' ').includes('ec-markdown-properties') ? node : node.childNodes.map(find).find(Boolean));
             const show = (node) => {
                 if (node.nodeName === 'TABLE') return node.firstChild.childNodes.map((row) => [row.childNodes[0].textContent, show(row.childNodes[1].firstChild)]);
                 if (node.nodeName === 'UL') return node.childNodes.map((item) => show(item.firstChild));
                 if (node.className === 'ec-markdown-properties-invalid') return { invalid: node.childNodes[1].textContent };
                 return node.textContent;
             };
-            const section = find(parent);
+            const section = find(parent, 'ec-markdown-properties');
             opened.push({ text: markdown.text(), shown: section ? [section.firstChild.lastChild.textContent, show(section.childNodes[1].firstChild)] : null });
         }
         console.log(JSON.stringify(opened));
+        """;
+
+    // After Dom, opens each [text, pasted] for editing and prints the Markdown a save writes after the plain text is pasted at the
+    // start, or, where pasted is null, the plain text that copying the whole text puts into the clipboard.
+    private const string ClipboardScript = """
+        const results = [];
+        for (const [text, pasted] of JSON.parse(process.argv[2])) {
+            const parent = document.body.appendChild(new Node('div'));
+            const markdown = await createMarkdown(parent, text, true, 'Text', () => {}, () => {}, () => {}, () => []);
+            const target = find(parent, 'ProseMirror');
+            const send = (type, properties) => target.listeners[type]({ target, preventDefault() {}, ...properties });
+            let copied;
+            if (pasted === null) {
+                send('keydown', { key: 'a', keyCode: 65, ctrlKey: true });
+                send('copy', { clipboardData: { clearData() {}, setData: (type, value) => { if (type === 'text/plain') copied = value; } } });
+            } else {
+                send('paste', { clipboardData: { files: [], getData: (type) => (type === 'text/plain' ? pasted : '') } });
+            }
+            results.push(copied ?? markdown.text());
+        }
+        console.log(JSON.stringify(results));
+        process.exit(0);
         """;
 
     [Test]
@@ -152,9 +181,35 @@ public class MarkdownEditorLibraryTests
         Assert.That(shown, Is.EqualTo(expected), "a value shows as written, a list as items, a mapping as a table, and YAML that is no mapping as its text");
     }
 
+    [TestCase("| A | B |\n| - | - |\n| x | z |\n", "# 5", "| # 5A | B |\n| ---- | - |\n| x    | z |\n")]
+    [TestCase("| A | B |\n| - | - |\n| x | z |\n", "    12 Kč", "| 12 KčA | B |\n| ------ | - |\n| x      | z |\n")]
+    [TestCase("Text.\n", "# 5", "\\# 5Text.\n")]
+    [TestCase("Text.\n", "    12 Kč", "12 KčText.\n")]
+    public async Task ALineReadAsABlockPastedIntoATableCellOrBesideTextStaysText(string text, string pasted, string expected)
+    {
+        Assert.That(await Clipboard(text, pasted), Is.EqualTo(expected), "a pasted line never splits the table or the paragraph");
+    }
+
+    [TestCase("**SP 1/2026**\n", "SP 1/2026")]
+    [TestCase("<petr@example.com>\n", "petr@example.com")]
+    [TestCase("`kód`\n", "kód")]
+    public async Task ACopiedFormattedTextGoesToTheClipboardWithoutItsMarks(string text, string expected)
+    {
+        Assert.That(await Clipboard(text, pasted: null), Is.EqualTo(expected), "the plain text of a single formatted text carries no Markdown marks");
+    }
+
+    private static async Task<string> Clipboard(string text, string? pasted)
+    {
+        using var library = new ServedLibrary("/lib/milkdown/milkdown.min.js");
+
+        string?[][] cases = [[text, pasted]];
+
+        return JsonSerializer.Deserialize<string[]>(await library.Run(Dom + ClipboardScript, JsonSerializer.Serialize(cases)))![0];
+    }
+
     private static async Task<JsonElement[]> Open(ServedLibrary library, params string[] texts)
     {
-        return JsonSerializer.Deserialize<JsonElement[]>(await library.Run(Script, JsonSerializer.Serialize(texts)))!;
+        return JsonSerializer.Deserialize<JsonElement[]>(await library.Run(Dom + Script, JsonSerializer.Serialize(texts)))!;
     }
 
     [Test]

@@ -14,7 +14,8 @@ import { clipboard } from '@milkdown/kit/plugin/clipboard';
 import { $prose } from '@milkdown/kit/utils';
 import { lift, setBlockType, toggleMark, wrapIn } from '@milkdown/kit/prose/commands';
 import { liftListItem, wrapInList } from '@milkdown/kit/prose/schema-list';
-import type { Node as ProseNode } from '@milkdown/kit/prose/model';
+import { TextSelection } from '@milkdown/kit/prose/state';
+import type { Node as ProseNode, Slice } from '@milkdown/kit/prose/model';
 import type { Command, EditorState, Plugin, Selection, Transaction } from '@milkdown/kit/prose/state';
 import type { EditorView, NodeView, NodeViewConstructor, ViewMutationRecord } from '@milkdown/kit/prose/view';
 import { frontMatterPlugins, keepFrontMatter, propertiesView } from './properties.js';
@@ -305,6 +306,41 @@ function taskItemView(editable: () => boolean) {
     };
 }
 
+// A line Markdown reads as a heading or a code block.
+const blockLine = /^(?: {4}|\t| {0,3}(?:#{1,6}(?:\s|$)|```|~~~)).*$/;
+
+// Such a line of plain text pasted into a table cell or beside other text is inserted as written; as a block it would
+// split the table or the text.
+function pasteLine(view: EditorView, event: ClipboardEvent) {
+    const { selection, tr } = view.state;
+    const { $from, $to } = selection;
+    const line = event.clipboardData?.getData('text/plain').trimEnd() ?? '';
+    const beside = $from.parentOffset > 0 || $to.parentOffset < $to.parent.content.size;
+    if (
+        !blockLine.test(line) ||
+        event.clipboardData?.getData('text/html') ||
+        !(selection instanceof TextSelection) ||
+        $from.parent.type.spec.code ||
+        !(beside || within(view.state, 'table'))
+    ) {
+        return false;
+    }
+    view.dispatch(tr.insertText(line.trimStart()).scrollIntoView());
+    return true;
+}
+
+// A copied single text goes to the clipboard without the Markdown of its marks; anything else is left to the clipboard
+// plugin.
+function copiedText(slice: Slice) {
+    let node: ProseNode | null = null;
+    let { content } = slice;
+    while (content.childCount === 1) {
+        node = content.child(0);
+        content = node.content;
+    }
+    return node?.isText && content.childCount === 0 ? (node.text ?? '') : '';
+}
+
 // Makes a Milkdown editor of text in parent with the schema every Markdown view shares. editable() and attributes()
 // answer the view's state now; plugins are ProseMirror plugins of its own; onProperties(open) hears the front matter's
 // button.
@@ -339,6 +375,8 @@ export function markdownEditor(
                 },
                 // A dropped file is not inserted.
                 handleDrop: (view, event) => Boolean(event.dataTransfer && event.dataTransfer.files.length > 0),
+                handlePaste: pasteLine,
+                clipboardTextSerializer: copiedText,
             }));
         })
         // An empty paragraph is not written as raw HTML.
