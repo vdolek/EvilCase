@@ -267,16 +267,6 @@ if (app.Configuration.GetValue("EvilBrains:EvilCase:Hosting:HttpsRedirection", d
         static branch => branch.UseHttpsRedirection());
 }
 
-// So / hits the compressed static-asset endpoint; the fallback serves index.html uncompressed.
-app.Use(
-    static async (context, next) =>
-    {
-        if (context.Request.Path == "/")
-            context.Request.Path = "/index.html";
-
-        await next(context);
-    });
-
 // Ahead of routing, rate limiting and authentication: a rejected write signs nobody in.
 app.UseMiddleware<CrossSiteWriteMiddleware>();
 
@@ -294,14 +284,14 @@ app.UseAuthorization();
 
 // Replaces UseBlazorFrameworkFiles, whose /_framework branch would terminate ahead of it.
 // Anonymous: the sign-in page needs its assets.
-app.MapStaticAssets().AllowAnonymous();
+app.MapStaticAssets()
+    .AnswerPagesWithIndexHtml()
+    .AllowAnonymous();
 
 app.MapEvilCaseApi();
 
 if (app.Environment.IsDevelopment())
     app.MapEvilCaseApiReference();
-
-app.MapFallbackToFile("index.html").AllowAnonymous();
 
 await app.RunAsync();
 
