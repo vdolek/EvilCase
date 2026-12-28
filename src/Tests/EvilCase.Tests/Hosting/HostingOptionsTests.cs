@@ -1,6 +1,9 @@
 using System.Net;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace EvilBrains.EvilCase.Tests.Hosting;
 
@@ -121,7 +124,7 @@ public class HostingOptionsTests
         await using var host = new EvilCaseHost(behindReverseProxy: true);
         await using var misconfigured = host.WithWebHostBuilder(static builder => builder.UseSetting("EvilBrains:EvilCase:Hosting:KnownProxyNetworks", ProxyNetwork));
 
-        Assert.That(() => misconfigured.Server, Throws.InstanceOf<InvalidOperationException>(), "a single value binds to no list, and an empty list trusts every address");
+        Assert.That(() => misconfigured.Server, Throws.InstanceOf<OptionsValidationException>(), "a single value binds to no list, and an empty list trusts every address");
     }
 
     [Test]
@@ -131,8 +134,25 @@ public class HostingOptionsTests
 
         Assert.That(
             () => host.Server,
-            Throws.InstanceOf<InvalidOperationException>().With.Message.Contains("KnownProxyNetworks"),
+            Throws.InstanceOf<OptionsValidationException>().With.Message.Contains("KnownProxyNetworks"),
             "with no known network every caller could choose its own address and scheme");
+    }
+
+    [TestCase("EvilBrains:EvilCase:Hosting:BehindReverseProxy", "yes")]
+    [TestCase("EvilBrains:EvilCase:Hosting:HttpsRedirection", "yes")]
+    [TestCase("EvilBrains:EvilCase:Hosting:KnownProxyNetworks:0", "10.244.0.0/99")]
+    [TestCase("EvilBrains:EvilCase:Database:MigrateOnStartup", "yes")]
+    [TestCase("EvilBrains:EvilCase:Database:SeedSampleData", "yes")]
+    public async Task AnInvalidSettingStopsTheHostAndNamesTheKey(string key, string value)
+    {
+        await using var host = new EvilCaseHost();
+        await using var misconfigured = host.WithWebHostBuilder(
+            builder => builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection([new(key, value)])));
+
+        // The last segment of a list's entry is its index, which the message need not carry.
+        var named = key.EndsWith(":0", StringComparison.Ordinal) ? key[..^2] : key;
+
+        Assert.That(() => misconfigured.Server, Throws.Exception.With.Message.Contains(named));
     }
 
     [Test]

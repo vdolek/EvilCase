@@ -36,7 +36,7 @@ Tag vydání se přes argument sestavení `VERSION` stává i verzí assembly; k
 
 Prohlášení o původu je uložené na GitHubu, ne v registru. Ověření: `gh attestation verify oci://ghcr.io/vdolek/evilcase --repo <owner>/<repo>`.
 
-## Klíče hostingu
+## Konfigurace
 
 Tři klíče pod `EvilBrains:EvilCase:Hosting` přizpůsobí pipeline tomu, co stojí před ní:
 
@@ -46,42 +46,7 @@ Tři klíče pod `EvilBrains:EvilCase:Hosting` přizpůsobí pipeline tomu, co s
 
 Jednorázové odkazy na soubory, které vydává MCP server, jsou absolutní URL ze schématu a hostitele požadavku na `/mcp`. `AllowedHosts` (klíč nejvyšší úrovně) uvádí hostitele, kterým aplikace odpovídá; produkce ho nastavuje na veřejného hostitele a `localhost`, který volá kontrola zdraví kontejneru. Za proxy dodá `BehindReverseProxy` schéma z `X-Forwarded-Proto`; hostitel je hlavička `Host`, takže proxy přeposílá původní.
 
-## Více instancí
-
-- Sondy startup a liveness volají `/health/live`, readiness `/health/ready`. Sonda posílá `Host: localhost` nebo jiného hostitele z `AllowedHosts`; na jakéhokoli jiného odpoví filtr hostitelů 400.
-- `/health/live` odpoví až po dokončení migrací při startu, takže sonda startup musí počkat i na nejpomalejší migraci.
-- EF Core drží při migraci zámek v databázi; instance startující zároveň na sebe počkají.
-- První seed administrátora běží proti prázdné databázi s jednou instancí.
-- Nahrané soubory potřebují úložiště sdílené všemi instancemi, například svazek `ReadWriteMany`, na `/var/lib/evilcase/files`.
-- Limity požadavků se počítají na instanci.
-
-## Odchozí síť
-
-Ověření pečeti datové zprávy ISDS nebo podpisu v souboru PDF, P7M nebo P7S se ptá vydavatelů na
-stav odvolání podpisového certifikátu a mezilehlých certifikátů nad ním: OCSP a CRL přes prosté
-HTTP na URL, které certifikáty jmenují, s časovým limitem 10 s na požadavek. Přibalené certifikáty
-jmenují tyto hostitele:
-
-- PostSignum: `ocsp.postsignum.cz`, `crl.postsignum.cz`, `crl2.postsignum.cz`, `crl.postsignum.eu`;
-  vyřazená hierarchie `www.postsignum.cz`, `www2.postsignum.cz`, `postsignum.ttc.cz`.
-- I.CA: `ocsp.ica.cz`, `qcrldp1.ica.cz`, `qcrldp2.ica.cz`, `qcrldp3.ica.cz`.
-- eIdentity: `ocsp.eidentity.cz`, `www.acaeid.cz`, `pub1.acaeid.cz`, `pub2.acaeid.cz`.
-
-Bez tohoto odchozího přístupu je každý takový podpis neověřitelný.
-
-## Telemetrie
-
-Logy jdou vždy do konzole, mimo `Development` jako JSON. Logy a trasy se exportují přes OTLP, jen když je nastavené `OTEL_EXPORTER_OTLP_ENDPOINT`; každé nastavení exportéru pochází ze standardních proměnných `OTEL_*`. Požadavky na `/api/**` a `/mcp` mají trasu a každý jeden záznam logu; kontrola podpisu po uploadu má trasu od svého začátku. Název služby je `evilcase`; `deployment.environment.name` každého exportovaného logu a trasy nese prostředí ASP.NET Core a `host.name` kontejner nebo pod; konzole vypíše prostředí jednou při startu. Prohlížeč loguje jen do své konzole.
-
-Pro Seq:
-
-```
-OTEL_EXPORTER_OTLP_ENDPOINT=https://<seq>/ingest/otlp
-OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-OTEL_EXPORTER_OTLP_HEADERS=X-Seq-ApiKey=<key>
-```
-
-## Klíče a tokeny
+## Výměna klíčů a tokenů
 
 Klíč nebo token se mění jen při podezření na únik nebo při vypršení ([ADR-0050](../docs/adr/0050-vymena-klicu-jen-pri-uniku-nebo-vyprseni.md)). Proměnné níže jsou proměnné `.env` stacku Compose; po změně `.env` je nasadí `docker compose up -d`.
 
@@ -124,9 +89,11 @@ read -rs password && printf '%s\n' "$password" | dotnet run hash.cs; unset passw
 ```
 
 ```sql
+BEGIN;
 UPDATE "Users" SET "PasswordHash" = '<hash>' WHERE "Email" = '<e-mail malými písmeny>';
 UPDATE "RefreshTokens" SET "RevokedAt" = now() WHERE "RevokedAt" IS NULL
   AND "UserId" = (SELECT "Id" FROM "Users" WHERE "Email" = '<e-mail malými písmeny>');
+COMMIT;
 ```
 
 Druhý příkaz odhlásí uživatele na všech zařízeních nejpozději do 15 minut, až vyprší přístupový token. API tokeny uživatele platí dál; zruší se podle části níže.
@@ -137,13 +104,55 @@ Druhý příkaz odhlásí uživatele na všech zařízeních nejpozději do 15 m
 - API token zruší jeho vlastník v *Nastavení → API tokeny* tlačítkem *Zrušit* a vydá si nový. Integrace se starým tokenem dostane hned 401, dokud nedostane nový. Se zrušeným tokenem zaniknou i jednorázové odkazy na soubory, které MCP server přes něj vydal.
 - Jednorázový odkaz na soubor platí 10 minut a jedno použití; výměnu nepotřebuje.
 
+## Odchozí spojení
+
+Ověření pečeti datové zprávy ISDS nebo podpisu v souboru PDF, P7M nebo P7S se ptá vydavatelů na
+stav odvolání podpisového certifikátu a mezilehlých certifikátů nad ním: OCSP a CRL přes prosté
+HTTP na URL, které certifikáty jmenují, s časovým limitem 10 s na požadavek. Přibalené certifikáty
+jmenují tyto hostitele:
+
+- PostSignum: `ocsp.postsignum.cz`, `crl.postsignum.cz`, `crl2.postsignum.cz`, `crl.postsignum.eu`;
+  vyřazená hierarchie `www.postsignum.cz`, `www2.postsignum.cz`, `postsignum.ttc.cz`.
+- I.CA: `ocsp.ica.cz`, `qcrldp1.ica.cz`, `qcrldp2.ica.cz`, `qcrldp3.ica.cz`.
+- eIdentity: `ocsp.eidentity.cz`, `www.acaeid.cz`, `pub1.acaeid.cz`, `pub2.acaeid.cz`.
+
+Bez tohoto odchozího přístupu je každý takový podpis neověřitelný.
+
+## Reverzní proxy
+
+Aplikace mluví prostým HTTP za proxy, která ukončuje TLS. Proxy přesměrovává HTTP na HTTPS, přeposílá původní `Host` a posílá `X-Forwarded-For` a `X-Forwarded-Proto`. `Strict-Transport-Security` nastavuje jen proxy, aplikace ho neposílá. Přijme tělo požadavku o velikosti 151 MB, tedy limit uploadu 150 MB s obálkou multipart, například `client_max_body_size 151m` v nginx. Vše, co dorazí na port, dorazí ke službě přes prosté HTTP; publikované porty Dockeru obcházejí `ufw` i `firewalld`, takže na proxy je omezí jen pravidlo `DOCKER-USER`.
+
+## Sondy
+
+- Sondy startup a liveness volají `/health/live`, readiness `/health/ready`. Sonda posílá `Host: localhost` nebo jiného hostitele z `AllowedHosts`; na jakéhokoli jiného odpoví filtr hostitelů 400.
+- `/health/live` odpoví až po dokončení migrací při startu, takže sonda startup musí počkat i na nejpomalejší migraci.
+
+## Více instancí
+
+- EF Core drží při migraci zámek v databázi; instance startující zároveň na sebe počkají.
+- První seed administrátora běží proti prázdné databázi s jednou instancí.
+- Nahrané soubory potřebují úložiště sdílené všemi instancemi, například svazek `ReadWriteMany`, na `/var/lib/evilcase/files`.
+- Limity požadavků se počítají na instanci.
+
+## Telemetrie
+
+Logy jdou vždy do konzole, mimo `Development` jako JSON. Logy a trasy se exportují přes OTLP, jen když je nastavené `OTEL_EXPORTER_OTLP_ENDPOINT`; každé nastavení exportéru pochází ze standardních proměnných `OTEL_*`. Požadavky na `/api/**` a `/mcp` mají trasu a každý jeden záznam logu; kontrola podpisu po uploadu má trasu od svého začátku. Název služby je `evilcase`; `deployment.environment.name` každého exportovaného logu a trasy nese prostředí ASP.NET Core a `host.name` kontejner nebo pod; konzole vypíše prostředí jednou při startu. Prohlížeč loguje jen do své konzole.
+
+Pro Seq:
+
+```
+OTEL_EXPORTER_OTLP_ENDPOINT=https://<seq>/ingest/otlp
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_HEADERS=X-Seq-ApiKey=<key>
+```
+
 ## Stack Compose
 
 `docker-compose.yml` spouští aplikaci; proměnné drží `.env` vedle něj (gitignorovaný, klíče popisuje `.env.example`).
 
 Databáze není součástí stacku: `EVILCASE_CONNECTION_STRING` míří na existující PostgreSQL verze 18 nebo novější. Schéma se migruje při startu, pokud do prostředí služby nepřibude `EvilBrains__EvilCase__Database__MigrateOnStartup=false`; samostatné nasazení pak použije idempotentní artefakt `database.sql`, který publikuje CI. Role v připojovacím řetězci musí smět `CREATE EXTENSION` kvůli `unaccent` a `pg_trgm` a `CREATE SCHEMA` kvůli schématu `history`.
 
-Služba je publikovaná přes prosté HTTP pro reverzní proxy, která ukončuje TLS, a proto nastavuje `BehindReverseProxy=true` a `HttpsRedirection=false`. `EVILCASE_HOST` je veřejný název hostitele; stack nastaví `AllowedHosts` na něj a `localhost`. Port je publikovaný na všech rozhraních (`EVILCASE_PORT` vybere port hostitele) pro proxy na jiném stroji. `EVILCASE_PROXY_NETWORK` (povinné) je jediná položka `KnownProxyNetworks`: rozsah, ze kterého se proxy připojuje, například její adresa s `/32`. Přeposlané hlavičky z jakékoli jiné adresy se ignorují. Se špatným rozsahem vidí aplikace jako klienta proxy: všichni uživatelé sdílejí jeden oddíl limitu přihlášení. Proxy přesměrovává HTTP na HTTPS, přeposílá původní `Host` a posílá `X-Forwarded-For` a `X-Forwarded-Proto`. `Strict-Transport-Security` nastavuje jen proxy, aplikace ho neposílá. Přijme tělo požadavku o velikosti 151 MB, tedy limit uploadu 150 MB s obálkou multipart, například `client_max_body_size 151m` v nginx. Vše, co dorazí na port, dorazí ke službě přes prosté HTTP; publikované porty Dockeru obcházejí `ufw` i `firewalld`, takže na proxy je omezí jen pravidlo `DOCKER-USER`.
+Služba je publikovaná přes prosté HTTP pro reverzní proxy, která ukončuje TLS, a proto nastavuje `BehindReverseProxy=true` a `HttpsRedirection=false`. `EVILCASE_HOST` je veřejný název hostitele; stack nastaví `AllowedHosts` na něj a `localhost`. Port je publikovaný na všech rozhraních (`EVILCASE_PORT` vybere port hostitele) pro proxy na jiném stroji. `EVILCASE_PROXY_NETWORK` (povinné) je jediná položka `KnownProxyNetworks`: rozsah, ze kterého se proxy připojuje, například její adresa s `/32`. Přeposlané hlavičky z jakékoli jiné adresy se ignorují. Povinnosti proxy popisuje [Reverzní proxy](#reverzní-proxy).
 
 `EVILCASE_ENVIRONMENT` je prostředí ASP.NET Core, bez nastavení `Production`. Stack stagingu nastaví `Staging` a na hostiteli Dockeru jiného stacku i vlastní `COMPOSE_PROJECT_NAME`, například `evilcase-staging`, jinak tamten stack nahradí. `Staging` se chová jako `Production` a v horní liště ukazuje svůj název. `Development` je jen pro lokální běhy: mapuje Scalar a dovolí EF Core logovat citlivá data.
 
@@ -187,7 +196,7 @@ adresář je `tmpfs`, takže žije v RAM a zaniká s kontejnerem.
 
 ## Lokální vývojová databáze
 
-`docker-compose.dev.yml` je samostatný stack (název projektu `evilcase-dev`), který spouští PostgreSQL na `127.0.0.1:5432` s přihlašovacími údaji, na které už míří `.env.example` hostu. Je pro vývoj, nikdy pro nasazení: heslo je konstanta a datový adresář je `tmpfs`, takže data žijí v RAM, `down` je smaže a další start znovu migruje a seeduje prázdnou databázi.
+`docker-compose.dev.yml` je samostatný stack (název projektu `evilcase-dev`), který spouští PostgreSQL na `127.0.0.1:5432` s přihlašovacími údaji, na které už míří `appsettings.Development.json` hostu. Je pro vývoj, nikdy pro nasazení: heslo je konstanta a datový adresář je `tmpfs`, takže data žijí v RAM, `down` je smaže a další start znovu migruje a seeduje prázdnou databázi.
 
 ```
 docker compose -f deploy/docker-compose.dev.yml up -d --wait

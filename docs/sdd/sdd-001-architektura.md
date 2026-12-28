@@ -85,8 +85,9 @@ přes OTLP je volitelný a zapíná ho prostředí (SDD-002).
 
 Nastavení bez tajemství — vydavatel a publikum tokenu, jeho platnosti, lockout, přepínače
 migrace a seedu — jsou v `appsettings.json` a přepisují se proměnnými prostředí s prefixem
-`EvilBrains__EvilCase__`. Secrets přicházejí jen z proměnných prostředí; Development je navíc
-čte z `src/EvilCase.Host/.env`. Repozitář nenese žádný secret.
+`EvilBrains__EvilCase__`. Secrets nasazených prostředí přicházejí jen z proměnných prostředí. Vývojové
+hodnoty nese `appsettings.Development.json`, vlastní `src/EvilCase.Host/.env` (ADR-0064).
+Neplatné nastavení hostu zastaví start a jmenuje klíč.
 
 Aplikace běží v prostředí Production, Staging nebo Development; určuje ho
 `ASPNETCORE_ENVIRONMENT` a bez něj platí Production. Staging se chová jako Production,

@@ -16,7 +16,7 @@ k příjemci telemetrie. Uživatelé si vydávají API tokeny s pevnou platnost�
 - Klíč nebo token se mění, když je podezření, že unikl, nebo když vyprší. Pravidelný termín výměny
   není.
 - Postup výměny každého klíče a tokenu a to, co výměna rozbije, popisuje
-  [deploy/README.md](../../deploy/README.md#klíče-a-tokeny).
+  [deploy/README.md](../../deploy/README.md#výměna-klíčů-a-tokenů).
 
 Rozhodl vlastník, důvod zapsaný není. ADR ho odvozuje z toho, že výměna bez podnětu stojí práci
 a u klíče JWT přeruší rozpracované požadavky.
