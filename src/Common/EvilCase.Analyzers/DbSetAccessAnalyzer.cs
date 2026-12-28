@@ -13,7 +13,7 @@ public sealed class DbSetAccessAnalyzer : DiagnosticAnalyzer
     private const string DbContextName = "Microsoft.EntityFrameworkCore.DbContext";
 
     private static readonly DiagnosticDescriptor UntypedSet = new(
-        "EB0009",
+        "EC0009",
         "Entity is reached through Set<TEntity>() instead of its typed DbSet",
         "Reach the entity through its typed DbSet; Set<TEntity>() belongs to the context's own declaration",
         "EvilBrains.Usage",

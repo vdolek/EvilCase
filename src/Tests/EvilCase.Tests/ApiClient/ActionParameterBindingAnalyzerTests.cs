@@ -25,7 +25,7 @@ public class ActionParameterBindingAnalyzerTests
             public string GetItems(string filter) => filter;
             """);
 
-        AssertIds(diagnostics, "EB1005");
+        AssertIds(diagnostics, "EC1005");
     }
 
     [Test]
@@ -36,7 +36,7 @@ public class ActionParameterBindingAnalyzerTests
             public string GetItems([FromQuery] [FromHeader] string filter) => filter;
             """);
 
-        AssertIds(diagnostics, "EB1005");
+        AssertIds(diagnostics, "EC1005");
     }
 
     [Test]
@@ -47,7 +47,7 @@ public class ActionParameterBindingAnalyzerTests
             public string GetItems([FromQuery] CancellationToken token) => "";
             """);
 
-        AssertIds(diagnostics, "EB1005");
+        AssertIds(diagnostics, "EC1005");
     }
 
     private static void AssertIds(in ImmutableArray<Diagnostic> diagnostics, params string[] expected)

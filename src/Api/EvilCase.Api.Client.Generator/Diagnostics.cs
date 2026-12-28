@@ -6,55 +6,55 @@ using Microsoft.CodeAnalysis;
 namespace EvilBrains.EvilCase.Api.Client.Generator;
 
 /// <summary>
-/// EB1001-EB1006 also run as analyzers in the API project; EB1010+ are generator-only.
+/// EC1001-EC1006 also run as analyzers in the API project; EC1010+ are generator-only.
 /// </summary>
 internal static class Diagnostics
 {
     private const string Category = "EvilBrains.ApiClient";
 
     public static readonly DiagnosticDescriptor MissingControllerRoute =
-        Descriptor("EB1001", "Missing controller route", "Controller '{0}' must declare a [Route] attribute with a route template (empty template is allowed)");
+        Descriptor("EC1001", "Missing controller route", "Controller '{0}' must declare a [Route] attribute with a route template (empty template is allowed)");
 
     public static readonly DiagnosticDescriptor MissingActionRoute =
-        Descriptor("EB1002", "Missing action route", "Action '{0}' must have exactly one HTTP method attribute with a route template (empty template is allowed)");
+        Descriptor("EC1002", "Missing action route", "Action '{0}' must have exactly one HTTP method attribute with a route template (empty template is allowed)");
 
     public static readonly DiagnosticDescriptor ForbiddenRouteSyntax =
-        Descriptor("EB1003", "Forbidden route syntax", "Route template '{0}' must not start with '/' or '~' and must not contain tokens, catch-all or empty placeholders");
+        Descriptor("EC1003", "Forbidden route syntax", "Route template '{0}' must not start with '/' or '~' and must not contain tokens, catch-all or empty placeholders");
 
     public static readonly DiagnosticDescriptor RouteSegmentNotKebabCase =
-        Descriptor("EB1004", "Route segment not kebab-case", "Route segment '{1}' of template '{0}' must be kebab-case");
+        Descriptor("EC1004", "Route segment not kebab-case", "Route segment '{1}' of template '{0}' must be kebab-case");
 
     public static readonly DiagnosticDescriptor MissingBindingAttribute =
-        Descriptor("EB1005", "Missing binding attribute", "Parameter '{0}' must have exactly one binding attribute or be a CancellationToken");
+        Descriptor("EC1005", "Missing binding attribute", "Parameter '{0}' must have exactly one binding attribute or be a CancellationToken");
 
     public static readonly DiagnosticDescriptor MissingApiRoutePrefix =
-        Descriptor("EB1006", "Missing API route prefix", "Controller route template '{0}' must open with the '" + RouteTemplate.ApiPrefix + "' segment; it is what separates the API from everything else the host serves");
+        Descriptor("EC1006", "Missing API route prefix", "Controller route template '{0}' must open with the '" + RouteTemplate.ApiPrefix + "' segment; it is what separates the API from everything else the host serves");
 
-    // EB1010+ are reported by the source generator only; analyzer release tracking (RS2000) covers DiagnosticAnalyzer rules.
+    // EC1010+ are reported by the source generator only; analyzer release tracking (RS2000) covers DiagnosticAnalyzer rules.
 #pragma warning disable RS2000
     public static readonly DiagnosticDescriptor UnmatchedRoutePlaceholder =
-        Descriptor("EB1010", "Unmatched route placeholder", "Route placeholder and [FromRoute] parameters of action '{0}' must match ('{1}' has no counterpart)");
+        Descriptor("EC1010", "Unmatched route placeholder", "Route placeholder and [FromRoute] parameters of action '{0}' must match ('{1}' has no counterpart)");
 
     public static readonly DiagnosticDescriptor DuplicateSpecialParameter =
-        Descriptor("EB1011", "Duplicate body or CancellationToken parameter", "Action '{0}' has multiple [FromBody] or CancellationToken parameters");
+        Descriptor("EC1011", "Duplicate body or CancellationToken parameter", "Action '{0}' has multiple [FromBody] or CancellationToken parameters");
 
     public static readonly DiagnosticDescriptor UnsupportedParameter =
-        Descriptor("EB1012", "Unsupported parameter", "Parameter '{0}' is not supported for client generation");
+        Descriptor("EC1012", "Unsupported parameter", "Parameter '{0}' is not supported for client generation");
 
     public static readonly DiagnosticDescriptor ParameterNotSimple =
-        Descriptor("EB1013", "Parameter type not simple", "Parameter '{0}' must be a simple type (route parameters also non-nullable)");
+        Descriptor("EC1013", "Parameter type not simple", "Parameter '{0}' must be a simple type (route parameters also non-nullable)");
 
     public static readonly DiagnosticDescriptor TypeNotVisibleToClient =
-        Descriptor("EB1014", "Type not visible to the client", "Type '{0}' is not resolvable in the client compilation; move it to the shared contract assembly");
+        Descriptor("EC1014", "Type not visible to the client", "Type '{0}' is not resolvable in the client compilation; move it to the shared contract assembly");
 
     public static readonly DiagnosticDescriptor QueryPropertyNotSimple =
         Descriptor(
-            "EB1015",
+            "EC1015",
             "Query property not simple",
             "Property '{0}' of [FromQuery] parameter type '{1}' must be a simple type, an array of one or an IReadOnlyList<T> of one");
 
     public static readonly DiagnosticDescriptor DuplicateClientName =
-        Descriptor("EB1016", "Duplicate client name", "Client name '{0}' is generated from multiple controllers");
+        Descriptor("EC1016", "Duplicate client name", "Client name '{0}' is generated from multiple controllers");
 #pragma warning restore RS2000
 
     private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = CreateDescriptorIndex();

@@ -11,7 +11,7 @@ namespace EvilBrains.EvilCase.Analyzers;
 public sealed class UsingDirectiveOrderAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor Ordered = new(
-        "EB0004",
+        "EC0004",
         "Using directives should be ordered",
         "Using directives should be ordered: System namespaces first, then other namespaces alphabetically, then using static, then aliases",
         "EvilBrains.Style",

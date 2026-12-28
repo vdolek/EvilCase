@@ -18,7 +18,7 @@ postavených na sobě nekontroloval nikdo (PR #108).
 - CI běží na každém pull requestu bez ohledu na cílovou větev. Image se publikuje jen z commitu,
   který jím prošel.
 - Sestavení je Release s varováními jako chybami. Styl kódu a analyzátory se vynucují
-  v sestavení: pravidla IDE, Meziantou, Roslynator a vlastní pravidla `EB`.
+  v sestavení: pravidla IDE, Meziantou, Roslynator a vlastní pravidla `EC`.
 - Lokálně běží jen jedna kontrola změny před posledním pushem: formát, sestavení a testovací
   třídy změněných souborů. Na běh CI žádný agent nečeká.
 

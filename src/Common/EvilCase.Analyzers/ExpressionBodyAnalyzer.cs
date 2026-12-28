@@ -11,7 +11,7 @@ namespace EvilBrains.EvilCase.Analyzers;
 public sealed class ExpressionBodyAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor BlockBody = new(
-        "EB0006",
+        "EC0006",
         "Member should have a block body",
         "Member should have a block body; only a property or indexer declared on a single line may use an expression body",
         "EvilBrains.Style",

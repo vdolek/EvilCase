@@ -33,7 +33,7 @@ oprava, například odmítnutí akce se zprávou.
 
 - Vzácný okrajový případ skončí odmítnutím místo zvláštní větve: druhé přetažení souborů během
   nahrávání aplikace odmítne a požádá o vyčkání (commit 580786d0).
-- Část pravidla vynucuje sestavení: analyzátor `EB0005` hlásí kontrolu null u nenulovatelného
+- Část pravidla vynucuje sestavení: analyzátor `EC0005` hlásí kontrolu null u nenulovatelného
   parametru jako chybu (PR #343).
 - Pravidla, která vlastník opakoval v review, jsou zapsaná v `code.md` a `csharp.md` (PR #350).
 

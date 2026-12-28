@@ -11,7 +11,7 @@ namespace EvilBrains.EvilCase.Analyzers;
 public sealed class CommentHygieneAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor BeginWithSpace = new(
-        "EB0001",
+        "EC0001",
         "Single-line comment should begin with a space",
         "Single-line comment should begin with a space",
         "EvilBrains.Style",
@@ -19,7 +19,7 @@ public sealed class CommentHygieneAnalyzer : DiagnosticAnalyzer
         isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor PrecededByBlankLine = new(
-        "EB0002",
+        "EC0002",
         "Single-line comment should be preceded by a blank line",
         "Single-line comment should be preceded by a blank line",
         "EvilBrains.Style",
@@ -27,7 +27,7 @@ public sealed class CommentHygieneAnalyzer : DiagnosticAnalyzer
         isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor NotFollowedByBlankLine = new(
-        "EB0003",
+        "EC0003",
         "Single-line comment should not be followed by a blank line",
         "Single-line comment should not be followed by a blank line",
         "EvilBrains.Style",

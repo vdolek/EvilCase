@@ -8,7 +8,7 @@ namespace EvilBrains.EvilCase.Tests.Data.Model;
 public class ModelConventionTests : ModelFixture
 {
     /// <summary>
-    /// EB0009 flags a <c>Set&lt;TEntity&gt;()</c> call site; an entity with no typed <c>DbSet</c> at all
+    /// EC0009 flags a <c>Set&lt;TEntity&gt;()</c> call site; an entity with no typed <c>DbSet</c> at all
     /// leaves none to flag.
     /// </summary>
     [Test]
