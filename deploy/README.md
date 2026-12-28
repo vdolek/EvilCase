@@ -18,7 +18,7 @@ Sestavuje se z `Dockerfile` v kořeni repozitáře; kontext sestavení je kořen
 
 `.github/workflows/Docker.yml` volá `CI.yml` jako znovupoužitelné workflow a sestavuje, jen když projde, takže se nic nepublikuje z commitu, který neprošel lintem, sestavením nebo testy.
 
-Když publikuje image z `master` nebo z vydání, `.github/workflows/docker-home.yml` spustí workflow `update-app` v `docker-home`, které nasadí `edge` na staging a vydání do produkce. Potřebuje secret `DOCKER_HOME_TOKEN`, fine-grained token s *Actions: Read and write* jen na `docker-home`; když chybí nebo vypršel, workflow selže a image nikdo nenasadí, dokud někdo ručně nespustí `Update docker-home` s `edge` nebo vydanou verzí.
+Když publikuje image z `master` nebo z vydání, `.github/workflows/docker-home.yml` spustí workflow `update-app` v `docker-home`, které nasadí `edge` na staging a vydání do produkce. Potřebuje secret `DOCKER_HOME_TOKEN` v prostředí `docker-home` (sekce [Token nasazení](#token-nasazení-docker_home_token)), fine-grained token s *Actions: Read and write* jen na `docker-home`; když chybí nebo vypršel, workflow selže a image nikdo nenasadí, dokud někdo ručně nespustí `Update docker-home` s `edge` nebo vydanou verzí.
 
 | Spouštěč | Tagy |
 | --- | --- |
@@ -70,9 +70,11 @@ Aplikaci výměna nerozbije nic. Logy a trasy, které se odeslaly se smazaným k
 
 ### Token nasazení (`DOCKER_HOME_TOKEN`)
 
-Na GitHubu vznikne nový fine-grained token s *Actions: Read and write* jen na `docker-home` a uloží se do secretu `DOCKER_HOME_TOKEN` tohoto repozitáře. Starý token se pak na GitHubu zruší.
+Token je secret prostředí `docker-home` tohoto repozitáře (*Settings → Environments → docker-home*). Prostředí zakládá vlastník ručně a povoluje v něm jen větev `master` (*Deployment branches and tags → Selected branches and tags → `master`*). Secret repozitáře stejného jména existovat nesmí: přečetl by ho workflow z kterékoli větve ([ADR-0068](../docs/adr/0068-token-nasazeni-v-prostredi.md)).
 
-Dokud secret nese neplatný token, publikovaný image nikdo nenasadí (sekce [Tagy v registru](#tagy-v-registru)). Image, který se mezitím publikoval, nasadí ruční spuštění `Update docker-home`.
+Na GitHubu vznikne nový fine-grained token s *Actions: Read and write* jen na `docker-home` a uloží se do secretu `DOCKER_HOME_TOKEN` v prostředí `docker-home`. Starý token se pak na GitHubu zruší.
+
+Dokud secret nese neplatný token, publikovaný image nikdo nenasadí (sekce [Tagy v registru](#tagy-v-registru)). Image, který se mezitím publikoval, nasadí ruční spuštění `Update docker-home` z větve `master`.
 
 ### Heslo uživatele a heslo ze seedu
 
