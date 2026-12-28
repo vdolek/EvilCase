@@ -6,11 +6,20 @@ export { credentials, expect };
 // Chromium reports every 401 response as a failed resource; a signed-out visit expects them.
 const unauthorized = 'the server responded with a status of 401';
 
-export const test = base.extend<{ signedOut: boolean; consoleErrors: undefined; keptSession: undefined }>({
+interface Fixtures {
+    signedOut: boolean;
+    // Console errors a test provokes itself.
+    expectedErrors: RegExp | null;
+    consoleErrors: undefined;
+    keptSession: undefined;
+}
+
+export const test = base.extend<Fixtures>({
     signedOut: [false, { option: true }],
+    expectedErrors: [null, { option: true }],
 
     consoleErrors: [
-        async ({ page, signedOut }, use) => {
+        async ({ page, signedOut, expectedErrors }, use) => {
             const errors: string[] = [];
             page.on('console', (message) => {
                 if (message.type() === 'error' && !(signedOut && message.text().includes(unauthorized)))
@@ -20,7 +29,8 @@ export const test = base.extend<{ signedOut: boolean; consoleErrors: undefined; 
 
             await use(undefined);
 
-            expect(errors, 'the browser console has no errors, CSP violations included').toEqual([]);
+            const unexpected = errors.filter((error) => !expectedErrors?.test(error));
+            expect(unexpected, 'the browser console has no errors, CSP violations included').toEqual([]);
         },
         { auto: true },
     ],

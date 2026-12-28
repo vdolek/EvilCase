@@ -113,3 +113,4 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [0064](0064-image-za-proxy-a-vyvojove-hodnoty.md) | Aplikace se nasazuje jako jeden image za reverzní proxy a po klonu běží s vývojovými hodnotami z repozitáře | Nasazení a provoz | 2026-12-28 | Platí |
 | [0065](0065-zakaz-indexovani.md) | Aplikace zakazuje indexování všem vyhledávačům | Bezpečnost a přihlášení | 2026-12-28 | Platí |
 | [0066](0066-snimky-pred-a-po-na-konci-popisu.md) | Popis pull requestu končí tabulkou snímků před změnou a po ní | Práce s AI | 2026-12-28 | Platí |
+| [0067](0067-okno-pro-necekanou-chybu.md) | Nečekaná chyba otevře okno s popisem a podrobnostmi ke zkopírování | Frontend a UI | 2026-12-28 | Platí |

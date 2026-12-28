@@ -1,7 +1,9 @@
 using EvilBrains.EvilCase.Api.Client;
+using EvilBrains.EvilCase.Api.Contract.Hosting;
 using EvilBrains.EvilCase.App.Auth;
 using EvilBrains.EvilCase.App.Clipboard;
 using EvilBrains.EvilCase.App.Components;
+using EvilBrains.EvilCase.App.ErrorDialog;
 using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Navigation;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -22,6 +24,9 @@ internal static class Program
 
         // Below Warning the factory logs four events a request.
         builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
+
+        builder.Services.AddSingleton<IErrorDialog, ErrorDialogModule>();
+        builder.Logging.Services.AddSingleton<ILoggerProvider, ErrorDialogLoggerProvider>();
 
         // One instance behind all three registrations.
         builder.Services.AddSingleton<ISessionStore, SessionStore>();
@@ -59,6 +64,9 @@ internal static class Program
             })
             .AddHttpMessageHandler<AuthTokenHandler>();
 
-        await builder.Build().RunAsync();
+        var host = builder.Build();
+
+        _ = host.Services.GetRequiredService<IErrorDialog>().SetVersion(BuildInfo.Current.Version, CancellationToken.None);
+        await host.RunAsync();
     }
 }

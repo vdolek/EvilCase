@@ -1,7 +1,7 @@
 // The native dialog traps focus and closes on Esc; its close event tells Blazor the state changed.
 // A dialog marked data-ec-guarded does not close on Esc: Blazor hears the request and its owner decides.
 // An element marked data-ec-keeps-escape handles Escape itself; the dialog must not close on it.
-import { required } from './required.js';
+import { lockScroll, unlockScroll } from './scroll-lock.js';
 
 function keepEscape(event: KeyboardEvent) {
     if (event.key === 'Escape' && (event.target as Element).closest('[data-ec-keeps-escape]')) event.preventDefault();
@@ -61,29 +61,6 @@ function startDrag(event: PointerEvent) {
     dialog.addEventListener('pointermove', move, { signal: drag.signal });
     dialog.addEventListener('pointerup', end, { signal: drag.signal });
     dialog.addEventListener('pointercancel', end, { signal: drag.signal });
-}
-
-// The page does not scroll while any dialog is open; the last one to close returns it to where it stood.
-const locks = new Set<HTMLDialogElement>();
-let page: { href: string; x: number; y: number } | null = null;
-
-function lockScroll(dialog: HTMLDialogElement) {
-    if (locks.size === 0) {
-        page = { href: location.href, x: window.scrollX, y: window.scrollY };
-        document.documentElement.classList.add('ec-scroll-locked');
-    }
-
-    locks.add(dialog);
-}
-
-function unlockScroll(dialog: HTMLDialogElement) {
-    if (!locks.delete(dialog) || locks.size > 0) return;
-
-    document.documentElement.classList.remove('ec-scroll-locked');
-
-    const { href, x, y } = required(page);
-
-    if (location.href === href && (window.scrollX !== x || window.scrollY !== y)) window.scrollTo(x, y);
 }
 
 // Answers the dialog's lock of the page scroll; its release frees a dialog removed while open, which fires no close,
