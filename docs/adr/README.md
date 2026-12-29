@@ -98,6 +98,7 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [EC-0040](EC-0040-zmena-hesla-a-odhlaseni-vsude.md) | Uživatel si mění heslo v aplikaci a v nastavení se odhlásí ze všech zařízení | Bezpečnost a přihlášení | 2026-12-27 | Platí |
 | [EC-0041](EC-0041-image-za-proxy-a-vyvojove-hodnoty.md) | Aplikace se nasazuje jako jeden image za reverzní proxy a po klonu běží s vývojovými hodnotami z repozitáře | Nasazení a provoz | 2026-12-28 | Platí |
 | [EC-0042](EC-0042-okno-pro-necekanou-chybu.md) | Okno chyb staví jeden skript mimo Blazor | Frontend a UI | 2026-12-28 | Platí |
+| [EC-0043](EC-0043-ai-vrstva-nad-microsoft-extensions-ai.md) | Model volá jen modul `EvilCase.Ai` přes Microsoft.Extensions.AI a oficiální SDK poskytovatele | Architektura | 2026-12-29 | Platí |
 
 ### Zrušená a nahrazená
 

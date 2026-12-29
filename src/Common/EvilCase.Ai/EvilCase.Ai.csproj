@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EvilBrains.EvilCase.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The one project that knows a provider's SDK; the features work with IChatClient. -->
+    <PackageReference Include="Anthropic" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Business\EvilCase.Domain\EvilCase.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

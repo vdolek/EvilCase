@@ -16,11 +16,12 @@ public class LayerTests
     /// </summary>
     private static readonly Dictionary<string, IReadOnlyList<string>> AllowedReferences = new()
     {
-        ["Host"] = ["Api", "App", "Business", "Auth", "Files", "Data", "Data.Migrations", "Api.Contract"],
+        ["Host"] = ["Api", "App", "Business", "Ai", "Auth", "Files", "Data", "Data.Migrations", "Api.Contract"],
         ["App"] = ["Api.Client", "Api.Contract", "Domain"],
         ["Api.Client"] = ["Api.Contract", "Domain"],
         ["Api"] = ["Business", "Auth", "Api.Contract", "Domain"],
         ["Business"] = ["Data", "Files", "Api.Contract", "Domain"],
+        ["Ai"] = ["Domain"],
         ["Auth"] = ["Data", "Api.Contract", "Domain"],
         ["Files"] = [],
         ["Data.Migrations"] = ["Data", "Domain"],
@@ -28,6 +29,8 @@ public class LayerTests
         ["Api.Contract"] = ["Domain"],
         ["Domain"] = [],
     };
+
+    private static readonly string[] ProviderSdks = ["Anthropic"];
 
     [Test]
     public void TheDomainDependsOnNothingOfOurs()
@@ -51,6 +54,17 @@ public class LayerTests
             .Select(static reference => reference[Prefix.Length..]);
 
         Assert.That(ours, Is.SubsetOf(AllowedReferences[name]), "a reference outside the arrows of SDD-001");
+    }
+
+    [Test]
+    public void OnlyTheAiModuleKnowsAProvider()
+    {
+        var knowing = AllowedReferences.Keys.Where(
+            static name => Assembly.Load(Prefix + name)
+                .GetReferencedAssemblies()
+                .Any(static reference => ProviderSdks.Contains(reference.Name, StringComparer.Ordinal)));
+
+        Assert.That(knowing, Is.EqualTo(["Ai"]), "a feature works with IChatClient, never with the SDK of a provider");
     }
 
     private static IEnumerable<string> Assemblies()

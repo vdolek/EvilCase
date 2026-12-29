@@ -48,6 +48,7 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 | `Business/EvilCase.Domain` | doménové jádro bez závislostí |
 | `Data/EvilCase.Data` | EF Core model, přístup k databázi (SDD-018) |
 | `Data/EvilCase.Data.Migrations` | migrace |
+| `Common/EvilCase.Ai` | poskytovatelé AI modelů a jejich ceník; uzavřený modul za `IAiGateway` |
 | `Common/EvilCase.Auth` | autentizace; uzavřený modul za `IAuthService` a `IApiTokenService` |
 | `Common/EvilCase.Files` | souborové úložiště; uzavřený modul za `IFileBlobStore` |
 | `Common/EvilCase.Analyzers` | analyzéry konvencí kódu |
@@ -56,12 +57,12 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 ### Vrstvy
 
 ```
-Host → Api, App, Business, Auth, Files, Data, Data.Migrations
+Host → Api, App, Business, Ai, Auth, Files, Data, Data.Migrations
 App → Api.Client → (HTTP) → Api → Business → Data
 Api → Auth → Data ← Data.Migrations
 Business → Files
 Host, App, Api.Client, Api, Business, Auth → Api.Contract
-App, Api.Client, Api, Business, Auth, Data, Data.Migrations, Api.Contract → Domain
+App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract → Domain
 ```
 
 - Šipka je přímá závislost; jiná neexistuje, ani tranzitivní. Host je kompoziční root a skládá
@@ -71,21 +72,22 @@ App, Api.Client, Api, Business, Auth, Data, Data.Migrations, Api.Contract → Do
 - Tvary API — jediný zdroj pravdy v kontrolerech, generovaný klient, jedna sada modelů —
   drží SDD-005.
 - Čisté doménové pravidlo žije v `Domain` a testuje se bez databáze (SDD-003).
-- `EvilCase.Auth` a `EvilCase.Files` stojí mimo vrstvení. Auth zná jen Host a Api; ven vede
+- `EvilCase.Ai`, `EvilCase.Auth` a `EvilCase.Files` stojí mimo vrstvení. Auth zná jen Host a Api; ven vede
   přihlášení a relace (`IAuthService`), API tokeny (`IApiTokenService`), politiku autorizace
   API tokenem a zápis i čtení `__Host-` cookie. Files zná jen Host a Business; ven vede jen
-  úložiště obsahu souborů (`IFileBlobStore`).
+  úložiště obsahu souborů (`IFileBlobStore`). Ai zná jen Host; SDK poskytovatele modelů nezná nikdo
+  jiný než Ai a ven vede jen `IAiGateway` ([EC-0043](../adr/EC-0043-ai-vrstva-nad-microsoft-extensions-ai.md)).
 
 ### Technologie
 
 .NET 11, ASP.NET Core, EF Core nad PostgreSQL, Blazor WebAssembly s vlastními primitivy a
-vlastním CSS (SDD-020), NUnit. Logy a trasy serveru jdou přes `ILogger` a OpenTelemetry; export
+vlastním CSS (SDD-020), Microsoft.Extensions.AI s SDK Anthropicu, NUnit. Logy a trasy serveru jdou přes `ILogger` a OpenTelemetry; export
 přes OTLP je volitelný a zapíná ho prostředí (SDD-002).
 
 ### Konfigurace
 
 Nastavení bez tajemství — vydavatel a publikum tokenu, jeho platnosti, lockout, přepínače
-migrace a seedu — jsou v `appsettings.json` a přepisují se proměnnými prostředí s prefixem
+migrace a seedu, ceník AI modelů — jsou v `appsettings.json` a přepisují se proměnnými prostředí s prefixem
 `EvilBrains__EvilCase__`. Secrets nasazených prostředí přicházejí jen z proměnných prostředí. Vývojové
 hodnoty nese `appsettings.Development.json`, vlastní `src/EvilCase.Host/.env` (EC-0041).
 Neplatné nastavení hostu zastaví start a jmenuje klíč.
