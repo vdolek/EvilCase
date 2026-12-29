@@ -34,6 +34,9 @@ hostiteli a cestě. Cesta zůstává jen u zveřejněného seznamu zneplatněný
 (`.crl`, `.crt`, `.cer`); jinou cestu v názvu i v URL nahrazuje `/…`. Odchozí požadavek nenese
 kontext trasy (`traceparent`, `tracestate`).
 
+Volání AI modelu má vlastní span podle standardu OpenTelemetry pro generativní AI. Nese model a počty
+tokenů, nikdy text dotazu ani odpovědi.
+
 Krok, který stojí za měření, je vlastní span s počty v atributech, ne stopky ve zprávě logu:
 export tenanta, archiv souborů, ověření podpisu, zjištění stavu odvolání certifikátu a úklid
 prošlých odkazů na soubory.

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Threading.RateLimiting;
 using DotNetEnv;
+using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api;
 using EvilBrains.EvilCase.Api.Contract.ApiTokens;
 using EvilBrains.EvilCase.Api.Contract.User;
@@ -104,6 +105,7 @@ builder.Services
                 .SetSampler(new TraceSampler())
                 .AddSource("Microsoft.AspNetCore")
                 .AddSource(Spans.SourceName)
+                .AddSource(AiTelemetry.SourceName)
                 .AddSource("System.Net.Http")
                 .AddNpgsql()
                 .AddProcessor<QueryStringRedaction>()
@@ -199,6 +201,7 @@ builder.Services.AddResponseCompression(
 
 builder.Services.AddEvilCaseAuth();
 builder.Services.AddEvilCaseFiles();
+builder.Services.AddEvilCaseAi();
 
 builder.Services.AddEvilCaseApi();
 
