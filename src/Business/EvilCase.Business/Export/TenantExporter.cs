@@ -16,6 +16,7 @@ using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data.DbContexts;
+using EvilBrains.EvilCase.Domain.Time;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
 using Microsoft.EntityFrameworkCore;
@@ -83,7 +84,7 @@ internal sealed class TenantExporter(
             .ToListAsync(token);
         var versionCount = await context.FileVersions.CountAsync(token);
 
-        var started = TimeZoneInfo.ConvertTime(export.Started, FileArchiveLayout.Prague);
+        var started = TimeZoneInfo.ConvertTime(export.Started, PragueTime.Zone);
 
         await using var zip = await ZipStreamWriter.Create(target, token);
 
@@ -165,7 +166,7 @@ internal sealed class TenantExporter(
         {
             var path = $"{TenantExportLayout.ContactsFolder}/{FileArchiveLayout.ClaimFileName(names, TenantExportLayout.ContactDocumentName(contact.Name))}";
 
-            await WriteJson(zip, path, FileArchiveLayout.PragueTime(contact.Updated ?? contact.Created), contact with { Path = path }, token);
+            await WriteJson(zip, path, PragueTime.FromUtc(contact.Updated ?? contact.Created), contact with { Path = path }, token);
         }
     }
 
@@ -265,7 +266,7 @@ internal sealed class TenantExporter(
         await WriteJson(
             zip,
             $"{path}/{TenantExportLayout.CaseDocumentName}",
-            FileArchiveLayout.PragueTime(exported.Updated ?? exported.Created),
+            PragueTime.FromUtc(exported.Updated ?? exported.Created),
             exported with { Comments = comments, Path = path },
             token);
 
@@ -343,7 +344,7 @@ internal sealed class TenantExporter(
         await WriteJson(
             zip,
             $"{path}/{TenantExportLayout.ActDocumentName}",
-            FileArchiveLayout.PragueTime(exported.Updated ?? exported.Created),
+            PragueTime.FromUtc(exported.Updated ?? exported.Created),
             exported with { Comments = comments, Files = ExportedFiles(rows, entryPaths), Path = path },
             token);
 

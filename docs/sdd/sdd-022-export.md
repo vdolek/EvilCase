@@ -98,7 +98,7 @@ a společné definice `common.schema.json`.
 - Kontakt: všechna pole, okamžik založení a poslední změny, cesta v archivu.
 - Štítky: u každého id, název a barva.
 
-Export nenese historii změn, smazané záznamy, uživatele, refresh tokeny ani data jiných tenantů.
+Export nenese historii změn, smazané záznamy, uživatele, refresh tokeny, nastavení AI, jeho klíč ani data jiných tenantů.
 
 ### Logování
 

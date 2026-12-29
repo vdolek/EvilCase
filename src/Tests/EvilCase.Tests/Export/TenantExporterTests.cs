@@ -1,10 +1,12 @@
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using EvilBrains.EvilCase.Business.Ai;
 using EvilBrains.EvilCase.Business.Export;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Acts;
 using EvilBrains.EvilCase.Domain.Labels;
+using EvilBrains.EvilCase.Tests.Ai;
 using EvilBrains.EvilCase.Tests.Data;
 using EvilBrains.EvilCase.Tests.Files;
 using EvilBrains.EvilCase.Tests.Seeding;
@@ -96,6 +98,22 @@ public class TenantExporterTests : TenantFixture
             Assert.That(cassationCase.GetProperty("parentCaseId").GetGuid(), Is.EqualTo(tree.AppealId), "a sub-case names the case above it");
             Assert.That(act.GetProperty("caseId").GetGuid(), Is.EqualTo(tree.CassationId));
             Assert.That(act.GetProperty("direction").GetString(), Is.EqualTo("Outgoing"));
+        }
+    }
+
+    [Test]
+    public async Task TheAiSettingsStayOutOfTheExport()
+    {
+        this.Tenant.Context.TenantAiSettings.Add(
+            AiDefaults.Create(TestAiOffer.Create(), DateTime.UtcNow) with { TenantId = this.Tenant.UserContext.TenantId, KeyHint = "k3Qx" });
+        await this.Tenant.Context.SaveChangesAsync();
+
+        var entries = await this.Export();
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(entries.Keys, Is.EquivalentTo(EmptyTenantEntries));
+            Assert.That(string.Concat(entries.Values), Does.Not.Contain("k3Qx"));
         }
     }
 

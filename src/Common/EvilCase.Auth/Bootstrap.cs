@@ -2,6 +2,7 @@ using System.Text;
 using EvilBrains.EvilCase.Api.Contract.User;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -65,6 +66,7 @@ public static class Bootstrap
         services
             .AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+            .AddPolicy(AdminPolicy.Name, static policy => policy.RequireRole(nameof(UserRole.Admin)))
             .AddPolicy(
                 ApiTokenPolicy.Name,
                 static policy => policy

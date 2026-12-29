@@ -42,6 +42,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<LabelAssignment> LabelAssignments => this.Set<LabelAssignment>();
 
+    public DbSet<TenantAiSettings> TenantAiSettings => this.Set<TenantAiSettings>();
+
+    public DbSet<TenantAiKey> TenantAiKeys => this.Set<TenantAiKey>();
+
     /// <summary>
     /// The cases above the case, as a query root; a projection calls <see cref="DatabaseFunctions.CaseAncestors"/>.
     /// </summary>
@@ -72,6 +76,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         ConfigureFiles(modelBuilder);
         ConfigureComments(modelBuilder);
         ConfigureLabels(modelBuilder);
+        ConfigureAi(modelBuilder);
         ConfigureEnums(modelBuilder);
     }
 
@@ -325,5 +330,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany(static act => act.Labels)
             .HasForeignKey(static assignment => assignment.ActId)
             .OnDelete(DeleteBehavior.Cascade);
+    }
+
+    private static void ConfigureAi(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<TenantAiSettings>()
+            .ToTable(static table => table.HasCheckConstraint(
+                "CK_TenantAiSettings_EnabledWithKeyAndCap",
+                @"NOT ""IsEnabled"" OR (""KeyHint"" IS NOT NULL AND ""MonthlyCap"" > 0)"));
     }
 }

@@ -1,6 +1,5 @@
 using EvilBrains.EvilCase.Api.Contract.Acts;
 using EvilBrains.EvilCase.Business.Entities;
-using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Business.Numbering;
 using EvilBrains.EvilCase.Data;
@@ -8,6 +7,7 @@ using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Acts;
 using EvilBrains.EvilCase.Domain.Numbering;
+using EvilBrains.EvilCase.Domain.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -141,7 +141,7 @@ internal sealed class ActWriter(IDbSession dbSession, IActNumberIssuer numbers, 
     public async Task<ActStatusOutcome> SetActStatus(Guid actId, ActStatusRequest request, CancellationToken token)
     {
         var acts = dbSession.Current.Acts.WithId(actId);
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), FileArchiveLayout.Prague).DateTime);
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), PragueTime.Zone).DateTime);
 
         // Marking as sent dates the act its filing day, today; an incoming act keeps its delivery day
         // and a sent act its date (SDD-010).

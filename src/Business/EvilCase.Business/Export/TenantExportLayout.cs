@@ -1,4 +1,5 @@
 using EvilBrains.EvilCase.Business.Files;
+using EvilBrains.EvilCase.Domain.Time;
 
 namespace EvilBrains.EvilCase.Business.Export;
 
@@ -44,7 +45,7 @@ internal static class TenantExportLayout
 
     public static string ArchiveName(DateTimeOffset started)
     {
-        var date = TimeZoneInfo.ConvertTime(started, FileArchiveLayout.Prague).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var date = TimeZoneInfo.ConvertTime(started, PragueTime.Zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         return $"EvilCase export {date}.zip";
     }

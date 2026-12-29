@@ -16,6 +16,8 @@ na oficiálních knihovnách, říká [SHR-0011](shared/SHR-0011-kod-a-testy.md)
 - Hesla hashuje `PasswordHasher` z ASP.NET Core Identity. JWT ověřuje JwtBearer od Microsoftu.
 - Podpisy a časová razítka čtou `SignedCms` a `Rfc3161TimestampToken`, cestu certifikátů staví
   BouncyCastle, podpisová pole PDF hledá PdfPig.
+- Tajemství v databázi šifruje `AesGcm` z knihovny .NET
+  ([EC-0044](EC-0044-api-klic-ai-zasifrovany-v-databazi.md)).
 - MCP server běží na oficiálním SDK.
 - Vlastní kód nad knihovnami jen rozhoduje o jejich výsledku: kdo smí pečetit, která autorita
   platí a jak se stav převede na verdikt.

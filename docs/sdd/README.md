@@ -38,9 +38,10 @@ chová. Proč se tak rozhodlo, říká [ADR](../adr/README.md).
 | [021](sdd-021-vyhledavani.md) | Vyhledávání |
 | [022](sdd-022-export.md) | Export |
 | [023](sdd-023-mcp-server.md) | MCP server |
+| [024](sdd-024-ai-asistent.md) | AI asistent |
 
 ## Pořadí čtení
 
 Architektura 001 jako první. Průřezová 002–005 a 018 platí pro každou změnu ve své oblasti;
 základ 006–008 (tenance, model, číslování), agendy 009–013 a 019, aplikace 015–017, 020–022,
-MCP server 023.
+MCP server 023, AI asistent 024.

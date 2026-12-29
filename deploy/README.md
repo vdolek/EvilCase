@@ -11,7 +11,7 @@ Sestavuje se z `Dockerfile` v kořeni repozitáře; kontext sestavení je kořen
 - `aspnet:11.0-alpine` ho spouští pod uživatelem image bez práv roota na portu 8080. Vstupní bod je `EvilBrains.EvilCase.Host.dll`; `src/Directory.Build.props` assembly přejmenovává.
 - Publikace hostu vynechává `appsettings.Development.json` a `appsettings.Testing.json`.
 - `HEALTHCHECK` volá `/health/live` požadavkem HEAD přes `wget` z BusyBoxu.
-- `tzdata` nese `Europe/Prague`, zónu časů v archivu souborů; bez ní host nenastartuje.
+- `tzdata` nese `Europe/Prague`, zónu, ve které aplikace počítá s časem; bez ní host nenastartuje.
 - Kořen úložiště nahraných souborů `/var/lib/evilcase/files` vzniká pro uživatele image a je pevný.
 
 ## Tagy v registru
@@ -55,6 +55,12 @@ Klíč nebo token se mění jen při podezření na únik nebo při vypršení (
 Nový klíč má aspoň 32 znaků, například výstup `openssl rand -base64 48`. Zapíše se do `.env` a stack se nasadí znovu.
 
 Výměna zneplatní každý vydaný přístupový token; žije nejvýš 15 minut. Prohlížeč na odmítnutí sám obnoví relaci refresh tokenem, který výměnu přežije, a požadavek zopakuje. Nahrání souboru se neopakuje: to, které právě běží, selže a uživatel ho spustí znovu. API tokeny a jednorázové odkazy na soubory na klíči nezávisejí. Instance s různými klíči si navzájem odmítají tokeny. Při víc instancích se proto všechny zastaví dřív, než první nastartuje s novým klíčem, například strategií Recreate nebo škálováním na nulu; postupná aktualizace se tu nepoužije.
+
+### Šifrovací klíč (`EVILCASE_ENCRYPTION_KEY`)
+
+Klíč šifruje tajemství uložená v databázi, dnes API klíč poskytovatele AI ([EC-0044](../docs/adr/EC-0044-api-klic-ai-zasifrovany-v-databazi.md)). Je to 32 bajtů v Base64, výstup `openssl rand -base64 32`. Bez něj nebo s neplatnou hodnotou aplikace nenastartuje. Kopie patří mimo server: záloha databáze bez něj uložená tajemství neobnoví.
+
+Nový klíč se zapíše do `.env` a stack se nasadí znovu. Co zašifroval starý klíč, aplikace už nepřečte; správce každého tenanta vloží API klíč znovu v *Nastavení → AI asistent*, do té doby AI asistent nepracuje. Při úniku šifrovacího klíče se vymění i API klíč u poskytovatele. Instance musí mít klíč stejný; při víc instancích se všechny zastaví dřív, než první nastartuje s novým.
 
 ### Heslo databáze (`EVILCASE_CONNECTION_STRING`)
 
@@ -171,7 +177,7 @@ Kontejneru aplikace stack odebírá všechny capabilities a zakazuje získání 
 Bajty souborů leží na pojmenovaném svazku `files` připojeném na `/var/lib/evilcase/files`; cesta je v image pevná a nic v `.env` ji nenastavuje. Bez připojení soubory zaniknou s kontejnerem. Bajty souboru se nikdy nemažou, takže svazek jen roste.
 
 ```
-cp .env.example .env   # pak doplňte rozsah proxy, připojovací řetězec a klíč JWT
+cp .env.example .env   # pak doplňte rozsah proxy, připojovací řetězec, klíč JWT a šifrovací klíč
 docker compose up -d
 ```
 

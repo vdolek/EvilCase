@@ -160,13 +160,17 @@ public class ApiTokenAuthenticationTests
     [TestCase("POST", "/api/auth/logout-everywhere")]
     [TestCase("POST", "/api/auth/logout")]
     [TestCase("PUT", "/api/auth/password")]
-    public async Task ATokenCannotReachSignInOrTokenManagement(string method, string path)
+    [TestCase("GET", "/api/ai/settings")]
+    [TestCase("PUT", "/api/ai/settings")]
+    [TestCase("PUT", "/api/ai/key")]
+    [TestCase("DELETE", "/api/ai/key")]
+    public async Task ATokenCannotReachSignInTokenManagementOrTheAiSettings(string method, string path)
     {
         var secret = this.store.Issue(this.user, ApiTokenScope.ReadWrite);
 
         using var response = await this.Send(new HttpMethod(method), path, secret);
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), "token management and /api/auth stay cookie sessions only");
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), "token management, /api/auth and /api/ai stay cookie sessions only");
     }
 
     [Test]

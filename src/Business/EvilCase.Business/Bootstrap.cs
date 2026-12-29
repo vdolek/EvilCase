@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using EvilBrains.EvilCase.Business.Acts;
+using EvilBrains.EvilCase.Business.Ai;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Comments;
 using EvilBrains.EvilCase.Business.Contacts;
@@ -11,9 +12,11 @@ using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Business.Numbering;
 using EvilBrains.EvilCase.Business.Search;
+using EvilBrains.EvilCase.Business.Secrets;
 using EvilBrains.EvilCase.Business.Seeding;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
+using EvilBrains.EvilCase.Domain.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -28,8 +31,16 @@ public static class Bootstrap
     {
         services.AddEvilCaseData();
 
-        // Read at startup: a host without the IANA time-zone data fails here, not on the first archive.
-        _ = FileArchiveLayout.Prague;
+        // Read at startup: a host without the IANA time-zone data fails here, not on the first use.
+        _ = PragueTime.Zone;
+
+        services
+            .AddOptions<SecretSettings>()
+            .BindConfiguration(SecretSettings.Section, static options => options.ErrorOnUnknownConfiguration = true)
+            .Validate(static settings => settings.IsValid, $"{SecretSettings.Section}:{nameof(SecretSettings.EncryptionKey)} must be the Base64 of 32 bytes.")
+            .ValidateOnStart();
+
+        services.AddSingleton<ISecretCipher, SecretCipher>();
 
         services.AddScoped<ICaseReader, CaseReader>();
         services.AddScoped<ICaseWriter, CaseWriter>();
@@ -58,6 +69,8 @@ public static class Bootstrap
         services.AddScoped<IFileSignerReader, FileSignerReader>();
         services.AddSingleton(static _ => Channel.CreateUnbounded<FileSignatureCheck>(new UnboundedChannelOptions { SingleReader = true }));
         services.AddHostedService<FileSignatureChecker>();
+        services.AddScoped<IAiSettingsReader, AiSettingsReader>();
+        services.AddScoped<IAiSettingsWriter, AiSettingsWriter>();
         services.AddScoped<ISearchReader, SearchReader>();
         services.AddScoped<ISampleDataSeeder, SampleDataSeeder>();
         services.AddScoped<ICaseNumberIssuer, CaseNumberIssuer>();

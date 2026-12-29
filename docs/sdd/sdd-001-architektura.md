@@ -60,7 +60,7 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 Host → Api, App, Business, Ai, Auth, Files, Data, Data.Migrations
 App → Api.Client → (HTTP) → Api → Business → Data
 Api → Auth → Data ← Data.Migrations
-Business → Files
+Business → Files, Ai
 Host, App, Api.Client, Api, Business, Auth → Api.Contract
 App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract → Domain
 ```
@@ -75,7 +75,7 @@ App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract �
 - `EvilCase.Ai`, `EvilCase.Auth` a `EvilCase.Files` stojí mimo vrstvení. Auth zná jen Host a Api; ven vede
   přihlášení a relace (`IAuthService`), API tokeny (`IApiTokenService`), politiku autorizace
   API tokenem a zápis i čtení `__Host-` cookie. Files zná jen Host a Business; ven vede jen
-  úložiště obsahu souborů (`IFileBlobStore`). Ai zná jen Host; SDK poskytovatele modelů nezná nikdo
+  úložiště obsahu souborů (`IFileBlobStore`). Ai zná jen Host a Business; SDK poskytovatele modelů nezná nikdo
   jiný než Ai a ven vede jen `IAiGateway` ([EC-0043](../adr/EC-0043-ai-vrstva-nad-microsoft-extensions-ai.md)).
 
 ### Technologie
@@ -88,7 +88,9 @@ přes OTLP je volitelný a zapíná ho prostředí (SDD-002).
 
 Nastavení bez tajemství — vydavatel a publikum tokenu, jeho platnosti, lockout, přepínače
 migrace a seedu, ceník AI modelů — jsou v `appsettings.json` a přepisují se proměnnými prostředí s prefixem
-`EvilBrains__EvilCase__`. Secrets nasazených prostředí přicházejí jen z proměnných prostředí. Vývojové
+`EvilBrains__EvilCase__`. Secrets nasazených prostředí přicházejí jen z proměnných prostředí. Tajemství,
+které v aplikaci zadává uživatel, leží v databázi zašifrované klíčem
+`EvilBrains__EvilCase__Secrets__EncryptionKey` (EC-0044); bez něj aplikace nenastartuje. Vývojové
 hodnoty nese `appsettings.Development.json`, vlastní `src/EvilCase.Host/.env` (EC-0041).
 Neplatné nastavení hostu zastaví start a jmenuje klíč.
 

@@ -152,10 +152,7 @@ internal sealed class CaseWriter(
         var context = dbSession.Current;
 
         // The tenant row's lock settles two parent changes at once: the second checks after the first has written.
-        await context.Tenants
-            .FromSql($"""SELECT * FROM "Tenants" WHERE "Id" = {userContext.TenantId} FOR NO KEY UPDATE""")
-            .Select(static tenant => tenant.Id)
-            .SingleAsync(token);
+        await dbSession.LockTenant(userContext, token);
 
         return parentCaseId != caseId
             && await context.Cases.Exists(parentCaseId, token)

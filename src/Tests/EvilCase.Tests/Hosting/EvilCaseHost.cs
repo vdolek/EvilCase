@@ -20,10 +20,13 @@ internal sealed class EvilCaseHost(
     int? httpsPort = null,
     string? jwtKey = null,
     string? filesRootPath = null,
+    string? encryptionKey = null,
     bool rateLimiter = true,
     Action<IServiceCollection>? configureServices = null) : WebApplicationFactory<Program>
 {
     private static readonly string ValidJwtKey = new('k', 64);
+
+    private static readonly string ValidEncryptionKey = Convert.ToBase64String(new byte[32]);
 
     /// <summary>
     /// Nothing creates it; the host never touches it at startup.
@@ -51,6 +54,7 @@ internal sealed class EvilCaseHost(
             ["EvilBrains:EvilCase:Database:MigrateOnStartup"] = "false",
             ["EvilBrains:EvilCase:Auth:Jwt:Key"] = jwtKey switch { null => ValidJwtKey, "" => null, _ => jwtKey },
             ["EvilBrains:EvilCase:Files:RootPath"] = filesRootPath switch { null => ValidFilesRootPath, "" => null, _ => filesRootPath },
+            ["EvilBrains:EvilCase:Secrets:EncryptionKey"] = encryptionKey switch { null => ValidEncryptionKey, "" => null, _ => encryptionKey },
             ["EvilBrains:EvilCase:Hosting:BehindReverseProxy"] = behindReverseProxy ? "true" : "false",
             ["EvilBrains:EvilCase:Hosting:HttpsRedirection"] = httpsRedirection ? "true" : "false",
             ["HTTPS_PORT"] = httpsPort?.ToString(CultureInfo.InvariantCulture),
