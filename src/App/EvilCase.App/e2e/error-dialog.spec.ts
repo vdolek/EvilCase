@@ -4,7 +4,7 @@ const trace = '4bf92f3577b34da6a3ce929d0e0e4736';
 
 test.use({
     expectedErrors:
-        /status of 500|a second error|API request failed|Unhandled exception rendering component|JsonException|error dialog got no version|ERR_FAILED|dynamically imported module/,
+        /status of 50[02]|a second error|API request failed|Unhandled exception rendering component|JsonException|error dialog got no version|ERR_FAILED|dynamically imported module/,
 });
 
 test('a server error opens the dialog with the trace id, and a further error leaves it alone', async ({ page }) => {
@@ -35,6 +35,22 @@ test('a server error opens the dialog with the trace id, and a further error lea
 
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('html')).not.toHaveClass(/ec-scroll-locked/);
+});
+
+test('a 502 of the API stays on the page, a 502 of a proxy opens the dialog', async ({ page }) => {
+    let contentType = 'application/problem+json';
+    await page.route('**/api/ai/settings', (route) => route.fulfill({ status: 502, contentType, body: '{}' }));
+
+    await page.goto('/settings/ai-assistant');
+    await expect(page.getByRole('alert').filter({ hasText: 'Nastavení se nepodařilo načíst' })).toBeVisible();
+
+    const dialog = page.getByRole('dialog', { name: 'Něco se pokazilo' });
+    await expect(dialog).toHaveCount(0);
+
+    contentType = 'text/html';
+    await page.getByRole('button', { name: 'Zkusit znovu' }).first().click();
+
+    await expect(dialog).toContainText('Server neočekávaně selhal');
 });
 
 test('an exception no component handles opens the dialog with its stack', async ({ page }) => {

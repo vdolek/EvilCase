@@ -146,8 +146,8 @@ stránka odkaz na přehled. Načítání drží výšku, aby obsah neposkakoval.
 
 Nečekaná chyba (výjimka v prohlížeči, odmítnutý příslib bez obsluhy, chyba vykreslení a odpověď
 API 5xx) otevře okno „Něco se pokazilo“ s popisem, rozbalovacími podrobnostmi ke zkopírování,
-tlačítky Zavřít a Načíst stránku znovu (SHR-0026, EC-0042). Výpadek připojení, zrušený požadavek a odpověď 4xx okno
-neotevřou. Podrobnosti nesou chybu, ID trasy, metodu a cestu požadavku, stránku, čas, verzi
+tlačítky Zavřít a Načíst stránku znovu (SHR-0026, EC-0042). Výpadek připojení, zrušený požadavek, odpověď 4xx a 502 s Problem
+Details (SDD-004) okno neotevřou. Podrobnosti nesou chybu, ID trasy, metodu a cestu požadavku, stránku, čas, verzi
 a prohlížeč, u chyby v prohlížeči i výpis volání; parametry adresy ani obsah požadavku a odpovědi
 ne. Okno staví `ts/js/error-dialog.ts` z tříd aplikace, takže funguje i bez běžícího runtime.
 

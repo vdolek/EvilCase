@@ -52,12 +52,15 @@ public class ErrorReportLibraryTests
         Assert.That(JsonSerializer.Deserialize<string>(await this.Call("withoutParameters", text, stack)), Is.EqualTo(expected));
     }
 
-    [TestCase(499, "false")]
-    [TestCase(500, "true")]
-    [TestCase(599, "true")]
-    public async Task OnlyAServerErrorOpensTheDialog(int status, string expected)
+    [TestCase(499, "application/problem+json", "false")]
+    [TestCase(500, "application/problem+json", "true")]
+    [TestCase(599, null, "true")]
+    [TestCase(502, "application/problem+json; charset=utf-8", "false")]
+    [TestCase(502, "text/html", "true")]
+    [TestCase(502, null, "true")]
+    public async Task OnlyAnUnexpectedServerErrorOpensTheDialog(int status, string? contentType, string expected)
     {
-        Assert.That(await this.Call("isServerError", status), Is.EqualTo(expected));
+        Assert.That(await this.Call("isUnexpected", status, contentType), Is.EqualTo(expected));
     }
 
     [TestCase("Failed to fetch", "true")]

@@ -38,7 +38,11 @@ const ignoredMessages = [
 // .NET reports a cancelled call with the exception's text.
 const dotNetCancellation = /^(Error: )?System\.(Threading\.Tasks\.TaskCanceled|OperationCanceled)Exception\b/;
 
-export function isServerError(status: number) {
+// A 502 of the API itself says that an outside source does not answer, and the page tells that; only a proxy's 502, which
+// carries no Problem Details, is unexpected.
+export function isUnexpected(status: number, contentType: string | null) {
+    if (status === 502 && contentType?.startsWith('application/problem+json')) return false;
+
     return status >= 500 && status <= 599;
 }
 
