@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Time;
 using EvilBrains.EvilCase.Tests.Data;
 using EvilBrains.EvilCase.Tests.Seeding;
 using Microsoft.EntityFrameworkCore;
@@ -70,8 +71,8 @@ public class FileArchiveReaderTests : TenantFixture
         {
             Assert.That(archive!.FileName, Is.EqualTo("Přestupek (with versions).zip"));
             Assert.That(zip.Entries.Select(static entry => entry.FullName), Is.EqualTo(["Smlouva (version 1).pdf", "Smlouva.pdf"]));
-            Assert.That(zip.Entries[0].LastWriteTime.DateTime, Is.EqualTo(PragueTime(uploads[0])).Within(TimeSpan.FromSeconds(2)), "an entry carries its version's upload moment in Prague time");
-            Assert.That(zip.Entries[1].LastWriteTime.DateTime, Is.EqualTo(PragueTime(uploads[1])).Within(TimeSpan.FromSeconds(2)));
+            Assert.That(zip.Entries[0].LastWriteTime.DateTime, Is.EqualTo(PragueClock(uploads[0])).Within(TimeSpan.FromSeconds(2)), "an entry carries its version's upload moment in Prague time");
+            Assert.That(zip.Entries[1].LastWriteTime.DateTime, Is.EqualTo(PragueClock(uploads[1])).Within(TimeSpan.FromSeconds(2)));
         }
     }
 
@@ -185,9 +186,9 @@ public class FileArchiveReaderTests : TenantFixture
         }
     }
 
-    private static DateTime PragueTime(DateTime utc)
+    private static DateTime PragueClock(DateTime utc)
     {
-        return TimeZoneInfo.ConvertTimeFromUtc(utc, FileArchiveLayout.Prague);
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, PragueTime.Zone);
     }
 
     private FileAsset Stored(FileAsset file, string content)

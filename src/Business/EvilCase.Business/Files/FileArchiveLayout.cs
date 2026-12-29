@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Domain.Time;
 
 namespace EvilBrains.EvilCase.Business.Files;
 
@@ -23,19 +24,6 @@ internal static partial class FileArchiveLayout
     private const int MaxFolderTitleLength = 40;
 
     private const int MaxFileNameLength = 100;
-
-    /// <summary>
-    /// The zone an entry's time is written in: a zip entry's time carries no zone, and an archive is unpacked in Czechia.
-    /// </summary>
-    public static TimeZoneInfo Prague { get; } = TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague");
-
-    /// <summary>
-    /// The UTC moment as it stood on Prague clocks.
-    /// </summary>
-    public static DateTimeOffset PragueTime(DateTime utc)
-    {
-        return TimeZoneInfo.ConvertTime(new DateTimeOffset(utc.Ticks, TimeSpan.Zero), Prague);
-    }
 
     public static string ArchiveName(string title, string fallback, bool includeVersions)
     {
@@ -211,7 +199,9 @@ internal static partial class FileArchiveLayout
         return new FileArchiveEntry
         {
             EntryName = entryName,
-            Created = PragueTime(version.Created),
+
+            // A zip entry's time carries no zone, and an archive is unpacked in Czechia.
+            Created = PragueTime.FromUtc(version.Created),
             StoragePath = version.StoragePath,
         };
     }

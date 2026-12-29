@@ -14,6 +14,7 @@ using EvilBrains.EvilCase.Business.Search;
 using EvilBrains.EvilCase.Business.Seeding;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
+using EvilBrains.EvilCase.Domain.Time;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -28,8 +29,8 @@ public static class Bootstrap
     {
         services.AddEvilCaseData();
 
-        // Read at startup: a host without the IANA time-zone data fails here, not on the first archive.
-        _ = FileArchiveLayout.Prague;
+        // Read at startup: a host without the IANA time-zone data fails here, not on the first use.
+        _ = PragueTime.Zone;
 
         services.AddScoped<ICaseReader, CaseReader>();
         services.AddScoped<ICaseWriter, CaseWriter>();
