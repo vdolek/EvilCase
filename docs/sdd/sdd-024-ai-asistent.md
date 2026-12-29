@@ -34,6 +34,13 @@ Nastavení patří tenantovi. Čte ho každý jeho uživatel, mění jen správc
 - Klíč jde nahradit a smazat. Smazání AI asistenta vypne, ostatní nastavení zůstane.
 - Klíč zašifrovaný jiným klíčem nasazení aplikace nepřečte; správce ho vloží znovu.
 
+### Zkouška spojení
+
+- Zkouška se zeptá poskytovatele na seznam modelů. Ukáže, že je dostupný, že platí klíč a že klíč smí
+  používat oba vybrané modely; u modelu s ohlášeným koncem ukáže i datum. Zůstatek kreditu neověří.
+- Model nevolá, nic nestojí a do spotřeby se nepočítá. Spustí ji každý uživatel tenanta, jakmile je
+  klíč uložený.
+
 ### Volání modelu
 
 Funkce aplikace dostane model jen přes `IAiService`, s účelem a volbou rychlého nebo silného modelu.

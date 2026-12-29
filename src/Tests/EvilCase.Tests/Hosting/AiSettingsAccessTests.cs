@@ -53,9 +53,15 @@ public class AiSettingsAccessTests
                 Items = [],
             });
 
+        var tester = Substitute.For<IAiConnectionTester>();
+        tester
+            .TestConnection(Arg.Any<CancellationToken>())
+            .Returns(new AiConnectionTestResponse { FastModel = new() { IsAvailable = true }, StrongModel = new() { IsAvailable = true } });
+
         this.host = new EvilCaseHost(configureServices: services =>
         {
             services.AddSingleton(usageReader);
+            services.AddSingleton(tester);
             services.AddSingleton(reader);
             services.AddSingleton(this.writer);
         });
@@ -90,7 +96,8 @@ public class AiSettingsAccessTests
 
     [TestCase("GET", "/api/ai/settings")]
     [TestCase("GET", "/api/ai/usage")]
-    public async Task EveryUserReadsTheSettingsAndTheSpend(string method, string path)
+    [TestCase("POST", "/api/ai/test")]
+    public async Task EveryUserReadsTheSettingsAndTheSpendAndTestsTheConnection(string method, string path)
     {
         using var response = await this.Send(method, path, body: null, UserRole.User);
 

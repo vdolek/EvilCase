@@ -6,6 +6,8 @@ public static class AiProblems
 
     public const string KeyMissingDetail = "The AI assistant is switched on only with a stored key.";
 
+    public const string NoKeyToTestDetail = "No AI key is stored, or it has to be entered again.";
+
     public const string CapMissingDetail = "The AI assistant is switched on only with a cap above zero.";
 
     public const string UnknownModelDetail = "The application does not offer the model.";

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Auth;
@@ -62,5 +63,21 @@ public class AiController : ControllerBase
     public async Task<AiUsageResponse> GetAiUsage([FromServices] IAiUsageReader reader, [FromQuery] AiUsageRequest request, CancellationToken token)
     {
         return await reader.ReadUsage(request, token);
+    }
+
+    [HttpPost("test")]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<AiConnectionTestResponse>> TestAiConnection([FromServices] IAiConnectionTester tester, CancellationToken token)
+    {
+        var result = await tester.TestConnection(token);
+
+        return result switch
+        {
+            AiConnectionTestResponse response => response,
+            AiConnectionTestFailure failure => this.Problem(OutcomeProblems.Of(failure)),
+            _ => throw new UnreachableException(),
+        };
     }
 }

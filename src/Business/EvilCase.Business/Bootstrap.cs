@@ -121,5 +121,6 @@ public static class Bootstrap
         services.AddScoped<IAiLedger, AiLedger>();
         services.AddScoped<IAiService, AiService>();
         services.AddScoped<IAiUsageReader, AiUsageReader>();
+        services.AddScoped<IAiConnectionTester, AiConnectionTester>();
     }
 }

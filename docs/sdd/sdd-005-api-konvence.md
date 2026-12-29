@@ -68,7 +68,7 @@ s `Retry-After`.
 | Hledání | `/api/search?q=`, viz [SDD-021](sdd-021-vyhledavani.md) |
 | Štítky | `/api/labels`, `/api/labels/{id}`; přidělení na vlastníku `…/labels` |
 | API tokeny | `/api/api-tokens`, zrušení `/api/api-tokens/{id}`; jen přihlášení v prohlížeči (SDD-006) |
-| AI asistent | nastavení `/api/ai/settings`, klíč `/api/ai/key` (PUT uloží, DELETE smaže), spotřeba `/api/ai/usage` (parametr `period` je okamžik uvnitř období, bez něj platí aktuální), viz [SDD-024](sdd-024-ai-asistent.md); jen přihlášení v prohlížeči (SDD-006) |
+| AI asistent | nastavení `/api/ai/settings`, klíč `/api/ai/key` (PUT uloží, DELETE smaže), spotřeba `/api/ai/usage` (parametr `period` je okamžik uvnitř období, bez něj platí aktuální), zkouška spojení `/api/ai/test` (POST), viz [SDD-024](sdd-024-ai-asistent.md); jen přihlášení v prohlížeči (SDD-006) |
 | Jednorázové odkazy | `/api/file-links?secret=`: GET stáhne obsah, PUT s `&fileName=` nahraje surové bajty; bez přihlášení (SDD-023) |
 | MCP | `/mcp`, nástroje nad všemi zdroji výše kromě API tokenů, AI asistenta, archivu souborů a stromu souborů spisu; jen API token (SDD-023) |
 
