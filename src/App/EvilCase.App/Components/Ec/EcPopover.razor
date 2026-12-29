@@ -11,6 +11,7 @@
         <span class="ec-popover-guard ec-visually-hidden" tabindex="0" aria-hidden="true" @onfocus="this.CloseToTrigger"></span>
         <div class="@(this.PanelClass is null ? "ec-popover" : $"ec-popover {this.PanelClass}")" role="dialog" aria-label="@this.AriaLabel" tabindex="-1" data-ec-keeps-escape
              @ref="this.panel" @onkeydown="this.OnKeyDown">
+            <EcSheetGrip OnClose="this.CloseToTrigger" />
             @this.ChildContent
             <span class="ec-popover-guard ec-visually-hidden" tabindex="0" aria-hidden="true" @onfocus="this.CloseToTrigger"></span>
         </div>

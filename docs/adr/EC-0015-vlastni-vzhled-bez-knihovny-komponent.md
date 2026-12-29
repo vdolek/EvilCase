@@ -31,6 +31,7 @@ PR #19 píše, že TabBlazor měl jen beta sestavení, a PR #552 po jeho odchodu
 - **Přepsat aplikaci najednou.** Migrovalo se po obrazovkách; TabBlazor a Tabler odešly, až byly
   všechny obrazovky na primitivech (PR #552).
 - **Nativní `input type="date"`.** Nahradilo [EC-0046](EC-0046-vlastni-vyber-data-a-casu.md).
+- **Nativní `select`.** Nahradilo [EC-0047](EC-0047-vlastni-rozbalovaci-seznam.md).
 - **Závazné statické návrhy obrazovek.** Odstraněny v PR #880; vzhled řídí tokeny a SDD-020.
 
 ## Důsledky

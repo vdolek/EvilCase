@@ -19,12 +19,7 @@
 
                 <EcField Label="Typ" Required ControlId="@($"{this.idPrefix}-kind")">
                     <ChildContent>
-                        <InputSelect id="@($"{this.idPrefix}-kind")" class="ec-select" @bind-Value="this.model.Kind">
-                            @foreach (var kind in Enum.GetValues<ContactKind>())
-                            {
-                                <option value="@kind">@ContactKindDisplay.Text(kind)</option>
-                            }
-                        </InputSelect>
+                        <EcInputSelect id="@($"{this.idPrefix}-kind")" Title="Typ kontaktu" Options="ContactKindDisplay.Options" @bind-Value="this.model.Kind" />
                     </ChildContent>
                 </EcField>
 

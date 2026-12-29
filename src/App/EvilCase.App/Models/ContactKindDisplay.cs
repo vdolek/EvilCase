@@ -1,11 +1,24 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.App.Components.Ec;
+using EvilBrains.EvilCase.App.Icons;
 using EvilBrains.EvilCase.Domain.Contacts;
 
 namespace EvilBrains.EvilCase.App.Models;
 
 public static class ContactKindDisplay
 {
+    public static IReadOnlyList<EcSelectOption<ContactKind>> Options { get; } =
+        [.. Enum.GetValues<ContactKind>().Select(static kind => new EcSelectOption<ContactKind>(kind, Text(kind)) { Icon = Icon(kind), Tone = Tone(kind) })];
+
+    /// <summary>
+    /// The choices of the contact list; the first shows every contact.
+    /// </summary>
+    public static IReadOnlyList<EcSelectOption<ContactKind?>> FilterOptions { get; } =
+    [
+        new(Value: null, "Vše") { Icon = AppIcons.List },
+        .. Enum.GetValues<ContactKind>().Select(static kind => new EcSelectOption<ContactKind?>(kind, ShortText(kind)) { Icon = Icon(kind), Tone = Tone(kind) }),
+    ];
+
     public static string Text(ContactKind kind)
     {
         return kind switch
@@ -23,6 +36,17 @@ public static class ContactKindDisplay
     public static string ShortText(ContactKind kind)
     {
         return kind == ContactKind.Authority ? "Úřad / soud" : Text(kind);
+    }
+
+    public static string Icon(ContactKind kind)
+    {
+        return kind switch
+        {
+            ContactKind.Authority => AppIcons.BuildingBank,
+            ContactKind.Official => AppIcons.IdBadge,
+            ContactKind.Person => AppIcons.User,
+            _ => throw new UnreachableException(),
+        };
     }
 
     public static EcBadgeTone Tone(ContactKind kind)

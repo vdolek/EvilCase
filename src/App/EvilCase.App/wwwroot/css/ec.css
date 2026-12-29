@@ -5,7 +5,10 @@
 @import "ec-fonts.css" layer(tokens);
 @import "ec-tokens.css" layer(tokens);
 @import "ec-base.css" layer(base);
+@import "ec-sheet.css" layer(components);
+@import "ec-dropdown.css" layer(components);
 @import "ec-picker.css" layer(components);
+@import "ec-select.css" layer(components);
 @import "ec-files.css" layer(components);
 @import "ec-preview.css" layer(components);
 @import "ec-editor.css" layer(components);

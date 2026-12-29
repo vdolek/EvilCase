@@ -58,8 +58,7 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
 - `EcSwitch` — zapnutí a vypnutí se stavem slovem vedle; platí až po uložení formuláře.
 - `EcModal` — nad nativním `dialog`, se správou fokusu; zavře ho Esc i klik mimo okno. Stránka pod
   otevřeným oknem se neposouvá ani na mobilu a po zavření zůstane, kde byla. Okno se seznamem
-  verzí a okno o aplikaci jsou pod `lg` vysunutá od spodního okraje přes celou šířku; okno o aplikaci
-  tam zavře i tažení dolů.
+  verzí a okno o aplikaci jsou pod `lg` spodní panel přes celou šířku.
 - `EcMenu` — tlačítko s nabídkou akcí; Esc i klik mimo ji zavřou, šipky chodí mezi položkami
   a fokus se vrací na tlačítko.
 - `EcPopover` — prvek, který po kliku ukáže panel s podrobnostmi; Esc, klik mimo i Tab ven z panelu
@@ -72,6 +71,12 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
   se panel otevře pod polem po kliku do pole i na ikonu a psát jde dál; Enter ho zavře bez odeslání
   formuláře. Pod `lg` otevře klepnutí na pole list zespodu bez klávesnice s vlastním polem na psaní.
   Formulář ho používá jako `EcInputDate` a `EcInputTime` (EC-0046).
+- `EcSelect` — výběr jedné hodnoty ze seznamu. Pole i každá položka nese ikonu, stav spisu barevnou
+  tečku; v liště seznamu stojí v poli i jeho jméno. Od `lg` se seznam otevře pod polem, nahoru, když
+  se dolů nevejde, a je aspoň tak široký jako pole. Vybraná položka je v barvě akcentu s fajfkou.
+  Pole otevře klik, Enter, mezerník i šipka; šipky a písmeno chodí mezi položkami, Enter vybere, Esc
+  i klik mimo zavřou beze změny. Pod `lg` je seznam spodní panel s nadpisem a zavřením, klepnutí
+  vybere a zavře. Formulář ho používá jako `EcInputSelect` (EC-0047).
 - `EcEmptyState` — ikona, věta, volitelná výzva k založení.
 - `EcFileIcon` — dlaždice s ikonou typu souboru, bez textu přípony; ikonu i barvu určuje
   přípona (SDD-012). Soubor nese tutéž ikonu všude, kde ho aplikace ukazuje.
@@ -182,6 +187,9 @@ soubor i položka spodního panelu jsou řádky přes celou šířku s linkou od
 Zaoblení zůstává jen tam, kde nese význam: tlačítko, pole, chip, badge, přepínač, okno s okraji
 a horní rohy spodního panelu.
 
+Každý spodní panel nese nahoře úchyt a jde stáhnout prstem dolů za úchyt nebo za nadpis. Panel jde
+za prstem; puštěný pod třetinou své výšky nebo rychlým tahem se zavře beze změny, jinak se vrátí.
+
 Místo drobečků nese hlavička na mobilu jeden návrat na rodiče („‹ Spisy“, u úkonu „‹ název
 spisu“, u editace „‹ název záznamu“, u sekce nastavení „‹ Nastavení“) na jeden řádek se zkrácením. Hlavní akce seznamu zůstává
 v řádku názvu vpravo. Na detailu má název celý řádek, pod ním stav vlevo a Upravit s nabídkou
@@ -231,6 +239,8 @@ a na jednu věc, například editor nebo náhled souboru; komponenta ho schová 
   vlastní primitiva.
 - Modál: knihovna / nativní prvek prohlížeče. Platí nativní `dialog`.
 - Datum a čas: nativní `input type="date"` / vlastní pole. Platí vlastní `EcPicker` (EC-0046).
+- Výběr ze seznamu: nativní `select` / vlastní. Platí vlastní `EcSelect` (EC-0047).
+- Zavření spodního panelu: jen tlačítko a klepnutí mimo / i tažení dolů. Platí i tažení (EC-0047).
 - Šířka obsahu: bez omezení / strop. Platí strop 1680 px.
 - Popis spisu: postranní sloupec / pod názvem. Platí pod názvem.
 - Soubory a komentáře úkonu: samostatný panel / uvnitř úkonu. Platí uvnitř úkonu.

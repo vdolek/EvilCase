@@ -86,6 +86,16 @@ public static class AppIcons
         + "<path d='M7 4a2 2 0 0 0 -2 2v3a2 3 0 0 1 -2 3a2 3 0 0 1 2 3v3a2 2 0 0 0 2 2' />"
         + "<path d='M17 4a2 2 0 0 1 2 2v3a2 3 0 0 0 2 3a2 3 0 0 0 -2 3v3a2 2 0 0 1 -2 2' />";
 
+    public const string BuildingBank = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
+        + "<path d='M3 21l18 0' />"
+        + "<path d='M3 10l18 0' />"
+        + "<path d='M5 6l7 -3l7 3' />"
+        + "<path d='M4 10l0 11' />"
+        + "<path d='M20 10l0 11' />"
+        + "<path d='M8 14l0 3' />"
+        + "<path d='M12 14l0 3' />"
+        + "<path d='M16 14l0 3' />";
+
     public const string Calendar = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z' />"
         + "<path d='M16 3v4' />"
@@ -114,6 +124,16 @@ public static class AppIcons
     public const string ChevronsRight = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M7 7l5 5l-5 5' />"
         + "<path d='M13 7l5 5l-5 5' />";
+
+    public const string CircleDashed = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
+        + "<path d='M8.56 3.69a9 9 0 0 0 -2.92 1.95' />"
+        + "<path d='M3.69 8.56a9 9 0 0 0 -.69 3.44' />"
+        + "<path d='M3.69 15.44a9 9 0 0 0 1.95 2.92' />"
+        + "<path d='M8.56 20.31a9 9 0 0 0 3.44 .69' />"
+        + "<path d='M15.44 20.31a9 9 0 0 0 2.92 -1.95' />"
+        + "<path d='M20.31 15.44a9 9 0 0 0 .69 -3.44' />"
+        + "<path d='M20.31 8.56a9 9 0 0 0 -1.95 -2.92' />"
+        + "<path d='M15.44 3.69a9 9 0 0 0 -3.44 -.69' />";
 
     public const string Clock = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0' />"
@@ -247,6 +267,9 @@ public static class AppIcons
         + "<path d='M6 12h12' />"
         + "<path d='M9 18h6' />";
 
+    public const string FolderOpen = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
+        + "<path d='M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2' />";
+
     public const string FolderPlus = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M12 19h-7a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v3.5' />"
         + "<path d='M16 19h6' />"
@@ -259,6 +282,13 @@ public static class AppIcons
     public const string Hand = "<path d='M9 11V5a1.5 1.5 0 0 1 3 0v5' />"
         + "<path d='M12 10V4a1.5 1.5 0 0 1 3 0v6' />"
         + "<path d='M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13a1.5 1.5 0 0 1 2.4-1.8L9 14' />";
+
+    public const string IdBadge = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
+        + "<path d='M7 12h3v4h-3z' />"
+        + "<path d='M10 6h-6a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1 -1v-12a1 1 0 0 0 -1 -1h-6' />"
+        + "<path d='M10 3m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z' />"
+        + "<path d='M14 16h2' />"
+        + "<path d='M14 12h4' />";
 
     public const string Italic = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M11 5l6 0' />"

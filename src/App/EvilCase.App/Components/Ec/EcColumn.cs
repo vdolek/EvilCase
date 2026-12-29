@@ -16,6 +16,11 @@ public sealed record EcColumn<TItem>
     /// </summary>
     public string? SortKey { get; init; }
 
+    /// <summary>
+    /// The icon of the sorting by the column; a column with a <see cref="SortKey"/> has one.
+    /// </summary>
+    public string? Icon { get; init; }
+
     public string? CellClass { get; init; }
 
     /// <summary>

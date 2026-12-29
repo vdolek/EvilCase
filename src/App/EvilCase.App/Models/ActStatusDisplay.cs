@@ -8,6 +8,14 @@ namespace EvilBrains.EvilCase.App.Models;
 
 public static class ActStatusDisplay
 {
+    public static IReadOnlyList<EcSelectOption<ActStatusFilter>> FilterOptions { get; } =
+    [
+        new(ActStatusFilter.All, FilterText(ActStatusFilter.All)) { Icon = AppIcons.List },
+        new(ActStatusFilter.None, FilterText(ActStatusFilter.None)) { Icon = AppIcons.CircleDashed },
+        new(ActStatusFilter.InProgress, FilterText(ActStatusFilter.InProgress)) { Icon = Icon(ActStatus.InProgress), Tone = Tone(ActStatus.InProgress) },
+        new(ActStatusFilter.Sent, FilterText(ActStatusFilter.Sent)) { Icon = Icon(ActStatus.Sent), Tone = Tone(ActStatus.Sent) },
+    ];
+
     public static string Text(ActStatus status)
     {
         return status switch

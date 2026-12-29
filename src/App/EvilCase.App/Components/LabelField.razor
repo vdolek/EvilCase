@@ -59,7 +59,8 @@
             @if (this.open)
             {
                 <div class="ec-label-menu">
-                    <div class="ec-label-sheet-head">
+                    <EcSheetGrip OnClose="this.Close" />
+                    <div class="ec-label-sheet-head ec-sheet-handle">
                         <span class="ec-label-sheet-title">@(this.sheet ? this.SheetTitle : "Přidat štítek")</span>
                         <button @ref="this.doneButton" type="button" class="ec-label-sheet-done" @onclick="this.Close">Hotovo</button>
                     </div>

@@ -591,53 +591,7 @@ html {
     border: 0;
 }
 
-/* A select with its name inside the frame (Stav, Řazení). */
-.ec-select-labeled {
-    display: flex;
-    align-items: center;
-    gap: var(--ec-space-2);
-    box-sizing: border-box;
-    min-width: 0;
-    height: var(--ec-control-md);
-    padding-left: var(--ec-space-4);
-    border: 1px solid var(--ec-border-strong);
-    border-radius: var(--ec-radius-md);
-    background: var(--ec-surface);
-}
-
-.ec-select-labeled:focus-within {
-    border-color: var(--ec-accent);
-    box-shadow: var(--ec-focus-ring);
-}
-
-.ec-select-labeled-name {
-    flex: none;
-    font-size: var(--ec-text-xs);
-    color: var(--ec-text-muted);
-}
-
-.ec-select-labeled .ec-select {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 100%;
-    padding-left: 0;
-    border: 0;
-    background-color: transparent;
-    font-size: var(--ec-text-sm);
-    font-weight: var(--ec-weight-medium);
-}
-
-.ec-select-labeled .ec-select:focus-visible {
-    box-shadow: none;
-}
-
-/* Only below lg, where it replaces the switch. */
-.ec-select-narrow {
-    display: none;
-}
-
 .ec-input,
-.ec-select,
 .ec-textarea {
     box-sizing: border-box;
     border: 1px solid var(--ec-border-strong);
@@ -648,20 +602,10 @@ html {
     font-size: var(--ec-text-md);
 }
 
-.ec-input,
-.ec-select {
+.ec-input {
     height: var(--ec-control-form);
     padding: 0 var(--ec-space-4);
     text-overflow: ellipsis;
-}
-
-.ec-select {
-    appearance: none;
-    padding-right: calc(var(--ec-space-4) + var(--ec-icon-md) + var(--ec-space-2));
-    background-image: var(--ec-select-chevron);
-    background-repeat: no-repeat;
-    background-position: right var(--ec-space-4) center;
-    background-size: var(--ec-icon-md);
 }
 
 .ec-textarea {
@@ -672,7 +616,6 @@ html {
 }
 
 .ec-input:focus-visible,
-.ec-select:focus-visible,
 .ec-textarea:focus-visible {
     outline: none;
     border-color: var(--ec-accent);
@@ -681,20 +624,17 @@ html {
 
 /* Blazor marks a field that failed validation with the invalid class and aria-invalid. */
 .ec-input:is(.invalid, [aria-invalid="true"]),
-.ec-select:is(.invalid, [aria-invalid="true"]),
 .ec-textarea:is(.invalid, [aria-invalid="true"]) {
     border-color: var(--ec-danger-text);
 }
 
 .ec-input:is(.invalid, [aria-invalid="true"]):focus-visible,
-.ec-select:is(.invalid, [aria-invalid="true"]):focus-visible,
 .ec-textarea:is(.invalid, [aria-invalid="true"]):focus-visible {
     border-color: var(--ec-danger-text);
     box-shadow: var(--ec-focus-ring-danger);
 }
 
 .ec-input::placeholder,
-.ec-select::placeholder,
 .ec-textarea::placeholder {
     color: var(--ec-text-subtle);
 }
@@ -709,8 +649,7 @@ html {
 }
 
 /* A disabled fieldset disables the fields without an attribute of their own. */
-.ec-input:disabled,
-.ec-select:disabled {
+.ec-input:disabled {
     background-color: var(--ec-surface-sunken);
     color: var(--ec-text-soft);
     opacity: 1;

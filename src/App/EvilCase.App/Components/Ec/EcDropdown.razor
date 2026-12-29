@@ -1,0 +1,87 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JSRuntime
+
+@* The open panel of a field: under the field from lg, a sheet with a title at the bottom edge below lg. The host renders
+   it while it is open, inside an element of the class ec-dropdown-host. The panel takes the focus of a click on its
+   padding, so Escape stays with the host, not a dialog around it. *@
+<div class="ec-dropdown-backdrop" @onclick="this.OnClose"></div>
+<div class="ec-dropdown" role="dialog" aria-label="@this.Title" tabindex="-1" @ref="this.panel">
+    <EcSheetGrip OnClose="this.OnClose" />
+    <div class="ec-dropdown-head ec-sheet-handle">
+        <span class="ec-dropdown-title">@this.Title</span>
+        <button type="button" class="ec-dropdown-close" aria-label="Zavřít" @onclick="this.OnClose">
+            <EcIcon Paths="@AppIcons.X" />
+        </button>
+    </div>
+    @this.ChildContent
+</div>
+
+@code {
+    /// <summary>
+    /// The field the panel stands under.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public required ElementReference Field { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required EventCallback OnClose { get; set; }
+
+    /// <summary>
+    /// Raised once the panel stands in its place and can take the focus.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnPlaced { get; set; }
+
+    [Parameter, EditorRequired]
+    public required RenderFragment ChildContent { get; set; }
+
+    private ElementReference panel;
+
+    private IJSObjectReference? module;
+
+    private IJSObjectReference? following;
+
+    private bool disposed;
+
+    public async ValueTask DisposeAsync()
+    {
+        this.disposed = true;
+        await this.Release();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        this.module = await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-dropdown.js");
+        if (!this.disposed)
+            this.following = await this.module.InvokeAsync<IJSObjectReference>("follow", this.Field, this.panel);
+
+        // The panel may have closed while the module answered.
+        if (this.disposed)
+            await this.Release();
+        else
+            await this.OnPlaced.InvokeAsync();
+    }
+
+    private async Task Release()
+    {
+        if (this.following is { } following)
+        {
+            this.following = null;
+            await following.InvokeVoidAsync("stop");
+            await following.DisposeAsync();
+        }
+
+        if (this.module is { } module)
+        {
+            this.module = null;
+            await module.DisposeAsync();
+        }
+    }
+}

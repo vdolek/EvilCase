@@ -14,6 +14,7 @@
             Header = "Kontakt",
             Width = "minmax(0, 1fr)",
             SortKey = nameof(ContactSortKey.Name),
+            Icon = AppIcons.User,
             Primary = true,
             Cell = item =>@<span class="ec-contact-name">
                 <span class="@($"ec-contact-monogram ec-contact-monogram-{ContactKindDisplay.Css(item.Kind)}")">@ContactMonogram.Text(item.Name)</span>
@@ -77,20 +78,13 @@
         </label>
 
         @* Below lg a select takes the switch's place. *@
-        <label class="ec-select-labeled ec-select-narrow" for="contacts-kind">
-            <span class="ec-select-labeled-name">Typ</span>
-            <select id="contacts-kind" class="ec-select" @onchange="this.OnKindSelected">
-                @foreach (var value in KindFilters)
-                {
-                    <option value="@(value?.ToString() ?? "")" selected="@(this.kind == value)">@KindText(value)</option>
-                }
-            </select>
-        </label>
+        <EcSelect TValue="ContactKind?" id="contacts-kind" Class="ec-select-narrow" Name="Typ" Title="Typ kontaktu" Options="ContactKindDisplay.FilterOptions"
+                  Value="this.kind" ValueChanged="this.SetKind" />
         <div class="ec-segmented ec-segmented-compact" role="group" aria-label="Typ">
-            @foreach (var value in KindFilters)
+            @foreach (var (value, text) in ContactKindDisplay.FilterOptions)
             {
                 <button type="button" class="ec-segment" aria-pressed="@(this.kind == value ? "true" : "false")"
-                        @onclick="() => this.SetKind(value)">@KindText(value)</button>
+                        @onclick="() => this.SetKind(value)">@text</button>
             }
         </div>
     </Toolbar>
@@ -112,8 +106,6 @@
 
 @code {
     private const string FilteredEmptyText = "Filtru neodpovídá žádný kontakt.";
-
-    private static readonly ContactKind?[] KindFilters = [null, ContactKind.Authority, ContactKind.Official, ContactKind.Person];
 
     [Parameter, EditorRequired]
     public required ContactListRequest Filter { get; set; }
@@ -171,11 +163,6 @@
         return response.TotalCount;
     }
 
-    private static string KindText(ContactKind? value)
-    {
-        return value is null ? "Vše" : ContactKindDisplay.ShortText(value.Value);
-    }
-
     private static string RowHref(ContactListItem item)
     {
         return $"/contacts/{item.ContactId}";
@@ -191,11 +178,6 @@
         this.kind = value;
 
         return this.ReloadFirstPage();
-    }
-
-    private Task OnKindSelected(ChangeEventArgs args)
-    {
-        return this.SetKind(EnumName.ParseOrDefault<ContactKind>(args.Value as string));
     }
 
     private Task ResetFilters()

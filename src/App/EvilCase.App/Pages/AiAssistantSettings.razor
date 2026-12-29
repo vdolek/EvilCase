@@ -79,14 +79,14 @@
 
                         <EcField Label="Rychlý model" ControlId="ai-fast-model" Hint="Přepis souborů, návrhy zařazení a kontrola pokynů pro AI.">
                             <ChildContent>
-                                <InputSelect id="ai-fast-model" class="ec-select ec-ai-model" @bind-Value="this.model.FastModel">@this.ModelOptions(this.model.FastModel)</InputSelect>
+                                <EcInputSelect id="ai-fast-model" SelectClass="ec-ai-model" Title="Rychlý model" Options="this.ModelOptions(this.model.FastModel)" @bind-Value="this.model.FastModel" />
                             </ChildContent>
                             <Error><ValidationMessage For="() => this.model.FastModel" /></Error>
                         </EcField>
 
                         <EcField Label="Silný model" ControlId="ai-strong-model" Hint="Chat a návrhy podání.">
                             <ChildContent>
-                                <InputSelect id="ai-strong-model" class="ec-select ec-ai-model" @bind-Value="this.model.StrongModel">@this.ModelOptions(this.model.StrongModel)</InputSelect>
+                                <EcInputSelect id="ai-strong-model" SelectClass="ec-ai-model" Title="Silný model" Options="this.ModelOptions(this.model.StrongModel)" @bind-Value="this.model.StrongModel" />
                             </ChildContent>
                             <Error><ValidationMessage For="() => this.model.StrongModel" /></Error>
                         </EcField>
@@ -252,17 +252,12 @@
             || !string.Equals(this.model.StrongModel, current.StrongModel, StringComparison.Ordinal);
     }
 
-    private RenderFragment ModelOptions(string chosen)
+    private IReadOnlyList<EcSelectOption<string>> ModelOptions(string chosen)
     {
-        return @<text>
-            @if (!this.model.Offers(chosen))
-            {
-                <option value="@chosen">@chosen (už se nenabízí)</option>
-            }
-            @foreach (var item in this.model.Models)
-            {
-                <option value="@item.ModelId">@item.Name</option>
-            }
-        </text>;
+        var offered = this.model.Models.Select(static item => new EcSelectOption<string>(item.ModelId, item.Name) { Icon = AppIcons.Sparkles, Tone = EcBadgeTone.Current });
+
+        return this.model.Offers(chosen)
+            ? [.. offered]
+            : [new(chosen, $"{chosen} (už se nenabízí)") { Icon = AppIcons.Sparkles }, .. offered];
     }
 }

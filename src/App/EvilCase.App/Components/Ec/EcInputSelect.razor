@@ -1,0 +1,30 @@
+@typeparam TValue
+@inherits InputBase<TValue>
+
+@* A form field for a choice from a list. *@
+<EcSelect TValue="TValue" Title="@this.Title" Options="this.Options" Class="@this.SelectClass" State="@this.CssClass"
+          Value="this.CurrentValue" ValueChanged="this.OnValueChanged" @attributes="this.AdditionalAttributes" />
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<EcSelectOption<TValue>> Options { get; set; }
+
+    /// <summary>
+    /// A modifier of the whole select, such as its width.
+    /// </summary>
+    [Parameter]
+    public string? SelectClass { get; set; }
+
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage)
+    {
+        throw new NotSupportedException("The value comes from the options, never from a text.");
+    }
+
+    private void OnValueChanged(TValue value)
+    {
+        this.CurrentValue = value;
+    }
+}

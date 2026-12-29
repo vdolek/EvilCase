@@ -340,8 +340,7 @@
             height: var(--ec-touch-min);
         }
 
-        & .ec-input,
-        & .ec-select {
+        & .ec-input {
             height: var(--ec-touch-min);
         }
 
@@ -962,7 +961,7 @@
     }
 
     /* Fields have 16 px text below lg, in the preview and the editor too. */
-    .ec :is(.ec-input, .ec-select, .ec-textarea, .ec-search-input, .ec-label-input, .ec-topsearch-input,
+    .ec :is(.ec-input, .ec-textarea, .ec-search-input, .ec-label-input, .ec-topsearch-input,
         .ec-preview-toolbar-page-input, .ec-preview-toolbar-search-input),
     .ec-preview-markdown[contenteditable="true"],
     .ec-preview-markdown [contenteditable="true"] {
