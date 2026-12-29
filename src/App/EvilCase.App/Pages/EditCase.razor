@@ -37,7 +37,7 @@
                             <div class="ec-form-row">
                                 <EcField Label="Datum spisu" Required ControlId="case-date">
                                     <ChildContent>
-                                        <InputDate id="case-date" class="ec-input" @bind-Value="this.model.Date" />
+                                        <EcInputDate id="case-date" Title="Datum spisu" @bind-Value="this.model.Date" />
                                     </ChildContent>
                                     <Error><ValidationMessage For="() => this.model.Date" /></Error>
                                 </EcField>

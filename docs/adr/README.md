@@ -77,7 +77,7 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [EC-0012](EC-0012-export-dat-tenanta.md) | Data tenanta jdou ručně exportovat do ZIP ve vlastním verzovaném formátu | Data | 2026-10-30 | Platí |
 | [EC-0013](EC-0013-konvence-rest-api.md) | REST API odpovídá Problem Details, cizí tenant je 404 a každý výpis stránkuje | API a integrace | 2026-08-10 | Platí |
 | [EC-0014](EC-0014-api-tokeny-a-mcp-server.md) | Integrace a AI agenti se přihlašují osobním API tokenem; MCP server běží v témže procesu | API a integrace | 2026-10-30 | Platí |
-| [EC-0015](EC-0015-vlastni-vzhled-bez-knihovny-komponent.md) | Vzhled: tokeny `ec-tokens.css`, primitiva `Ec`, nativní datum | Frontend a UI | 2026-09-17 | Platí |
+| [EC-0015](EC-0015-vlastni-vzhled-bez-knihovny-komponent.md) | Vzhled: tokeny `ec-tokens.css` a primitiva `Ec` | Frontend a UI | 2026-09-17 | Platí |
 | [EC-0016](EC-0016-knihovny-z-npm-typescript-a-nativni-css.md) | Sestavení .NET vygeneruje aktiva z npm vedle Blazoru a hlídá licence | Frontend a UI | 2026-11-05 | Platí |
 | [EC-0017](EC-0017-desktop-primarni-mobil-plnohodnotny.md) | Desktop je primární, denně používané obrazovky jsou plnohodnotné i na mobilu; aplikace na ploše nemá režim offline | Frontend a UI | 2026-11-03 | Platí |
 | [EC-0018](EC-0018-prihlaseni-cookie-a-rotujici-refresh-token.md) | Prohlížeč se přihlašuje HttpOnly cookie s JWT a rotujícím refresh tokenem | Bezpečnost a přihlášení | 2026-10-20 | Platí |
@@ -101,6 +101,7 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [EC-0043](EC-0043-ai-vrstva-nad-microsoft-extensions-ai.md) | Model volá jen modul `EvilCase.Ai` přes Microsoft.Extensions.AI a oficiální SDK poskytovatele | Architektura | 2026-12-29 | Platí |
 | [EC-0044](EC-0044-api-klic-ai-zasifrovany-v-databazi.md) | API klíč poskytovatele AI patří tenantovi a leží v databázi zašifrovaný klíčem nasazení | Bezpečnost a přihlášení | 2026-12-29 | Platí |
 | [EC-0045](EC-0045-hash-hesla-v-tabulce-bez-historie.md) | Hash hesla leží ve vlastní tabulce bez historie | Bezpečnost a přihlášení | 2026-12-29 | Platí |
+| [EC-0046](EC-0046-vlastni-vyber-data-a-casu.md) | Datum a čas se píšou a vybírají vlastním polem `EcPicker`, vždy v českém tvaru | Frontend a UI | 2026-12-29 | Platí |
 
 ### Zrušená a nahrazená
 

@@ -1,4 +1,4 @@
-# EC-0015: Vzhled: tokeny `ec-tokens.css`, primitiva `Ec`, nativní datum
+# EC-0015: Vzhled: tokeny `ec-tokens.css` a primitiva `Ec`
 
 - **Stav:** Platí
 - **Datum rozhodnutí:** 2026-09-17
@@ -15,7 +15,6 @@ Vlastní komponenty bez cizího vzhledu určuje [SHR-0033](shared/SHR-0033-vlast
 
 - Jediný zdroj barev, písem a rozměrů je `ec-tokens.css`.
 - Obrazovka se skládá z vlastních komponent `Ec`.
-- Datum je nativní `input type="date"`.
 - Ikony drží `AppIcons`.
 - Cizí kód smí rozkládat a umísťovat prvky nebo řešit jednu věc, například editor nebo náhled
   souboru. Je schovaný za vlastní komponentou.
@@ -31,6 +30,7 @@ PR #19 píše, že TabBlazor měl jen beta sestavení, a PR #552 po jeho odchodu
   neuvádějí.
 - **Přepsat aplikaci najednou.** Migrovalo se po obrazovkách; TabBlazor a Tabler odešly, až byly
   všechny obrazovky na primitivech (PR #552).
+- **Nativní `input type="date"`.** Nahradilo [EC-0046](EC-0046-vlastni-vyber-data-a-casu.md).
 - **Závazné statické návrhy obrazovek.** Odstraněny v PR #880; vzhled řídí tokeny a SDD-020.
 
 ## Důsledky

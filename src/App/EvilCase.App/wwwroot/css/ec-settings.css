@@ -357,6 +357,14 @@
     align-self: flex-start;
 }
 
+.ec-ai-day {
+    width: var(--ec-ai-day);
+}
+
+.ec-ai-time {
+    width: var(--ec-ai-time);
+}
+
 .ec-ai-period-text {
     min-width: var(--ec-ai-period);
     font-size: var(--ec-text-md);

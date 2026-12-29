@@ -136,8 +136,8 @@ public class AiAssistantSettingsRenderTests
         var component = ctx.Render<AiAssistantSettings>();
 
         await component.Find("#ai-cap").ChangeAsync(new ChangeEventArgs { Value = "1 234,5" });
-        await component.Find("#ai-period-day").ChangeAsync(new ChangeEventArgs { Value = "2026-07-01" });
-        await component.Find("#ai-period-time").ChangeAsync(new ChangeEventArgs { Value = "08:15" });
+        await component.Find("#ai-period-day").ChangeAsync(new ChangeEventArgs { Value = "1. 7. 2026" });
+        await component.Find("#ai-period-time").ChangeAsync(new ChangeEventArgs { Value = "8:15" });
         await SaveSettings(component);
 
         await client.Received(1).EditAiSettings(

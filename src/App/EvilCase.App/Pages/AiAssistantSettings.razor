@@ -66,8 +66,8 @@
                         <EcField Label="Začátek období" ControlId="ai-period-day" Hint="Útrata se proti stropu počítá od tohoto okamžiku. Období se opakuje vždy po měsíci.">
                             <ChildContent>
                                 <div class="ec-ai-inline">
-                                    <InputDate id="ai-period-day" class="ec-input" @bind-Value="this.model.PeriodDay" />
-                                    <InputDate id="ai-period-time" class="ec-input" Type="InputDateType.Time" aria-label="Čas začátku období" @bind-Value="this.model.PeriodTime" />
+                                    <EcInputDate id="ai-period-day" PickerClass="ec-ai-day" Title="Den začátku období" @bind-Value="this.model.PeriodDay" />
+                                    <EcInputTime id="ai-period-time" PickerClass="ec-ai-time" Title="Čas začátku období" aria-label="Čas začátku období" @bind-Value="this.model.PeriodTime" />
                                     <span class="ec-ai-unit">pražského času</span>
                                 </div>
                             </ChildContent>

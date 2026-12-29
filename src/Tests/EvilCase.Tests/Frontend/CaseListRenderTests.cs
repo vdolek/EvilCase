@@ -128,7 +128,7 @@ public class CaseListRenderTests
 
         var unfiltered = component.FindAll(".ec-filter-clear").Count;
 
-        await component.Find("#cases-from").ChangeAsync(new ChangeEventArgs { Value = "2026-08-01" });
+        await component.Find("#cases-from").ChangeAsync(new ChangeEventArgs { Value = "1. 8. 2026" });
 
         var filtered = component.FindAll(".ec-filter-clear").Count;
 

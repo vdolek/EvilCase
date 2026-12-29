@@ -21,13 +21,13 @@
         {
             <div class="ec-filter-field">
                 <label class="ec-filter-name" for="@($"{this.InputPrefix}-from")">@this.FromLabel</label>
-                <input id="@($"{this.InputPrefix}-from")" type="date" class="ec-input ec-filter-date"
-                       value="@this.From?.ToString("yyyy-MM-dd")" @onchange="args => this.FromChanged.InvokeAsync(args)" />
+                <EcPicker Kind="EcPickerKind.Date" Title="@this.FromLabel" Class="ec-filter-date" Clearable id="@($"{this.InputPrefix}-from")"
+                          Text="@DateFilterText(this.From)" TextChanged="text => Changed(text, this.FromChanged)" />
             </div>
             <div class="ec-filter-field">
                 <label class="ec-filter-name" for="@($"{this.InputPrefix}-to")">@this.ToLabel</label>
-                <input id="@($"{this.InputPrefix}-to")" type="date" class="ec-input ec-filter-date"
-                       value="@this.To?.ToString("yyyy-MM-dd")" @onchange="args => this.ToChanged.InvokeAsync(args)" />
+                <EcPicker Kind="EcPickerKind.Date" Title="@this.ToLabel" Class="ec-filter-date" Clearable id="@($"{this.InputPrefix}-to")"
+                          Text="@DateFilterText(this.To)" TextChanged="text => Changed(text, this.ToChanged)" />
             </div>
         }
         @if (this.ShowLabelFilter)
@@ -98,10 +98,10 @@
     public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
-    public EventCallback<ChangeEventArgs> FromChanged { get; set; }
+    public EventCallback<DateOnly?> FromChanged { get; set; }
 
     [Parameter]
-    public EventCallback<ChangeEventArgs> ToChanged { get; set; }
+    public EventCallback<DateOnly?> ToChanged { get; set; }
 
     [Parameter]
     public EventCallback<IReadOnlyList<LabelItem>> LabelsChanged { get; set; }
@@ -110,6 +110,22 @@
     public EventCallback Cleared { get; set; }
 
     private bool open;
+
+    private static string DateFilterText(DateOnly? date)
+    {
+        return date is { } value ? DateText.Format(value) : string.Empty;
+    }
+
+    /// <summary>
+    /// An empty field drops the filter; a text that is no day leaves it as it was.
+    /// </summary>
+    private static async Task Changed(string text, EventCallback<DateOnly?> changed)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            await changed.InvokeAsync(null);
+        else if (DateText.TryParse(text, out var date))
+            await changed.InvokeAsync(date);
+    }
 
     private void Toggle()
     {
