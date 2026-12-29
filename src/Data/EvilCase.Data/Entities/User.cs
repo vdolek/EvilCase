@@ -19,10 +19,6 @@ public sealed record User : ITenantEntity
     [MaxLength(256)]
     public required string Email { get; init; }
 
-    // The Identity V3 encoding is 84 characters; the headroom is for another format.
-    [MaxLength(256)]
-    public required string PasswordHash { get; init; }
-
     public required UserRole Role { get; init; }
 
     public DateTime Created { get; init; }

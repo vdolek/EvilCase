@@ -10,7 +10,9 @@ internal interface IUserStore
 
     public Task<bool> Any(CancellationToken token);
 
-    public Task AddUser(User user, CancellationToken token);
+    public Task AddUser(User user, string passwordHash, CancellationToken token);
+
+    public Task<string?> FindPasswordHash(Guid userId, CancellationToken token);
 
     /// <summary>
     /// For the signed-in tenant's user only.

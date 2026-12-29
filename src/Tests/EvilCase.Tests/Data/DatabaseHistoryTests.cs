@@ -12,7 +12,7 @@ public class DatabaseHistoryTests
 {
     // Each carries a secret or its hash, or a counter, and changes or dies on use; AiUsages never changes at all.
     private static readonly string[] Unhistorized =
-        ["RefreshTokens", "ApiTokens", "FileLinks", "KnownDevices", "LoginFailures", "TenantAiKeys", "AiUsages"];
+        ["RefreshTokens", "ApiTokens", "FileLinks", "KnownDevices", "LoginFailures", "TenantAiKeys", "UserPasswords", "AiUsages"];
 
     [Test]
     public async Task InsertUpdateAndDeleteWriteThreeHistoryRowsInOrder()

@@ -2,7 +2,6 @@ using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Tests.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace EvilBrains.EvilCase.Tests.Auth;
 
@@ -42,12 +41,12 @@ public class UserStoreTests
         var store = new UserStore(new FixedDbSession(context));
         var user = await SeedUser(context);
 
-        await store.RehashPassword(user.Id, user.PasswordHash, "rehashed", CancellationToken.None);
-        await store.RehashPassword(user.Id, user.PasswordHash, "stale", CancellationToken.None);
+        await store.RehashPassword(user.Id, "unused", "rehashed", CancellationToken.None);
+        await store.RehashPassword(user.Id, "unused", "stale", CancellationToken.None);
 
-        var stored = await context.Users.IgnoreQueryFilters().AsNoTracking().SingleAsync(candidate => candidate.Id == user.Id);
+        var stored = await store.FindPasswordHash(user.Id, CancellationToken.None);
 
-        Assert.That(stored.PasswordHash, Is.EqualTo("rehashed"), "a password changed meanwhile must not be overwritten");
+        Assert.That(stored, Is.EqualTo("rehashed"), "a password changed meanwhile must not be overwritten");
     }
 
     private static async Task<User> SeedUser(ApplicationDbContext context)

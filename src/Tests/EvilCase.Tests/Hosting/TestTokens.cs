@@ -24,7 +24,6 @@ internal static class TestTokens
             Id = Guid.CreateVersion7(),
             TenantId = Guid.CreateVersion7(),
             Email = email,
-            PasswordHash = "not-verified-here",
             Role = role,
         };
 

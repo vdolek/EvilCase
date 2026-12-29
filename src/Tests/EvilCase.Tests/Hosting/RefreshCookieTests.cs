@@ -32,13 +32,14 @@ public class RefreshCookieTests
     {
         var users = new FakeUserStore();
 
-        users.SeedUser(new()
-        {
-            TenantId = Guid.CreateVersion7(),
-            Email = AuthTestHarness.Email,
-            PasswordHash = AuthTestHarness.PasswordHash,
-            Role = UserRole.User,
-        });
+        users.SeedUser(
+            new()
+            {
+                TenantId = Guid.CreateVersion7(),
+                Email = AuthTestHarness.Email,
+                Role = UserRole.User,
+            },
+            AuthTestHarness.PasswordHash);
 
         this.host = new EvilCaseHost(
             rateLimiter: false,

@@ -81,7 +81,6 @@ public class SampleDataSeedDatabaseTests
                 Id = userId,
                 TenantId = tenantId,
                 Email = $"{Guid.CreateVersion7()}@example.com",
-                PasswordHash = "hash",
                 Role = UserRole.User,
             });
 

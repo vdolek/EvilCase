@@ -104,7 +104,8 @@ read -rs password && printf '%s\n' "$password" | dotnet run hash.cs; unset passw
 
 ```sql
 BEGIN;
-UPDATE "Users" SET "PasswordHash" = '<hash>' WHERE "Email" = '<e-mail malými písmeny>';
+UPDATE "UserPasswords" SET "Hash" = '<hash>'
+  WHERE "UserId" = (SELECT "Id" FROM "Users" WHERE "Email" = '<e-mail malými písmeny>');
 UPDATE "RefreshTokens" SET "RevokedAt" = now() WHERE "RevokedAt" IS NULL
   AND "UserId" = (SELECT "Id" FROM "Users" WHERE "Email" = '<e-mail malými písmeny>');
 COMMIT;

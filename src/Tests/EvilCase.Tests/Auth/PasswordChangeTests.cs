@@ -31,16 +31,11 @@ public class PasswordChangeTests : TenantFixture
             Id = this.colleagueId,
             TenantId = tenantId,
             Email = $"{this.colleagueId}@example.com",
-            PasswordHash = AuthTestHarness.PasswordHash,
             Role = UserRole.User,
         });
+        this.Tenant.Context.UserPasswords.Add(new() { UserId = this.colleagueId, Hash = AuthTestHarness.PasswordHash });
+        this.Tenant.Context.UserPasswords.Add(new() { UserId = this.Tenant.UserId, Hash = AuthTestHarness.PasswordHash });
         await this.Tenant.Context.SaveChangesAsync();
-
-        await this.Tenant.Context.Users
-            .Where(user => user.Id == this.Tenant.UserId)
-            .ExecuteUpdateAsync(static setters => setters.SetProperty(static user => user.PasswordHash, AuthTestHarness.PasswordHash));
-
-        // The update above goes past the tracker, which still holds the seeded row.
         this.Tenant.Context.ChangeTracker.Clear();
 
         var session = new TransactionalDbSession(this.Tenant.Context);
@@ -210,10 +205,12 @@ public class PasswordChangeTests : TenantFixture
 
     private async Task<bool> PasswordIs(string password)
     {
-        var user = await this.Tenant.Context.Users
+        var hash = await this.Tenant.Context.UserPasswords
             .AsNoTracking()
-            .SingleAsync(user => user.Id == this.Tenant.UserId);
+            .Where(stored => stored.UserId == this.Tenant.UserId)
+            .Select(static stored => stored.Hash)
+            .SingleAsync();
 
-        return AuthTestHarness.PasswordHasher.VerifyHashedPassword(user, user.PasswordHash, password) != PasswordVerificationResult.Failed;
+        return AuthTestHarness.PasswordHasher.VerifyHashedPassword(null!, hash, password) != PasswordVerificationResult.Failed;
     }
 }

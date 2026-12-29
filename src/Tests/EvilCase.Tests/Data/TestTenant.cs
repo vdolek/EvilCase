@@ -61,7 +61,6 @@ internal sealed class TestTenant : IAsyncDisposable
             Id = seededUserId,
             TenantId = seededTenantId,
             Email = $"{Guid.CreateVersion7()}@example.com",
-            PasswordHash = "hash",
             Role = UserRole.User,
         });
 
@@ -200,7 +199,6 @@ internal sealed class TestTenant : IAsyncDisposable
         {
             TenantId = this.tenantId,
             Email = $"{Guid.CreateVersion7()}@example.com",
-            PasswordHash = "hash",
             Role = UserRole.User,
         };
 
