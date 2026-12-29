@@ -10,8 +10,8 @@ namespace EvilBrains.EvilCase.Tests.Data;
 /// </summary>
 public class DatabaseHistoryTests
 {
-    // Each carries a secret hash or a counter and changes or dies on use.
-    private static readonly string[] Unhistorized = ["RefreshTokens", "ApiTokens", "FileLinks", "KnownDevices", "LoginFailures"];
+    // Each carries a secret or its hash, or a counter, and changes or dies on use.
+    private static readonly string[] Unhistorized = ["RefreshTokens", "ApiTokens", "FileLinks", "KnownDevices", "LoginFailures", "TenantAiKeys"];
 
     [Test]
     public async Task InsertUpdateAndDeleteWriteThreeHistoryRowsInOrder()
@@ -94,8 +94,8 @@ public class DatabaseHistoryTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(historized, Is.Not.Empty, "the model maps entities carrying history at all, or this test passes vacuously");
-            Assert.That(triggered, Is.SupersetOf(historized), "a mapped table other than the token and link tables has no record_history trigger, so its rows would be written with no history");
-            Assert.That(triggered, Has.None.AnyOf(Unhistorized), "the token and link tables carry a secret hash and change or die on use, so they stay out of history");
+            Assert.That(triggered, Is.SupersetOf(historized), "a mapped table other than the secret tables has no record_history trigger, so its rows would be written with no history");
+            Assert.That(triggered, Has.None.AnyOf(Unhistorized), "the secret tables stay out of history, so a replaced secret is gone");
         }
     }
 
@@ -114,7 +114,7 @@ public class DatabaseHistoryTests
                 """)
             .ToListAsync();
 
-        Assert.That(mirrors, Has.None.AnyOf(Unhistorized), "the token and link tables carry a secret hash and change or die on use, so they carry no mirror table");
+        Assert.That(mirrors, Has.None.AnyOf(Unhistorized), "the secret tables carry no mirror table, so a replaced secret is gone");
     }
 
     [Test]

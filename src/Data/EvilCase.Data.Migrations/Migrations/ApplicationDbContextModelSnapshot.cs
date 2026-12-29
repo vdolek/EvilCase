@@ -2,6 +2,7 @@
 using System;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Acts;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.ApiTokens;
 using EvilBrains.EvilCase.Domain.Cases;
 using EvilBrains.EvilCase.Domain.Contacts;
@@ -23,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261226212938_LoginLockout";
+        public override string LastMigrationId => "20261229030734_TenantAi";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -34,6 +35,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActDirection", new[] { "Incoming", "Outgoing" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActStatus", new[] { "InProgress", "Sent" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProvider", new[] { "Anthropic" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ApiTokenScope", new[] { "ReadOnly", "ReadWrite" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
@@ -730,6 +732,92 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.ToTable("Tenants");
                 });
 
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.TenantAiKey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Ciphertext")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("Created")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("Updated")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique();
+
+                    b.ToTable("TenantAiKeys");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.TenantAiSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Created")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FastModel")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("KeyHint")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<DateTime?>("KeySaved")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("MonthlyCap")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<AiProvider>("Provider")
+                        .HasColumnType("\"AiProvider\"");
+
+                    b.Property<string>("StrongModel")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("Updated")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique();
+
+                    b.ToTable("TenantAiSettings", t =>
+                        {
+                            t.HasCheckConstraint("CK_TenantAiSettings_EnabledWithKeyAndCap", "NOT \"IsEnabled\" OR (\"KeyHint\" IS NOT NULL AND \"MonthlyCap\" > 0)");
+                        });
+                });
+
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -944,6 +1032,17 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Navigation("FileAsset");
                 });
 
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.KnownDevice", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.Label", b =>
                 {
                     b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
@@ -1004,6 +1103,24 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.TenantAiKey", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.TenantAiSettings", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.User", b =>
                 {
                     b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
@@ -1043,17 +1160,6 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileAsset", b =>
                 {
                     b.Navigation("Versions");
-                });
-
-            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.KnownDevice", b =>
-                {
-                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.Label", b =>

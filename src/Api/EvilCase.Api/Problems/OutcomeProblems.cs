@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Acts;
+using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Api.Contract.Comments;
 using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Business.Acts;
+using EvilBrains.EvilCase.Business.Ai;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Comments;
 using EvilBrains.EvilCase.Business.Contacts;
@@ -210,6 +212,31 @@ internal static class OutcomeProblems
             FileVersionUploadFailure.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
             FileVersionUploadFailure.ExtensionMismatch => ApiProblem.Invalid("fileName", FileProblems.ExtensionMismatchDetail),
             FileVersionUploadFailure.VersionNotFound => ApiProblem.NotFound(FileProblems.VersionNotFound),
+            _ => throw new UnreachableException(),
+        };
+    }
+
+    public static ApiProblem? Of(AiSettingsUpdateOutcome outcome)
+    {
+        return outcome switch
+        {
+            AiSettingsUpdateOutcome.Updated => null,
+            AiSettingsUpdateOutcome.KeyMissing => ApiProblem.Conflict(AiProblems.KeyMissing, AiProblems.KeyMissingDetail),
+            AiSettingsUpdateOutcome.CapMissing => ApiProblem.Invalid(nameof(AiSettingsEditRequest.MonthlyCap), AiProblems.CapMissingDetail),
+            AiSettingsUpdateOutcome.UnknownFastModel => ApiProblem.Invalid(nameof(AiSettingsEditRequest.FastModel), AiProblems.UnknownModelDetail),
+            AiSettingsUpdateOutcome.UnknownStrongModel => ApiProblem.Invalid(nameof(AiSettingsEditRequest.StrongModel), AiProblems.UnknownModelDetail),
+            _ => throw new UnreachableException(),
+        };
+    }
+
+    public static ApiProblem? Of(AiKeySaveOutcome outcome)
+    {
+        return outcome switch
+        {
+            AiKeySaveOutcome.Saved => null,
+            AiKeySaveOutcome.Rejected => new ApiProblem(StatusCodes.Status422UnprocessableEntity, AiProblems.KeyRejected, AiProblems.KeyRejectedDetail),
+            AiKeySaveOutcome.ProviderUnavailable => new ApiProblem(
+                StatusCodes.Status502BadGateway, AiProblems.ProviderUnavailable, AiProblems.ProviderUnavailableDetail),
             _ => throw new UnreachableException(),
         };
     }

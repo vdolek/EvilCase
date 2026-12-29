@@ -3,7 +3,8 @@
 - **Stav:** platí
 - **Související SDD:** [002](sdd-002-logovani-a-observabilita.md), [003](sdd-003-testovani.md),
   [004](sdd-004-validace-a-chyby.md), [005](sdd-005-api-konvence.md),
-  [007](sdd-007-domenovy-model.md), [019](sdd-019-stitky.md), [023](sdd-023-mcp-server.md)
+  [007](sdd-007-domenovy-model.md), [019](sdd-019-stitky.md), [023](sdd-023-mcp-server.md),
+  [024](sdd-024-ai-asistent.md)
 
 ## Rozsah
 
@@ -21,12 +22,13 @@ popisuje SDD-007.
 
 Mimo tenant stojí jen Account, Tenant, refresh token, API token, jednorázový odkaz na soubor
 (SDD-023), počítadlo chybných přihlášení a známé zařízení; každá jiná entita nese `TenantId`.
-Vlastníka `UserId` nese každá kromě kontaktu; kontakt patří tenantu (SDD-011). Obojí plní
-zápis, ne volající. Tenanta ani uživatele nelze smazat, dokud drží řádky.
+Vlastníka `UserId` nese každá kromě kontaktu (SDD-011), nastavení AI a jeho klíče (SDD-024); ty patří
+tenantu. Obojí plní zápis, ne volající. Tenanta ani uživatele nelze smazat, dokud drží řádky.
 
 Uvnitř tenantu je záznam vidět bez ohledu na to, kdo ho založil, a změnit i smazat ho smí kdokoli
-z tenantu. Výjimkou je komentář: změnit a smazat ho smí jen jeho autor, jinak API odpoví 403
-(SDD-013).
+z tenantu. Výjimky jsou dvě a obě odpoví jinak 403: komentář smí změnit a smazat jen jeho autor
+(SDD-013), nastavení AI a jeho klíč jen uživatel s rolí Admin (SDD-024). Roli nese access token, takže
+její změna platí nejpozději za 15 minut.
 
 Account, Tenant a první administrátor vznikají jen seedem při startu
 (`EvilBrains__EvilCase__Auth__Seed__*`, jen do prázdné tabulky uživatelů). Žádné UI pro
@@ -114,7 +116,8 @@ token smaže a platí od dalšího požadavku, nic token necachuje.
 - Token jen pro čtení odpoví 403 na každý zápis: POST, PUT, PATCH, DELETE. Na `/mcp` vidí
   a volá jen nástroje pro čtení (SDD-023).
 - `/mcp` přijme jen API token; cookie ani access token tam neplatí (SDD-023).
-- Na `/api/auth/**` a na správu tokenů odpoví token 403; obojí zůstává přihlášení v prohlížeči.
+- Na `/api/auth/**`, na správu tokenů a na `/api/ai/**` odpoví token 403; zůstávají přihlášení
+  v prohlížeči.
 - Zámek přihlášení token nezastaví, stejně jako živé přihlášení.
 - Požadavky s tokenem limit požadavků nemají (SDD-005).
 - „Naposledy použit“ se zapíše nejvýše jednou za minutu.
@@ -146,7 +149,7 @@ Tokeny spravuje sekce nastavení API tokeny (SDD-019).
   jinak uživateli zamklo heslo.
 - Uložení API tokenu: pomalý hash jako u hesla / SHA-256. Platí SHA-256: 256 náhodných bitů nejde
   uhodnout, a ověření běží při každém požadavku.
-- API token na `/api/auth/**` a na správě tokenů: 401 / 403. Platí 403: token je platný, jen tam
+- API token na `/api/auth/**`, na správě tokenů a na `/api/ai/**`: 401 / 403. Platí 403: token je platný, jen tam
   nesmí.
 
 ## Dopady

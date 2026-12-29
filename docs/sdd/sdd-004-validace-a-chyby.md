@@ -26,17 +26,19 @@ Každá chybová odpověď je Problem Details (RFC 9457).
 | --- | --- |
 | 400 | validace vstupu; chyby po polích v `errors` |
 | 401 | bez přihlášení |
-| 403 | úprava nebo smazání komentáře, který napsal jiný uživatel |
+| 403 | úprava nebo smazání komentáře, který napsal jiný uživatel; změna nastavení AI bez role Admin |
 | 404 | neexistující id v routě — i id z cizího tenantu |
-| 409 | konflikt stavu: obsazené číslo nebo jméno, odkazovaný kontakt, cyklus v hierarchii, jediná verze souboru; neexistující id v těle požadavku; obnova přihlášení, kterou právě provedla jiná záložka |
+| 409 | konflikt stavu: obsazené číslo nebo jméno, odkazovaný kontakt, cyklus v hierarchii, jediná verze souboru, zapnutí AI bez klíče; neexistující id v těle požadavku; obnova přihlášení, kterou právě provedla jiná záložka |
 | 413 | tělo požadavku nebo upload nad limit velikosti (SDD-005) |
+| 422 | API klíč, který poskytovatel AI odmítl |
 | 423 | zamčené přihlášení |
 | 429 | překročený limit požadavků |
 | 500 | bez detailů |
+| 502 | poskytovatel AI neodpovídá |
 
 Cizí tenant nikdy nevrací 403 — existence cizích dat nesmí uniknout. Uvnitř tenantu smí záznam změnit
-a smazat kdokoli (SDD-006); jediné 403 nese komentář, který smí upravit a smazat jen jeho autor
-(SDD-013).
+a smazat kdokoli (SDD-006); 403 nese jen komentář, který smí upravit a smazat jen jeho autor
+(SDD-013), a nastavení AI, které mění jen správce (SDD-024).
 
 Id, které požadavek jmenuje a které neexistuje: v routě 404, v těle 409. Platí pro odkazovaný
 kontakt v těle úkonu stejně jako pro chybějící spis nebo úkon v routě.

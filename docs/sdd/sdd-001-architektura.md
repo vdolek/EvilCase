@@ -60,7 +60,7 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 Host → Api, App, Business, Ai, Auth, Files, Data, Data.Migrations
 App → Api.Client → (HTTP) → Api → Business → Data
 Api → Auth → Data ← Data.Migrations
-Business → Files
+Business → Files, Ai
 Host, App, Api.Client, Api, Business, Auth → Api.Contract
 App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract → Domain
 ```
@@ -75,7 +75,7 @@ App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract �
 - `EvilCase.Ai`, `EvilCase.Auth` a `EvilCase.Files` stojí mimo vrstvení. Auth zná jen Host a Api; ven vede
   přihlášení a relace (`IAuthService`), API tokeny (`IApiTokenService`), politiku autorizace
   API tokenem a zápis i čtení `__Host-` cookie. Files zná jen Host a Business; ven vede jen
-  úložiště obsahu souborů (`IFileBlobStore`). Ai zná jen Host; SDK poskytovatele modelů nezná nikdo
+  úložiště obsahu souborů (`IFileBlobStore`). Ai zná jen Host a Business; SDK poskytovatele modelů nezná nikdo
   jiný než Ai a ven vede jen `IAiGateway` ([EC-0043](../adr/EC-0043-ai-vrstva-nad-microsoft-extensions-ai.md)).
 
 ### Technologie

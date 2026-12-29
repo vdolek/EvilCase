@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using EvilBrains.EvilCase.Business.Acts;
+using EvilBrains.EvilCase.Business.Ai;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Comments;
 using EvilBrains.EvilCase.Business.Contacts;
@@ -68,6 +69,8 @@ public static class Bootstrap
         services.AddScoped<IFileSignerReader, FileSignerReader>();
         services.AddSingleton(static _ => Channel.CreateUnbounded<FileSignatureCheck>(new UnboundedChannelOptions { SingleReader = true }));
         services.AddHostedService<FileSignatureChecker>();
+        services.AddScoped<IAiSettingsReader, AiSettingsReader>();
+        services.AddScoped<IAiSettingsWriter, AiSettingsWriter>();
         services.AddScoped<ISearchReader, SearchReader>();
         services.AddScoped<ISampleDataSeeder, SampleDataSeeder>();
         services.AddScoped<ICaseNumberIssuer, CaseNumberIssuer>();

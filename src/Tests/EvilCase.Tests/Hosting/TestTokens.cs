@@ -14,7 +14,8 @@ internal static class TestTokens
         return new("Bearer", TokenFrom(host, email));
     }
 
-    public static string TokenFrom(EvilCaseHost host, string email = AuthTestHarness.Email, Guid? authSessionId = null)
+    public static string TokenFrom(
+        EvilCaseHost host, string email = AuthTestHarness.Email, Guid? authSessionId = null, UserRole role = UserRole.Admin)
     {
         using var scope = host.Services.CreateScope();
 
@@ -24,7 +25,7 @@ internal static class TestTokens
             TenantId = Guid.CreateVersion7(),
             Email = email,
             PasswordHash = "not-verified-here",
-            Role = UserRole.Admin,
+            Role = role,
         };
 
         var tokens = scope.ServiceProvider.GetRequiredService<IAuthTokenService>();

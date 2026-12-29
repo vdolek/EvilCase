@@ -68,8 +68,9 @@ s `Retry-After`.
 | Hledání | `/api/search?q=`, viz [SDD-021](sdd-021-vyhledavani.md) |
 | Štítky | `/api/labels`, `/api/labels/{id}`; přidělení na vlastníku `…/labels` |
 | API tokeny | `/api/api-tokens`, zrušení `/api/api-tokens/{id}`; jen přihlášení v prohlížeči (SDD-006) |
+| AI asistent | nastavení `/api/ai/settings`, klíč `/api/ai/key` (PUT uloží, DELETE smaže), viz [SDD-024](sdd-024-ai-asistent.md); jen přihlášení v prohlížeči (SDD-006) |
 | Jednorázové odkazy | `/api/file-links?secret=`: GET stáhne obsah, PUT s `&fileName=` nahraje surové bajty; bez přihlášení (SDD-023) |
-| MCP | `/mcp`, nástroje nad všemi zdroji výše kromě API tokenů, archivu souborů a stromu souborů spisu; jen API token (SDD-023) |
+| MCP | `/mcp`, nástroje nad všemi zdroji výše kromě API tokenů, AI asistenta, archivu souborů a stromu souborů spisu; jen API token (SDD-023) |
 
 - Id v routách je `Guid`.
 - Tenanta i uživatele dodává kontext požadavku; endpoint ani dotaz nikdy neberou id tenanta

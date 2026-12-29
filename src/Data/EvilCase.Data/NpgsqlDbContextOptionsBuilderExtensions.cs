@@ -1,4 +1,5 @@
 using EvilBrains.EvilCase.Domain.Acts;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.ApiTokens;
 using EvilBrains.EvilCase.Domain.Cases;
 using EvilBrains.EvilCase.Domain.Contacts;
@@ -41,6 +42,7 @@ public static class NpgsqlDbContextOptionsBuilderExtensions
     {
         builder.MapEnum<ActDirection>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<ActStatus>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<AiProvider>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<ApiTokenScope>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<CaseStatus>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<ContactKind>(nameTranslator: EnumNameTranslator);
