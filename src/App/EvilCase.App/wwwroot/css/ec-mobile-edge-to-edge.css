@@ -33,6 +33,8 @@
     .ec-page-header + .ec-card,
     .ec-settings-nav + .ec-card,
     .ec-settings-nav + .ec-account > .ec-card:first-child,
+    .ec-settings-nav + .ec-ai > .ec-card:first-child,
+    .ec-settings-nav + .ec-ai > form > .ec-card,
     .ec-page-header + :is(.ec-form-layout, .ec-detail-layout) > .ec-card:first-child,
     .ec-page-header + .ec-form-layout > :first-child > .ec-card:first-child {
         border-top: 0;

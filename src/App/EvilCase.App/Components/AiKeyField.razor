@@ -1,0 +1,144 @@
+@using System.Net
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Ai
+@inject IAiClient AiClient
+@inject ILogger<AiKeyField> Logger
+
+<EcField Label="API klíč" ControlId="@(this.Editing ? "ai-key" : null)" Hint="@this.Hint">
+    <ChildContent>
+        @if (this.Editing)
+        {
+            @* The field and its button belong to the form of the key, not to the one of the settings around them. *@
+            <div class="ec-ai-key-edit">
+                <input id="ai-key" class="ec-input ec-input-mono" type="password" autocomplete="off" placeholder="Vložte API klíč" form="@FormId"
+                       aria-invalid="@(this.error is null ? null : "true")" @bind="this.apiKey" @bind:event="oninput" />
+                <EcButton Variant="EcButtonVariant.Primary" Size="EcButtonSize.Form" Icon="@AppIcons.DeviceFloppy" Submit form="@FormId"
+                          Disabled="@(this.busy || string.IsNullOrWhiteSpace(this.apiKey))">Uložit klíč</EcButton>
+                @if (this.Key is not null)
+                {
+                    <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Form" Icon="@AppIcons.X" OnClick="this.CancelReplacing">Zrušit</EcButton>
+                }
+            </div>
+        }
+        else if (this.Key is { } key)
+        {
+            <div class="ec-ai-key">
+                <EcBadge Text="Nastaven" Tone="EcBadgeTone.Active" Icon="@AppIcons.Check" />
+                <span class="ec-ai-key-hint">••••••••@key.Hint</span>
+                <span class="ec-ai-note">uložen @DateDisplay.Day(key.Saved)</span>
+                @if (this.CanEdit)
+                {
+                    <span class="ec-ai-key-actions">
+                        <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Refresh" OnClick="() => this.replacing = true">Nahradit</EcButton>
+                        <EcButton Variant="EcButtonVariant.QuietDanger" Icon="@AppIcons.Trash" OnClick="() => this.deleting = true">Smazat</EcButton>
+                    </span>
+                }
+            </div>
+        }
+        else
+        {
+            <span class="ec-ai-value">Není vložený</span>
+        }
+    </ChildContent>
+    <Error>
+        @if (this.error is not null)
+        {
+            <span role="alert">@this.error</span>
+        }
+    </Error>
+</EcField>
+
+@if (this.deleting)
+{
+    <ConfirmModal Title="Smazat API klíč?" ConfirmText="Smazat klíč"
+                  Action="token => this.AiClient.DeleteAiKey(token)"
+                  NotFoundText="Klíč už je smazaný." FailureText="Klíč se nepodařilo smazat. Zkuste to za chvíli znovu."
+                  Open OpenChanged="open => this.deleting = open" OnDone="this.KeyDeleted">
+        <p class="ec-confirm-text">AI asistent se tím vypne. U poskytovatele zůstane klíč platný, dokud ho nezrušíte tam.</p>
+    </ConfirmModal>
+}
+
+@code {
+    /// <summary>
+    /// The form the page renders beside its own and submits to <see cref="SaveKey"/>.
+    /// </summary>
+    public const string FormId = "ai-key-form";
+
+    [Parameter, EditorRequired]
+    public required AiKeyInfo? Key { get; set; }
+
+    [Parameter]
+    public bool CanEdit { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private string apiKey = "";
+
+    private string? error;
+
+    private bool replacing;
+
+    private bool deleting;
+
+    private bool busy;
+
+    private bool Editing => this.CanEdit && (this.replacing || this.Key is null);
+
+    private string Hint => this.Key is null
+        ? "Dokud klíč chybí, AI asistent nejde zapnout."
+        : "Klíč se ukládá šifrovaně. Po uložení se už nezobrazí celý.";
+
+    public async Task SaveKey()
+    {
+        if (this.busy || !this.Editing)
+            return;
+
+        this.busy = true;
+        this.error = null;
+
+        // The event belongs to the form of the page, so nothing else renders this component.
+        this.StateHasChanged();
+
+        try
+        {
+            await this.AiClient.SaveAiKey(new AiKeyEditRequest { ApiKey = this.apiKey.Trim() }, CancellationToken.None);
+
+            this.CancelReplacing();
+            await this.OnChanged.InvokeAsync();
+        }
+        catch (ApiException exception) when (exception.StatusCode is HttpStatusCode.UnprocessableEntity or HttpStatusCode.BadRequest)
+        {
+            this.error = "Klíč neplatí. Poskytovatel ho odmítl.";
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.BadGateway)
+        {
+            this.error = "Poskytovatel neodpovídá, klíč se neuložil. Zkuste to za chvíli znovu.";
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            this.Logger.LogWarning(exception, "Saving the AI key failed");
+
+            this.error = "Klíč se nepodařilo uložit. Zkuste to za chvíli znovu.";
+        }
+        finally
+        {
+            this.busy = false;
+            this.StateHasChanged();
+        }
+    }
+
+    private void CancelReplacing()
+    {
+        this.replacing = false;
+        this.apiKey = "";
+        this.error = null;
+    }
+
+    private async Task KeyDeleted()
+    {
+        this.deleting = false;
+
+        await this.OnChanged.InvokeAsync();
+    }
+}

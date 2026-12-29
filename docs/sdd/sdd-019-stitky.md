@@ -3,7 +3,7 @@
 - **Stav:** platí
 - **Související SDD:** [006](sdd-006-tenance-a-ucty.md), [007](sdd-007-domenovy-model.md),
   [009](sdd-009-spisy.md), [010](sdd-010-ukony.md), [016](sdd-016-navigace-a-vzhled.md),
-  [022](sdd-022-export.md)
+  [022](sdd-022-export.md), [024](sdd-024-ai-asistent.md)
 
 ## Rozsah
 
@@ -26,10 +26,10 @@ ničem. Tutéž dvojici nese nejvýše jednou. Spis ani úkon nemá počet ští
 ### Nastavení
 
 Nastavení nese sekce Štítky (`/settings/labels`), API tokeny (`/settings/api-tokens`), Export
-(`/settings/export`) a Účet (`/settings/account`), každou na vlastní stránce. Na desktopu je
-vedle sekce svislý panel se všemi sekcemi a `/settings` přesměruje na Štítky. Na mobilu je `/settings`
-seznam sekcí, řádek s ikonou, názvem a šipkou, a sekce má nad sebou návrat „‹ Nastavení“ místo nadpisu
-stránky.
+(`/settings/export`), Účet (`/settings/account`) a AI asistent (`/settings/ai-assistant`, SDD-024),
+každou na vlastní stránce. Na desktopu je vedle sekce svislý panel se všemi sekcemi a `/settings`
+přesměruje na Štítky. Na mobilu je `/settings` seznam sekcí, řádek s ikonou, názvem a šipkou, a sekce
+má nad sebou návrat „‹ Nastavení“ místo nadpisu stránky.
 
 Sekce Štítky ukazuje štítky seřazené podle názvu, u každého počet spisů a počet úkonů, které ho
 nesou, a nechá štítek založit, přejmenovat, přebarvit a smazat. Název, který už nese jiný štítek,

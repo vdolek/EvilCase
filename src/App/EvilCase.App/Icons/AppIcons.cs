@@ -385,6 +385,11 @@ public static class AppIcons
         + "<path d='M22 22l-5 -5' />"
         + "<path d='M17 22l5 -5' />";
 
+    public const string Sparkles = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
+        + "<path d='M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2z' />"
+        + "<path d='M16 6a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2z' />"
+        + "<path d='M9 18a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z' />";
+
     public const string Star = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z' />";
 

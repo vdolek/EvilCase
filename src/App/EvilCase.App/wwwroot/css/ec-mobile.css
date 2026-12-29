@@ -300,6 +300,142 @@
         align-self: stretch;
     }
 
+    .ec-ai {
+        gap: 0;
+    }
+
+    /* The switch stands beside the title, which says what it switches. */
+    .ec-ai-head {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        padding: 0 var(--ec-space-5) var(--ec-space-3);
+
+        & > .ec-card-heading {
+            grid-column: 1;
+            margin: 0;
+            padding-top: var(--ec-space-3);
+        }
+
+        & > .ec-field-name {
+            display: none;
+        }
+    }
+
+    .ec-ai-rows {
+        padding-inline: 0;
+    }
+
+    .ec-ai-rows > .ec-field {
+        padding: var(--ec-space-4) var(--ec-space-5);
+    }
+
+    .ec-ai-rows .ec-field-name {
+        font-size: var(--ec-text-sm);
+        color: var(--ec-text-soft);
+    }
+
+    .ec-ai-rows .ec-field-hint,
+    .ec-ai-rows .ec-field-error {
+        font-size: var(--ec-text-xs);
+    }
+
+    .ec-ai-key-actions {
+        flex: 1 0 100%;
+        margin-left: 0;
+
+        & .ec-button {
+            height: var(--ec-touch-min);
+        }
+    }
+
+    .ec-ai-key-edit > .ec-input {
+        flex-basis: 100%;
+    }
+
+    .ec-ai-key-edit > .ec-button {
+        flex: 1 1 0;
+    }
+
+    .ec-ai-model {
+        width: 100%;
+    }
+
+    .ec-ai-message {
+        padding-inline: var(--ec-space-5);
+    }
+
+    .ec-ai form > .ec-card > .ec-card-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .ec-ai-save {
+        align-self: stretch;
+    }
+
+    .ec-ai-test,
+    .ec-ai-checks {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ec-ai-period {
+        flex: 1 0 100%;
+        justify-content: space-between;
+        box-sizing: border-box;
+        margin-left: 0;
+        padding-right: calc(var(--ec-space-5) - var(--ec-space-4));
+
+        & .ec-button {
+            height: var(--ec-touch-min);
+        }
+    }
+
+    .ec-ai-spend {
+        padding-inline: var(--ec-space-5);
+    }
+
+    .ec-ai-spend-amount {
+        font-size: var(--ec-title-sm);
+    }
+
+    .ec-ai-spend-next {
+        flex: 1 0 100%;
+        margin-left: 0;
+    }
+
+    .ec-ai-usage-head,
+    .ec-ai-usage-wide {
+        display: none;
+    }
+
+    .ec-ai-usage-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-content: center;
+        min-height: var(--ec-ai-usage-row-mobile);
+        padding-inline: var(--ec-space-5);
+        border-top: 1px solid var(--ec-border-subtle);
+    }
+
+    .ec-ai-usage-model {
+        grid-row: 2;
+        font-size: var(--ec-text-xs);
+        color: var(--ec-text-muted);
+    }
+
+    .ec-ai-usage-calls {
+        display: inline;
+    }
+
+    .ec-ai-usage-cost {
+        grid-row: 1 / span 2;
+        grid-column: 2;
+        align-self: center;
+        font-weight: var(--ec-weight-medium);
+    }
+
     .ec-export {
         grid-template-columns: minmax(0, 1fr);
         padding-inline: var(--ec-space-5);

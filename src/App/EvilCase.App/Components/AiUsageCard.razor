@@ -1,0 +1,181 @@
+@using System.Diagnostics
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Ai
+@using EvilBrains.EvilCase.Domain.Ai
+@inject IAiClient AiClient
+@inject ILogger<AiUsageCard> Logger
+
+<EcCard>
+    <Header>
+        <h2 class="ec-card-title">Spotřeba</h2>
+        @if (this.usage is { } shown)
+        {
+            <div class="ec-card-header-actions ec-ai-period">
+                <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.ChevronLeft" AriaLabel="Předchozí období"
+                          Disabled="@(this.busy || !shown.HasEarlier)" OnClick="() => this.LoadUsage(shown.From.AddTicks(-1))" />
+                <span class="ec-ai-period-text">@AiDisplay.Period(shown.From, shown.To)</span>
+                <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.ChevronRight" AriaLabel="Další období"
+                          Disabled="@(this.busy || shown.IsCurrent)" OnClick="() => this.LoadUsage(shown.To)" />
+            </div>
+        }
+    </Header>
+    <ChildContent>
+        @if (this.failure is not null)
+        {
+            <div class="ec-card-error">
+                <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.failure</div>
+                <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Refresh"
+                          OnClick="() => this.LoadUsage(this.requested)">Zkusit znovu</EcButton>
+            </div>
+        }
+        else if (this.usage is not { } usage)
+        {
+            <p class="ec-card-state">Načítám…</p>
+        }
+        else
+        {
+            var state = this.State(usage);
+
+            <div class="ec-ai-spend @StateCss(state)">
+                <p class="ec-ai-spend-total">
+                    <strong class="ec-ai-spend-amount">@MoneyDisplay.Text(usage.Spent) USD</strong>
+                    <span class="ec-ai-note">@(usage.MonthlyCap > 0 ? $"ze stropu {MoneyDisplay.Text(usage.MonthlyCap)} USD" : "strop není nastavený")</span>
+                </p>
+                <progress class="ec-ai-bar" max="100" value="@this.Percent(usage)" aria-label="Vyčerpaná část stropu"></progress>
+                @if (usage.IsCurrent)
+                {
+                    <div class="ec-ai-spend-line">
+                        @if (state == AiCapState.Free)
+                        {
+                            @if (usage.MonthlyCap > 0)
+                            {
+                                <span>Zbývá @MoneyDisplay.Text(usage.MonthlyCap - usage.Spent) USD</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="ec-ai-spend-state">
+                                <EcIcon Paths="@AppIcons.AlertTriangle" />@(state == AiCapState.Warning ? $"Vyčerpáno {this.Percent(usage)} % stropu" : "Strop je vyčerpaný")
+                            </span>
+                        }
+                        <span class="ec-ai-spend-next">Nové období začne @AiDisplay.PeriodStart(usage.To)</span>
+                    </div>
+                }
+                @if (state == AiCapState.Warning)
+                {
+                    <div class="ec-warning" role="status">
+                        <EcIcon Paths="@AppIcons.AlertTriangle" />
+                        <p class="ec-warning-text">Spotřeba překročila 80 % měsíčního stropu. Při 100 % se AI asistent zastaví.</p>
+                    </div>
+                }
+                else if (state == AiCapState.Reached)
+                {
+                    <div class="ec-alert" role="status">
+                        <EcIcon Paths="@AppIcons.AlertTriangle" />
+                        <p class="ec-alert-text">
+                            AI asistent je do @AiDisplay.PeriodStart(usage.To) zastavený. Soubory, které potřebují přepis modelem, zůstanou ve stavu Čeká.
+                            Ruční práce se spisy funguje dál.
+                        </p>
+                    </div>
+                }
+            </div>
+
+            @if (usage.Items.Count == 0)
+            {
+                <p class="ec-card-state">V tomto období se žádný model nevolal.</p>
+            }
+            else
+            {
+                <div class="ec-ai-usage-head" aria-hidden="true">
+                    <span>Účel</span>
+                    <span>Model</span>
+                    <span class="ec-ai-usage-number">Volání</span>
+                    <span class="ec-ai-usage-number">Tokeny na vstupu</span>
+                    <span class="ec-ai-usage-number">Tokeny na výstupu</span>
+                    <span class="ec-ai-usage-number">Cena v USD</span>
+                </div>
+                @foreach (var item in usage.Items)
+                {
+                    <div class="ec-ai-usage-row">
+                        <span class="ec-ai-usage-purpose">@AiDisplay.Purpose(item.Purpose)</span>
+                        <span class="ec-ai-usage-model">
+                            @item.Model<span class="ec-ai-usage-calls"> · @Plural.Text(item.Calls, "volání", "volání", "volání")</span>
+                        </span>
+                        <span class="ec-ai-usage-number ec-ai-usage-wide">@NumberDisplay.Text(item.Calls)</span>
+                        <span class="ec-ai-usage-number ec-ai-usage-wide">@NumberDisplay.Text(item.InputTokens)</span>
+                        <span class="ec-ai-usage-number ec-ai-usage-wide">@NumberDisplay.Text(item.OutputTokens)</span>
+                        <span class="ec-ai-usage-number ec-ai-usage-cost">@MoneyDisplay.Text(item.Cost)</span>
+                    </div>
+                }
+                <div class="ec-ai-usage-row ec-ai-usage-sum">
+                    <span class="ec-ai-usage-purpose">Celkem</span>
+                    <span class="ec-ai-usage-wide"></span>
+                    <span class="ec-ai-usage-number ec-ai-usage-wide">@NumberDisplay.Text(usage.Items.Sum(static item => (long)item.Calls))</span>
+                    <span class="ec-ai-usage-number ec-ai-usage-wide">@NumberDisplay.Text(usage.Items.Sum(static item => item.InputTokens))</span>
+                    <span class="ec-ai-usage-number ec-ai-usage-wide">@NumberDisplay.Text(usage.Items.Sum(static item => item.OutputTokens))</span>
+                    <span class="ec-ai-usage-number ec-ai-usage-cost">@MoneyDisplay.Text(usage.Spent)</span>
+                </div>
+            }
+        }
+    </ChildContent>
+</EcCard>
+
+@code {
+    private AiUsageResponse? usage;
+
+    // Any moment of the period; null for the current one.
+    private DateTime? requested;
+
+    private string? failure;
+
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await this.LoadUsage(period: null);
+    }
+
+    private async Task LoadUsage(DateTime? period)
+    {
+        this.requested = period;
+        this.busy = true;
+        this.failure = null;
+
+        try
+        {
+            this.usage = await this.AiClient.GetAiUsage(new AiUsageRequest { Period = period }, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            this.Logger.LogWarning(exception, "Loading the AI usage failed");
+
+            this.failure = "Spotřebu se nepodařilo načíst. Zkuste to za chvíli znovu.";
+        }
+        finally
+        {
+            this.busy = false;
+        }
+    }
+
+    // A past period stops nothing any more, and without a cap nothing runs that it could stop.
+    private AiCapState State(AiUsageResponse usage)
+    {
+        return usage is { IsCurrent: true, MonthlyCap: > 0 } ? usage.CapState : AiCapState.Free;
+    }
+
+    private int Percent(AiUsageResponse usage)
+    {
+        return usage.MonthlyCap > 0 ? (int)Math.Min(100, usage.Spent * 100 / usage.MonthlyCap) : 0;
+    }
+
+    private static string? StateCss(AiCapState state)
+    {
+        return state switch
+        {
+            AiCapState.Free => null,
+            AiCapState.Warning => "ec-ai-spend-warning",
+            AiCapState.Reached => "ec-ai-spend-reached",
+            _ => throw new UnreachableException(),
+        };
+    }
+}

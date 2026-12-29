@@ -1,0 +1,268 @@
+@page "/settings/ai-assistant"
+@layout SettingsLayout
+@using System.Net
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Ai
+@using EvilBrains.EvilCase.Domain.Users
+@inject IAiClient AiClient
+@inject ILogger<AiAssistantSettings> Logger
+
+<PageTitle>AI asistent – Nastavení – EvilCase</PageTitle>
+
+<div class="ec-ai">
+    @if (this.settings is not { } current)
+    {
+        <EcCard>
+            <Header>@Heading</Header>
+            <ChildContent>
+                @if (this.loadFailure is null)
+                {
+                    <p class="ec-card-state">Načítám…</p>
+                }
+                else
+                {
+                    <div class="ec-card-error">
+                        <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.loadFailure</div>
+                        <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Refresh" OnClick="this.LoadSettings">Zkusit znovu</EcButton>
+                    </div>
+                }
+            </ChildContent>
+        </EcCard>
+    }
+    else
+    {
+        <form id="@AiKeyField.FormId" hidden @onsubmit="() => this.keyField!.SaveKey()"></form>
+
+        <EditForm EditContext="this.editContext" OnSubmit="this.SaveSettings">
+            <DataAnnotationsValidator />
+            <InvalidFieldFocus />
+
+            <EcCard>
+                <ChildContent>
+                    <fieldset class="ec-ai-rows" disabled="@(!this.canEdit || this.busy)">
+                        <div class="ec-ai-head">
+                            @Heading
+                            <label class="ec-field-name" for="ai-enabled">AI asistent</label>
+                            <EcSwitch InputId="ai-enabled" Text="@(this.model.IsEnabled ? "Zapnutý" : "Vypnutý")"
+                                      Checked="@this.model.IsEnabled" CheckedChanged="this.Switch" Disabled="@(current.Key is null)" />
+                        </div>
+
+                        <EcField Label="Poskytovatel">
+                            <ChildContent><span class="ec-ai-value">@AiDisplay.Provider(current.Provider)</span></ChildContent>
+                        </EcField>
+
+                        <AiKeyField @ref="this.keyField" Key="current.Key" CanEdit="@this.canEdit" OnChanged="this.KeyChanged" />
+
+                        <EcField Label="Měsíční strop" ControlId="ai-cap" Hint="Při 80 % přijde upozornění. Při 100 % se AI asistent zastaví do začátku dalšího období.">
+                            <ChildContent>
+                                <div class="ec-ai-inline">
+                                    <InputText id="ai-cap" class="ec-input ec-ai-cap" inputmode="decimal" autocomplete="off" @bind-Value="this.model.MonthlyCap" />
+                                    <span class="ec-ai-unit">USD za období</span>
+                                </div>
+                            </ChildContent>
+                            <Error><ValidationMessage For="() => this.model.MonthlyCap" /></Error>
+                        </EcField>
+
+                        <EcField Label="Začátek období" ControlId="ai-period-day" Hint="Útrata se proti stropu počítá od tohoto okamžiku. Období se opakuje vždy po měsíci.">
+                            <ChildContent>
+                                <div class="ec-ai-inline">
+                                    <InputDate id="ai-period-day" class="ec-input" @bind-Value="this.model.PeriodDay" />
+                                    <InputDate id="ai-period-time" class="ec-input" Type="InputDateType.Time" aria-label="Čas začátku období" @bind-Value="this.model.PeriodTime" />
+                                    <span class="ec-ai-unit">pražského času</span>
+                                </div>
+                            </ChildContent>
+                            <Error>
+                                <ValidationMessage For="() => this.model.PeriodDay" />
+                                <ValidationMessage For="() => this.model.PeriodTime" />
+                            </Error>
+                        </EcField>
+
+                        <EcField Label="Rychlý model" ControlId="ai-fast-model" Hint="Přepis souborů, návrhy zařazení a kontrola pokynů pro AI.">
+                            <ChildContent>
+                                <InputSelect id="ai-fast-model" class="ec-select ec-ai-model" @bind-Value="this.model.FastModel">@this.ModelOptions(this.model.FastModel)</InputSelect>
+                            </ChildContent>
+                            <Error><ValidationMessage For="() => this.model.FastModel" /></Error>
+                        </EcField>
+
+                        <EcField Label="Silný model" ControlId="ai-strong-model" Hint="Chat a návrhy podání.">
+                            <ChildContent>
+                                <InputSelect id="ai-strong-model" class="ec-select ec-ai-model" @bind-Value="this.model.StrongModel">@this.ModelOptions(this.model.StrongModel)</InputSelect>
+                            </ChildContent>
+                            <Error><ValidationMessage For="() => this.model.StrongModel" /></Error>
+                        </EcField>
+                    </fieldset>
+
+                    @if (this.saved)
+                    {
+                        <div class="ec-ai-message"><div class="ec-alert ec-alert-success" role="status"><EcIcon Paths="@AppIcons.Check" />Nastavení je uložené.</div></div>
+                    }
+                    @if (this.saveFailure is not null)
+                    {
+                        <div class="ec-ai-message"><div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.saveFailure</div></div>
+                    }
+                </ChildContent>
+                <Footer>
+                    <AiConnectionTest @key="current" HasKey="@(current.Key is not null)" ModelsChanged="@this.ModelsChanged(current)" />
+                    @if (this.canEdit)
+                    {
+                        <EcButton Variant="EcButtonVariant.Primary" Size="EcButtonSize.Form" Icon="@AppIcons.DeviceFloppy" Class="ec-ai-save" Submit Disabled="@this.busy">Uložit nastavení</EcButton>
+                    }
+                </Footer>
+            </EcCard>
+        </EditForm>
+
+        @* A saved cap or period start changes the whole overview, so it starts again. *@
+        <AiUsageCard @key="this.savedRequest" />
+    }
+</div>
+
+@code {
+    private static readonly RenderFragment Heading = @<div class="ec-card-heading">
+        <h2 class="ec-card-title">AI asistent</h2>
+        <span class="ec-card-subtitle">Společné nastavení. Mění ho jen správce.</span>
+    </div>;
+
+    private AiSettingsResponse? settings;
+
+    private AiSettingsEditModel model = null!;
+
+    private EditContext editContext = null!;
+
+    private AiKeyField? keyField;
+
+    private AiSettingsEditRequest savedRequest = null!;
+
+    private bool canEdit;
+
+    private bool busy;
+
+    private bool saved;
+
+    private string? loadFailure;
+
+    private string? saveFailure;
+
+    [CascadingParameter]
+    private Task<AuthenticationState> Authentication { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await this.Authentication;
+        this.canEdit = state.User.IsInRole(nameof(UserRole.Admin));
+
+        await this.LoadSettings();
+    }
+
+    private async Task LoadSettings()
+    {
+        this.loadFailure = null;
+
+        try
+        {
+            var response = await this.AiClient.GetAiSettings(CancellationToken.None);
+
+            if (this.settings is null)
+                this.StartEditing(response);
+
+            this.settings = response;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            this.Logger.LogWarning(exception, "Loading the AI settings failed");
+
+            this.settings = null;
+            this.loadFailure = "Nastavení se nepodařilo načíst. Zkuste to za chvíli znovu.";
+        }
+    }
+
+    // Once: another edit context would render the form anew and drop a key typed but not saved yet.
+    private void StartEditing(AiSettingsResponse response)
+    {
+        this.model = AiSettingsEditModel.Of(response);
+        this.savedRequest = this.model.ToRequest();
+        this.editContext = new EditContext(this.model);
+        this.editContext.OnFieldChanged += (_, _) => this.ClearMessages();
+    }
+
+    private void ClearMessages()
+    {
+        this.saved = false;
+        this.saveFailure = null;
+    }
+
+    private void Switch(bool enabled)
+    {
+        this.model.IsEnabled = enabled;
+        this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.IsEnabled));
+    }
+
+    private async Task KeyChanged()
+    {
+        this.ClearMessages();
+
+        await this.LoadSettings();
+
+        // The server switches the assistant off together with a deleted key.
+        if (this.settings?.Key is null)
+            this.model.IsEnabled = false;
+    }
+
+    private async Task SaveSettings()
+    {
+        this.ClearMessages();
+
+        if (!await this.editContext.ValidateAsync())
+            return;
+
+        this.busy = true;
+
+        try
+        {
+            var request = this.model.ToRequest();
+
+            await this.AiClient.EditAiSettings(request, CancellationToken.None);
+            await this.LoadSettings();
+
+            // The server rounds the cap.
+            this.model.MonthlyCap = MoneyDisplay.Text(this.settings?.MonthlyCap ?? request.MonthlyCap);
+            this.savedRequest = request;
+            this.saved = true;
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        {
+            await this.KeyChanged();
+
+            this.saveFailure = "Nastavení se neuložilo, protože API klíč mezitím někdo smazal.";
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            this.Logger.LogWarning(exception, "Saving the AI settings failed");
+
+            this.saveFailure = "Nastavení se nepodařilo uložit. Zkuste to za chvíli znovu.";
+        }
+        finally
+        {
+            this.busy = false;
+        }
+    }
+
+    private bool ModelsChanged(AiSettingsResponse current)
+    {
+        return !string.Equals(this.model.FastModel, current.FastModel, StringComparison.Ordinal)
+            || !string.Equals(this.model.StrongModel, current.StrongModel, StringComparison.Ordinal);
+    }
+
+    private RenderFragment ModelOptions(string chosen)
+    {
+        return @<text>
+            @if (!this.model.Offers(chosen))
+            {
+                <option value="@chosen">@chosen (už se nenabízí)</option>
+            }
+            @foreach (var item in this.model.Models)
+            {
+                <option value="@item.ModelId">@item.Name</option>
+            }
+        </text>;
+    }
+}

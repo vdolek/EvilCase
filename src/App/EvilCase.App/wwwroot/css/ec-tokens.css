@@ -293,6 +293,20 @@
     --ec-settings-col-actions: 96px;
     --ec-settings-nav-gap: 10px;
     --ec-settings-nav-row: 60px;
+    --ec-switch-width: 44px;
+    --ec-switch-height: 26px;
+    --ec-switch-gap: 3px;
+    --ec-switch-off: var(--ec-text-subtle);
+    --ec-ai-label: 220px;
+    --ec-ai-cap: 120px;
+    --ec-ai-model: 280px;
+    --ec-ai-period: 220px;
+    --ec-ai-bar: 10px;
+    --ec-ai-bar-warning: #E0A33A;
+    --ec-ai-spend: 34px;
+    --ec-ai-usage-cols: 2.6fr 2fr 1.1fr 1.5fr 1.5fr 1.3fr;
+    --ec-ai-usage-row: 46px;
+    --ec-ai-usage-row-mobile: 52px;
 
     /* API tokeny */
     --ec-token-col-scope: 140px;

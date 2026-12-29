@@ -55,6 +55,7 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
 - `EcField` — popisek, ovládací prvek a pod ním nápověda, kterou při neplatné hodnotě nahradí
   chyba; povinné pole značí hvězdička. Nápověda a chyba z jedné fráze končí bez tečky, celá věta
   s tečkou.
+- `EcSwitch` — zapnutí a vypnutí se stavem slovem vedle; platí až po uložení formuláře.
 - `EcModal` — nad nativním `dialog`, se správou fokusu; zavře ho Esc i klik mimo okno. Stránka pod
   otevřeným oknem se neposouvá ani na mobilu a po zavření zůstane, kde byla. Okno se seznamem
   verzí a okno o aplikaci jsou pod `lg` vysunutá od spodního okraje přes celou šířku; okno o aplikaci

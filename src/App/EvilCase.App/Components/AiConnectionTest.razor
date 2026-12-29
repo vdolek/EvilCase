@@ -1,0 +1,92 @@
+@using System.Net
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Ai
+@inject IAiClient AiClient
+@inject ILogger<AiConnectionTest> Logger
+
+<div class="ec-ai-test">
+    <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Form" Icon="@AppIcons.Refresh"
+              Disabled="@(this.busy || !this.HasKey || this.ModelsChanged)" OnClick="this.TestConnection">Vyzkoušet spojení</EcButton>
+    @if (this.Shown.Count > 0)
+    {
+        <ul class="ec-ai-checks" role="status">
+            @foreach (var (css, icon, text) in this.Shown)
+            {
+                <li class="ec-ai-check @css"><EcIcon Paths="@icon" />@text</li>
+            }
+        </ul>
+    }
+    <span class="ec-ai-note">@(this.ModelsChanged ? "Změněné modely nejdřív uložte." : "Zkouška model nevolá a nic nestojí.")</span>
+</div>
+
+@code {
+    [Parameter]
+    public bool HasKey { get; set; }
+
+    /// <summary>
+    /// The test asks about the saved models, so it waits for the save of others.
+    /// </summary>
+    [Parameter]
+    public bool ModelsChanged { get; set; }
+
+    private IReadOnlyList<(string Css, string Icon, string Text)> checks = [];
+
+    private bool busy;
+
+    private IReadOnlyList<(string Css, string Icon, string Text)> Shown => this.ModelsChanged ? [] : this.checks;
+
+    private async Task TestConnection()
+    {
+        this.busy = true;
+        this.checks = [];
+
+        try
+        {
+            var response = await this.AiClient.TestAiConnection(CancellationToken.None);
+
+            this.checks = [Passed("Klíč platí"), Model("Rychlý model", response.FastModel), Model("Silný model", response.StrongModel)];
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.UnprocessableEntity)
+        {
+            this.checks = [Failed("Klíč neplatí. Poskytovatel ho odmítl.")];
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.Conflict)
+        {
+            this.checks = [Failed("Klíč nejde přečíst. Správce ho musí vložit znovu.")];
+        }
+        catch (ApiException exception) when (exception.StatusCode == HttpStatusCode.BadGateway)
+        {
+            this.checks = [Failed("Poskytovatel neodpovídá. Zkuste to za chvíli znovu.")];
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            this.Logger.LogWarning(exception, "Testing the AI connection failed");
+
+            this.checks = [Failed("Spojení se nepodařilo vyzkoušet. Zkuste to za chvíli znovu.")];
+        }
+        finally
+        {
+            this.busy = false;
+        }
+    }
+
+    private static (string Css, string Icon, string Text) Model(string name, AiModelCheck check)
+    {
+        return check switch
+        {
+            { IsAvailable: false } => Failed($"{name} není dostupný"),
+            { RetiresAt: { } end } => ("ec-ai-check-warning", AppIcons.AlertTriangle, $"{name} dostupný do {DateDisplay.Day(end)}"),
+            _ => Passed($"{name} dostupný"),
+        };
+    }
+
+    private static (string Css, string Icon, string Text) Passed(string text)
+    {
+        return ("ec-ai-check-passed", AppIcons.Check, text);
+    }
+
+    private static (string Css, string Icon, string Text) Failed(string text)
+    {
+        return ("ec-ai-check-failed", AppIcons.X, text);
+    }
+}
