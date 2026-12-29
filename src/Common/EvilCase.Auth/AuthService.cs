@@ -52,25 +52,27 @@ internal sealed class AuthService(
         if (attempt is null)
             return LoginFailure.LockedOut;
 
-        if (user is null)
+        // Read for an unknown e-mail too, and the decoy verified in place of a missing hash: response time must not
+        // sort known e-mails from unknown ones.
+        var passwordHash = await userStore.FindPasswordHash(user?.Id ?? Guid.Empty, token);
+
+        if (passwordHash is null)
         {
-            // The same work a real verification costs, so response time does not sort known e-mails
-            // from unknown ones.
             decoyHash ??= passwordHasher.HashPassword(null!, "");
             passwordHasher.VerifyHashedPassword(null!, decoyHash, password);
         }
 
-        var verification = user is null
+        var verification = user is null || passwordHash is null
             ? PasswordVerificationResult.Failed
-            : passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
+            : passwordHasher.VerifyHashedPassword(user, passwordHash, password);
 
-        if (user is null || verification == PasswordVerificationResult.Failed)
+        if (user is null || passwordHash is null || verification == PasswordVerificationResult.Failed)
             return await loginLockout.IsLockedOut(attempt, token) ? LoginFailure.LockedOut : LoginFailure.InvalidCredentials;
 
         await loginLockout.ForgetLoginAttempt(attempt, token);
 
         if (verification == PasswordVerificationResult.SuccessRehashNeeded)
-            await userStore.RehashPassword(user.Id, user.PasswordHash, passwordHasher.HashPassword(user, password), token);
+            await userStore.RehashPassword(user.Id, passwordHash, passwordHasher.HashPassword(user, password), token);
 
         var sessionExpires = now.Add(options.Value.RefreshToken.SessionExpiration);
         var (stored, session) = this.NewSession(user, Guid.NewGuid(), sessionExpires, client, now);
@@ -153,7 +155,10 @@ internal sealed class AuthService(
         var user = await userStore.FindById(userId, token)
             ?? throw new InvalidOperationException("The signed-in user does not exist");
 
-        if (passwordHasher.VerifyHashedPassword(user, user.PasswordHash, currentPassword) == PasswordVerificationResult.Failed)
+        var passwordHash = await userStore.FindPasswordHash(userId, token)
+            ?? throw new InvalidOperationException("The signed-in user has no password");
+
+        if (passwordHasher.VerifyHashedPassword(user, passwordHash, currentPassword) == PasswordVerificationResult.Failed)
             return PasswordChangeOutcome.WrongPassword;
 
         await userStore.SetPasswordHash(userId, passwordHasher.HashPassword(user, newPassword), token);

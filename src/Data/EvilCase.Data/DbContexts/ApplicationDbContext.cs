@@ -16,6 +16,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<User> Users => this.Set<User>();
 
+    public DbSet<UserPassword> UserPasswords => this.Set<UserPassword>();
+
     public DbSet<RefreshToken> RefreshTokens => this.Set<RefreshToken>();
 
     public DbSet<ApiToken> ApiTokens => this.Set<ApiToken>();
@@ -193,6 +195,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasOne(typeof(Account))
             .WithMany()
             .HasForeignKey(nameof(Tenant.AccountId))
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<UserPassword>()
+            .HasOne<User>()
+            .WithOne()
+            .HasForeignKey<UserPassword>(static password => password.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<RefreshToken>()

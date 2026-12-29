@@ -38,9 +38,9 @@ internal sealed class AuthTestHarness
             {
                 TenantId = Tenant,
                 Email = Email,
-                PasswordHash = PasswordHash,
                 Role = UserRole.Admin,
-            });
+            },
+            PasswordHash);
 
         this.Service = new AuthService(
             Substitute.For<IDbSession>(),

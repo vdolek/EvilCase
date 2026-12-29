@@ -203,7 +203,6 @@ public class UserWriteInterceptorTests
         {
             TenantId = tenantId,
             Email = AuthTestHarness.Email,
-            PasswordHash = "hash",
             Role = UserRole.User,
         };
     }

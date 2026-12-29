@@ -37,13 +37,12 @@ internal sealed class UserSeeder(
         var user = new User
         {
             Email = normalizedEmail,
-            PasswordHash = passwordHasher.HashPassword(null!, seed.Password!),
             Role = UserRole.Admin,
         };
 
         using var scope = userContext.Enter(tenant.Id, user.Id);
 
-        await userStore.AddUser(user, token);
+        await userStore.AddUser(user, passwordHasher.HashPassword(null!, seed.Password!), token);
 
         logger.LogInformation("No user existed, so the configured administrator {UserId} was created in tenant {TenantId}", user.Id, tenant.Id);
     }

@@ -40,7 +40,7 @@ public class AuthServiceTests
 
         await this.harness.SignIn();
 
-        var rehashed = this.harness.Users.GetUser(this.harness.User.Id).PasswordHash;
+        var rehashed = this.harness.Users.GetPasswordHash(this.harness.User.Id);
 
         using (Assert.EnterMultipleScope())
         {

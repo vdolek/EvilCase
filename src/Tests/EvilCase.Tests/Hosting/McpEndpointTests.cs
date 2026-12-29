@@ -37,7 +37,6 @@ public class McpEndpointTests
         Id = Guid.CreateVersion7(),
         TenantId = Guid.CreateVersion7(),
         Email = "agent@evilcase.test",
-        PasswordHash = "not-verified-here",
         Role = UserRole.User,
     };
 

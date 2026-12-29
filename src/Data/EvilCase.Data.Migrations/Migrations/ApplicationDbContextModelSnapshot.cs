@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261229031831_AiUsage";
+        public override string LastMigrationId => "20261229123542_UserPasswords";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -888,11 +888,6 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
                     b.Property<UserRole>("Role")
                         .HasColumnType("\"UserRole\"");
 
@@ -911,6 +906,35 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.UserPassword", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Created")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("Updated")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserPasswords");
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.Act", b =>
@@ -1198,6 +1222,15 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .WithMany()
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.UserPassword", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", null)
+                        .WithOne()
+                        .HasForeignKey("EvilBrains.EvilCase.Data.Entities.UserPassword", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

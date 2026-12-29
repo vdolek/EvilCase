@@ -17,11 +17,12 @@ popisuje SDD-007.
 
 - **Account** — id a název. Zastřešuje N tenantů.
 - **Tenant** — id, název, `AccountId`. Hranice izolace dat.
-- **User** — tenantová entita, patří právě jednomu tenantu: e-mail, hash hesla, role a
-  `TenantId`.
+- **User** — tenantová entita, patří právě jednomu tenantu: e-mail, role a `TenantId`. Hash
+  hesla leží ve vlastní tabulce bez historie (EC-0045).
 
 Mimo tenant stojí jen Account, Tenant, refresh token, API token, jednorázový odkaz na soubor
-(SDD-023), počítadlo chybných přihlášení a známé zařízení; každá jiná entita nese `TenantId`.
+(SDD-023), počítadlo chybných přihlášení, známé zařízení a hash hesla; každá jiná entita nese
+`TenantId`.
 Vlastníka `UserId` nese každá kromě kontaktu (SDD-011), nastavení AI a jeho klíče (SDD-024); ty patří
 tenantu. Obojí plní zápis, ne volající. Tenanta ani uživatele nelze smazat, dokud drží řádky.
 

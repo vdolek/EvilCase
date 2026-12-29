@@ -76,7 +76,7 @@ public class UserSeederTests
         {
             Assert.That(user.Email, Is.EqualTo("admin@evilcase.test"), "the seed goes through the same normalisation as a sign-in");
             Assert.That(user.Role, Is.EqualTo(UserRole.Admin));
-            Assert.That(AuthTestHarness.PasswordHasher.VerifyHashedPassword(user, user.PasswordHash, SeedPassword), Is.EqualTo(PasswordVerificationResult.Success));
+            Assert.That(AuthTestHarness.PasswordHasher.VerifyHashedPassword(user, await this.PasswordHash(user.Id), SeedPassword), Is.EqualTo(PasswordVerificationResult.Success));
             Assert.That(user.TenantId, Is.EqualTo(tenant.Id), "the administrator is written under the tenant the seed created");
             Assert.That(tenant.AccountId, Is.EqualTo(account.Id));
         }
@@ -87,7 +87,7 @@ public class UserSeederTests
     {
         var account = new Account { Name = "existing" };
         var tenant = new Tenant { AccountId = account.Id, Name = "existing" };
-        var existing = new User { TenantId = tenant.Id, Email = "admin@evilcase.test", PasswordHash = "existing", Role = UserRole.User };
+        var existing = new User { TenantId = tenant.Id, Email = "admin@evilcase.test", Role = UserRole.User };
 
         this.context.Accounts.Add(account);
         this.context.Tenants.Add(tenant);
@@ -96,6 +96,7 @@ public class UserSeederTests
         using (this.userContext.Enter(tenant.Id, existing.Id))
         {
             this.context.Users.Add(existing);
+            this.context.UserPasswords.Add(new() { UserId = existing.Id, Hash = "existing" });
             await this.context.SaveChangesAsync();
         }
 
@@ -106,9 +107,14 @@ public class UserSeederTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(await this.context.Accounts.IgnoreQueryFilters().CountAsync(), Is.EqualTo(1), "the seed creates nothing once a user exists");
-            Assert.That(user.PasswordHash, Is.EqualTo("existing"), "the seed never overwrites a user");
+            Assert.That(await this.PasswordHash(user.Id), Is.EqualTo("existing"), "the seed never overwrites a user");
             Assert.That(user.Role, Is.EqualTo(UserRole.User), "the seed never overwrites a user");
         }
+    }
+
+    private async Task<string> PasswordHash(Guid userId)
+    {
+        return await this.context.UserPasswords.Where(password => password.UserId == userId).Select(static password => password.Hash).SingleAsync();
     }
 
     private UserSeeder Seeder(string? email, string? password)

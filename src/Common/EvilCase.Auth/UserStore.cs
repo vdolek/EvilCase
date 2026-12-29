@@ -28,30 +28,40 @@ internal sealed class UserStore(IDbSession dbSession) : IUserStore
         return await dbSession.Current.Users.IgnoreQueryFilters().AnyAsync(token);
     }
 
-    public async Task AddUser(User user, CancellationToken token)
+    public async Task AddUser(User user, string passwordHash, CancellationToken token)
     {
         dbSession.Current.Users.Add(user);
+        dbSession.Current.UserPasswords.Add(new() { UserId = user.Id, Hash = passwordHash });
 
         await dbSession.Current.SaveChangesAsync(token);
     }
 
+    public async Task<string?> FindPasswordHash(Guid userId, CancellationToken token)
+    {
+        return await dbSession.Current.UserPasswords
+            .Where(password => password.UserId == userId)
+            .Select(static password => password.Hash)
+            .SingleOrDefaultAsync(token);
+    }
+
     public async Task RehashPassword(Guid userId, string currentHash, string newHash, CancellationToken token)
     {
-        await dbSession.Current.Users
-            .IgnoreQueryFilters()
-            .Where(user => user.Id == userId)
-            .Where(user => user.PasswordHash == currentHash)
+        await dbSession.Current.UserPasswords
+            .Where(password => password.UserId == userId)
+            .Where(password => password.Hash == currentHash)
             .ExecuteUpdateAsync(
-                setters => setters.SetProperty(static user => user.PasswordHash, newHash),
+                setters => setters.SetProperty(static password => password.Hash, newHash),
                 token);
     }
 
     public async Task SetPasswordHash(Guid userId, string passwordHash, CancellationToken token)
     {
-        await dbSession.Current.Users
-            .Where(user => user.Id == userId)
+        // The subquery keeps the tenant filter of "Users".
+        await dbSession.Current.UserPasswords
+            .Where(password => password.UserId == userId)
+            .Where(password => dbSession.Current.Users.Any(user => user.Id == password.UserId))
             .ExecuteUpdateAsync(
-                setters => setters.SetProperty(static user => user.PasswordHash, passwordHash),
+                setters => setters.SetProperty(static password => password.Hash, passwordHash),
                 token);
     }
 }

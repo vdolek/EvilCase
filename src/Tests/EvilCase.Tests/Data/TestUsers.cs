@@ -17,13 +17,13 @@ internal static class TestUsers
         {
             TenantId = tenant.Id,
             Email = email,
-            PasswordHash = passwordHash,
             Role = UserRole.Admin,
         };
 
         context.Accounts.Add(account);
         context.Tenants.Add(tenant);
         context.Users.Add(user);
+        context.UserPasswords.Add(new() { UserId = user.Id, Hash = passwordHash });
         await context.SaveChangesAsync();
 
         // A later read must not be answered from the tracked row.
