@@ -358,11 +358,7 @@ html:has(.ec-gate) {
     }
 }
 
-.ec-modal-grip {
-    display: none;
-}
-
-/* Below lg the version is the last line of the overview, and the window a sheet dragged down by its grip. */
+/* Below lg the version is the last line of the overview, and the window a sheet. */
 @media (max-width: 991.98px) {
     .ec-version {
         display: none;
@@ -386,26 +382,15 @@ html:has(.ec-gate) {
         padding: 0 var(--ec-space-5);
     }
 
-    .ec-modal-sheet:has(.ec-modal-grip) {
+    .ec-modal-sheet:has(.ec-about) {
         width: auto;
 
         & .ec-modal-header {
-            padding: var(--ec-space-5) var(--ec-space-6);
-            touch-action: none;
+            padding: var(--ec-space-7) var(--ec-space-6) var(--ec-space-5);
         }
 
         & .ec-modal-body {
             padding: 0 var(--ec-space-6) max(var(--ec-space-8), env(safe-area-inset-bottom));
         }
-    }
-
-    .ec-modal-grip {
-        display: block;
-        width: var(--ec-grip-width);
-        height: var(--ec-space-1);
-        margin: var(--ec-space-3) auto 0;
-        border-radius: var(--ec-radius-pill);
-        background: var(--ec-border-strong);
-        touch-action: none;
     }
 }

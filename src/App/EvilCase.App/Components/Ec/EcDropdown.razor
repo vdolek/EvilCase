@@ -7,7 +7,8 @@
    padding, so Escape stays with the host, not a dialog around it. *@
 <div class="ec-dropdown-backdrop" @onclick="this.OnClose"></div>
 <div class="ec-dropdown" role="dialog" aria-label="@this.Title" tabindex="-1" @ref="this.panel">
-    <div class="ec-dropdown-head">
+    <EcSheetGrip OnClose="this.OnClose" />
+    <div class="ec-dropdown-head ec-sheet-handle">
         <span class="ec-dropdown-title">@this.Title</span>
         <button type="button" class="ec-dropdown-close" aria-label="Zavřít" @onclick="this.OnClose">
             <EcIcon Paths="@AppIcons.X" />

@@ -44,16 +44,10 @@ else
     public bool Large { get; set; }
 
     /// <summary>
-    /// A list in a window: 680 px wide on desktop, docked to the bottom edge as a sheet below lg.
+    /// A list in a window: 680 px wide on desktop, docked to the bottom edge as a sheet below lg, where a drag down closes it.
     /// </summary>
     [Parameter]
     public bool Sheet { get; set; }
-
-    /// <summary>
-    /// A <see cref="Sheet"/> shows a grip below lg and closes when dragged down by it or by the header.
-    /// </summary>
-    [Parameter]
-    public bool Draggable { get; set; }
 
     /// <summary>
     /// A <see cref="Large"/> dialog offers on desktop to fill the whole window; every opening starts at the normal size.
@@ -280,11 +274,11 @@ else
     private RenderFragment Frame()
     {
         return @<text>
-            @if (this.Draggable)
+            @if (this.Sheet)
             {
-                <div class="ec-modal-grip" aria-hidden="true"></div>
+                <EcSheetGrip OnClose="this.Close" />
             }
-            <div class="ec-modal-header">
+            <div class="@(this.Sheet ? "ec-modal-header ec-sheet-handle" : "ec-modal-header")">
                 @if (this.Heading is null)
                 {
                     <h2 class="ec-modal-title">@this.Title</h2>

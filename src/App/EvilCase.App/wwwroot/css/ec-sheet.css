@@ -1,0 +1,33 @@
+/* EcSheetGrip: the grip at the top of a sheet, over the padding of its head (SDD-020). */
+.ec-sheet-grip {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .ec-sheet-grip {
+        display: block;
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 1;
+        height: var(--ec-space-6);
+        touch-action: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: var(--ec-space-3);
+            left: 50%;
+            width: var(--ec-grip-width);
+            height: var(--ec-space-1);
+            border-radius: var(--ec-radius-pill);
+            background: var(--ec-border-strong);
+            translate: -50%;
+        }
+    }
+
+    .ec-sheet-handle {
+        touch-action: none;
+    }
+}

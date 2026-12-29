@@ -12,12 +12,17 @@
     }
     else
     {
-        <div class="ec-combobox-search">
+        @if (this.open)
+        {
+            <div class="ec-combobox-backdrop" @onclick="this.Close"></div>
+        }
+
+        <div class="@(this.open ? "ec-combobox-search ec-combobox-search-open" : "ec-combobox-search")">
             @if (this.open)
             {
-                <div class="ec-combobox-backdrop" @onclick="this.Close"></div>
                 @* Below lg the open field is a sheet at the bottom edge with a title and a close. *@
-                <div class="ec-combobox-sheet-head">
+                <EcSheetGrip OnClose="this.Close" />
+                <div class="ec-combobox-sheet-head ec-sheet-handle">
                     <span class="ec-combobox-sheet-title">@this.SheetTitle</span>
                     <button type="button" class="ec-combobox-sheet-done" @onclick="this.Close">Hotovo</button>
                 </div>

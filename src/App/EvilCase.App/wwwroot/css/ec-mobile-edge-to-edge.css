@@ -613,7 +613,7 @@
         height: var(--ec-touch-min);
     }
 
-    .ec-combobox-search:has(> .ec-combobox-backdrop) {
+    .ec-combobox-search-open {
         position: fixed;
         right: 0;
         bottom: calc(var(--ec-tabbar-height) + env(safe-area-inset-bottom));
@@ -621,27 +621,17 @@
         z-index: 52;
         flex-direction: column;
         max-height: calc(var(--ec-viewport-height) * 0.8);
-    }
-
-    /* The sheet's background lies above the backdrop, which is inside the sheet. */
-    .ec-combobox-search:has(> .ec-combobox-backdrop)::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 10;
         border-radius: var(--ec-radius-card) var(--ec-radius-card) 0 0;
         background: var(--ec-surface);
         box-shadow: var(--ec-shadow-sheet);
     }
 
     .ec-combobox-backdrop {
-        z-index: 9;
+        z-index: 51;
         background: var(--ec-overlay);
     }
 
     .ec-combobox-sheet-head {
-        position: relative;
-        z-index: 11;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -665,7 +655,7 @@
         cursor: pointer;
     }
 
-    .ec-combobox-search:has(> .ec-combobox-backdrop) .ec-input {
+    .ec-combobox-search-open .ec-input {
         flex: none;
         height: var(--ec-touch-min);
         margin: var(--ec-space-3) var(--ec-space-5);
@@ -813,10 +803,10 @@
         box-shadow: var(--ec-shadow-sheet);
     }
 
-    /* The versions panel keeps its own padding (ec-versions.css). */
+    /* The grip lies over the top padding. */
     .ec-menu.ec-menu-popup,
-    .ec-popover:where(:not(.ec-preview-versions-panel)) {
-        padding: var(--ec-space-3) 0;
+    .ec-popover {
+        padding: var(--ec-space-6) 0 var(--ec-space-3);
     }
 
     .ec-modal :is(.ec-popover, .ec-menu.ec-menu-popup) {

@@ -3,7 +3,7 @@
 <button type="button" class="ec-version @(this.OnOverview ? "ec-version-overview" : null)" aria-haspopup="dialog"
         aria-label="Verze @Build.Version" @onclick="() => this.open = true">@Build.Version</button>
 
-<EcModal Title="EvilCase" Sheet Draggable @bind-Open="this.open">
+<EcModal Title="EvilCase" Sheet @bind-Open="this.open">
     <Heading>
         <div class="ec-about-heading">
             <span class="ec-brand-mark"><EcIcon Paths="@AppIcons.Scale" /></span>

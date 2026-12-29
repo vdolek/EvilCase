@@ -16,7 +16,8 @@
     @* Below lg the panel is a sheet at the bottom edge with its own title, the switches of the toolbar and a close. *@
     <div class="ec-filter-backdrop" @onclick="this.Close"></div>
     <div id="@($"{this.InputPrefix}-filters")" class="ec-filter-panel">
-        <h2 class="ec-filter-sheet-title">Filtry</h2>
+        <EcSheetGrip OnClose="this.Close" />
+        <h2 class="ec-filter-sheet-title ec-sheet-handle">Filtry</h2>
         @if (this.ShowDates)
         {
             <div class="ec-filter-field">
