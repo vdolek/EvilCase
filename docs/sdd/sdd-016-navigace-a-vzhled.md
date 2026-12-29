@@ -27,7 +27,7 @@ URL nesou UUID entit, nikdy jejich čísla:
 | `/acts/{actId}/edit` | editace úkonu |
 | `/contacts` | kontakty |
 | `/contacts/{id}` | detail kontaktu |
-| `/settings` | přesměruje na `/settings/labels` |
+| `/settings` | na mobilu seznam sekcí nastavení, na desktopu přesměruje na `/settings/labels` (SDD-019) |
 | `/settings/labels` | nastavení, štítky (SDD-019) |
 | `/settings/api-tokens` | nastavení, API tokeny (SDD-019) |
 | `/settings/export` | nastavení, export dat tenanta (SDD-019, SDD-022) |

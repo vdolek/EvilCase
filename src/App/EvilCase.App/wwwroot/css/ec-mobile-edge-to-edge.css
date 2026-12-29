@@ -27,10 +27,12 @@
         border-radius: 0;
     }
 
-    /* A card right below the top bar or the title row has no line. */
+    /* A card right below the top bar, the title row or the link back has no line. */
     .ec-page > .ec-card:first-child,
     .ec-page > .ec-visually-hidden:first-child + .ec-card,
     .ec-page-header + .ec-card,
+    .ec-settings-nav + .ec-card,
+    .ec-settings-nav + .ec-account > .ec-card:first-child,
     .ec-page-header + :is(.ec-form-layout, .ec-detail-layout) > .ec-card:first-child,
     .ec-page-header + .ec-form-layout > :first-child > .ec-card:first-child {
         border-top: 0;
@@ -113,10 +115,6 @@
         .ec-case-link:hover {
             background: var(--ec-bg);
         }
-    }
-
-    .ec-settings-nav {
-        margin: var(--ec-space-4) var(--ec-space-4) var(--ec-space-1);
     }
 
     .ec-file-list {

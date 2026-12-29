@@ -292,6 +292,7 @@
     --ec-settings-col-count: 90px;
     --ec-settings-col-actions: 96px;
     --ec-settings-nav-gap: 10px;
+    --ec-settings-nav-row: 60px;
 
     /* API tokeny */
     --ec-token-col-scope: 140px;

@@ -26,9 +26,10 @@ ničem. Tutéž dvojici nese nejvýše jednou. Spis ani úkon nemá počet ští
 ### Nastavení
 
 Nastavení nese sekce Štítky (`/settings/labels`), API tokeny (`/settings/api-tokens`), Export
-(`/settings/export`) a Účet (`/settings/account`), každou na vlastní stránce se společnou navigací sekcí. Na desktopu je
-navigace svislým panelem, na mobilu přepínačem přes celou šířku bez nadpisu stránky. `/settings`
-přesměruje na Štítky.
+(`/settings/export`) a Účet (`/settings/account`), každou na vlastní stránce. Na desktopu je
+vedle sekce svislý panel se všemi sekcemi a `/settings` přesměruje na Štítky. Na mobilu je `/settings`
+seznam sekcí, řádek s ikonou, názvem a šipkou, a sekce má nad sebou návrat „‹ Nastavení“ místo nadpisu
+stránky.
 
 Sekce Štítky ukazuje štítky seřazené podle názvu, u každého počet spisů a počet úkonů, které ho
 nesou, a nechá štítek založit, přejmenovat, přebarvit a smazat. Název, který už nese jiný štítek,
@@ -85,6 +86,8 @@ spisu nebo úkonu, na každé šířce.
 - Zápis přidělení: přidání a odebrání po jednom / celá množina. Platí celá množina.
 - Nastavení: vlastní stránka / sekce v profilu uživatele. Platí vlastní stránky pod `/settings/`,
   jedna na sekci.
+- Sekce nastavení na mobilu: seznam sekcí / posuvný pás záložek / výběr ve spodním panelu. Platí seznam;
+  ukáže všechny sekce najednou a další sekce ho nezúží.
 
 ## Dopady
 

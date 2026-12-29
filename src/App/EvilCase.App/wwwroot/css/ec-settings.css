@@ -94,6 +94,14 @@
     }
 }
 
+.ec-settings-nav-icon {
+    display: flex;
+}
+
+.ec-settings-nav-chevron {
+    display: none;
+}
+
 .ec-export {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
