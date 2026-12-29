@@ -1,0 +1,52 @@
+@typeparam TValue
+@inherits InputBase<TValue>
+
+@* A form field for DateOnly or DateOnly?, always in the form 9. 12. 2026. *@
+<EcPicker Kind="EcPickerKind.Date" Title="@this.Title" Class="@this.PickerClass" Clearable="this.Clearable" InputClass="@this.FieldClass"
+          Text="@this.CurrentValueAsString" TextChanged="this.OnTextChanged" @attributes="this.AdditionalAttributes" />
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    /// <summary>
+    /// A modifier of the whole picker, such as its width.
+    /// </summary>
+    [Parameter]
+    public string? PickerClass { get; set; }
+
+    [Parameter]
+    public bool Clearable { get; set; }
+
+    private string FieldClass => string.IsNullOrEmpty(this.CssClass) ? "ec-input" : $"ec-input {this.CssClass}";
+
+    protected override string FormatValueAsString(TValue? value)
+    {
+        return value is DateOnly date ? DateText.Format(date) : string.Empty;
+    }
+
+    protected override bool TryParseValueFromString(string? value, out TValue result, out string validationErrorMessage)
+    {
+        validationErrorMessage = "Zadejte platné datum, například 9. 12. 2026.";
+
+        if (string.IsNullOrWhiteSpace(value) && Nullable.GetUnderlyingType(typeof(TValue)) is not null)
+        {
+            result = default!;
+            return true;
+        }
+
+        if (DateText.TryParse(value, out var date))
+        {
+            result = (TValue)(object)date;
+            return true;
+        }
+
+        result = default!;
+        return false;
+    }
+
+    private void OnTextChanged(string text)
+    {
+        this.CurrentValueAsString = text;
+    }
+}

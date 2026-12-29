@@ -1,0 +1,321 @@
+/* EcPicker: a text field for a day or a time with a calendar or a list of times, under the field from lg and as
+   a sheet at the bottom edge below lg (SDD-020). */
+.ec-picker {
+    position: relative;
+    min-width: 0;
+}
+
+.ec-picker-open {
+    z-index: 30;
+}
+
+.ec-picker-control {
+    position: relative;
+    z-index: 2;
+}
+
+.ec-picker-control > .ec-input {
+    width: 100%;
+    padding-right: calc(var(--ec-space-2) + var(--ec-control-sm));
+    font-variant-numeric: tabular-nums;
+}
+
+.ec-picker-button {
+    position: absolute;
+    top: 50%;
+    right: var(--ec-space-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ec-control-sm);
+    height: var(--ec-control-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ec-radius-md);
+    background: transparent;
+    color: var(--ec-text-muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.ec-picker-open .ec-picker-button {
+    background: var(--ec-accent-soft);
+    color: var(--ec-accent-text);
+}
+
+.ec-picker-tap,
+.ec-picker-sheet-head,
+.ec-picker-sheet-entry {
+    display: none;
+}
+
+.ec-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+/* ec-picker.ts places the panel under its field; it stays hidden until it has its place. */
+.ec-picker-panel {
+    position: fixed;
+    top: var(--ec-picker-y);
+    left: var(--ec-picker-x);
+    z-index: 3;
+    box-sizing: border-box;
+    padding: var(--ec-space-3);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-xl);
+    background: var(--ec-surface);
+    box-shadow: var(--ec-shadow-overlay);
+    font-family: var(--ec-font);
+}
+
+.ec-picker-panel:not([data-placed]) {
+    visibility: hidden;
+}
+
+.ec-calendar {
+    --ec-cell: var(--ec-calendar-cell);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ec-space-1);
+    width: calc(7 * var(--ec-cell));
+}
+
+.ec-calendar-head {
+    display: flex;
+    align-items: center;
+}
+
+.ec-calendar-month {
+    flex: 1 1 auto;
+    font-size: var(--ec-text-md);
+    font-weight: var(--ec-weight-semibold);
+    text-align: center;
+}
+
+.ec-calendar-nav,
+.ec-calendar-day,
+.ec-calendar-action,
+.ec-time-option {
+    border: 0;
+    background: transparent;
+    font-family: var(--ec-font);
+    color: var(--ec-text);
+    cursor: pointer;
+}
+
+.ec-calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ec-cell);
+    height: var(--ec-cell);
+    padding: 0;
+    border-radius: var(--ec-radius-md);
+    color: var(--ec-text-muted);
+}
+
+.ec-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, var(--ec-cell));
+}
+
+.ec-calendar-weekday {
+    padding: var(--ec-space-1) 0;
+    font-size: var(--ec-text-xs);
+    font-weight: var(--ec-weight-semibold);
+    color: var(--ec-text-muted);
+    text-align: center;
+}
+
+.ec-calendar-day {
+    height: var(--ec-cell);
+    padding: 0;
+    border-radius: var(--ec-radius-md);
+    font-size: var(--ec-text-md);
+    font-variant-numeric: tabular-nums;
+}
+
+.ec-calendar-day-other {
+    color: var(--ec-text-faint);
+}
+
+.ec-calendar-day-today {
+    box-shadow: inset 0 0 0 var(--ec-border-thick) var(--ec-accent);
+    font-weight: var(--ec-weight-semibold);
+    color: var(--ec-accent-text);
+}
+
+.ec-calendar-day-chosen {
+    background: var(--ec-accent);
+    font-weight: var(--ec-weight-semibold);
+    color: var(--ec-on-accent);
+}
+
+.ec-calendar-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--ec-space-1);
+    padding-top: var(--ec-space-2);
+    border-top: 1px solid var(--ec-border-subtle);
+}
+
+.ec-calendar-action {
+    height: var(--ec-control-sm);
+    padding: 0 var(--ec-space-3);
+    border-radius: var(--ec-radius-md);
+    font-size: var(--ec-text-md);
+    font-weight: var(--ec-weight-medium);
+    color: var(--ec-accent-text);
+}
+
+.ec-calendar-clear {
+    color: var(--ec-text-muted);
+}
+
+.ec-time-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: var(--ec-picker-time-width);
+    max-height: var(--ec-picker-time-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.ec-time-option {
+    flex: none;
+    height: var(--ec-control-md);
+    padding: 0 var(--ec-space-3);
+    border-radius: var(--ec-radius-md);
+    font-size: var(--ec-text-md);
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+}
+
+.ec-time-option-chosen {
+    background: var(--ec-accent);
+    font-weight: var(--ec-weight-semibold);
+    color: var(--ec-on-accent);
+}
+
+@media (hover: hover) {
+    .ec-calendar-nav:hover,
+    .ec-calendar-day:not(.ec-calendar-day-chosen):hover,
+    .ec-calendar-action:hover,
+    .ec-time-option:not(.ec-time-option-chosen):hover {
+        background: var(--ec-surface-sunken);
+    }
+}
+
+.ec-calendar-nav:focus-visible,
+.ec-calendar-day:focus-visible,
+.ec-calendar-action:focus-visible,
+.ec-time-option:focus-visible,
+.ec-picker-button:focus-visible {
+    outline: none;
+    box-shadow: var(--ec-focus-ring);
+}
+
+/* Below lg a tap anywhere on the field opens the sheet; the field itself takes no focus and raises no keyboard. */
+@media (max-width: 991.98px) {
+    .ec-picker-tap {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .ec-picker-open .ec-picker-control {
+        z-index: auto;
+    }
+
+    .ec-picker-backdrop {
+        z-index: 4;
+        background: var(--ec-overlay);
+    }
+
+    .ec-picker-panel,
+    .ec-picker-panel:not([data-placed]) {
+        visibility: visible;
+    }
+
+    .ec-picker-panel {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: calc(var(--ec-tabbar-height) + env(safe-area-inset-bottom));
+        left: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        max-height: calc(var(--ec-viewport-height) * 0.9);
+        padding: 0 0 var(--ec-space-4);
+        border: 0;
+        border-radius: var(--ec-radius-card) var(--ec-radius-card) 0 0;
+        box-shadow: var(--ec-shadow-sheet);
+        overflow-y: auto;
+    }
+
+    .ec-picker-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--ec-space-3) var(--ec-space-2) 0 var(--ec-space-5);
+    }
+
+    .ec-picker-sheet-title {
+        font-size: var(--ec-text-xl);
+        font-weight: var(--ec-weight-semibold);
+    }
+
+    .ec-picker-sheet-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--ec-touch-min);
+        height: var(--ec-touch-min);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ec-text);
+        cursor: pointer;
+    }
+
+    .ec-picker-sheet-entry {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ec-space-2);
+        padding: var(--ec-space-2) var(--ec-space-5) var(--ec-space-3);
+    }
+
+    .ec-picker-sheet-entry .ec-input {
+        height: var(--ec-touch-min);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ec-calendar {
+        --ec-cell: var(--ec-calendar-cell-mobile);
+        align-self: center;
+    }
+
+    .ec-calendar-action {
+        height: var(--ec-touch-min);
+    }
+
+    .ec-time-list {
+        width: auto;
+        max-height: var(--ec-picker-time-height-mobile);
+        padding: 0 var(--ec-space-5);
+    }
+
+    .ec-time-option {
+        height: var(--ec-touch-min);
+    }
+}

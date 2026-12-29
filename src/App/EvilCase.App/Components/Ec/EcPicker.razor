@@ -1,0 +1,271 @@
+@using System.Diagnostics
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JSRuntime
+
+@* A text field for a day or a time with a calendar or a list of times. From lg a click into the field opens the panel
+   under it and typing goes on; below lg a tap anywhere on the field opens the panel as a sheet without the keyboard,
+   and the sheet has its own field to type in. *@
+<div class="@this.PickerClass" data-ec-keeps-escape="@(this.open ? string.Empty : null)">
+    <div class="ec-picker-control" @ref="this.control">
+        <input @attributes="this.InputAttributes" class="@this.InputClass" type="text" inputmode="decimal" autocomplete="off"
+               placeholder="@this.Placeholder" value="@this.text"
+               @onclick="this.Open" @oninput="this.OnInput" @onchange="this.OnChange"
+               @onkeydown="this.OnKeyDown" />
+        <button type="button" class="ec-picker-button" tabindex="-1" aria-label="@this.ButtonLabel" @onclick="this.Toggle">
+            <EcIcon Paths="@(this.Kind == EcPickerKind.Date ? AppIcons.Calendar : AppIcons.Clock)" Size="EcIconSize.Small" />
+        </button>
+        <button type="button" class="ec-picker-tap" tabindex="-1" aria-hidden="true" @onclick="this.Open"></button>
+    </div>
+    @if (this.open)
+    {
+        <div class="ec-picker-backdrop" @onclick="this.Close"></div>
+        <div class="ec-picker-panel" role="dialog" aria-label="@this.Title" @ref="this.panel" @onkeydown="this.OnPanelKeyDown">
+            <div class="ec-picker-sheet-head">
+                <span class="ec-picker-sheet-title">@this.Title</span>
+                <button type="button" class="ec-picker-sheet-close" aria-label="Zavřít" @onclick="this.Close">
+                    <EcIcon Paths="@AppIcons.X" />
+                </button>
+            </div>
+            <div class="ec-picker-sheet-entry">
+                <input class="ec-input" type="text" inputmode="decimal" autocomplete="off" aria-label="@this.Title"
+                       placeholder="@this.Placeholder" value="@this.text"
+                       @oninput="this.OnInput" @onchange="this.OnChange" @onkeydown="this.OnKeyDown" />
+                <span class="ec-field-hint">@this.EntryHint</span>
+            </div>
+            @if (this.Kind == EcPickerKind.Date)
+            {
+                <EcCalendar Value="this.Day" Today="DateOnly.FromDateTime(DateTime.Now)" Clearable="this.Clearable"
+                            OnPick="day => this.Pick(DateText.Format(day))" OnClear="() => this.Pick(string.Empty)" />
+            }
+            else
+            {
+                <EcTimeList Value="this.Time" OnPick="time => this.Pick(TimeText.Format(time))" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required EcPickerKind Kind { get; set; }
+
+    /// <summary>
+    /// The name of the panel and of the sheet below lg, e.g. „Datum úkonu".
+    /// </summary>
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    /// <summary>
+    /// The text the field shows; a text that is no day or time stays as typed until it changes.
+    /// </summary>
+    [Parameter]
+    public string Text { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The committed text: a recognised day or time rewritten in its form, anything else as typed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> TextChanged { get; set; }
+
+    /// <summary>
+    /// Whether the calendar offers Vymazat, for a field that may stay empty.
+    /// </summary>
+    [Parameter]
+    public bool Clearable { get; set; }
+
+    [Parameter]
+    public string InputClass { get; set; } = "ec-input";
+
+    /// <summary>
+    /// A modifier of the whole picker, such as its width.
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// The id, aria-invalid and the like of the field.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? InputAttributes { get; set; }
+
+    private string text = string.Empty;
+
+    private ElementReference control;
+
+    private ElementReference panel;
+
+    private IJSObjectReference? module;
+
+    // The panel's place while it is open.
+    private IJSObjectReference? following;
+
+    private bool placing;
+
+    // Counts the openings, so a place asked for an earlier panel is let go.
+    private int openings;
+
+    private bool disposed;
+
+    private string? receivedText;
+
+    private bool open;
+
+    private string PickerClass => $"ec-picker{(this.open ? " ec-picker-open" : "")}{(this.Class is null ? "" : " " + this.Class)}";
+
+    private string Placeholder => this.Kind == EcPickerKind.Date ? "d. m. rrrr" : "h:mm";
+
+    private string ButtonLabel => this.Kind == EcPickerKind.Date ? "Vybrat datum" : "Vybrat čas";
+
+    private string EntryHint => this.Kind == EcPickerKind.Date ? "Napište datum, nebo ho vyberte v kalendáři." : "Napište čas, nebo ho vyberte ze seznamu.";
+
+    private DateOnly? Day => DateText.TryParse(this.text, out var day) ? day : null;
+
+    private TimeOnly? Time => TimeText.TryParse(this.text, out var time) ? time : null;
+
+    public async ValueTask DisposeAsync()
+    {
+        this.disposed = true;
+        await this.StopFollowing();
+
+        if (this.module is not null)
+            await this.module.DisposeAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!this.open)
+        {
+            await this.StopFollowing();
+            return;
+        }
+
+        if (this.following is not null || this.placing)
+            return;
+
+        // The panel may close, open anew or leave with the page while the module answers.
+        var opening = this.openings;
+        IJSObjectReference? following = null;
+        this.placing = true;
+        try
+        {
+            this.module ??= await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-picker.js");
+            if (this.Current(opening))
+                following = await this.module.InvokeAsync<IJSObjectReference>("follow", this.control, this.panel);
+        }
+        finally
+        {
+            this.placing = false;
+        }
+
+        if (following is not null && this.Current(opening))
+        {
+            this.following = following;
+            return;
+        }
+
+        if (following is not null)
+        {
+            await following.InvokeVoidAsync("stop");
+            await following.DisposeAsync();
+        }
+
+        if (this.open && !this.disposed)
+            this.StateHasChanged();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (this.Text == this.receivedText)
+            return;
+
+        this.receivedText = this.Text;
+        this.text = this.Text;
+    }
+
+    private bool Current(int opening)
+    {
+        return this.open && opening == this.openings && !this.disposed;
+    }
+
+    private async Task StopFollowing()
+    {
+        if (this.following is null)
+            return;
+
+        await this.following.InvokeVoidAsync("stop");
+        await this.following.DisposeAsync();
+        this.following = null;
+    }
+
+    private void Open()
+    {
+        if (!this.open)
+            this.openings++;
+
+        this.open = true;
+    }
+
+    private void Close()
+    {
+        this.open = false;
+    }
+
+    private void Toggle()
+    {
+        if (this.open)
+            this.Close();
+        else
+            this.Open();
+    }
+
+    private void OnInput(ChangeEventArgs args)
+    {
+        this.text = args.Value as string ?? string.Empty;
+    }
+
+    private async Task OnChange(ChangeEventArgs args)
+    {
+        await this.Commit(args.Value as string ?? string.Empty);
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "Escape" or "Tab":
+                this.open = false;
+                break;
+
+            // While the panel is open Enter closes it; ec-picker.ts, which index.html loads, keeps it from submitting the form.
+            case "Enter" when this.open:
+                this.open = false;
+                await this.Commit(this.text);
+                break;
+        }
+    }
+
+    private void OnPanelKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+            this.open = false;
+    }
+
+    private async Task Pick(string picked)
+    {
+        this.open = false;
+        await this.Commit(picked);
+    }
+
+    private async Task Commit(string typed)
+    {
+        this.text = this.Kind switch
+        {
+            EcPickerKind.Date => DateText.TryParse(typed, out var day) ? DateText.Format(day) : typed.Trim(),
+            EcPickerKind.Time => TimeText.TryParse(typed, out var time) ? TimeText.Format(time) : typed.Trim(),
+            _ => throw new UnreachableException(),
+        };
+
+        await this.TextChanged.InvokeAsync(this.text);
+    }
+}

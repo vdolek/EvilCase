@@ -23,3 +23,11 @@ export function restore(element: HTMLElement, position: number) {
 export function scrollActiveIntoView(list: Element | null) {
     list?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
 }
+
+// The option stands in the middle of its list, which is positioned, without scrolling the page.
+export function centerInList(option: HTMLElement | null) {
+    const list = option?.parentElement;
+    if (!option || !list) return;
+
+    list.scrollTop = option.offsetTop - (list.clientHeight - option.offsetHeight) / 2;
+}
