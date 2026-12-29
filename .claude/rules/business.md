@@ -34,3 +34,9 @@ on `TenantId` and leads its unique indexes with it. The user carries the filter,
 e-mail is unique deployment-wide, and a lookup before a tenant is known ignores the filter.
 `SaveChanges` refuses another tenant's row, fills a user-owned row's `UserId` from it and refuses
 another user's row. Work outside a request enters both ids at once.
+
+## Secrets
+
+The exception from `server.md`: a secret the user enters for the application's own use, such as the
+API key of the AI provider, stands in the database (EC-0044). It is encrypted through
+`ISecretCipher`, sits in a table without history and never leaves in a response, an export or a log.
