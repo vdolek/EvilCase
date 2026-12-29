@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EvilBrains.EvilCase.Api.Controllers;
 
 /// <summary>
-/// The tenant's AI settings: every user reads them, an administrator changes them, an API token never reaches here
+/// The tenant's AI settings and spend: every user reads them, an administrator changes them, an API token never reaches here
 /// (SDD-006).
 /// </summary>
 [ApiController]
@@ -55,5 +55,12 @@ public class AiController : ControllerBase
     public async Task<ActionResult> DeleteAiKey([FromServices] IAiSettingsWriter writer, CancellationToken token)
     {
         return this.Answer(OutcomeProblems.Of(await writer.DeleteKey(token), AiProblems.KeyMissing));
+    }
+
+    [HttpGet("usage")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<AiUsageResponse> GetAiUsage([FromServices] IAiUsageReader reader, [FromQuery] AiUsageRequest request, CancellationToken token)
+    {
+        return await reader.ReadUsage(request, token);
     }
 }

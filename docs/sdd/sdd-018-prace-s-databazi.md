@@ -44,8 +44,8 @@ a refresh tokeny filtr nemají a jmenují řádku jejím id.
   operátorem a časem, i po smazání původního řádku. `RefreshTokens` historii nemá: rotují při
   každém refreshi a nesou hash tokenu. `FileLinks` také ne: žijí deset minut a nesou hash
   odkazu (SDD-023). `TenantAiKeys` nesou zašifrovaný API klíč a nahrazený klíč po sobě nic nenechá
-  (SDD-024).
-- Historický řádek je jen k čtení, žádný zápis ho nezmění ani nesmaže.
+  (SDD-024). `AiUsages` historii nepotřebuje: řádek se nemění a nemaže.
+- Historický řádek a řádek `AiUsages` jsou jen k čtení, databáze jejich změnu i smazání odmítne.
 - Operátor je ten, kdo byl přihlášený v okamžiku zápisu, ne vlastník řádku.
 
 ### Migrace

@@ -46,6 +46,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<TenantAiKey> TenantAiKeys => this.Set<TenantAiKey>();
 
+    public DbSet<AiUsage> AiUsages => this.Set<AiUsage>();
+
     /// <summary>
     /// The cases above the case, as a query root; a projection calls <see cref="DatabaseFunctions.CaseAncestors"/>.
     /// </summary>

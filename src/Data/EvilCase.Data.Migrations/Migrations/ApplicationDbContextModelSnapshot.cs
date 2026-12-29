@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261229030734_TenantAi";
+        public override string LastMigrationId => "20261229031831_AiUsage";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -36,6 +36,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActDirection", new[] { "Incoming", "Outgoing" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActStatus", new[] { "InProgress", "Sent" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProvider", new[] { "Anthropic" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiPurpose", new[] { "FileTranscription" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ApiTokenScope", new[] { "ReadOnly", "ReadWrite" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
@@ -135,6 +136,61 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         {
                             t.HasCheckConstraint("CK_Acts_DirectionWithContact", "(\"Direction\" IS NULL) = (\"ContactId\" IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.AiUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("CacheReadTokens")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CacheWriteTokens")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("Cost")
+                        .HasPrecision(20, 10)
+                        .HasColumnType("numeric(20,10)");
+
+                    b.Property<DateTime>("Created")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("InputTokens")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<long>("OutputTokens")
+                        .HasColumnType("bigint");
+
+                    b.Property<AiProvider>("Provider")
+                        .HasColumnType("\"AiProvider\"");
+
+                    b.Property<AiPurpose>("Purpose")
+                        .HasColumnType("\"AiPurpose\"");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("Updated")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TenantId", "Created");
+
+                    b.ToTable("AiUsages");
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.ApiToken", b =>
@@ -885,6 +941,21 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Navigation("Case");
 
                     b.Navigation("Contact");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.AiUsage", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.ApiToken", b =>
