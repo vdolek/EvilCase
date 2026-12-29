@@ -2,7 +2,7 @@
 
 A case-file system for administrative and legal proceedings.
 
-.NET 11, PostgreSQL, secrets from environment variables. `src/global.json` pins the SDK;
+.NET 11, PostgreSQL, deployment secrets from environment variables. `src/global.json` pins the SDK;
 `.claude/hooks/session-start.sh` takes the image tag from it.
 Node.js 26+ and pnpm are build prerequisites: the App build runs `pnpm install` and generates the gitignored `wwwroot/lib`, `wwwroot/fonts`, `wwwroot/js` (compiled from `ts/`) and `wwwroot/icons`.
 
@@ -14,9 +14,10 @@ every other path. `Api/EvilCase.Api` is the API as a library, `Api.Client` the t
 `Api.Client.Generator` generates from the controllers, `Api.Contract` the shared DTOs.
 `App/EvilCase.App` is the Blazor WebAssembly frontend. `Business/EvilCase.Business` holds the
 business logic, `Business/EvilCase.Domain` the dependency-free shared kernel, `Common/EvilCase.Auth`
-authentication, `Common/EvilCase.Files` file storage on disk, `Common/EvilCase.Analyzers` the code
-analyzers. `Data/EvilCase.Data` is the EF Core model (PostgreSQL) and the way to the database;
-`Data.Migrations` its migrations. `Tests/EvilCase.Tests` holds the tests (NUnit).
+authentication, `Common/EvilCase.Files` file storage on disk, `Common/EvilCase.Ai` the way to the AI
+provider, `Common/EvilCase.Analyzers` the code analyzers. `Data/EvilCase.Data` is the EF Core model
+(PostgreSQL) and the way to the database; `Data.Migrations` its migrations. `Tests/EvilCase.Tests`
+holds the tests (NUnit).
 
 The rules are in `.claude/rules/` and load themselves — always, or when a file in their area is
 read. Detail sits next to what it describes: `docs/sdd/`, `docs/adr/`, `deploy/README.md` and the
