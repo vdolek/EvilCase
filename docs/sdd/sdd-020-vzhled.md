@@ -72,6 +72,12 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
   se panel otevře pod polem po kliku do pole i na ikonu a psát jde dál; Enter ho zavře bez odeslání
   formuláře. Pod `lg` otevře klepnutí na pole list zespodu bez klávesnice s vlastním polem na psaní.
   Formulář ho používá jako `EcInputDate` a `EcInputTime` (EC-0046).
+- `EcSelect` — výběr jedné hodnoty ze seznamu. Pole i každá položka nese ikonu, stav spisu barevnou
+  tečku; v liště seznamu stojí v poli i jeho jméno. Od `lg` se seznam otevře pod polem, nahoru, když
+  se dolů nevejde, a je aspoň tak široký jako pole. Vybraná položka je v barvě akcentu s fajfkou.
+  Pole otevře klik, Enter, mezerník i šipka; šipky a písmeno chodí mezi položkami, Enter vybere, Esc
+  i klik mimo zavřou beze změny. Pod `lg` je seznam spodní panel s nadpisem a zavřením, klepnutí
+  vybere a zavře. Formulář ho používá jako `EcInputSelect` (EC-0047).
 - `EcEmptyState` — ikona, věta, volitelná výzva k založení.
 - `EcFileIcon` — dlaždice s ikonou typu souboru, bez textu přípony; ikonu i barvu určuje
   přípona (SDD-012). Soubor nese tutéž ikonu všude, kde ho aplikace ukazuje.
@@ -231,6 +237,7 @@ a na jednu věc, například editor nebo náhled souboru; komponenta ho schová 
   vlastní primitiva.
 - Modál: knihovna / nativní prvek prohlížeče. Platí nativní `dialog`.
 - Datum a čas: nativní `input type="date"` / vlastní pole. Platí vlastní `EcPicker` (EC-0046).
+- Výběr ze seznamu: nativní `select` / vlastní. Platí vlastní `EcSelect` (EC-0047).
 - Šířka obsahu: bez omezení / strop. Platí strop 1680 px.
 - Popis spisu: postranní sloupec / pod názvem. Platí pod názvem.
 - Soubory a komentáře úkonu: samostatný panel / uvnitř úkonu. Platí uvnitř úkonu.

@@ -7,6 +7,15 @@ namespace EvilBrains.EvilCase.App.Models;
 
 public static class ActDirectionDisplay
 {
+    /// <summary>
+    /// The choices of an act list; the first shows every act.
+    /// </summary>
+    public static IReadOnlyList<EcSelectOption<ActDirection?>> FilterOptions { get; } =
+    [
+        new(Value: null, "Vše") { Icon = AppIcons.List },
+        .. Enum.GetValues<ActDirection>().Select(static direction => new EcSelectOption<ActDirection?>(direction, Text(direction)) { Icon = Icon(direction), Tone = Tone(direction) }),
+    ];
+
     public static string Text(ActDirection? direction)
     {
         return direction switch

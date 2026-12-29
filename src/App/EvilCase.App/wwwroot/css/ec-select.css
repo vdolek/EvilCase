@@ -1,0 +1,234 @@
+/* EcSelect: a choice from a list. The field is a button with the chosen option (SDD-020). */
+.ec-select-button {
+    display: flex;
+    align-items: center;
+    gap: var(--ec-space-3);
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--ec-control-form);
+    padding: 0 var(--ec-space-4);
+    border: 1px solid var(--ec-border-strong);
+    border-radius: var(--ec-radius-lg);
+    background: var(--ec-surface);
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-md);
+    color: var(--ec-text);
+    text-align: left;
+    cursor: pointer;
+
+    & > .ec-icon {
+        flex: none;
+        margin-left: auto;
+        color: var(--ec-text-muted);
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: var(--ec-accent);
+        box-shadow: var(--ec-focus-ring);
+    }
+
+    /* Blazor marks a field that failed validation with the invalid class and aria-invalid. */
+    &:is(.invalid, [aria-invalid="true"]) {
+        border-color: var(--ec-danger-text);
+    }
+
+    &:is(.invalid, [aria-invalid="true"]):focus-visible {
+        box-shadow: var(--ec-focus-ring-danger);
+    }
+
+    &:disabled {
+        background: var(--ec-surface-sunken);
+        color: var(--ec-text-soft);
+        cursor: default;
+    }
+}
+
+@media (hover: hover) {
+    .ec-select-button:enabled:not(.invalid, [aria-invalid="true"]):hover {
+        border-color: var(--ec-text-subtle);
+    }
+}
+
+.ec-select-open > .ec-select-button {
+    border-color: var(--ec-accent);
+    box-shadow: var(--ec-focus-ring);
+
+    & > .ec-icon {
+        transform: rotate(180deg);
+    }
+}
+
+.ec-select-text {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ec-select-name {
+    flex: none;
+    font-size: var(--ec-text-xs);
+    color: var(--ec-text-muted);
+}
+
+/* In the toolbar of a list the name stands inside the field. */
+.ec-select-named > .ec-select-button {
+    height: var(--ec-control-md);
+    border-radius: var(--ec-radius-md);
+    font-size: var(--ec-text-sm);
+    font-weight: var(--ec-weight-medium);
+}
+
+/* Only below lg, where it replaces the switch. */
+.ec-select-narrow {
+    display: none;
+}
+
+.ec-select-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ec-icon-md);
+    color: var(--ec-text-muted);
+}
+
+.ec-select-dot {
+    width: var(--ec-space-3);
+    height: var(--ec-space-3);
+    border-radius: var(--ec-radius-pill);
+    background: var(--ec-select-dot-color, currentColor);
+}
+
+.ec-select-icon-active {
+    --ec-select-dot-color: var(--ec-active-dot);
+    color: var(--ec-active-text);
+}
+
+.ec-select-icon-waiting {
+    --ec-select-dot-color: var(--ec-waiting-dot);
+    color: var(--ec-waiting-text);
+}
+
+.ec-select-icon-closed {
+    --ec-select-dot-color: var(--ec-closed-dot);
+    color: var(--ec-closed-text);
+}
+
+.ec-select-icon-incoming {
+    color: var(--ec-incoming-text);
+}
+
+.ec-select-icon-outgoing {
+    color: var(--ec-outgoing-text);
+}
+
+.ec-select-icon-authority {
+    color: var(--ec-authority-text);
+}
+
+.ec-select-icon-official {
+    color: var(--ec-official-text);
+}
+
+.ec-select-icon-person {
+    color: var(--ec-person-text);
+}
+
+.ec-select-icon-current {
+    color: var(--ec-accent-text);
+}
+
+.ec-select > .ec-dropdown {
+    min-width: var(--ec-dropdown-field-width);
+}
+
+@media (min-width: 992px) {
+    .ec-select > .ec-dropdown {
+        padding: var(--ec-space-2);
+    }
+}
+
+.ec-select-options {
+    display: flex;
+    flex-direction: column;
+    max-height: var(--ec-combobox-max-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.ec-select-option {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ec-space-3);
+    height: var(--ec-control-md);
+    padding: 0 var(--ec-space-3);
+    border: 0;
+    border-radius: var(--ec-radius-md);
+    background: transparent;
+    font-family: var(--ec-font);
+    font-size: var(--ec-text-md);
+    color: var(--ec-text);
+    text-align: left;
+    cursor: pointer;
+
+    & > .ec-icon {
+        flex: none;
+        margin-left: auto;
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        background: var(--ec-accent-soft);
+    }
+}
+
+.ec-select-option-chosen {
+    font-weight: var(--ec-weight-semibold);
+    color: var(--ec-accent-text);
+}
+
+@media (hover: hover) {
+    .ec-select-option:not(:focus-visible):hover {
+        background: var(--ec-surface-sunken);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .ec-select-button {
+        font-size: var(--ec-text-lg);
+    }
+
+    /* A named select shows its value whole; what does not fit the row wraps to the next one. */
+    .ec-select-named {
+        display: block;
+        flex: 1 1 auto;
+
+        & > .ec-select-button {
+            height: var(--ec-touch-min);
+            border-radius: var(--ec-radius-lg);
+            font-size: var(--ec-text-lg);
+        }
+    }
+
+    .ec-select-options {
+        max-height: none;
+    }
+
+    .ec-select-option {
+        gap: var(--ec-space-4);
+        height: var(--ec-select-option-mobile);
+        padding: 0 var(--ec-space-5);
+        border-radius: 0;
+        font-size: var(--ec-text-lg);
+    }
+
+    .ec-select-option-chosen {
+        background: var(--ec-surface-sunken);
+    }
+}

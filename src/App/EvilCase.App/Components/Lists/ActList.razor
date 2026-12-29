@@ -20,6 +20,7 @@
                 Header = this.DateHeader,
                 Width = "var(--ec-list-col-date)",
                 SortKey = nameof(ActSortKey.Date),
+                Icon = AppIcons.Calendar,
                 CellClass = "ec-cell-num ec-cell-date",
                 Cell = item =>@<text>@DateDisplay.Text(item.Date)</text>,
             },
@@ -28,6 +29,7 @@
                 Header = "Úkon a spis",
                 Width = "minmax(0, 1fr)",
                 SortKey = nameof(ActSortKey.Title),
+                Icon = AppIcons.FileText,
                 Primary = true,
                 CellClass = "ec-cell-stack",
                 Cell = item =>@<text>
@@ -43,6 +45,7 @@
                 Header = "Úkon a kontakt",
                 Width = "minmax(0, 1fr)",
                 SortKey = nameof(ActSortKey.Title),
+                Icon = AppIcons.FileText,
                 Primary = true,
                 CellClass = "ec-cell-stack",
                 Cell = item =>@<text>
@@ -129,6 +132,7 @@
                 Header = "Změněno",
                 Width = "var(--ec-list-col-moment)",
                 SortKey = nameof(ActSortKey.Changed),
+                Icon = AppIcons.Clock,
                 CellClass = "ec-cell-num ec-cell-changed",
                 Cell = item =>@<ChangedMoment Moment="item.Changed" />,
             },
@@ -160,17 +164,10 @@
         @if (this.ShowDirectionFilter)
         {
             @* Below lg a select takes the switch's place. *@
-            <label class="ec-select-labeled ec-select-narrow" for="@($"{this.InputPrefix}-direction")">
-                <span class="ec-select-labeled-name">Směr</span>
-                <select id="@($"{this.InputPrefix}-direction")" class="ec-select" @onchange="this.OnDirectionSelected">
-                    @foreach (var value in DirectionFilters)
-                    {
-                        <option value="@(value?.ToString() ?? "")" selected="@(this.direction == value)">@(value is null ? "Vše" : ActDirectionDisplay.Text(value))</option>
-                    }
-                </select>
-            </label>
+            <EcSelect TValue="ActDirection?" id="@($"{this.InputPrefix}-direction")" Class="ec-select-narrow" Name="Směr" Title="Směr"
+                      Options="ActDirectionDisplay.FilterOptions" Value="this.direction" ValueChanged="this.SetDirection" />
             <div class="ec-segmented ec-segmented-compact" role="group" aria-label="Směr úkonu">
-                @foreach (var value in DirectionFilters)
+                @foreach (var (value, text) in ActDirectionDisplay.FilterOptions)
                 {
                     var suffix = value is null ? "all" : ActDirectionDisplay.Css(value.Value);
 
@@ -180,7 +177,7 @@
                         {
                             <EcIcon Paths="@ActDirectionDisplay.Icon(value.Value)" Size="EcIconSize.Small" />
                         }
-                        @(value is null ? "Vše" : ActDirectionDisplay.Text(value))
+                        @text
                     </button>
                 }
             </div>
@@ -188,15 +185,8 @@
 
         @if (this.ShowStatusFilter)
         {
-            <label class="ec-select-labeled" for="@($"{this.InputPrefix}-status")">
-                <span class="ec-select-labeled-name">Stav</span>
-                <select id="@($"{this.InputPrefix}-status")" class="ec-select" @onchange="this.OnStatusSelected">
-                    @foreach (var value in Enum.GetValues<ActStatusFilter>())
-                    {
-                        <option value="@value" selected="@(value == this.status)">@ActStatusDisplay.FilterText(value)</option>
-                    }
-                </select>
-            </label>
+            <EcSelect TValue="ActStatusFilter" id="@($"{this.InputPrefix}-status")" Name="Stav" Title="Stav" Options="ActStatusDisplay.FilterOptions"
+                      Value="this.status" ValueChanged="this.SetStatus" />
         }
 
         @if (this.ShowDates || this.ShowLabelFilter)
@@ -248,8 +238,6 @@
 
 @code {
     private const string FilteredEmptyText = "Filtru neodpovídá žádný úkon.";
-
-    private static readonly ActDirection?[] DirectionFilters = [null, ActDirection.Incoming, ActDirection.Outgoing];
 
     [Parameter, EditorRequired]
     public required IReadOnlyList<ActColumn> Columns { get; set; }
@@ -422,14 +410,9 @@
         return this.ReloadFirstPage();
     }
 
-    private Task OnDirectionSelected(ChangeEventArgs args)
+    private Task SetStatus(ActStatusFilter value)
     {
-        return this.SetDirection(EnumName.ParseOrDefault<ActDirection>(args.Value as string));
-    }
-
-    private Task OnStatusSelected(ChangeEventArgs args)
-    {
-        this.status = EnumName.Parse<ActStatusFilter>(args.Value as string ?? "");
+        this.status = value;
 
         return this.ReloadFirstPage();
     }

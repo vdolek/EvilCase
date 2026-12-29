@@ -1,0 +1,223 @@
+@using EvilBrains.EvilCase.App.Search
+@typeparam TValue
+
+@* A choice from a list. The field is a button with the chosen option; from lg the options stand under it, below lg in
+   a sheet. Not an EcButton: the focus returns to the field, which needs its element reference. *@
+<div class="@this.CssClass" data-ec-keeps-escape="@(this.open ? string.Empty : null)" @onkeydown="this.OnAnyKeyDown">
+    <button @attributes="this.FieldAttributes" type="button" class="@this.FieldClass"
+            aria-haspopup="listbox" aria-expanded="@(this.open ? "true" : "false")" @ref="this.field" @onclick="this.Open" @onkeydown="this.OnFieldKeyDown">
+        @if (this.Name is not null)
+        {
+            <span class="ec-select-name">@this.Name</span>
+        }
+        @if (this.ChosenIndex >= 0)
+        {
+            var chosen = this.Options[this.ChosenIndex];
+
+            @Mark(chosen)
+            <span class="ec-select-text">@chosen.Text</span>
+        }
+        <EcIcon Paths="@AppIcons.ChevronDown" />
+    </button>
+    @if (this.open)
+    {
+        <EcDropdown Field="this.field" Title="@this.Title" OnClose="this.Close" OnPlaced="() => this.FocusOption(this.active)">
+            <div class="ec-select-options" role="listbox" aria-label="@this.Title"
+                 @onkeydown="this.OnKeyDown" @onkeydown:preventDefault>
+                @for (var index = 0; index < this.Options.Count; index++)
+                {
+                    var position = index;
+                    var option = this.Options[position];
+                    var isChosen = position == this.ChosenIndex;
+
+                    <button type="button" role="option" tabindex="-1" aria-selected="@(isChosen ? "true" : "false")"
+                            class="@(isChosen ? "ec-select-option ec-select-option-chosen" : "ec-select-option")"
+                            @ref="this.optionElements[position]" @onclick="() => this.Pick(position)">
+                        @Mark(option)
+                        <span class="ec-select-text">@option.Text</span>
+                        @if (isChosen)
+                        {
+                            <EcIcon Paths="@AppIcons.Check" />
+                        }
+                    </button>
+                }
+            </div>
+        </EcDropdown>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// The name of the list and of the sheet below lg, e.g. „Stav spisu".
+    /// </summary>
+    [Parameter, EditorRequired]
+    public required string Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<EcSelectOption<TValue>> Options { get; set; }
+
+    [Parameter]
+    public TValue? Value { get; set; }
+
+    /// <summary>
+    /// Raised when another option than the chosen one is picked.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TValue> ValueChanged { get; set; }
+
+    /// <summary>
+    /// The name inside the field of a list's toolbar, e.g. „Stav"; a form names its field above it.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// A modifier of the whole select, such as its width.
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// The state of a form's field, such as invalid.
+    /// </summary>
+    [Parameter]
+    public string? State { get; set; }
+
+    /// <summary>
+    /// The id, aria-invalid and the like of the field.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? FieldAttributes { get; set; }
+
+    private ElementReference field;
+
+    private ElementReference[] optionElements = [];
+
+    private bool open;
+
+    // The option the keyboard stands on.
+    private int active;
+
+    private string CssClass => $"ec-dropdown-host ec-select{(this.open ? " ec-dropdown-open ec-select-open" : "")}{(this.Name is null ? "" : " ec-select-named")}{(this.Class is null ? "" : " " + this.Class)}";
+
+    private string FieldClass => string.IsNullOrEmpty(this.State) ? "ec-select-button" : $"ec-select-button {this.State}";
+
+    // None while the value is not among the options.
+    private int ChosenIndex { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        this.ChosenIndex = this.Options.Select(static option => option.Value).ToList().FindIndex(value => EqualityComparer<TValue>.Default.Equals(value, this.Value));
+
+        // The options may change while the list is open.
+        if (this.optionElements.Length == this.Options.Count)
+            return;
+
+        this.optionElements = new ElementReference[this.Options.Count];
+        this.active = Math.Clamp(this.active, 0, Math.Max(0, this.Options.Count - 1));
+    }
+
+    private static RenderFragment Mark(EcSelectOption<TValue> option)
+    {
+        var tone = option.Tone is { } value ? $" ec-select-icon-{value.Css()}" : "";
+
+        return @<span class="@($"ec-select-icon{tone}")" aria-hidden="true">
+            @if (option.Icon is null)
+            {
+                <span class="ec-select-dot"></span>
+            }
+            else
+            {
+                <EcIcon Paths="@option.Icon" />
+            }
+        </span>;
+    }
+
+    private void Open()
+    {
+        this.active = Math.Max(0, this.ChosenIndex);
+        this.open = true;
+    }
+
+    private async Task Close()
+    {
+        this.open = false;
+
+        await this.field.FocusAsync();
+    }
+
+    private async Task Pick(int index)
+    {
+        await this.Close();
+
+        if (index != this.ChosenIndex)
+            await this.ValueChanged.InvokeAsync(this.Options[index].Value);
+    }
+
+    private async Task FocusOption(int index)
+    {
+        this.active = index;
+
+        await this.optionElements[index].FocusAsync();
+    }
+
+    // Enter and Space open the list as a click.
+    private void OnFieldKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key is "ArrowDown" or "ArrowUp")
+            this.Open();
+    }
+
+    private async Task OnAnyKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && this.open)
+            await this.Close();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        var count = this.Options.Count;
+
+        switch (args.Key)
+        {
+            case "ArrowDown":
+                await this.FocusOption((this.active + 1) % count);
+                break;
+            case "ArrowUp":
+                await this.FocusOption((this.active + count - 1) % count);
+                break;
+            case "Home":
+                await this.FocusOption(0);
+                break;
+            case "End":
+                await this.FocusOption(count - 1);
+                break;
+            case "Enter" or " ":
+                await this.Pick(this.active);
+                break;
+            case "Tab":
+                await this.Close();
+                break;
+            case { Length: 1 }:
+                await this.FocusLetter(args.Key);
+                break;
+        }
+    }
+
+    // The next option that starts with the letter, with or without its accent.
+    private async Task FocusLetter(string letter)
+    {
+        var folded = SearchText.Fold(letter);
+
+        for (var step = 1; step <= this.Options.Count; step++)
+        {
+            var index = (this.active + step) % this.Options.Count;
+
+            if (SearchText.Fold(this.Options[index].Text).StartsWith(folded, StringComparison.Ordinal))
+            {
+                await this.FocusOption(index);
+                return;
+            }
+        }
+    }
+}

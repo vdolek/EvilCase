@@ -1,14 +1,5 @@
 /* EcPicker: a text field for a day or a time with a calendar or a list of times, under the field from lg and as
    a sheet at the bottom edge below lg (SDD-020). */
-.ec-picker {
-    position: relative;
-    min-width: 0;
-}
-
-.ec-picker-open {
-    z-index: 30;
-}
-
 .ec-picker-control {
     position: relative;
     z-index: 2;
@@ -44,34 +35,8 @@
 }
 
 .ec-picker-tap,
-.ec-picker-sheet-head,
 .ec-picker-sheet-entry {
     display: none;
-}
-
-.ec-picker-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-}
-
-/* ec-picker.ts places the panel under its field; it stays hidden until it has its place. */
-.ec-picker-panel {
-    position: fixed;
-    top: var(--ec-picker-y);
-    left: var(--ec-picker-x);
-    z-index: 3;
-    box-sizing: border-box;
-    padding: var(--ec-space-3);
-    border: 1px solid var(--ec-border);
-    border-radius: var(--ec-radius-xl);
-    background: var(--ec-surface);
-    box-shadow: var(--ec-shadow-overlay);
-    font-family: var(--ec-font);
-}
-
-.ec-picker-panel:not([data-placed]) {
-    visibility: hidden;
 }
 
 .ec-calendar {
@@ -233,59 +198,6 @@
 
     .ec-picker-open .ec-picker-control {
         z-index: auto;
-    }
-
-    .ec-picker-backdrop {
-        z-index: 4;
-        background: var(--ec-overlay);
-    }
-
-    .ec-picker-panel,
-    .ec-picker-panel:not([data-placed]) {
-        visibility: visible;
-    }
-
-    .ec-picker-panel {
-        position: fixed;
-        top: auto;
-        right: 0;
-        bottom: calc(var(--ec-tabbar-height) + env(safe-area-inset-bottom));
-        left: 0;
-        z-index: 5;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        max-height: calc(var(--ec-viewport-height) * 0.9);
-        padding: 0 0 var(--ec-space-4);
-        border: 0;
-        border-radius: var(--ec-radius-card) var(--ec-radius-card) 0 0;
-        box-shadow: var(--ec-shadow-sheet);
-        overflow-y: auto;
-    }
-
-    .ec-picker-sheet-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: var(--ec-space-3) var(--ec-space-2) 0 var(--ec-space-5);
-    }
-
-    .ec-picker-sheet-title {
-        font-size: var(--ec-text-xl);
-        font-weight: var(--ec-weight-semibold);
-    }
-
-    .ec-picker-sheet-close {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: var(--ec-touch-min);
-        height: var(--ec-touch-min);
-        padding: 0;
-        border: 0;
-        background: transparent;
-        color: var(--ec-text);
-        cursor: pointer;
     }
 
     .ec-picker-sheet-entry {

@@ -1,12 +1,28 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.App.Components.Ec;
+using EvilBrains.EvilCase.App.Icons;
 using EvilBrains.EvilCase.Domain.Cases;
 
 namespace EvilBrains.EvilCase.App.Models;
 
 public static class CaseStatusDisplay
 {
+    public static IReadOnlyList<EcSelectOption<CaseStatus>> Options { get; } =
+        [.. Enum.GetValues<CaseStatus>().Select(static status => new EcSelectOption<CaseStatus>(status, Text(status)) { Tone = Tone(status) })];
+
+    /// <summary>
+    /// The choices of a case list, in the order of its switch, not the enum's.
+    /// </summary>
+    public static IReadOnlyList<EcSelectOption<CaseStatusFilter>> FilterOptions { get; } =
+    [
+        new(CaseStatusFilter.Open, SwitchText(CaseStatusFilter.Open)) { Icon = AppIcons.FolderOpen },
+        new(CaseStatusFilter.Active, SwitchText(CaseStatusFilter.Active)) { Tone = Tone(CaseStatus.Active) },
+        new(CaseStatusFilter.WaitingOnAuthority, SwitchText(CaseStatusFilter.WaitingOnAuthority)) { Tone = Tone(CaseStatus.WaitingOnAuthority) },
+        new(CaseStatusFilter.Closed, SwitchText(CaseStatusFilter.Closed)) { Tone = Tone(CaseStatus.Closed) },
+        new(CaseStatusFilter.All, SwitchText(CaseStatusFilter.All)) { Icon = AppIcons.List },
+    ];
+
     public static string Text(CaseStatus status)
     {
         return status switch

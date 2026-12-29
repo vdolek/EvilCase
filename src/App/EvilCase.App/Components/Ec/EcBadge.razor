@@ -1,5 +1,3 @@
-@using System.Diagnostics
-
 <span class="@this.CssClass" data-tooltip="@(this.Compact ? this.Text : null)">
     @if (this.ShowDot)
     {
@@ -44,29 +42,5 @@
     [Parameter]
     public bool Compact { get; set; }
 
-    private string CssClass
-    {
-        get
-        {
-            var tone = this.Tone switch
-            {
-                EcBadgeTone.Active => "ec-badge-active",
-                EcBadgeTone.Waiting => "ec-badge-waiting",
-                EcBadgeTone.Closed => "ec-badge-closed",
-                EcBadgeTone.Incoming => "ec-badge-incoming",
-                EcBadgeTone.Outgoing => "ec-badge-outgoing",
-                EcBadgeTone.Authority => "ec-badge-authority",
-                EcBadgeTone.Official => "ec-badge-official",
-                EcBadgeTone.Person => "ec-badge-person",
-                EcBadgeTone.Danger => "ec-badge-danger",
-                EcBadgeTone.Signature => "ec-badge-signature",
-                EcBadgeTone.FileVersion => "ec-badge-file-version",
-                EcBadgeTone.Fresh => "ec-badge-fresh",
-                EcBadgeTone.Current => "ec-badge-current",
-                _ => throw new UnreachableException(),
-            };
-
-            return $"ec-badge {tone}{(this.Compact ? " ec-badge-compact" : null)}";
-        }
-    }
+    private string CssClass => $"ec-badge ec-badge-{this.Tone.Css()}{(this.Compact ? " ec-badge-compact" : null)}";
 }

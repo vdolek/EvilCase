@@ -11,7 +11,8 @@ rules the look.
 
 - A style belongs in the stylesheet of its area and a value in `ec-tokens.css`; no class of a foreign
   library.
-- Modal is native: `EcModal` over `dialog`. A date and a time go through `EcPicker`.
+- Modal is native: `EcModal` over `dialog`. A date and a time go through `EcPicker`,
+  a choice from a list through `EcSelect`.
 - `Icons/AppIcons.cs` is the only icon source.
 - A new page goes inside `MainLayout`, which authenticates it; outside it is an owner decision.
 

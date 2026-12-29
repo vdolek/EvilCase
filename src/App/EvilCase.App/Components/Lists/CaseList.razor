@@ -18,6 +18,7 @@
                 Header = this.DateHeader,
                 Width = "var(--ec-list-col-date)",
                 SortKey = nameof(CaseSortKey.Date),
+                Icon = AppIcons.Calendar,
                 CellClass = "ec-cell-num ec-cell-date",
                 Cell = item =>@<text>@DateDisplay.Text(item.Date)</text>,
             },
@@ -26,6 +27,7 @@
                 Header = "Spis",
                 Width = "minmax(0, 1fr)",
                 SortKey = nameof(CaseSortKey.Title),
+                Icon = AppIcons.Folders,
                 Primary = true,
                 Cell = item =>@<text>
                     <span class="ec-cell-text" data-tooltip-overflow>@item.Title</span>
@@ -37,6 +39,7 @@
                 Header = "Spis",
                 Width = "minmax(0, 1fr)",
                 SortKey = nameof(CaseSortKey.Title),
+                Icon = AppIcons.Folders,
                 Primary = true,
                 CellClass = "ec-cell-stack",
                 Cell = item =>@<text>
@@ -78,6 +81,7 @@
                 Header = "Změněno",
                 Width = "var(--ec-list-col-moment)",
                 SortKey = nameof(CaseSortKey.Changed),
+                Icon = AppIcons.Clock,
                 CellClass = "ec-cell-num",
                 Cell = item =>@<ChangedMoment Moment="item.Changed" />,
             },
@@ -108,34 +112,20 @@
 
         @if (this.ShowStatusFilter)
         {
-            <label class="ec-select-labeled" for="@($"{this.InputPrefix}-status")">
-                <span class="ec-select-labeled-name">Stav</span>
-                <select id="@($"{this.InputPrefix}-status")" class="ec-select" @onchange="this.OnStatusSelected">
-                    @foreach (var value in StatusSwitch)
-                    {
-                        <option value="@value" selected="@(value == this.status)">@CaseStatusDisplay.SwitchText(value)</option>
-                    }
-                </select>
-            </label>
+            <EcSelect TValue="CaseStatusFilter" id="@($"{this.InputPrefix}-status")" Name="Stav" Title="Stav spisu" Options="CaseStatusDisplay.FilterOptions"
+                      Value="this.status" ValueChanged="this.SetStatus" />
         }
 
         @if (this.ShowStatusSwitch)
         {
             @* Below lg a select takes the switch's place. *@
-            <label class="ec-select-labeled ec-select-narrow" for="@($"{this.InputPrefix}-status-select")">
-                <span class="ec-select-labeled-name">Stav</span>
-                <select id="@($"{this.InputPrefix}-status-select")" class="ec-select" @onchange="this.OnStatusSelected">
-                    @foreach (var value in StatusSwitch)
-                    {
-                        <option value="@value" selected="@(value == this.status)">@CaseStatusDisplay.SwitchText(value)</option>
-                    }
-                </select>
-            </label>
+            <EcSelect TValue="CaseStatusFilter" id="@($"{this.InputPrefix}-status-select")" Class="ec-select-narrow" Name="Stav" Title="Stav spisu"
+                      Options="CaseStatusDisplay.FilterOptions" Value="this.status" ValueChanged="this.SetStatus" />
             <div class="ec-segmented ec-segmented-compact" role="group" aria-label="Stav spisu">
-                @foreach (var value in StatusSwitch)
+                @foreach (var (value, text) in CaseStatusDisplay.FilterOptions)
                 {
                     <button id="@($"{this.InputPrefix}-status-{value}")" type="button" class="ec-segment"
-                            aria-pressed="@(this.status == value ? "true" : "false")" @onclick="() => this.SetStatus(value)">@CaseStatusDisplay.SwitchText(value)</button>
+                            aria-pressed="@(this.status == value ? "true" : "false")" @onclick="() => this.SetStatus(value)">@text</button>
                 }
             </div>
         }
@@ -190,16 +180,6 @@
 
 @code {
     private const string FilteredEmptyText = "Filtru neodpovídá žádný spis.";
-
-    // The switch's and the select's order (Otevřené, Aktivní, Čeká na úřad / soud, Uzavřené, Vše), not the enum's.
-    private static readonly CaseStatusFilter[] StatusSwitch =
-    [
-        CaseStatusFilter.Open,
-        CaseStatusFilter.Active,
-        CaseStatusFilter.WaitingOnAuthority,
-        CaseStatusFilter.Closed,
-        CaseStatusFilter.All,
-    ];
 
     [Parameter, EditorRequired]
     public required IReadOnlyList<CaseColumn> Columns { get; set; }
@@ -350,13 +330,6 @@
         this.filesOf = null;
 
         return this.ReloadPage();
-    }
-
-    private Task OnStatusSelected(ChangeEventArgs args)
-    {
-        this.status = EnumName.Parse<CaseStatusFilter>(args.Value as string ?? "");
-
-        return this.ReloadFirstPage();
     }
 
     private Task SetStatus(CaseStatusFilter value)

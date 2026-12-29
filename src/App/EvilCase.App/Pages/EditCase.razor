@@ -43,12 +43,7 @@
                                 </EcField>
                                 <EcField Label="Stav" Required ControlId="case-status">
                                     <ChildContent>
-                                        <InputSelect id="case-status" class="ec-select" @bind-Value="this.model.Status">
-                                            @foreach (var status in Enum.GetValues<CaseStatus>())
-                                            {
-                                                <option value="@status">@CaseStatusDisplay.Text(status)</option>
-                                            }
-                                        </InputSelect>
+                                        <EcInputSelect id="case-status" Title="Stav spisu" Options="CaseStatusDisplay.Options" @bind-Value="this.model.Status" />
                                     </ChildContent>
                                 </EcField>
                                 <EcField Label="Spisová značka" Required ControlId="case-number" Hint="Tvar EC/RRRRMMDD-NNN. Změna data spisu značku nemění.">

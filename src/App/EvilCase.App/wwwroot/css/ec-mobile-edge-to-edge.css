@@ -194,18 +194,6 @@
         gap: var(--ec-space-3);
     }
 
-    /* A select takes its widest value; what does not fit the row wraps to the next one. */
-    .ec-select-labeled {
-        display: flex;
-        flex: 1 1 auto;
-        height: var(--ec-touch-min);
-        border-radius: var(--ec-radius-lg);
-    }
-
-    .ec-table-bar .ec-select-labeled .ec-select {
-        height: 100%;
-    }
-
     /* A select replaces each switch; the checkboxes are in the filter sheet. */
     .ec-table-bar {
         & .ec-segmented,

@@ -102,6 +102,7 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [EC-0044](EC-0044-api-klic-ai-zasifrovany-v-databazi.md) | API klíč poskytovatele AI patří tenantovi a leží v databázi zašifrovaný klíčem nasazení | Bezpečnost a přihlášení | 2026-12-29 | Platí |
 | [EC-0045](EC-0045-hash-hesla-v-tabulce-bez-historie.md) | Hash hesla leží ve vlastní tabulce bez historie | Bezpečnost a přihlášení | 2026-12-29 | Platí |
 | [EC-0046](EC-0046-vlastni-vyber-data-a-casu.md) | Datum a čas se píšou a vybírají vlastním polem `EcPicker`, vždy v českém tvaru | Frontend a UI | 2026-12-29 | Platí |
+| [EC-0047](EC-0047-vlastni-rozbalovaci-seznam.md) | Hodnota se ze seznamu vybírá vlastním `EcSelect`; každý spodní panel na mobilu zavře stažení dolů | Frontend a UI | 2026-12-29 | Platí |
 
 ### Zrušená a nahrazená
 

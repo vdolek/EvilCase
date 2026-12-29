@@ -196,7 +196,7 @@ public class AiAssistantSettingsRenderTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(component.Find("#ai-strong-model").GetAttribute("value"), Is.EqualTo("gone-model"));
+            Assert.That(component.Find("#ai-strong-model").TextContent, Does.Contain("gone-model (už se nenabízí)"));
             Assert.That(
                 component.Find(".ec-field-error .validation-message:not([hidden])").TextContent,
                 Is.EqualTo("Tento model už aplikace nenabízí. Vyberte jiný."));
@@ -244,7 +244,8 @@ public class AiAssistantSettingsRenderTests
         await using var ctx = Context(Client(Key), UserRole.Admin);
         var component = ctx.Render<AiAssistantSettings>();
 
-        await component.Find("#ai-fast-model").ChangeAsync(new ChangeEventArgs { Value = Strong });
+        await component.Find("#ai-fast-model").ClickAsync(new MouseEventArgs());
+        await component.Find("[role=option][aria-selected=false]").ClickAsync(new MouseEventArgs());
 
         Assert.That(Button(component, "Vyzkoušet spojení").HasAttribute("disabled"), Is.True, "the test asks about the saved models");
     }

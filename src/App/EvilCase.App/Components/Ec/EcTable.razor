@@ -25,15 +25,7 @@
             @this.Toolbar
             @if (this.Sortable.Count > 0)
             {
-                <label class="ec-select-labeled ec-sort-select">
-                    <span class="ec-select-labeled-name">Řazení</span>
-                    <select class="ec-select" @onchange="this.OnSortSelected">
-                        @foreach (var column in this.Sortable)
-                        {
-                            <option value="@column.SortKey" selected="@(column.SortKey == this.SortKey)">@column.Header</option>
-                        }
-                    </select>
-                </label>
+                <EcSelect TValue="string" Class="ec-sort-select" Name="Řazení" Title="Řazení" Options="this.SortOptions" Value="this.SortKey" ValueChanged="this.SortChanged" />
             }
         </div>
     }
@@ -166,6 +158,9 @@
 
     private IReadOnlyList<EcColumn<TItem>> Sortable => this.AllowSorting ? [.. this.Columns.Where(static column => column.SortKey is not null)] : [];
 
+    private IReadOnlyList<EcSelectOption<string>> SortOptions =>
+        [.. this.Sortable.Select(static column => new EcSelectOption<string>(column.SortKey!, column.Header) { Icon = column.Icon })];
+
     private string BarClass => this.ShowToolbar ? "ec-table-bar" : "ec-table-bar ec-table-bar-sortonly";
 
     private string HeaderClass(EcColumn<TItem> column)
@@ -179,10 +174,5 @@
             return "";
 
         return this.SortDescending ? "↓" : "↑";
-    }
-
-    private Task OnSortSelected(ChangeEventArgs args)
-    {
-        return this.SortChanged.InvokeAsync(args.Value as string ?? "");
     }
 }
