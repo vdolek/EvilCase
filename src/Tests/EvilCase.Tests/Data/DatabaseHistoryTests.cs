@@ -10,8 +10,9 @@ namespace EvilBrains.EvilCase.Tests.Data;
 /// </summary>
 public class DatabaseHistoryTests
 {
-    // Each carries a secret or its hash, or a counter, and changes or dies on use.
-    private static readonly string[] Unhistorized = ["RefreshTokens", "ApiTokens", "FileLinks", "KnownDevices", "LoginFailures", "TenantAiKeys"];
+    // Each carries a secret or its hash, or a counter, and changes or dies on use; AiUsages never changes at all.
+    private static readonly string[] Unhistorized =
+        ["RefreshTokens", "ApiTokens", "FileLinks", "KnownDevices", "LoginFailures", "TenantAiKeys", "AiUsages"];
 
     [Test]
     public async Task InsertUpdateAndDeleteWriteThreeHistoryRowsInOrder()

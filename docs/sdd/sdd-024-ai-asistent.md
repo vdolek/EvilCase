@@ -7,8 +7,8 @@
 
 ## Rozsah
 
-Společný základ všeho, co v aplikaci dělá AI model: nastavení tenanta a klíč k poskytovateli.
-Modul, který model volá, a ceník drží SDD-001.
+Společný základ všeho, co v aplikaci dělá AI model: nastavení tenanta, klíč k poskytovateli, spotřeba
+a strop. Žádná funkce aplikace zatím model nevolá. Modul, který model volá, a ceník drží SDD-001.
 
 ## Popis
 
@@ -34,10 +34,49 @@ Nastavení patří tenantovi. Čte ho každý jeho uživatel, mění jen správc
 - Klíč jde nahradit a smazat. Smazání AI asistenta vypne, ostatní nastavení zůstane.
 - Klíč zašifrovaný jiným klíčem nasazení aplikace nepřečte; správce ho vloží znovu.
 
+### Zkouška spojení
+
+- Zkouška se zeptá poskytovatele na seznam modelů. Ukáže, že je dostupný, že platí klíč a že klíč smí
+  používat oba vybrané modely; u modelu s ohlášeným koncem ukáže i datum. Zůstatek kreditu neověří.
+- Model nevolá, nic nestojí a do spotřeby se nepočítá. Spustí ji každý uživatel tenanta, jakmile je
+  klíč uložený.
+
+### Volání modelu
+
+Funkce aplikace dostane model jen přes `IAiService`, s účelem a volbou rychlého nebo silného modelu.
+Každé volání:
+
+- proběhne jen se zapnutým AI asistentem a s útratou aktuálního období pod stropem; jinak skončí
+  chybou a poskytovatele se neptá,
+- má omezenou délku odpovědi, bez vlastního omezení funkce 4 096 tokenů,
+- po odpovědi zapíše spotřebu: účel, poskytovatele, model, tokeny na vstupu, čtené z cache, zapsané do
+  cache a na výstupu, cenu v USD, uživatele a čas. Zapíše ji i tehdy, když funkce svoji práci vrátí
+  zpět.
+
+Volání, na které poskytovatel neodpověděl, se nezapíše. Volání, která běží zároveň, mohou strop
+překročit o svou cenu. Bez klíče, který jde přečíst, nebo s modelem mimo ceník funkce model nedostane.
+
+### Spotřeba a strop
+
+- **Cena** se počítá z ceníku aplikace v okamžiku volání. Kde má model pro dlouhý vstup vyšší cenu, platí
+  pro celé volání; do délky vstupu se počítají i tokeny z cache.
+- **Období** trvá měsíc od nastaveného začátku a opakuje se ve stejný den a čas pražských hodin.
+  V měsíci, který ten den nemá, začíná poslední den měsíce.
+- **Útrata** období je součet zapsaných volání. Posunutý začátek ji přepočítá, i zpětně.
+- **Strop:** od 80 % útraty přehled varuje, na 100 % se volání zastaví do začátku dalšího období.
+- **Přehled** ukazuje vybrané období: útratu proti dnešnímu stropu a její rozpad podle účelu a modelu.
+  Čte ho každý uživatel tenanta.
+
+Zapsaná spotřeba se nemění a nemaže; hlídá to databáze (SDD-018).
+
 ## Rozhodnutí
 
 - Klíč, strop a modely: nastavení nasazení / nastavení tenanta v aplikaci. Platí nastavení tenanta.
 - Kdo nastavení mění: kdokoli z tenanta / jen správce. Platí jen správce; rozhoduje o útratě.
+- Cena volání: dotaz na poskytovatele / vlastní ceník. Platí vlastní ceník; poskytovatel cenu jednoho
+  volání nevrací.
+- Strop při souběhu: rezervace předem / kontrola zapsané útraty. Platí kontrola; rezervace by musela
+  odhadnout délku odpovědi a uvolňovat se po pádu.
 - API token a nastavení AI: smí / nesmí. Platí nesmí ani číst; token by jinak zapnul útratu.
 
 ## Dopady

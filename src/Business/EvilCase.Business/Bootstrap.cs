@@ -69,12 +69,11 @@ public static class Bootstrap
         services.AddScoped<IFileSignerReader, FileSignerReader>();
         services.AddSingleton(static _ => Channel.CreateUnbounded<FileSignatureCheck>(new UnboundedChannelOptions { SingleReader = true }));
         services.AddHostedService<FileSignatureChecker>();
-        services.AddScoped<IAiSettingsReader, AiSettingsReader>();
-        services.AddScoped<IAiSettingsWriter, AiSettingsWriter>();
         services.AddScoped<ISearchReader, SearchReader>();
         services.AddScoped<ISampleDataSeeder, SampleDataSeeder>();
         services.AddScoped<ICaseNumberIssuer, CaseNumberIssuer>();
         services.AddScoped<IActNumberIssuer, ActNumberIssuer>();
+        services.AddAi();
 
         return services;
     }
@@ -112,5 +111,16 @@ public static class Bootstrap
         var seeder = scope.ServiceProvider.GetRequiredService<ISampleDataSeeder>();
 
         await seeder.SeedSampleData(user.TenantId, user.Id, token);
+    }
+
+    private static void AddAi(this IServiceCollection services)
+    {
+        services.AddScoped<IAiSettingsReader, AiSettingsReader>();
+        services.AddScoped<IAiSettingsWriter, AiSettingsWriter>();
+        services.AddScoped<IAiKeyReader, AiKeyReader>();
+        services.AddScoped<IAiLedger, AiLedger>();
+        services.AddScoped<IAiService, AiService>();
+        services.AddScoped<IAiUsageReader, AiUsageReader>();
+        services.AddScoped<IAiConnectionTester, AiConnectionTester>();
     }
 }

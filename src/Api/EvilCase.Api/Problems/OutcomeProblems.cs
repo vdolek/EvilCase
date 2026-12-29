@@ -25,6 +25,11 @@ internal static class OutcomeProblems
 {
     private static readonly ApiProblem UnknownContact = ApiProblem.Conflict(ContactProblems.UnknownContact, ContactProblems.UnknownContactDetail);
 
+    private static readonly ApiProblem AiKeyRejected = new(StatusCodes.Status422UnprocessableEntity, AiProblems.KeyRejected, AiProblems.KeyRejectedDetail);
+
+    private static readonly ApiProblem AiProviderUnavailable = new(
+        StatusCodes.Status502BadGateway, AiProblems.ProviderUnavailable, AiProblems.ProviderUnavailableDetail);
+
     private static readonly ApiProblem UnknownLabel = ApiProblem.Conflict(LabelProblems.UnknownLabel, LabelProblems.UnknownLabelDetail);
 
     public static ApiProblem? Of(DeleteOutcome outcome, string notFound)
@@ -234,9 +239,19 @@ internal static class OutcomeProblems
         return outcome switch
         {
             AiKeySaveOutcome.Saved => null,
-            AiKeySaveOutcome.Rejected => new ApiProblem(StatusCodes.Status422UnprocessableEntity, AiProblems.KeyRejected, AiProblems.KeyRejectedDetail),
-            AiKeySaveOutcome.ProviderUnavailable => new ApiProblem(
-                StatusCodes.Status502BadGateway, AiProblems.ProviderUnavailable, AiProblems.ProviderUnavailableDetail),
+            AiKeySaveOutcome.Rejected => AiKeyRejected,
+            AiKeySaveOutcome.ProviderUnavailable => AiProviderUnavailable,
+            _ => throw new UnreachableException(),
+        };
+    }
+
+    public static ApiProblem Of(AiConnectionTestFailure failure)
+    {
+        return failure switch
+        {
+            AiConnectionTestFailure.KeyMissing => ApiProblem.Conflict(AiProblems.KeyMissing, AiProblems.NoKeyToTestDetail),
+            AiConnectionTestFailure.KeyRejected => AiKeyRejected,
+            AiConnectionTestFailure.ProviderUnavailable => AiProviderUnavailable,
             _ => throw new UnreachableException(),
         };
     }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Auth;
@@ -9,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EvilBrains.EvilCase.Api.Controllers;
 
 /// <summary>
-/// The tenant's AI settings: every user reads them, an administrator changes them, an API token never reaches here
+/// The tenant's AI settings and spend: every user reads them, an administrator changes them, an API token never reaches here
 /// (SDD-006).
 /// </summary>
 [ApiController]
@@ -55,5 +56,28 @@ public class AiController : ControllerBase
     public async Task<ActionResult> DeleteAiKey([FromServices] IAiSettingsWriter writer, CancellationToken token)
     {
         return this.Answer(OutcomeProblems.Of(await writer.DeleteKey(token), AiProblems.KeyMissing));
+    }
+
+    [HttpGet("usage")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<AiUsageResponse> GetAiUsage([FromServices] IAiUsageReader reader, [FromQuery] AiUsageRequest request, CancellationToken token)
+    {
+        return await reader.ReadUsage(request, token);
+    }
+
+    [HttpPost("test")]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<ActionResult<AiConnectionTestResponse>> TestAiConnection([FromServices] IAiConnectionTester tester, CancellationToken token)
+    {
+        var result = await tester.TestConnection(token);
+
+        return result switch
+        {
+            AiConnectionTestResponse response => response,
+            AiConnectionTestFailure failure => this.Problem(OutcomeProblems.Of(failure)),
+            _ => throw new UnreachableException(),
+        };
     }
 }

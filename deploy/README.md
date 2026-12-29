@@ -120,6 +120,9 @@ Druhý příkaz odhlásí uživatele na všech zařízeních nejpozději do 15 m
 
 ## Odchozí spojení
 
+AI asistent volá poskytovatele modelů přes HTTPS na `api.anthropic.com`. Bez tohoto přístupu nejde uložit API klíč ani
+volat model; zbytek aplikace funguje.
+
 Ověření pečeti datové zprávy ISDS nebo podpisu v souboru PDF, P7M nebo P7S se ptá vydavatelů na
 stav odvolání podpisového certifikátu a mezilehlých certifikátů nad ním: OCSP a CRL přes prosté
 HTTP na URL, které certifikáty jmenují, s časovým limitem 10 s na požadavek. Přibalené certifikáty

@@ -38,8 +38,30 @@ public class AiSettingsAccessTests
                 Models = [],
             });
 
+        var usageReader = Substitute.For<IAiUsageReader>();
+        usageReader
+            .ReadUsage(Arg.Any<AiUsageRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new AiUsageResponse
+            {
+                From = DateTime.UnixEpoch,
+                To = DateTime.UnixEpoch,
+                IsCurrent = true,
+                HasEarlier = false,
+                MonthlyCap = 0,
+                Spent = 0,
+                CapState = AiCapState.Reached,
+                Items = [],
+            });
+
+        var tester = Substitute.For<IAiConnectionTester>();
+        tester
+            .TestConnection(Arg.Any<CancellationToken>())
+            .Returns(new AiConnectionTestResponse { FastModel = new() { IsAvailable = true }, StrongModel = new() { IsAvailable = true } });
+
         this.host = new EvilCaseHost(configureServices: services =>
         {
+            services.AddSingleton(usageReader);
+            services.AddSingleton(tester);
             services.AddSingleton(reader);
             services.AddSingleton(this.writer);
         });
@@ -72,12 +94,23 @@ public class AiSettingsAccessTests
         }
     }
 
-    [Test]
-    public async Task EveryUserReadsTheSettings()
+    [TestCase("GET", "/api/ai/settings")]
+    [TestCase("GET", "/api/ai/usage")]
+    [TestCase("POST", "/api/ai/test")]
+    public async Task EveryUserReadsTheSettingsAndTheSpendAndTestsTheConnection(string method, string path)
     {
-        using var response = await this.Send("GET", "/api/ai/settings", body: null, UserRole.User);
+        using var response = await this.Send(method, path, body: null, UserRole.User);
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+    }
+
+    [TestCase("0001-01-01T00:00:00Z")]
+    [TestCase("9999-12-31T23:59:59Z")]
+    public async Task APeriodNoCalendarReachesIsRefused(string period)
+    {
+        using var response = await this.Send("GET", $"/api/ai/usage?period={period}", body: null, UserRole.User);
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
     }
 
     [TestCase("short")]
