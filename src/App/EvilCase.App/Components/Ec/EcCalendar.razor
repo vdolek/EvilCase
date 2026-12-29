@@ -1,0 +1,103 @@
+@* Six weeks from Monday, so the height never changes between months. *@
+<div class="ec-calendar">
+    <div class="ec-calendar-head">
+        <button type="button" class="ec-calendar-nav" aria-label="O rok zpět" @onclick="() => this.Move(-12)"><EcIcon Paths="@AppIcons.ChevronsLeft" /></button>
+        <button type="button" class="ec-calendar-nav" aria-label="O měsíc zpět" @onclick="() => this.Move(-1)"><EcIcon Paths="@AppIcons.ChevronLeft" /></button>
+        <span class="ec-calendar-month" aria-live="polite">@MonthNames[this.month.Month - 1] @this.month.Year</span>
+        <button type="button" class="ec-calendar-nav" aria-label="O měsíc dál" @onclick="() => this.Move(1)"><EcIcon Paths="@AppIcons.ChevronRight" /></button>
+        <button type="button" class="ec-calendar-nav" aria-label="O rok dál" @onclick="() => this.Move(12)"><EcIcon Paths="@AppIcons.ChevronsRight" /></button>
+    </div>
+    <div class="ec-calendar-grid">
+        @foreach (var weekday in Weekdays)
+        {
+            <span class="ec-calendar-weekday" aria-hidden="true">@weekday</span>
+        }
+        @foreach (var day in this.Days())
+        {
+            <button type="button" class="@this.DayClass(day)" aria-label="@DateText.Format(day)" aria-pressed="@(day == this.Value ? "true" : "false")"
+                    @onclick="() => this.OnPick.InvokeAsync(day)">
+                @day.Day
+            </button>
+        }
+    </div>
+    <div class="ec-calendar-foot">
+        <button type="button" class="ec-calendar-action" @onclick="() => this.OnPick.InvokeAsync(this.Today)">Dnes</button>
+        @if (this.Clearable)
+        {
+            <button type="button" class="ec-calendar-action ec-calendar-clear" @onclick="() => this.OnClear.InvokeAsync()">Vymazat</button>
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly string[] MonthNames =
+        ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
+
+    private static readonly string[] Weekdays = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
+
+    /// <summary>
+    /// The chosen day; its month is shown whenever it changes.
+    /// </summary>
+    [Parameter]
+    public DateOnly? Value { get; set; }
+
+    [Parameter, EditorRequired]
+    public required DateOnly Today { get; set; }
+
+    [Parameter]
+    public bool Clearable { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly> OnPick { get; set; }
+
+    [Parameter]
+    public EventCallback OnClear { get; set; }
+
+    private DateOnly month;
+
+    private DateOnly? shownValue;
+
+    private bool started;
+
+    protected override void OnParametersSet()
+    {
+        if (this.started && this.Value == this.shownValue)
+            return;
+
+        this.started = true;
+        this.shownValue = this.Value;
+        var day = this.Value ?? this.Today;
+        this.month = new DateOnly(day.Year, day.Month, 1);
+    }
+
+    private void Move(int months)
+    {
+        // Counted in months from year 0, so a step past the range of DateOnly stops at its edge.
+        var index = Math.Clamp((this.month.Year * 12) + this.month.Month - 1 + months, 12, (9999 * 12) + 11);
+        this.month = new DateOnly(index / 12, (index % 12) + 1, 1);
+    }
+
+    private IEnumerable<DateOnly> Days()
+    {
+        // The last weeks of December 9999 lie past the range of DateOnly and are left out.
+        var first = this.month.DayNumber - (((int)this.month.DayOfWeek + 6) % 7);
+
+        return Enumerable
+            .Range(first, 42)
+            .TakeWhile(static day => day <= DateOnly.MaxValue.DayNumber)
+            .Select(DateOnly.FromDayNumber);
+    }
+
+    private string DayClass(DateOnly day)
+    {
+        var css = "ec-calendar-day";
+        if (day.Month != this.month.Month)
+            css += " ec-calendar-day-other";
+        if (day == this.Today)
+            css += " ec-calendar-day-today";
+        if (day == this.Value)
+            css += " ec-calendar-day-chosen";
+
+        return css;
+    }
+}

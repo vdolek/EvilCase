@@ -1,0 +1,64 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JSRuntime
+
+<div class="ec-time-list" role="listbox" aria-label="Čas">
+    @foreach (var time in Times)
+    {
+        var chosen = time == this.Value;
+        if (time == this.Anchor)
+        {
+            <button type="button" role="option" class="@OptionClass(chosen)" aria-selected="@(chosen ? "true" : "false")" @ref="this.anchor"
+                    @onclick="() => this.OnPick.InvokeAsync(time)">@TimeText.Format(time)</button>
+        }
+        else
+        {
+            <button type="button" role="option" class="@OptionClass(chosen)" aria-selected="@(chosen ? "true" : "false")"
+                    @onclick="() => this.OnPick.InvokeAsync(time)">@TimeText.Format(time)</button>
+        }
+    }
+</div>
+
+@code {
+    private static readonly TimeOnly[] Times = [.. Enumerable.Range(0, 96).Select(static slot => new TimeOnly(slot / 4, slot % 4 * 15))];
+
+    private static readonly TimeOnly Morning = new(8, 0);
+
+    /// <summary>
+    /// The chosen time; one between the offered quarters stays chosen without a mark.
+    /// </summary>
+    [Parameter]
+    public TimeOnly? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<TimeOnly> OnPick { get; set; }
+
+    private ElementReference anchor;
+
+    private IJSObjectReference? scroll;
+
+    /// <summary>
+    /// The quarter the list opens at: the chosen time's, or the morning's.
+    /// </summary>
+    private TimeOnly Anchor => this.Value is { } value ? new TimeOnly(value.Hour, value.Minute / 15 * 15) : Morning;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (this.scroll is not null)
+            await this.scroll.DisposeAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        this.scroll = await this.JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/ec-scroll.js");
+        await this.scroll.InvokeVoidAsync("centerInList", this.anchor);
+    }
+
+    private static string OptionClass(bool chosen)
+    {
+        return chosen ? "ec-time-option ec-time-option-chosen" : "ec-time-option";
+    }
+}

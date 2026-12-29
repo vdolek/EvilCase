@@ -153,7 +153,7 @@ public class NewActRenderTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-03"), "the attached message prefills the act");
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("3. 3. 2026"), "the attached message prefills the act");
             Assert.That(Title(component), Is.EqualTo("Odvolání"), "a typed title is never overwritten");
             Assert.That(component.Find("#act-external-number").GetAttribute("value"), Is.EqualTo("MT-7/2026"), "a typed number is never overwritten");
         }
@@ -282,7 +282,7 @@ public class NewActRenderTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Title(component), Is.EqualTo("Rozhodnutí o přestupku"), "the title comes from the message's subject");
-            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-03"), "the date is the day the message was delivered, not dropped in the box");
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("3. 3. 2026"), "the date is the day the message was delivered, not dropped in the box");
             Assert.That(component.Find("#act-external-number").GetAttribute("value"), Is.EqualTo("ČJ-1/2026"), "the external reference number is the sender's");
             Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-incoming"]), "a received message is incoming");
             Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Testovací úřad"), "the contact is the one whose data box sent the message");
@@ -298,14 +298,14 @@ public class NewActRenderTests
 
         var component = RenderWithCaseContact(ctx, Contact("Krajský úřad", "tst0003"), Held(1, "Rozhodnutí.pdf"), Held(2, "Zpráva.zfo"));
 
-        await component.Find("#act-date").ChangeAsync(new ChangeEventArgs { Value = "2026-04-01" });
+        await component.Find("#act-date").ChangeAsync(new ChangeEventArgs { Value = "1. 4. 2026" });
         await Star(component, "Zpráva.zfo").ClickAsync(new MouseEventArgs());
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-incoming"]));
             Assert.That(Title(component), Is.EqualTo("Rozhodnutí o přestupku"), "an untouched title follows the main file");
-            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-04-01"), "a date the user picked is never overwritten");
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("1. 4. 2026"), "a date the user picked is never overwritten");
             Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Krajský úřad"), "no contact has the sender's data box, so the case's contact is picked");
         }
     }
@@ -321,7 +321,7 @@ public class NewActRenderTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2026-03-02"), "a sent message dates the act by its dispatch to the recipient's box");
+            Assert.That(component.Find("#act-date").GetAttribute("value"), Is.EqualTo("2. 3. 2026"), "a sent message dates the act by its dispatch to the recipient's box");
             Assert.That(PressedDirection(component), Is.EqualTo(["act-direction-outgoing"]), "only the recipient's data box has a contact, so the message was sent");
             Assert.That(component.Find("#act-contact").GetAttribute("value"), Is.EqualTo("Jan Testovací"), "the contact is the recipient's");
             Assert.That(component.Find("#act-external-number").GetAttribute("value"), Is.Empty, "a sent message's reference number is our own");

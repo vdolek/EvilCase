@@ -66,6 +66,12 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
   ho zavřou a fokus se vrací na prvek. Esc v panelu nezavře okno, ve kterém panel leží. Pod `lg` je panel přes šířku dole na obrazovce.
 - `EcCombobox` — pole s hledáním bez ohledu na diakritiku a se založením záznamu přímo
   z nabídky; stojí na něm výběr kontaktu i štítku.
+- `EcPicker` — pole pro datum nebo čas, vždy ve tvaru `9. 12. 2026` a `9:05` bez ohledu na jazyk
+  prohlížeče; jiný zápis přepíše do tohoto tvaru. Datum vybírá kalendář od pondělí se šipkami po
+  měsíci a roce, tlačítkem Dnes a u nepovinného pole Vymazat; čas seznam po 15 minutách. Od `lg`
+  se panel otevře pod polem po kliku do pole i na ikonu a psát jde dál; Enter ho zavře bez odeslání
+  formuláře. Pod `lg` otevře klepnutí na pole list zespodu bez klávesnice s vlastním polem na psaní.
+  Formulář ho používá jako `EcInputDate` a `EcInputTime` (EC-0046).
 - `EcEmptyState` — ikona, věta, volitelná výzva k založení.
 - `EcFileIcon` — dlaždice s ikonou typu souboru, bez textu přípony; ikonu i barvu určuje
   přípona (SDD-012). Soubor nese tutéž ikonu všude, kde ho aplikace ukazuje.
@@ -223,8 +229,8 @@ a na jednu věc, například editor nebo náhled souboru; komponenta ho schová 
   obrazovkách.
 - Knihovna komponent: nahradit TabBlazor jinou knihovnou / napsat vlastní primitiva. Platí
   vlastní primitiva.
-- Datum a modál: knihovna / nativní prvky prohlížeče. Platí nativní `input type="date"`
-  a `dialog`.
+- Modál: knihovna / nativní prvek prohlížeče. Platí nativní `dialog`.
+- Datum a čas: nativní `input type="date"` / vlastní pole. Platí vlastní `EcPicker` (EC-0046).
 - Šířka obsahu: bez omezení / strop. Platí strop 1680 px.
 - Popis spisu: postranní sloupec / pod názvem. Platí pod názvem.
 - Soubory a komentáře úkonu: samostatný panel / uvnitř úkonu. Platí uvnitř úkonu.

@@ -1,6 +1,5 @@
 using EvilBrains.EvilCase.Api.Contract.Labels;
 using EvilBrains.EvilCase.Api.Contract.Lists;
-using Microsoft.AspNetCore.Components;
 
 namespace EvilBrains.EvilCase.App.Components.Lists;
 
@@ -17,16 +16,16 @@ public abstract class FilteredListComponent<TSortRequest> : ListComponent<TSortR
 
     protected int ActiveFilterCount => (this.From is null ? 0 : 1) + (this.To is null ? 0 : 1) + this.SelectedLabels.Count;
 
-    protected async Task OnFromInput(ChangeEventArgs args)
+    protected async Task OnFromInput(DateOnly? from)
     {
-        this.From = ParseDate(args);
+        this.From = from;
 
         await this.ReloadFirstPage();
     }
 
-    protected async Task OnToInput(ChangeEventArgs args)
+    protected async Task OnToInput(DateOnly? to)
     {
-        this.To = ParseDate(args);
+        this.To = to;
 
         await this.ReloadFirstPage();
     }
@@ -45,10 +44,5 @@ public abstract class FilteredListComponent<TSortRequest> : ListComponent<TSortR
         this.SelectedLabels = [];
 
         await this.ReloadFirstPage();
-    }
-
-    private static DateOnly? ParseDate(ChangeEventArgs args)
-    {
-        return DateOnly.TryParse(args.Value as string, CultureInfo.InvariantCulture, out var date) ? date : null;
     }
 }

@@ -223,6 +223,11 @@
     --ec-popover-width: 320px;
     --ec-menu-width: 240px;
     --ec-combobox-max-height: 320px;
+    --ec-calendar-cell: 38px;
+    --ec-calendar-cell-mobile: 48px;
+    --ec-picker-time-width: 120px;
+    --ec-picker-time-height: 288px;
+    --ec-picker-time-height-mobile: 336px;
     --ec-modal-width: 560px;
     --ec-form-col: 200px;
     --ec-form-group-col: 260px;
@@ -301,6 +306,8 @@
     --ec-ai-cap: 120px;
     --ec-ai-model: 280px;
     --ec-ai-period: 220px;
+    --ec-ai-day: 180px;
+    --ec-ai-time: 120px;
     --ec-ai-bar: 10px;
     --ec-ai-bar-warning: #E0A33A;
     --ec-ai-spend: 34px;
@@ -332,7 +339,7 @@
     --ec-filter-label-width: 360px;
     --ec-chip-sm-height: 18px;
     --ec-filter-count-size: 18px;
-    --ec-filter-date-width: 140px;
+    --ec-filter-date-width: 160px;
     --ec-segment-compact-height: 28px;
     --ec-scroll-fade: 24px;
     --ec-file-row-height: 64px;
