@@ -190,11 +190,7 @@ function splitTable(table: HTMLTableElement, number: number) {
 function isBlank(section: Element) {
     const article = section.querySelector(':scope > article');
 
-    return (
-        article !== null &&
-        article.textContent.trim() === '' &&
-        article.querySelector('img, svg, table, canvas') === null
-    );
+    return article?.textContent.trim() === '' && article.querySelector('img, svg, table, canvas') === null;
 }
 
 // The document renders in a shadow root, so the styles it carries apply to it alone. A page ends where Word ended it

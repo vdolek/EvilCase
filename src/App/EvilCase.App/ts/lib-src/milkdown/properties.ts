@@ -105,7 +105,7 @@ const textual = { content: 'text*', marks: '' };
 const cell = 'property_text | property_list | property_table';
 
 // The document may start with the front matter.
-const doc = $node('doc', () => ({ ...docSchema.schema, content: 'front_matter? block+' }));
+const doc = docSchema.extendSchema((base) => (ctx) => ({ ...base(ctx), content: 'front_matter? block+' }));
 
 const frontMatter = $node('front_matter', (): NodeSchema => ({
     atom: true,
@@ -140,7 +140,7 @@ const frontMatter = $node('front_matter', (): NodeSchema => ({
 // The schema and parsing of the front matter for every Markdown view.
 export const frontMatterPlugins: MilkdownPlugin[] = [
     ...$remark('remarkFrontmatter', () => remarkFrontmatter, 'yaml'),
-    doc,
+    ...doc,
     frontMatter,
     part('property_table', {
         content: 'property_row*',
