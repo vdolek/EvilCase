@@ -5,7 +5,7 @@ import {
     apiPath,
     browserName,
     isIgnored,
-    isServerError,
+    isUnexpected,
     reportRows,
     reportText,
     statusText,
@@ -217,7 +217,7 @@ const send = window.fetch.bind(window);
 window.fetch = async (input, init) => {
     const response = await send(input, init);
 
-    if (isServerError(response.status)) {
+    if (isUnexpected(response.status, response.headers.get('Content-Type'))) {
         const request = input instanceof Request ? input : null;
         const path = apiPath(input instanceof Request ? input.url : input.toString(), document.baseURI);
 

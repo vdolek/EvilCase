@@ -708,6 +708,70 @@ html {
     font-size: var(--ec-text-sm);
 }
 
+/* A disabled fieldset disables the fields without an attribute of their own. */
+.ec-input:disabled,
+.ec-select:disabled {
+    background-color: var(--ec-surface-sunken);
+    color: var(--ec-text-soft);
+    opacity: 1;
+}
+
+.ec-switch {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--ec-space-4);
+    min-height: var(--ec-control-form);
+    font-size: var(--ec-text-md);
+    font-weight: var(--ec-weight-medium);
+    cursor: pointer;
+
+    &:has(:disabled) {
+        color: var(--ec-text-muted);
+        cursor: default;
+    }
+}
+
+.ec-switch-control {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--ec-switch-width);
+    height: var(--ec-switch-height);
+    margin: 0;
+    padding: var(--ec-switch-gap);
+    border-radius: var(--ec-radius-pill);
+    background: var(--ec-switch-off);
+    appearance: none;
+    cursor: inherit;
+
+    &::before {
+        content: "";
+        display: block;
+        height: 100%;
+        aspect-ratio: 1;
+        border-radius: var(--ec-radius-pill);
+        background: var(--ec-surface);
+        box-shadow: var(--ec-shadow-raised);
+    }
+
+    &:checked {
+        background: var(--ec-accent);
+    }
+
+    &:checked::before {
+        margin-left: auto;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ec-focus-ring);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+    }
+}
+
 .ec-combobox {
     display: flex;
     flex-direction: column;

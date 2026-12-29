@@ -3,7 +3,7 @@
 - **Stav:** platí
 - **Související SDD:** [001](sdd-001-architektura.md), [004](sdd-004-validace-a-chyby.md),
   [005](sdd-005-api-konvence.md), [006](sdd-006-tenance-a-ucty.md),
-  [018](sdd-018-prace-s-databazi.md)
+  [018](sdd-018-prace-s-databazi.md), [019](sdd-019-stitky.md), [020](sdd-020-vzhled.md)
 
 ## Rozsah
 
@@ -68,6 +68,22 @@ překročit o svou cenu. Bez klíče, který jde přečíst, nebo s modelem mimo
   Čte ho každý uživatel tenanta.
 
 Zapsaná spotřeba se nemění a nemaže; hlídá to databáze (SDD-018).
+
+### Obrazovka
+
+Nastavení → AI asistent (`/settings/ai-assistant`) má kartu s nastavením a kartu Spotřeba. Kdo není
+správce, vidí nastavení jen pro čtení, bez tlačítek pro klíč a bez uložení.
+
+- Klíč se ukládá, nahrazuje a maže hned, vlastním tlačítkem; ostatní nastavení najednou tlačítkem
+  Uložit nastavení. Rozepsané změny práce s klíčem nezahodí. Smazání potvrzuje okno.
+- Bez klíče přepínač ani zkouška spojení nejdou použít.
+- Zkouška platí pro uložené modely; po změně modelu čeká na uložení. Výsledek je u každého modelu
+  zvlášť, model s ohlášeným koncem nese datum.
+- Uložený model, který aplikace už nenabízí, zůstane ve výběru s poznámkou a uložit nejde.
+- Spotřeba se listuje po obdobích, dozadu k prvnímu zapsanému volání. Varování od 80 % a zpráva
+  o zastavení na 100 % jsou jen u aktuálního období.
+- Na mobilu je přepínač vedle nadpisu a řádek spotřeby nese účel, model, počet volání a cenu; tokeny
+  jen na desktopu.
 
 ## Rozhodnutí
 
