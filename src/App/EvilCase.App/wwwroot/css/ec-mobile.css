@@ -178,9 +178,9 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* For screen readers only, as .ec-visually-hidden: the settings title, which the bottom bar names; a status in the
+    /* For screen readers only, as .ec-visually-hidden: the settings title above a section, which the link back names; a status in the
        case files tree, which shows as its dot; Nahrát soubory of the wide card, which shows as its icon. */
-    .ec-page:has(> .ec-settings-layout) > .ec-page-header,
+    .ec-page:has(> .ec-settings-back) > .ec-page-header,
     .ec-tree-status .ec-badge-text,
     .ec-file-card:not(.ec-file-card-compact) .ec-file-upload-text {
         position: absolute;
@@ -194,28 +194,59 @@
         border: 0;
     }
 
-    /* The sections are one switch across the width. */
+    /* The sections are the rows of /settings; a section has the link back instead of them. */
     .ec-settings-nav {
-        flex-direction: row;
-        gap: var(--ec-space-1);
-        padding: var(--ec-space-1);
+        gap: 0;
+        padding: 0;
         border: 0;
-        border-radius: var(--ec-radius-lg);
-        background: var(--ec-surface-track);
+        border-radius: 0;
+    }
+
+    .ec-settings-back + .ec-settings-layout > .ec-settings-nav {
+        display: none;
     }
 
     .ec-settings-nav-item {
-        flex: 1 1 0;
-        justify-content: center;
-        height: var(--ec-touch-min);
-        border-radius: var(--ec-radius-md);
-        white-space: nowrap;
+        gap: var(--ec-space-4);
+        height: var(--ec-settings-nav-row);
+        padding: 0 var(--ec-space-4) 0 var(--ec-space-5);
+        border-top: 1px solid var(--ec-border-subtle);
+        border-radius: 0;
+        font-size: var(--ec-text-lg);
+        font-weight: var(--ec-weight-medium);
+        color: var(--ec-text);
+
+        &:last-child {
+            border-bottom: 1px solid var(--ec-border-subtle);
+        }
     }
 
-    .ec-settings-nav-item[aria-current="page"] {
-        background: var(--ec-surface);
-        color: var(--ec-text);
-        box-shadow: var(--ec-shadow-raised);
+    .ec-settings-nav-icon {
+        align-items: center;
+        justify-content: center;
+        width: var(--ec-entity-tile);
+        height: var(--ec-entity-tile);
+        border-radius: var(--ec-radius-md);
+        background: var(--ec-surface-track);
+        color: var(--ec-text-soft);
+
+        & .ec-icon {
+            width: var(--ec-entity-tile-glyph);
+            height: var(--ec-entity-tile-glyph);
+        }
+    }
+
+    .ec-settings-nav-text {
+        flex: 1 1 auto;
+    }
+
+    .ec-settings-nav-chevron {
+        display: flex;
+        color: var(--ec-text-subtle);
+    }
+
+    .ec-settings-back {
+        margin: var(--ec-space-1) 0 0 calc(var(--ec-space-5) - var(--ec-space-3));
     }
 
     /* The secret shows whole: a block of its own with the copy below. */
@@ -289,7 +320,6 @@
         min-height: var(--ec-touch-min);
     }
 
-    .ec-settings-nav-item .ec-icon,
     .ec-token-cell-wide,
     .ec-token-subtitle-long {
         display: none;

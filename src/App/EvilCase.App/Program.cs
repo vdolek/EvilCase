@@ -50,6 +50,7 @@ internal static class Program
         builder.Services.AddSingleton<ITextCompares, TextCompares>();
         builder.Services.AddSingleton<IMarkdownEditors, MarkdownEditors>();
         builder.Services.AddSingleton<IBrowserHistory, BrowserHistory>();
+        builder.Services.AddSingleton<IViewport, Viewport>();
         builder.Services.AddSingleton<IClipboardWriter, ClipboardWriter>();
         builder.Services.AddTransient<IFilesStates, FilesStates>();
         builder.Services.AddSingleton<IActFileHandoff, ActFileHandoff>();

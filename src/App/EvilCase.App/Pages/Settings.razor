@@ -1,9 +1,17 @@
 @page "/settings"
+@layout SettingsLayout
+@using EvilBrains.EvilCase.App.Navigation
 @inject NavigationManager Navigation
+@inject IViewport Viewport
+
+<PageTitle>Nastavení – EvilCase</PageTitle>
+
+@* Below lg the layout itself is the page: the list of the sections. *@
 
 @code {
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        this.Navigation.NavigateTo("/settings/labels", replace: true);
+        if (!await this.Viewport.IsMobile())
+            this.Navigation.NavigateTo("/settings/labels", replace: true);
     }
 }

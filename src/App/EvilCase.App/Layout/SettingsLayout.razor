@@ -6,12 +6,20 @@
 <div class="ec-page">
     <EcPageHeader Title="Nastavení" />
 
+    @* Below lg /settings lists the sections and a section has a link back to it; from lg up the list stays beside. *@
+    @if (!this.IsCurrent("/settings"))
+    {
+        <a class="ec-page-back ec-settings-back" href="/settings"><EcIcon Paths="@AppIcons.ChevronLeft" />Nastavení</a>
+    }
+
     <div class="ec-settings-layout">
         <nav class="ec-settings-nav" aria-label="Sekce nastavení">
             @foreach (var section in Sections)
             {
                 <a class="ec-settings-nav-item" href="@section.Href" aria-current="@(this.IsCurrent(section.Href) ? "page" : null)">
-                    <EcIcon Paths="@section.Icon" />@section.Text
+                    <span class="ec-settings-nav-icon"><EcIcon Paths="@section.Icon" /></span>
+                    <span class="ec-settings-nav-text">@section.Text</span>
+                    <span class="ec-settings-nav-chevron"><EcIcon Paths="@AppIcons.ChevronRight" Size="EcIconSize.Large" /></span>
                 </a>
             }
         </nav>

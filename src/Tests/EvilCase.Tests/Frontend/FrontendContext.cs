@@ -29,6 +29,7 @@ internal static class FrontendContext
         AddStub<IMarkdownEditors, StubMarkdownEditors>(ctx);
         AddStub<IFileTransferClient, StubFileTransferClient>(ctx);
         AddStub<IBrowserHistory, StubBrowserHistory>(ctx);
+        AddStub<IViewport, StubViewport>(ctx);
         AddStub<IClipboardWriter, StubClipboardWriter>(ctx);
         AddStub<IAuthSession, StubAuthSession>(ctx);
         ctx.Services.AddSingleton(UnsignedFiles());

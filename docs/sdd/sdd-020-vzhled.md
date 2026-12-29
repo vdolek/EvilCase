@@ -176,7 +176,7 @@ Zaoblení zůstává jen tam, kde nese význam: tlačítko, pole, chip, badge, p
 a horní rohy spodního panelu.
 
 Místo drobečků nese hlavička na mobilu jeden návrat na rodiče („‹ Spisy“, u úkonu „‹ název
-spisu“, u editace „‹ název záznamu“) na jeden řádek se zkrácením. Hlavní akce seznamu zůstává
+spisu“, u editace „‹ název záznamu“, u sekce nastavení „‹ Nastavení“) na jeden řádek se zkrácením. Hlavní akce seznamu zůstává
 v řádku názvu vpravo. Na detailu má název celý řádek, pod ním stav vlevo a Upravit s nabídkou
 ⋯ vpravo; detail kontaktu nese monogram vedle jména na nejvýše dva řádky.
 Údaj detailu je na mobilu řádek: jméno vlevo ve sloupci 120 px, hodnota vedle, kopírování
