@@ -11,6 +11,7 @@ using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Business.Numbering;
 using EvilBrains.EvilCase.Business.Search;
+using EvilBrains.EvilCase.Business.Secrets;
 using EvilBrains.EvilCase.Business.Seeding;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
@@ -31,6 +32,14 @@ public static class Bootstrap
 
         // Read at startup: a host without the IANA time-zone data fails here, not on the first use.
         _ = PragueTime.Zone;
+
+        services
+            .AddOptions<SecretSettings>()
+            .BindConfiguration(SecretSettings.Section, static options => options.ErrorOnUnknownConfiguration = true)
+            .Validate(static settings => settings.IsValid, $"{SecretSettings.Section}:{nameof(SecretSettings.EncryptionKey)} must be the Base64 of 32 bytes.")
+            .ValidateOnStart();
+
+        services.AddSingleton<ISecretCipher, SecretCipher>();
 
         services.AddScoped<ICaseReader, CaseReader>();
         services.AddScoped<ICaseWriter, CaseWriter>();

@@ -88,7 +88,9 @@ přes OTLP je volitelný a zapíná ho prostředí (SDD-002).
 
 Nastavení bez tajemství — vydavatel a publikum tokenu, jeho platnosti, lockout, přepínače
 migrace a seedu, ceník AI modelů — jsou v `appsettings.json` a přepisují se proměnnými prostředí s prefixem
-`EvilBrains__EvilCase__`. Secrets nasazených prostředí přicházejí jen z proměnných prostředí. Vývojové
+`EvilBrains__EvilCase__`. Secrets nasazených prostředí přicházejí jen z proměnných prostředí. Tajemství,
+které v aplikaci zadává uživatel, leží v databázi zašifrované klíčem
+`EvilBrains__EvilCase__Secrets__EncryptionKey` (EC-0044); bez něj aplikace nenastartuje. Vývojové
 hodnoty nese `appsettings.Development.json`, vlastní `src/EvilCase.Host/.env` (EC-0041).
 Neplatné nastavení hostu zastaví start a jmenuje klíč.
 

@@ -24,6 +24,7 @@ const hostServer = {
         EvilBrains__EvilCase__Files__RootPath: 'files',
         EvilBrains__EvilCase__Hosting__HttpsRedirection: 'false',
         EvilBrains__EvilCase__Auth__Jwt__Key: 'e2e-only-signing-key-0123456789abcdefghij',
+        EvilBrains__EvilCase__Secrets__EncryptionKey: 'ZTJlLW9ubHktZW5jcnlwdGlvbi1rZXktMDEyMzQ1Njc=',
         EvilBrains__EvilCase__Auth__Seed__Email: credentials.email,
         EvilBrains__EvilCase__Auth__Seed__Password: credentials.password,
     },

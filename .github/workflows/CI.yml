@@ -180,6 +180,7 @@ jobs:
           docker run --detach --name app --network "$network" --publish 127.0.0.1:8080:8080 \
             --env "EvilBrains__EvilCase__ConnectionString=Host=postgres;Database=evilcase;Username=postgres;Password=postgres" \
             --env EvilBrains__EvilCase__Auth__Jwt__Key=ci-only-signing-key-0123456789abcdef \
+            --env EvilBrains__EvilCase__Secrets__EncryptionKey=Y2ktb25seS1lbmNyeXB0aW9uLWtleS0wMTIzNDU2Nzg= \
             app:ci
           curl --fail --silent --show-error --max-time 5 --retry 30 --retry-delay 2 --retry-all-errors \
             --output /dev/null http://127.0.0.1:8080/health/ready || { docker logs app; exit 1; }

@@ -56,6 +56,12 @@ Nový klíč má aspoň 32 znaků, například výstup `openssl rand -base64 48`
 
 Výměna zneplatní každý vydaný přístupový token; žije nejvýš 15 minut. Prohlížeč na odmítnutí sám obnoví relaci refresh tokenem, který výměnu přežije, a požadavek zopakuje. Nahrání souboru se neopakuje: to, které právě běží, selže a uživatel ho spustí znovu. API tokeny a jednorázové odkazy na soubory na klíči nezávisejí. Instance s různými klíči si navzájem odmítají tokeny. Při víc instancích se proto všechny zastaví dřív, než první nastartuje s novým klíčem, například strategií Recreate nebo škálováním na nulu; postupná aktualizace se tu nepoužije.
 
+### Šifrovací klíč (`EVILCASE_ENCRYPTION_KEY`)
+
+Klíč šifruje tajemství uložená v databázi, dnes API klíč poskytovatele AI ([EC-0044](../docs/adr/EC-0044-api-klic-ai-zasifrovany-v-databazi.md)). Je to 32 bajtů v Base64, výstup `openssl rand -base64 32`. Bez něj nebo s neplatnou hodnotou aplikace nenastartuje. Kopie patří mimo server: záloha databáze bez něj uložená tajemství neobnoví.
+
+Nový klíč se zapíše do `.env` a stack se nasadí znovu. Co zašifroval starý klíč, aplikace už nepřečte; správce každého tenanta vloží API klíč znovu v *Nastavení → AI asistent*, do té doby AI asistent nepracuje. Při úniku šifrovacího klíče se vymění i API klíč u poskytovatele. Instance musí mít klíč stejný; při víc instancích se všechny zastaví dřív, než první nastartuje s novým.
+
 ### Heslo databáze (`EVILCASE_CONNECTION_STRING`)
 
 Heslo role se změní v PostgreSQL příkazem `\password <role>` v `psql`, který heslo nevypíše ani neuloží do historie, pak se zapíše do připojovacího řetězce v `.env` a stack se nasadí znovu.
@@ -171,7 +177,7 @@ Kontejneru aplikace stack odebírá všechny capabilities a zakazuje získání 
 Bajty souborů leží na pojmenovaném svazku `files` připojeném na `/var/lib/evilcase/files`; cesta je v image pevná a nic v `.env` ji nenastavuje. Bez připojení soubory zaniknou s kontejnerem. Bajty souboru se nikdy nemažou, takže svazek jen roste.
 
 ```
-cp .env.example .env   # pak doplňte rozsah proxy, připojovací řetězec a klíč JWT
+cp .env.example .env   # pak doplňte rozsah proxy, připojovací řetězec, klíč JWT a šifrovací klíč
 docker compose up -d
 ```
 

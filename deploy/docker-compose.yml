@@ -16,6 +16,7 @@ services:
       ASPNETCORE_ENVIRONMENT: ${EVILCASE_ENVIRONMENT:-Production}
       EvilBrains__EvilCase__ConnectionString: ${EVILCASE_CONNECTION_STRING:?}
       EvilBrains__EvilCase__Auth__Jwt__Key: ${EVILCASE_JWT_KEY:?}
+      EvilBrains__EvilCase__Secrets__EncryptionKey: ${EVILCASE_ENCRYPTION_KEY:?}
       # A deployed database never gets the sample data.
       EvilBrains__EvilCase__Database__SeedSampleData: "false"
       # Registration is closed, so an empty database gets its first administrator from here. Optional:

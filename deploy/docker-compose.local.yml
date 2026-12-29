@@ -23,6 +23,7 @@ services:
       Logging__LogLevel__EvilBrains: Debug
       EvilBrains__EvilCase__ConnectionString: Host=postgres;Port=5432;Database=evilcase;Username=postgres;Password=postgres
       EvilBrains__EvilCase__Auth__Jwt__Key: local-development-key-not-a-secret-0000
+      EvilBrains__EvilCase__Secrets__EncryptionKey: ZGV2ZWxvcG1lbnQtb25seS1lbmNyeXB0aW9uLWtleSE=
       EvilBrains__EvilCase__Auth__Seed__Email: admin@evilcase.local
       EvilBrains__EvilCase__Auth__Seed__Password: DevPassword123!
       # Kestrel serves plain HTTP here and nothing terminates TLS in front, so the middleware could

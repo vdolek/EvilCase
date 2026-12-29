@@ -22,8 +22,9 @@ dával vývojové hodnoty jen do `.env`, takže po klonu aplikaci nešlo spustit
 - Aplikace mluví prostým HTTP za reverzní proxy. Přeposlané hlavičky bere jen z nastaveného
   rozsahu proxy; přesměrování na HTTPS dělá proxy a `Strict-Transport-Security` posílá
   jen ona ([SHR-0018](shared/SHR-0018-bezpecnostni-hlavicky.md)).
-- Tajemství nasazených prostředí přicházejí jen z proměnných prostředí. Repozitář nese jen
-  vývojové heslo databáze, klíč a administrátora v `appsettings.Development.json`, který se
+- Tajemství nasazených prostředí přicházejí jen z proměnných prostředí; API klíč poskytovatele AI
+  určuje [EC-0044](EC-0044-api-klic-ai-zasifrovany-v-databazi.md). Repozitář nese jen
+  vývojové heslo databáze, klíče a administrátora v `appsettings.Development.json`, který se
   nepublikuje. Development navíc načte vlastní hodnoty z `.env`, které mají přednost.
 - Nastavení hostu se ověřuje při startu; neplatná hodnota host zastaví a jmenuje klíč.
 - Bajty souborů leží na pojmenovaném svazku na cestě pevně dané v image (EC-0010).
