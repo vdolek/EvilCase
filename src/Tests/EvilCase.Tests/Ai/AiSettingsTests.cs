@@ -56,6 +56,7 @@ public class AiSettingsTests : TenantFixture
             Assert.That(settings.MonthlyCap, Is.Zero);
             Assert.That(settings.PeriodStart, Is.EqualTo(new DateTime(2026, 11, 30, 23, 0, 0, DateTimeKind.Utc)), "the period starts with the current month by Prague clocks");
             Assert.That((settings.FastModel, settings.StrongModel), Is.EqualTo((TestAiOffer.Fast, TestAiOffer.Strong)));
+            Assert.That(settings.TranscriptionModel, Is.EqualTo(AiModelTier.Strong));
         }
     }
 
@@ -76,6 +77,7 @@ public class AiSettingsTests : TenantFixture
             Assert.That(settings.MonthlyCap, Is.EqualTo(50.01m), "a cap is kept in whole cents");
             Assert.That(settings.PeriodStart, Is.EqualTo(PeriodStart));
             Assert.That(settings.FastModel, Is.EqualTo(TestAiOffer.Other));
+            Assert.That(settings.TranscriptionModel, Is.EqualTo(AiModelTier.Fast));
             Assert.That(settings.Key, Is.EqualTo(new AiKeyInfo { Hint = "k3Qx", Saved = Now }), "a save of the settings leaves the key alone");
             Assert.That(await this.Tenant.Context.TenantAiSettings.CountAsync(), Is.EqualTo(1));
         }
@@ -235,7 +237,7 @@ public class AiSettingsTests : TenantFixture
     private static AiSettingsEditRequest Edit(
         bool isEnabled = true, decimal cap = 50, string fastModel = TestAiOffer.Fast, string strongModel = TestAiOffer.Strong)
     {
-        return new() { IsEnabled = isEnabled, MonthlyCap = cap, PeriodStart = PeriodStart, FastModel = fastModel, StrongModel = strongModel };
+        return new() { IsEnabled = isEnabled, MonthlyCap = cap, PeriodStart = PeriodStart, FastModel = fastModel, StrongModel = strongModel, TranscriptionModel = AiModelTier.Fast };
     }
 
     private AiSettingsReader Reader(TestTenant tenant)

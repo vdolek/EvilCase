@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20270102154805_StoppedAiProvider";
+        public override string LastMigrationId => "20270102155920_TranscriptionModelChoice";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -35,6 +35,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActDirection", new[] { "Incoming", "Outgoing" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActStatus", new[] { "InProgress", "Sent" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiModelTier", new[] { "Fast", "Strong" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProvider", new[] { "Anthropic" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProviderStop", new[] { "KeyRejected", "SpendLimitReached" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiPurpose", new[] { "FileTranscription" });
@@ -996,6 +997,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
+
+                    b.Property<AiModelTier>("TranscriptionModel")
+                        .HasColumnType("\"AiModelTier\"");
 
                     b.Property<DateTime?>("Updated")
                         .ValueGeneratedOnAddOrUpdate()

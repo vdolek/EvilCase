@@ -45,7 +45,8 @@ internal sealed class AiSettingsWriter(
                 .SetProperty(static row => row.MonthlyCap, cap)
                 .SetProperty(static row => row.PeriodStart, request.PeriodStart.ToUniversalTime())
                 .SetProperty(static row => row.FastModel, request.FastModel)
-                .SetProperty(static row => row.StrongModel, request.StrongModel),
+                .SetProperty(static row => row.StrongModel, request.StrongModel)
+                .SetProperty(static row => row.TranscriptionModel, request.TranscriptionModel),
             token);
 
         await transaction.CommitAsync(token);

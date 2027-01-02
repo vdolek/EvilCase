@@ -23,6 +23,7 @@ internal sealed class AiSettingsReader(IDbSession dbSession, IAiGateway gateway,
             PeriodStart = settings.PeriodStart,
             FastModel = settings.FastModel,
             StrongModel = settings.StrongModel,
+            TranscriptionModel = settings.TranscriptionModel,
             ProviderStop = settings.ProviderStop,
             Models = [.. models.Select(static model => new AiModelItem { ModelId = model.Id, Name = model.Name })],
         };

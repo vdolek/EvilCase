@@ -77,14 +77,14 @@
                             </Error>
                         </EcField>
 
-                        <EcField Label="Rychlý model" ControlId="ai-fast-model" Hint="Přepis souborů, návrhy zařazení a kontrola pokynů pro AI.">
+                        <EcField Label="Rychlý model" ControlId="ai-fast-model" Hint="Návrhy zařazení a kontrola pokynů pro AI.">
                             <ChildContent>
                                 <EcInputSelect id="ai-fast-model" SelectClass="ec-ai-model" Title="Rychlý model" Options="this.ModelOptions(this.model.FastModel)" @bind-Value="this.model.FastModel" />
                             </ChildContent>
                             <Error><ValidationMessage For="() => this.model.FastModel" /></Error>
                         </EcField>
 
-                        <EcField Label="Silný model" ControlId="ai-strong-model" Hint="Chat a návrhy podání.">
+                        <EcField Label="Silný model" ControlId="ai-strong-model" Hint="Přepis PDF a obrázků, chat a návrhy podání.">
                             <ChildContent>
                                 <EcInputSelect id="ai-strong-model" SelectClass="ec-ai-model" Title="Silný model" Options="this.ModelOptions(this.model.StrongModel)" @bind-Value="this.model.StrongModel" />
                             </ChildContent>

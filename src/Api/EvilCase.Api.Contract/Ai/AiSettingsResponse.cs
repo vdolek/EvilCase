@@ -32,6 +32,11 @@ public sealed record AiSettingsResponse
     public required string StrongModel { get; init; }
 
     /// <summary>
+    /// Which of the two reads a PDF or an image on its own after the upload.
+    /// </summary>
+    public required AiModelTier TranscriptionModel { get; init; }
+
+    /// <summary>
     /// Why the provider refuses every call; null while it answers.
     /// </summary>
     public AiProviderStop? ProviderStop { get; init; }

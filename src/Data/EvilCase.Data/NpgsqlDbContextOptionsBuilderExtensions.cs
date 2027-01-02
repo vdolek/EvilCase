@@ -42,6 +42,7 @@ public static class NpgsqlDbContextOptionsBuilderExtensions
     {
         builder.MapEnum<ActDirection>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<ActStatus>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<AiModelTier>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<AiProvider>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<AiProviderStop>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<AiPurpose>(nameTranslator: EnumNameTranslator);

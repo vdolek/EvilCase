@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using EvilBrains.EvilCase.Domain.Ai;
 
 namespace EvilBrains.EvilCase.Api.Contract.Ai;
 
@@ -25,4 +26,9 @@ public sealed record AiSettingsEditRequest
     [Required]
     [StringLength(AiLimits.MaxModelLength)]
     public required string StrongModel { get; init; }
+
+    /// <summary>
+    /// Which of the two reads a PDF or an image on its own after the upload.
+    /// </summary>
+    public required AiModelTier TranscriptionModel { get; init; }
 }

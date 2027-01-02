@@ -148,6 +148,7 @@ public class AiAssistantSettingsRenderTests
                 PeriodStart = new DateTime(2026, 7, 1, 6, 15, 0, DateTimeKind.Utc),
                 FastModel = Fast,
                 StrongModel = Strong,
+                TranscriptionModel = AiModelTier.Fast,
             },
             Arg.Any<CancellationToken>());
         Assert.That(component.Find(".ec-ai-message").TextContent.Trim(), Is.EqualTo("Nastavení je uložené."));
@@ -301,6 +302,7 @@ public class AiAssistantSettingsRenderTests
             PeriodStart = PeriodStart,
             FastModel = Fast,
             StrongModel = Strong,
+            TranscriptionModel = AiModelTier.Fast,
             Models = [new() { ModelId = Fast, Name = "Fast" }, new() { ModelId = Strong, Name = "Strong" }],
         };
     }

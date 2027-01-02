@@ -41,6 +41,11 @@ public sealed record TenantAiSettings : ITenantEntity
     public required string StrongModel { get; init; }
 
     /// <summary>
+    /// Which of the two reads a PDF or an image on its own after the upload.
+    /// </summary>
+    public required AiModelTier TranscriptionModel { get; init; }
+
+    /// <summary>
     /// The last characters of the key in <see cref="TenantAiKey"/>; null while there is none.
     /// </summary>
     [MaxLength(4)]

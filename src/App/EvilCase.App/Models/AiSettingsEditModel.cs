@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using EvilBrains.EvilCase.Api.Contract.Ai;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Time;
 
 namespace EvilBrains.EvilCase.App.Models;
@@ -29,6 +30,8 @@ internal sealed class AiSettingsEditModel : IValidatableObject
 
     public string StrongModel { get; set; } = "";
 
+    public AiModelTier TranscriptionModel { get; set; }
+
     /// <summary>
     /// The models the application offers; a chosen one may have left them since.
     /// </summary>
@@ -46,6 +49,7 @@ internal sealed class AiSettingsEditModel : IValidatableObject
             PeriodTime = TimeOnly.FromDateTime(start),
             FastModel = settings.FastModel,
             StrongModel = settings.StrongModel,
+            TranscriptionModel = settings.TranscriptionModel,
             Models = settings.Models,
         };
     }
@@ -62,6 +66,7 @@ internal sealed class AiSettingsEditModel : IValidatableObject
             PeriodStart = PragueTime.ToUtc(this.PeriodDay.GetValueOrDefault().ToDateTime(this.PeriodTime.GetValueOrDefault())),
             FastModel = this.FastModel,
             StrongModel = this.StrongModel,
+            TranscriptionModel = this.TranscriptionModel,
         };
     }
 

@@ -23,6 +23,7 @@ Nastavení patří tenantovi. Čte ho každý jeho uživatel, mění jen správc
 - **Začátek období.** Datum a čas v pražském čase. Výchozí je začátek aktuálního měsíce.
 - **Rychlý a silný model.** Vybírají se z ceníku aplikace; výchozí určuje ceník. Model, který
   z ceníku zmizel, nejde znovu uložit.
+- **Model pro PDF a obrázky.** Který z obou je přepíše po uploadu (SDD-012). Výchozí je silný.
 
 ### API klíč
 
