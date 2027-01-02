@@ -104,6 +104,7 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [EC-0046](EC-0046-vlastni-vyber-data-a-casu.md) | Datum a čas se píšou a vybírají vlastním polem `EcPicker`, vždy v českém tvaru | Frontend a UI | 2026-12-29 | Platí |
 | [EC-0047](EC-0047-vlastni-rozbalovaci-seznam.md) | Hodnota se ze seznamu vybírá vlastním `EcSelect`; každý spodní panel na mobilu zavře stažení dolů | Frontend a UI | 2026-12-29 | Platí |
 | [EC-0048](EC-0048-ulozeny-text-verzi-souboru.md) | Text každé verze souboru je uložený v databázi, má vlastní verze a vzniká na pozadí z fronty v PostgreSQL | Data | 2027-01-02 | Platí |
+| [EC-0049](EC-0049-testovani-ai.md) | AI se v CI testuje se skriptovaným modelem, kvalita se měří ručně skutečným | Testování a kvalita | 2027-01-02 | Platí |
 
 ### Zrušená a nahrazená
 

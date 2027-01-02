@@ -1,0 +1,76 @@
+name: AI evals
+
+# Measures the models of the application on the synthetic documents of src/Tests/EvilCase.Evals. The calls cost money, so it
+# runs by hand only. Real documents never come here: the runs of a public repository are public.
+on:
+  workflow_dispatch:
+    inputs:
+      tiers:
+        description: The models to measure
+        type: choice
+        options:
+          - Fast,Strong
+          - Fast
+          - Strong
+        default: Fast,Strong
+      seeds:
+        description: How many times each document is made, each time with other numbers
+        type: number
+        default: 1
+      repeats:
+        description: How many times each planted instruction is read
+        type: number
+        default: 1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-evals
+
+jobs:
+  evals:
+    name: Evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: src
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: src/global.json
+
+      - name: Restore .NET tools
+        run: dotnet tool restore
+
+      - name: Run the evals
+        env:
+          # The key of a Console workspace of its own with a monthly spend limit
+          EVILCASE_AI_TEST_KEY: ${{ secrets.AI_EVALS_ANTHROPIC_API_KEY }}
+          EVILCASE_EVAL_TIERS: ${{ inputs.tiers }}
+          EVILCASE_EVAL_SEEDS: ${{ inputs.seeds }}
+          EVILCASE_EVAL_REPEATS: ${{ inputs.repeats }}
+          EVILCASE_EVAL_RESULTS: ${{ runner.temp }}/evals
+        run: dotnet r evals
+
+      - name: Show the summary
+        if: always()
+        run: cat "$RUNNER_TEMP/evals/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ai-evals
+          path: |
+            ${{ runner.temp }}/evals/report.html
+            ${{ runner.temp }}/evals/summary.md
+          retention-days: 90
