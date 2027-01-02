@@ -24,6 +24,14 @@ public static class FileProblems
 
     public const string NotUnpacked = "File not unpacked";
 
+    public const string TranscriptionRunning = "Transcription already running";
+
+    public const string TranscriptionRunningDetail = "Another transcription of this file is under way. Ask again once it is done.";
+
+    public const string TooManyPages = "Too many pages";
+
+    public const string TooManyPagesDetail = "No model transcribes a PDF this long. Supply its text, or split it.";
+
     public const string LastVersionDetail = "The only version of a file is deleted only with the file.";
 
     public const string NameTakenDetail = "Another file of the act already carries the name.";

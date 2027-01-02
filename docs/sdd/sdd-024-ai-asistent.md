@@ -8,7 +8,7 @@
 ## Rozsah
 
 Společný základ všeho, co v aplikaci dělá AI model: nastavení tenanta, klíč k poskytovateli, spotřeba
-a strop. Žádná funkce aplikace zatím model nevolá. Modul, který model volá, a ceník drží SDD-001.
+a strop. Model volá přepis souborů (SDD-012). Modul, který model volá, a ceník drží SDD-001.
 
 ## Popis
 

@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.AI;
 using UglyToad.PdfPig;
 
@@ -7,7 +6,6 @@ namespace EvilBrains.EvilCase.Business.Files.Text;
 /// <summary>
 /// The pages of a PDF, or a picture as the only one, each the way a model gets it.
 /// </summary>
-[SuppressMessage("Design", "MA0182:Avoid unused internal types", Justification = "The evals send the pages")]
 internal sealed class PageSource : IDisposable
 {
     private readonly byte[] content;
@@ -25,6 +23,8 @@ internal sealed class PageSource : IDisposable
         this.document = document;
         this.image = image;
     }
+
+    public bool IsPdf => this.document is not null;
 
     public int Count => this.document?.NumberOfPages ?? 1;
 

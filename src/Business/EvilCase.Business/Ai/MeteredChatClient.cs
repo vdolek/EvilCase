@@ -41,6 +41,16 @@ internal sealed class MeteredChatClient(IChatClient inner, AiCall call, IAiGatew
         throw new NotSupportedException("A metered client does not stream.");
     }
 
+    /// <summary>
+    /// The metadata name the model of the call, so a feature can say what made its result.
+    /// </summary>
+    public override object? GetService(Type serviceType, object? serviceKey = null)
+    {
+        return serviceKey is null && serviceType == typeof(ChatClientMetadata)
+            ? new ChatClientMetadata(defaultModelId: call.Model.Id)
+            : base.GetService(serviceType, serviceKey);
+    }
+
     private async Task<ChatResponse> Call(IEnumerable<ChatMessage> messages, ChatOptions? options, CancellationToken token)
     {
         try

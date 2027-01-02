@@ -2,6 +2,7 @@ using System.Diagnostics;
 using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Secrets;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -12,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EvilBrains.EvilCase.Business.Ai;
 
 internal sealed class AiSettingsWriter(
-    IDbSession dbSession, IAiGateway gateway, ISecretCipher cipher, IUserContext userContext, TimeProvider timeProvider) : IAiSettingsWriter
+    IDbSession dbSession, IAiGateway gateway, ISecretCipher cipher, IFileTextQueue texts, IUserContext userContext, TimeProvider timeProvider) : IAiSettingsWriter
 {
     private const int HintLength = 4;
 
@@ -49,6 +50,7 @@ internal sealed class AiSettingsWriter(
                 .SetProperty(static row => row.TranscriptionModel, request.TranscriptionModel),
             token);
 
+        await texts.ResumeTranscriptions(token);
         await transaction.CommitAsync(token);
 
         return AiSettingsUpdateOutcome.Updated;
@@ -88,6 +90,7 @@ internal sealed class AiSettingsWriter(
                 .SetProperty(static row => row.ProviderStop, (AiProviderStop?)null),
             token);
 
+        await texts.ResumeTranscriptions(token);
         await transaction.CommitAsync(token);
 
         return AiKeySaveOutcome.Saved;

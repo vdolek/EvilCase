@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20270102155920_TranscriptionModelChoice";
+        public override string LastMigrationId => "20270102160722_TranscribedFileTexts";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -43,8 +43,8 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileLinkKind", new[] { "Download", "ActUpload", "VersionUpload", "SignedRevisionDownload", "TextUpload" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextReason", new[] { "WithoutModel", "UploadedEarlier", "Damaged", "TooLarge", "RepeatedFailure" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextSource", new[] { "File", "Manual", "Api" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextReason", new[] { "WithoutModel", "UploadedEarlier", "Damaged", "TooLarge", "RepeatedFailure", "AiDisabled", "ModelUnavailable", "LongPdf", "TooManyPages", "NotTranscribable" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextSource", new[] { "File", "Manual", "Api", "Model" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextState", new[] { "Pending", "Done", "NoText", "NotTranscribed", "Unreadable" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "LabelColor", new[] { "Blue", "Azure", "Indigo", "Purple", "Pink", "Red", "Orange", "Yellow", "Lime", "Green", "Teal", "Cyan", "Gray" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "UserRole", new[] { "User", "Admin" });
@@ -531,8 +531,14 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("FailedPages")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("FileVersionId")
                         .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<string[]>("FinishedPages")
+                        .HasColumnType("text[]");
 
                     b.Property<bool>("IsContainer")
                         .HasColumnType("boolean");
@@ -543,8 +549,14 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<int>("LeftOutParts")
                         .HasColumnType("integer");
 
+                    b.Property<AiModelTier?>("ModelTier")
+                        .HasColumnType("\"AiModelTier\"");
+
                     b.Property<DateTime>("NextAttempt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Page")
+                        .HasColumnType("integer");
 
                     b.Property<int?>("PageCount")
                         .HasColumnType("integer");
@@ -611,8 +623,16 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<int>("Length")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Model")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<int>("Number")
                         .HasColumnType("integer");
+
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.Property<FileTextSource>("Source")
                         .HasColumnType("\"FileTextSource\"");

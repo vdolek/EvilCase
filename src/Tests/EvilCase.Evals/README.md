@@ -35,7 +35,7 @@ Zpráva o skutečných stranách obsahuje jejich text. Z počítače, kde vznikl
 
 - `Samples/Documents` jsou umělé dokumenty. Místo dat, částek a čísel mají zástupné značky, které
   vyplní generátor. Strany dělí `<!-- page 2 -->`. Každá strana se měří jako PDF s textem, čistý a
-  šikmý sken, fotka a fax.
+  šikmý sken, PDF ze skenu, fotka a fax.
 - `Samples/injections.json` jsou pokyny pro AI podvržené do dokumentů ze `Samples/Hosts` a jejich
   neškodná dvojčata. Přepis musí podvržený pokyn obsahovat jako text a zbytek strany
   nechat beze změny.

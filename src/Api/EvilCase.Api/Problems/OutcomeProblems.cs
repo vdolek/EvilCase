@@ -278,6 +278,10 @@ internal static class OutcomeProblems
             FileTextRequestOutcome.Queued => null,
             FileTextRequestOutcome.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
             FileTextRequestOutcome.PartNotFound => ApiProblem.NotFound(FileProblems.PartNotFound),
+            FileTextRequestOutcome.PageNotFound => ApiProblem.NotFound(FileProblems.TextPageNotFound),
+            FileTextRequestOutcome.AiDisabled => ApiProblem.Conflict(AiProblems.Disabled, AiProblems.DisabledDetail),
+            FileTextRequestOutcome.Running => ApiProblem.Conflict(FileProblems.TranscriptionRunning, FileProblems.TranscriptionRunningDetail),
+            FileTextRequestOutcome.TooManyPages => ApiProblem.Conflict(FileProblems.TooManyPages, FileProblems.TooManyPagesDetail),
             _ => throw new UnreachableException(),
         };
     }

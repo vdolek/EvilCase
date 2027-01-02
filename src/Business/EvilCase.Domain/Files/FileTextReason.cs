@@ -33,4 +33,29 @@ public enum FileTextReason
     /// Every attempt failed.
     /// </summary>
     RepeatedFailure = 4,
+
+    /// <summary>
+    /// Only a model reads the format and the tenant's AI assistant is off.
+    /// </summary>
+    AiDisabled = 5,
+
+    /// <summary>
+    /// The assistant is on, but its key or the chosen model does not work any more.
+    /// </summary>
+    ModelUnavailable = 6,
+
+    /// <summary>
+    /// A PDF with more pages than are transcribed without being asked for.
+    /// </summary>
+    LongPdf = 7,
+
+    /// <summary>
+    /// A PDF with more pages than a model ever transcribes.
+    /// </summary>
+    TooManyPages = 8,
+
+    /// <summary>
+    /// The model transcribed no page, and another attempt would end the same.
+    /// </summary>
+    NotTranscribable = 9,
 }

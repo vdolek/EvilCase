@@ -1,5 +1,7 @@
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Files;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,9 +35,10 @@ internal static class FileTextQuery
 
     /// <summary>
     /// Lets the worker make the texts again as the user; a run under way loses them. Returns how many.
-    /// Whether the text is a container stays as it is where null.
+    /// Whether the text is a container stays as it is where null. Where a model is named, it makes the text or its one page.
     /// </summary>
-    public static async Task<int> Requeue(this IQueryable<FileText> texts, Guid userId, bool? isContainer, DateTime now, CancellationToken token)
+    public static async Task<int> Requeue(
+        this IQueryable<FileText> texts, Guid userId, bool? isContainer, AiModelTier? modelTier, int? page, DateTime now, CancellationToken token)
     {
         return await texts.ExecuteUpdateAsync(
             setters => setters
@@ -43,10 +46,24 @@ internal static class FileTextQuery
                 .SetProperty(static text => text.Reason, (FileTextReason?)null)
                 .SetProperty(static text => text.UserId, userId)
                 .SetProperty(static text => text.IsContainer, text => isContainer ?? text.IsContainer)
+                .SetProperty(static text => text.ModelTier, modelTier)
+                .SetProperty(static text => text.Page, page)
+                .SetProperty(static text => text.FinishedPages, (string?[]?)null)
                 .SetProperty(static text => text.Attempts, 0)
                 .SetProperty(static text => text.NextAttempt, now)
                 .SetProperty(static text => text.LeasedUntil, (DateTime?)null),
             token);
+    }
+
+    /// <summary>
+    /// The model that reads the tenant's PDFs and images; null while the AI assistant is off.
+    /// </summary>
+    public static async Task<AiModelTier?> ReadTranscriptionModel(this ApplicationDbContext context, CancellationToken token)
+    {
+        return await context.TenantAiSettings
+            .Where(static settings => settings.IsEnabled)
+            .Select(static settings => (AiModelTier?)settings.TranscriptionModel)
+            .SingleOrDefaultAsync(token);
     }
 
     public static IQueryable<FileTextVersion> OfText(this IQueryable<FileTextVersion> versions, Guid fileTextId)
@@ -96,6 +113,7 @@ internal static class FileTextQuery
                 {
                     Number = version.Number,
                     Source = version.Source,
+                    Model = version.Model,
                     Length = version.Length,
                     Created = version.Created,
                     AuthorEmail = user.Email,

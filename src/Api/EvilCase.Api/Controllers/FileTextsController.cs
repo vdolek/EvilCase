@@ -2,6 +2,7 @@ using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files.Text;
+using EvilBrains.EvilCase.Domain.Ai;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -49,15 +50,23 @@ public class FileTextsController : ControllerBase
     }
 
     /// <summary>
-    /// The text is made on the background; GET says when it is there.
+    /// The text is made on the background; GET says when it is there. A PDF and an image go to the model of the tier, the one
+    /// of the settings where none is named; page is the only page of a PDF to make again. Any other file needs no model and
+    /// ignores it.
     /// </summary>
     [HttpPost("")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult> RequestFileText(
-        [FromServices] IFileTextWriter texts, [FromRoute] Guid fileId, [FromQuery] string? part, CancellationToken token)
+        [FromServices] IFileTextWriter texts,
+        [FromRoute] Guid fileId,
+        [FromQuery] string? part,
+        [FromQuery] AiModelTier? model,
+        [FromQuery] int? page,
+        CancellationToken token)
     {
-        var problem = OutcomeProblems.Of(await texts.RequestFileText(fileId, part ?? "", token));
+        var problem = OutcomeProblems.Of(await texts.RequestFileText(fileId, part ?? "", model, page, token));
 
         return problem is null ? this.Accepted() : this.Problem(problem);
     }

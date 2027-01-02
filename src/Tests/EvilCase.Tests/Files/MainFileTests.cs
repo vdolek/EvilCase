@@ -7,6 +7,7 @@ using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Files;
 using EvilBrains.EvilCase.Tests.Data;
+using EvilBrains.EvilCase.Tests.Files.Text;
 using EvilBrains.EvilCase.Tests.Frontend;
 using EvilBrains.EvilCase.Tests.Seeding;
 using Microsoft.EntityFrameworkCore;
@@ -230,7 +231,7 @@ public class MainFileTests : TenantFixture
             new FakeFileBlobStore(),
             this.Tenant.UserContext,
             Channel.CreateUnbounded<FileSignatureCheck>(),
-            new FileTextQueue(new TransactionalDbSession(context), new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            new FileTextQueue(new TransactionalDbSession(context), new FileTextSignal(TestFileTextSettings.Default), this.Tenant.UserContext, TimeProvider.System),
             logger);
 
         // An open connection keeps the writer on one backend the observer can watch.
@@ -294,7 +295,7 @@ public class MainFileTests : TenantFixture
             store,
             this.Tenant.UserContext,
             Channel.CreateUnbounded<FileSignatureCheck>(),
-            new FileTextQueue(new FixedDbSession(context), new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            new FileTextQueue(new FixedDbSession(context), new FileTextSignal(TestFileTextSettings.Default), this.Tenant.UserContext, TimeProvider.System),
             NullLogger<FileWriter>.Instance);
     }
 }

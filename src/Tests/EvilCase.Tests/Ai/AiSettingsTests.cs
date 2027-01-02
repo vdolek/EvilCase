@@ -3,11 +3,13 @@ using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Business.Ai;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Secrets;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
+using EvilBrains.EvilCase.Tests.Files.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -247,6 +249,9 @@ public class AiSettingsTests : TenantFixture
 
     private AiSettingsWriter Writer(TestTenant tenant, IDbSession? session = null)
     {
-        return new(session ?? tenant.Session, this.gateway, this.cipher, tenant.UserContext, new TestTimeProvider(Now));
+        var time = new TestTimeProvider(Now);
+        var texts = new FileTextQueue(session ?? tenant.Session, new FileTextSignal(TestFileTextSettings.Default), tenant.UserContext, time);
+
+        return new(session ?? tenant.Session, this.gateway, this.cipher, texts, tenant.UserContext, time);
     }
 }

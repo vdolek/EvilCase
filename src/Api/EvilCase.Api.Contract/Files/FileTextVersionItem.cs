@@ -12,6 +12,11 @@ public sealed record FileTextVersionItem
     public required FileTextSource Source { get; init; }
 
     /// <summary>
+    /// The name of the model that transcribed it; null for any other source.
+    /// </summary>
+    public string? Model { get; init; }
+
+    /// <summary>
     /// The characters of the whole text, every page together.
     /// </summary>
     public required int Length { get; init; }

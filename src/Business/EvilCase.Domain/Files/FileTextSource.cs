@@ -23,4 +23,9 @@ public enum FileTextSource
     /// An API token supplied it.
     /// </summary>
     Api = 2,
+
+    /// <summary>
+    /// A model transcribed it.
+    /// </summary>
+    Model = 3,
 }

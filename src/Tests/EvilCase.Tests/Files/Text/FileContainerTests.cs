@@ -17,8 +17,8 @@ public class FileContainerTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(outcome.Text, Does.Contain("- Věc: Rozhodnutí o přestupku\n- Odesílatel: Testovací úřad, "));
-            Assert.That(outcome.Text, Does.Contain("- Dodáno: 2. 3. 2026 9:15 +01:00\n- Doručeno: 3. 3. 2026 10:20 +01:00\n- Přílohy:\n  - Příloha.pdf\n  - Příloha.pdf"));
+            Assert.That(outcome.Wording?.Text, Does.Contain("- Věc: Rozhodnutí o přestupku\n- Odesílatel: Testovací úřad, "));
+            Assert.That(outcome.Wording?.Text, Does.Contain("- Dodáno: 2. 3. 2026 9:15 +01:00\n- Doručeno: 3. 3. 2026 10:20 +01:00\n- Přílohy:\n  - Příloha.pdf\n  - Příloha.pdf"));
             Assert.That(outcome.Parts, Is.EqualTo([new FilePart(1, "Příloha.pdf", 3), new FilePart(2, "Příloha.pdf", 1)]), "files of one name differ by their number");
         }
     }
@@ -28,7 +28,7 @@ public class FileContainerTests
     {
         var outcome = Unpack("dorucenka.zfo", SyntheticZfo.Receipt());
 
-        Assert.That(outcome.Text, Does.Contain("- Události:\n  - 2. 3. 2026 9:15 +01:00 Zpráva byla podána."));
+        Assert.That(outcome.Wording?.Text, Does.Contain("- Události:\n  - 2. 3. 2026 9:15 +01:00 Zpráva byla podána."));
     }
 
     [Test]
@@ -52,7 +52,7 @@ public class FileContainerTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(outcome.Text, Is.EqualTo(text));
+            Assert.That(outcome.Wording?.Text, Is.EqualTo(text));
             Assert.That(outcome.Parts, Is.EqualTo([new FilePart(2, "cenik.txt", 4)]), "a picture the body shows is no part; the numbers still count it");
         }
     }
@@ -67,7 +67,7 @@ public class FileContainerTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(outcome.Text, Does.EndWith("Dobrý\u00A0den\n\na\\\nb"));
+            Assert.That(outcome.Wording?.Text, Does.EndWith("Dobrý\u00A0den\n\na\\\nb"));
             Assert.That(outcome.Parts, Is.EqualTo([new FilePart(1, "cenik.txt", 2)]));
             Assert.That(FileContainer.ReadPartOrDefault("zprava.msg", content, "1"), Has.Property(nameof(FilePartContent.FileName)).EqualTo("cenik.txt").And.Property(nameof(FilePartContent.Content)).EqualTo((byte[])[1, 2]));
         }
@@ -100,7 +100,7 @@ public class FileContainerTests
         {
             Assert.That(outcome.Parts, Is.EqualTo([new FilePart(1, "slozka/a.txt", 2), new FilePart(2, "b.txt", 3)]));
             Assert.That(outcome.LeftOutParts, Is.EqualTo(1));
-            Assert.That(outcome.Text, Is.EqualTo("- slozka/a.txt\n- b.txt\n- c.txt\n\n[nerozbalených souborů: 1]"));
+            Assert.That(outcome.Wording?.Text, Is.EqualTo("- slozka/a.txt\n- b.txt\n- c.txt\n\n[nerozbalených souborů: 1]"));
         }
     }
 

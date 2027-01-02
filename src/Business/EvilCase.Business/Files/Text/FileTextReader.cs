@@ -1,3 +1,4 @@
+using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EvilBrains.EvilCase.Business.Files.Text;
 
-internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
+internal sealed class FileTextReader(IDbSession dbSession, IAiGateway gateway) : IFileTextReader
 {
     // A container stands right before its parts.
     private static readonly Comparer<IReadOnlyList<int>> PartOrder = Comparer<IReadOnlyList<int>>.Create(static (left, right) =>
@@ -66,7 +67,7 @@ internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
             State = state,
             Reason = reason,
             PdfPageCount = text?.PageCount,
-            TextVersion = wording?.Item,
+            TextVersion = wording?.Item.WithModelName(gateway),
             Page = page,
             PageCount = pageCount,
             Text = wording?.Text,
@@ -118,7 +119,7 @@ internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
             .AsItems(context.Users)
             .ToListAsync(token);
 
-        return new FileTextVersionListResponse { Items = items };
+        return new FileTextVersionListResponse { Items = items.ConvertAll(item => item.WithModelName(gateway)) };
     }
 
     public async Task<MissingFileTextListResponse> ListMissingFileTexts(MissingFileTextListRequest request, CancellationToken token)
@@ -201,7 +202,7 @@ internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
                     SizeBytes = row.Text.PartSizeBytes ?? sizeBytes,
                     State = row.Text.State,
                     Reason = row.Text.Reason,
-                    IsTextMissing = IsMissing(row.Text.State),
+                    IsTextMissing = IsMissing(row.Text.State) || row.Text.FailedPages > 0,
                     PdfPageCount = row.Text.PageCount,
                     Source = row.Source,
                     Length = row.Length,

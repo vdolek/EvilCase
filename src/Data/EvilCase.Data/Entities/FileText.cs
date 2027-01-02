@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Files;
 using Microsoft.EntityFrameworkCore;
 
@@ -60,6 +61,26 @@ public sealed record FileText : IUserOwnedEntity
     /// The upload asked that no model makes this text or the text of a part inside.
     /// </summary>
     public bool WithoutModel { get; init; }
+
+    /// <summary>
+    /// The model whose turn a pending text is; null until the file is read, or where code makes the text.
+    /// </summary>
+    public AiModelTier? ModelTier { get; init; }
+
+    /// <summary>
+    /// The only page the model transcribes again; null for the whole file.
+    /// </summary>
+    public int? Page { get; init; }
+
+    /// <summary>
+    /// What the model has transcribed so far, by page; null where nothing, or for a page that waits. A restart pays no page twice.
+    /// </summary>
+    public string?[]? FinishedPages { get; init; }
+
+    /// <summary>
+    /// The pages of the current wording that failed.
+    /// </summary>
+    public int FailedPages { get; init; }
 
     /// <summary>
     /// The attempts of the current run, the one under way included.
