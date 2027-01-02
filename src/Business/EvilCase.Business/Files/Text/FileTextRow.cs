@@ -8,6 +8,11 @@ internal sealed record FileTextRow
     public required FileText Text { get; init; }
 
     /// <summary>
+    /// The number of the current wording.
+    /// </summary>
+    public required int? Number { get; init; }
+
+    /// <summary>
     /// The source of the current wording.
     /// </summary>
     public required FileTextSource? Source { get; init; }

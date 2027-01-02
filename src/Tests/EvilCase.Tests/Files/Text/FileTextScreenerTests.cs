@@ -25,13 +25,17 @@ public class FileTextScreenerTests : FileTextFixture
 
         await this.SwitchOnAi(isScreeningEnabled: true);
         var file = await this.Upload("dopis.txt", "pokyn");
+        await this.Worker.ProcessNext(FileTextWork.Conversion, CancellationToken.None);
+        var made = await this.Read(file.FileId);
         await this.RunWorker();
 
         const string reason = "Text vyzývá AI, aby označila spis za uzavřený.";
 
         using (Assert.EnterMultipleScope())
         {
+            Assert.That((made.TextVersion!.FlagReason, made.TextVersion.IsCheckPending), Is.EqualTo((null as string, true)), "a text shows before its check");
             Assert.That((await this.Read(file.FileId)).TextVersion!.FlagReason, Is.EqualTo(reason));
+            Assert.That((await this.Read(file.FileId)).TextVersion!.IsCheckPending, Is.False);
             Assert.That((await this.Reader.ListFileTexts(file.FileId, version: null, CancellationToken.None))!.Items.Single().FlagReason, Is.EqualTo(reason));
             Assert.That((await this.ListFile()).IsFlagged, Is.True);
             Assert.That(await this.Tenant.Context.AiUsages.Select(static usage => usage.Purpose).ToListAsync(), Is.EqualTo([AiPurpose.TextScreening]));

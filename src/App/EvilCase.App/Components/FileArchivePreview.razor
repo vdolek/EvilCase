@@ -18,6 +18,7 @@
                         {
                             var entryIndex = index;
                             var item = entries[index];
+                            var marks = this.Marks?.Invoke(index) ?? default;
 
                             <li class="ec-preview-data-message-attachment">
                                 <EcFileIcon FileName="@item.Name" Size="EcFileIconSize.Compact" />
@@ -30,6 +31,7 @@
                                 {
                                     <span class="ec-preview-data-message-attachment-name">@item.Path</span>
                                 }
+                                <FileTextBadges Flagged="marks.Flagged" Missing="marks.Missing" />
                                 <span class="ec-preview-data-message-attachment-size">@FileSizeDisplay.Text(item.Content.Length)</span>
                                 <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Download"
                                           AriaLabel="@($"Stáhnout {item.Name}")" data-tooltip="Stáhnout" OnClick="() => this.DownloadEntry(item)" />
@@ -50,6 +52,12 @@
 
     [Parameter, EditorRequired]
     public required string FileName { get; set; }
+
+    /// <summary>
+    /// What the texts of the files inside say, by their index: flagged, missing.
+    /// </summary>
+    [Parameter]
+    public Func<int, (bool Flagged, bool Missing)>? Marks { get; set; }
 
     /// <summary>
     /// Raised with the files read and the index of the one to preview; without it the files do not open.

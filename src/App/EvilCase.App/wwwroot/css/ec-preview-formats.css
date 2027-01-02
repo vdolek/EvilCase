@@ -222,35 +222,6 @@
     color: var(--ec-text-muted);
 }
 
-.ec-preview-email-attachment-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ec-space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.ec-preview-email-attachment {
-    display: flex;
-    align-items: center;
-    gap: var(--ec-space-3);
-    font-size: var(--ec-text-md);
-}
-
-.ec-preview-email-attachment-name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.ec-preview-email-attachment-size {
-    flex: 0 0 auto;
-    color: var(--ec-text-muted);
-    font-size: var(--ec-text-xs);
-}
-
 /* The attachments or events below draw the one divider. */
 .ec-preview-data-message .ec-preview-email-headers {
     grid-template-columns: var(--ec-preview-data-message-label) minmax(0, 1fr);

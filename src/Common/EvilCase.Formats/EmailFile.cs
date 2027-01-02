@@ -59,6 +59,19 @@ public static partial class EmailFile
             mail => AttachedParts(mail).ElementAtOrDefault(number - 1) is { } part ? new EmailAttachmentFile(AttachmentName(part), EmlContent(part)) : null);
     }
 
+    /// <summary>
+    /// Every attachment in the order of <see cref="EmailPreview.Attachments"/>, one that only links a file without content, or
+    /// <see langword="null"/> where the message cannot be read.
+    /// </summary>
+    public static IReadOnlyList<EmailAttachmentFile>? ReadAttachmentsOrDefault(string fileName, byte[] content)
+    {
+        return ReadAs(
+            fileName,
+            content,
+            static mail => mail.Attachments.ConvertAll(static attachment => MsgAttachment(attachment) ?? new EmailAttachmentFile(UnnamedAttachment, [])),
+            static mail => AttachedParts(mail).Select(static part => new EmailAttachmentFile(AttachmentName(part), EmlContent(part))).ToList());
+    }
+
     // Each reader throws its own exceptions for a file it cannot read.
     private static T? ReadAs<T>(string fileName, byte[] content, Func<Storage.Message, T?> readMsg, Func<MimeMessage, T?> readEml)
         where T : class

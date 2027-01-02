@@ -58,6 +58,7 @@ public partial class FilePreviewModal
             actions.Add(new EcMenuItem { Text = "Porovnat", Icon = AppIcons.Compare, OnSelect = EventCallback.Factory.Create(this, () => this.StartCompare(file)) });
 
         actions.Add(new EcMenuItem { Text = "Přejmenovat", Icon = AppIcons.Pencil, OnSelect = EventCallback.Factory.Create(this, this.StartRename) });
+        actions.AddRange(this.TextActions());
 
         if (this.contentPreview?.SignedContentName is not null)
         {

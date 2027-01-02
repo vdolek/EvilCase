@@ -15,7 +15,12 @@ public static class FileTextForm
         "Literal and whole, in the language and the reading order of the original, nothing summarized, corrected or added. Headings, "
             + "lists and tables are Markdown without HTML; a heading the original does not have is not added; the text of a merged cell "
             + "stands in the first of its cells and the lines of one cell are joined by a space. An illegible "
-            + "place is [nečitelné]; what is no text is described in brackets: [razítko: …], [podpis], [rukopis: …], [obrázek].";
+            + $"place is {Illegible}; what is no text is described in brackets: [razítko: …], [podpis], [rukopis: …], [obrázek].";
+
+    /// <summary>
+    /// Stands for a place nobody can read.
+    /// </summary>
+    public const string Illegible = "[nečitelné]";
 
     /// <summary>
     /// Stands for a picture whose content is not read.
@@ -109,6 +114,14 @@ public static class FileTextForm
         }
 
         return count;
+    }
+
+    /// <summary>
+    /// How many places carry <see cref="Illegible"/>.
+    /// </summary>
+    public static int CountIllegible(string transcript)
+    {
+        return transcript.AsSpan().Count(Illegible);
     }
 
     private static string Section(int page, string text)

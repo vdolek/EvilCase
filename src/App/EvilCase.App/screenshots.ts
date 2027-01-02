@@ -1,8 +1,9 @@
 // Screenshots of pages for a pull request (docs/visual-proof.md): every target signed in at the desktop and the
 // mobile size, as <out-dir>/<name>-desktop.png and <name>-mobile.png.
 //
-//   node screenshots.ts <url> <out-dir> <name>=<path> [<name>=<path> ...]
+//   node screenshots.ts <url> <out-dir> <name>=<path>[|<selector>...] [<name>=<path> ...]
 //
+// Each <selector> names an element to click before the picture, in their order: the first visible match.
 // <url> is the running app. SCREENSHOTS_EMAIL and SCREENSHOTS_PASSWORD name another user than the development seed,
 // E2E_CHROMIUM_PATH another browser than Playwright's own. Fails on a wrong argument, a refused sign-in, a page that
 // does not answer or does not start, a page that ends elsewhere than at its path and a page that threw.
@@ -11,10 +12,10 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const [url, outDir, ...targets] = process.argv.slice(2);
-const pages = targets.map((target) => /^(?<name>[\w-]+)=(?<path>\/.*)$/.exec(target)?.groups);
+const pages = targets.map((target) => /^(?<name>[\w-]+)=(?<path>\/[^|]*)(?<steps>.*)$/.exec(target)?.groups);
 
 if (!url || !outDir || pages.length === 0 || pages.includes(undefined)) {
-    console.error('usage: node screenshots.ts <url> <out-dir> <name>=</path> [<name>=</path> ...]');
+    console.error('usage: node screenshots.ts <url> <out-dir> <name>=</path>[|<selector>...] [<name>=</path> ...]');
     process.exit(2);
 }
 
@@ -51,7 +52,7 @@ try {
         });
         if (!response.ok()) throw new Error(`the sign-in answered ${String(response.status())}`);
 
-        for (const { name = '', path = '' } of pages.filter((page) => page !== undefined)) {
+        for (const { name = '', path = '', steps = '' } of pages.filter((page) => page !== undefined)) {
             const page = await context.newPage();
             page.on('pageerror', (error) => broken.push(`${name}-${size}: ${error.message}`));
 
@@ -61,6 +62,15 @@ try {
             await page.waitForLoadState('networkidle');
             const { pathname } = new URL(page.url());
             if (pathname !== new URL(path, url).pathname) broken.push(`${name}-${size}: ended at ${pathname}`);
+
+            const loading = page.getByText('Načítám…').first();
+            await loading.waitFor({ state: 'hidden' });
+            for (const step of steps.split('|').slice(1)) {
+                await page.locator(step).filter({ visible: true }).first().click();
+                // What the click opens shows its loading message only after a moment.
+                await page.waitForTimeout(500);
+                await loading.waitFor({ state: 'hidden' });
+            }
 
             const file = join(outDir, `${name}-${size}.png`);
             await page.screenshot({ path: file, animations: 'disabled' });

@@ -1,0 +1,20 @@
+@* Says that the text gives instructions to an AI, and why. *@
+<div class="ec-alert ec-alert-warning ec-text-flag" role="status">
+    <EcIcon Paths="@AppIcons.ShieldExclamation" />
+    <p class="ec-alert-text"><strong>Text obsahuje pokyny pro AI</strong><span>@this.Reason</span></p>
+    @if (this.OnRemove.HasDelegate)
+    {
+        <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" OnClick="this.OnRemove">Zrušit značku</EcButton>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Reason { get; set; }
+
+    /// <summary>
+    /// Without it the flag only shows, as on a text that is not the current one.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnRemove { get; set; }
+}

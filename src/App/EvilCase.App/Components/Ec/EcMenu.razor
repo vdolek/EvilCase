@@ -14,32 +14,7 @@
     </button>
     @if (this.open)
     {
-        <div class="ec-menu-backdrop" @onclick="this.Close"></div>
-        <div class="ec-menu ec-menu-popup" role="menu" aria-label="@this.AriaLabel"
-             @onkeydown="this.OnKeyDown" @onkeydown:preventDefault>
-            <EcSheetGrip OnClose="this.Close" />
-            @if (this.Title is not null)
-            {
-                @* Below lg the sheet names what its actions act on. *@
-                <div class="ec-menu-title ec-sheet-handle" aria-hidden="true">@this.Title</div>
-            }
-            @for (var index = 0; index < this.Items.Count; index++)
-            {
-                var position = index;
-                var item = this.Items[position];
-
-                if (item.DividerBefore)
-                {
-                    <div class="ec-menu-divider" role="separator"></div>
-                }
-
-                <button type="button" role="menuitem" tabindex="-1"
-                        class="@(item.Danger ? "ec-menu-item ec-menu-item-danger" : "ec-menu-item")"
-                        @ref="this.itemElements[position]" @onclick="() => this.Select(item)">
-                    <EcIcon Paths="@item.Icon" Size="EcIconSize.Large" />@item.Text
-                </button>
-            }
-        </div>
+        <EcMenuPanel AriaLabel="@this.AriaLabel" Title="@this.Title" Items="this.Items" OnClose="this.Close" OnEscape="this.CloseToTrigger" OnSelect="this.Select" />
     }
 </div>
 
@@ -63,38 +38,10 @@
 
     private ElementReference trigger;
 
-    private ElementReference[] itemElements = [];
-
     private bool open;
-
-    private bool focusFirst;
-
-    private int active;
-
-    protected override void OnParametersSet()
-    {
-        // The items may change while the menu is open.
-        if (this.itemElements.Length == this.Items.Count)
-            return;
-
-        this.itemElements = new ElementReference[this.Items.Count];
-        this.active = Math.Min(this.active, this.Items.Count - 1);
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!this.focusFirst)
-            return;
-
-        this.focusFirst = false;
-
-        await this.itemElements[0].FocusAsync();
-    }
 
     private void Open()
     {
-        this.active = 0;
-        this.focusFirst = true;
         this.open = true;
     }
 
@@ -114,39 +61,5 @@
     {
         await this.CloseToTrigger();
         await item.OnSelect.InvokeAsync();
-    }
-
-    private async Task FocusItem(int index)
-    {
-        this.active = index;
-
-        await this.itemElements[index].FocusAsync();
-    }
-
-    private async Task OnKeyDown(KeyboardEventArgs args)
-    {
-        var count = this.Items.Count;
-
-        switch (args.Key)
-        {
-            case "ArrowDown":
-                await this.FocusItem((this.active + 1) % count);
-                break;
-            case "ArrowUp":
-                await this.FocusItem((this.active + count - 1) % count);
-                break;
-            case "Home":
-                await this.FocusItem(0);
-                break;
-            case "End":
-                await this.FocusItem(count - 1);
-                break;
-            case "Enter" or " ":
-                await this.Select(this.Items[this.active]);
-                break;
-            case "Escape" or "Tab":
-                await this.CloseToTrigger();
-                break;
-        }
     }
 }

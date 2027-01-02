@@ -204,6 +204,7 @@ internal sealed class FileTextReader(IDbSession dbSession, IAiGateway gateway) :
                     Reason = row.Text.Reason,
                     IsTextMissing = IsMissing(row.Text.State) || row.Text.FailedPages > 0,
                     PdfPageCount = row.Text.PageCount,
+                    TextVersion = row.Number,
                     Source = row.Source,
                     Length = row.Length,
                     FlagReason = row.FlagReason,

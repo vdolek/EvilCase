@@ -3,6 +3,7 @@
 @using System.Net
 @using EvilBrains.EvilCase.Api.Client
 @using EvilBrains.EvilCase.Api.Contract.Ai
+@using EvilBrains.EvilCase.Domain.Ai
 @using EvilBrains.EvilCase.Domain.Users
 @inject IAiClient AiClient
 @inject ILogger<AiAssistantSettings> Logger
@@ -90,6 +91,36 @@
                             </ChildContent>
                             <Error><ValidationMessage For="() => this.model.StrongModel" /></Error>
                         </EcField>
+
+                        <EcField Label="Kontrola pokynů pro AI" ControlId="ai-screening" Hint="Po přepisu zkontroluje, zda text obsahuje pokyny pro AI. Mění jen správce.">
+                            <ChildContent>
+                                <div class="ec-ai-inline">
+                                    <EcSwitch InputId="ai-screening" Text="@(this.model.IsScreeningEnabled ? "Zapnutá" : "Vypnutá")"
+                                              Checked="@this.model.IsScreeningEnabled" CheckedChanged="this.SwitchScreening" />
+                                </div>
+                            </ChildContent>
+                        </EcField>
+
+                        <EcField Label="PDF a obrázky přepisuje" Hint="Mění jen správce.">
+                            <ChildContent>
+                                <div class="ec-segmented" role="group" aria-label="PDF a obrázky přepisuje">
+                                    @foreach (var tier in (AiModelTier[])[AiModelTier.Strong, AiModelTier.Fast])
+                                    {
+                                        <button type="button" class="ec-segment" aria-pressed="@(this.model.TranscriptionModel == tier ? "true" : "false")"
+                                                @onclick="() => this.ChooseTranscriptionModel(tier)">@AiDisplay.Tier(tier)</button>
+                                    }
+                                </div>
+                            </ChildContent>
+                        </EcField>
+
+                        @if (current.ProviderStop is { } stop)
+                        {
+                            <EcField Label="Přepis textu">
+                                <ChildContent>
+                                    <div class="ec-alert ec-alert-warning" role="status"><EcIcon Paths="@AppIcons.AlertTriangle" />@AiDisplay.TranscriptionStop(stop)</div>
+                                </ChildContent>
+                            </EcField>
+                        }
                     </fieldset>
 
                     @if (this.saved)
@@ -194,6 +225,18 @@
     {
         this.model.IsEnabled = enabled;
         this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.IsEnabled));
+    }
+
+    private void SwitchScreening(bool enabled)
+    {
+        this.model.IsScreeningEnabled = enabled;
+        this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.IsScreeningEnabled));
+    }
+
+    private void ChooseTranscriptionModel(AiModelTier tier)
+    {
+        this.model.TranscriptionModel = tier;
+        this.editContext.NotifyFieldChanged(FieldIdentifier.Create(() => this.model.TranscriptionModel));
     }
 
     private async Task KeyChanged()

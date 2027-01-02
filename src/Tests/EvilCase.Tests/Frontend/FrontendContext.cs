@@ -33,6 +33,7 @@ internal static class FrontendContext
         AddStub<IClipboardWriter, StubClipboardWriter>(ctx);
         AddStub<IAuthSession, StubAuthSession>(ctx);
         ctx.Services.AddSingleton(UnsignedFiles());
+        ctx.Services.AddSingleton(Substitute.For<IFileTextsClient>());
         ctx.Services.AddSingleton<LazyAssemblyLoader>();
         ctx.Services.AddTransient<IFilesStates, FilesStates>();
         ctx.Services.AddSingleton<IActFileHandoff, ActFileHandoff>();

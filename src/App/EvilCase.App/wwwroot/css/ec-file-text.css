@@ -1,0 +1,196 @@
+/* The stored text of a file: the switch to it, its source and states, the separators of its pages, its marks in lists. */
+.ec-preview-switch {
+    flex: 0 0 auto;
+}
+
+/* Above the text: it lines up with the text and neither zooms nor is searched. */
+.ec-preview-intro {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: var(--ec-space-4);
+    box-sizing: border-box;
+    width: min(var(--ec-preview-text-width), 100%);
+}
+
+/* The source has no stage to stand in, so it continues its background. */
+.ec-preview-view > .ec-preview-intro {
+    width: 100%;
+    padding: var(--ec-space-5) max(var(--ec-space-7), (100% - var(--ec-preview-text-width)) / 2) 0;
+    background: var(--ec-preview-stage);
+}
+
+.ec-text-source,
+.ec-text-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ec-space-1) var(--ec-space-5);
+    font-size: var(--ec-text-sm);
+    color: var(--ec-text-soft);
+}
+
+.ec-text-note {
+    gap: var(--ec-space-3);
+}
+
+.ec-text-source-origin {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ec-space-2);
+
+    & > .ec-icon {
+        color: var(--ec-accent-text);
+    }
+
+    &[data-source="File"] > .ec-icon {
+        color: var(--ec-active-text);
+    }
+
+    &[data-source="Model"] > .ec-icon {
+        color: var(--ec-official-text);
+    }
+
+    &[data-source="Api"] > .ec-icon {
+        color: var(--ec-text-soft);
+    }
+}
+
+.ec-text-source-note {
+    color: var(--ec-text-muted);
+}
+
+.ec-text-flag {
+    & > .ec-alert-text {
+        flex: 1 1 auto;
+    }
+
+    & strong {
+        display: block;
+    }
+}
+
+/* The flag above a preview of the content. */
+.ec-preview-flag {
+    flex: 0 0 auto;
+
+    & > .ec-text-flag {
+        border-width: 0 0 1px;
+        border-radius: 0;
+    }
+}
+
+.ec-text-state-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ec-compare-notice-icon);
+    height: var(--ec-compare-notice-icon);
+    border-radius: var(--ec-radius-xl);
+    background: var(--ec-surface);
+}
+
+.ec-text-state-icon-warning {
+    background: var(--ec-waiting-bg);
+    color: var(--ec-waiting-text);
+}
+
+.ec-text-state-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ec-space-3);
+}
+
+/* A separator of pages: its name in the middle of a line, its button at the end. */
+.ec-markdown-page {
+    display: flex;
+    align-items: center;
+    min-height: var(--ec-segment-compact-height);
+    margin: var(--ec-space-5) 0;
+    background: linear-gradient(var(--ec-border), var(--ec-border)) center / 100% 1px no-repeat;
+    font-size: var(--ec-text-xs);
+    font-weight: var(--ec-weight-semibold);
+    color: var(--ec-text-muted);
+    user-select: none;
+
+    &:first-child {
+        margin-top: 0;
+    }
+
+    &::before {
+        content: attr(data-page);
+        margin: 0 auto;
+        padding: 0 var(--ec-space-4);
+        background: var(--ec-surface);
+    }
+}
+
+.ec-markdown-page-action {
+    display: flex;
+    align-items: center;
+    gap: var(--ec-space-2);
+    height: var(--ec-segment-compact-height);
+    padding: 0 var(--ec-space-2) 0 var(--ec-space-3);
+    border: 1px solid var(--ec-border-strong);
+    border-radius: var(--ec-radius-md);
+    background: var(--ec-surface) var(--ec-refresh-accent) left var(--ec-space-3) center / var(--ec-icon-sm) no-repeat;
+    font-weight: var(--ec-weight-medium);
+    color: var(--ec-accent-text);
+    cursor: pointer;
+
+    &::before {
+        content: attr(aria-label);
+        padding-left: calc(var(--ec-icon-sm) + var(--ec-space-2));
+    }
+
+    &::after {
+        content: "";
+        width: var(--ec-icon-sm);
+        height: var(--ec-icon-sm);
+        background: var(--ec-select-chevron) center / contain no-repeat;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ec-focus-ring);
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--ec-surface-sunken);
+        }
+    }
+}
+
+.ec-markdown-illegible,
+.ec-markdown-page-failed {
+    border-radius: var(--ec-sr-hit-radius);
+    background: var(--ec-waiting-bg);
+    color: var(--ec-warning-text);
+}
+
+.ec-markdown-page-failed {
+    padding: var(--ec-space-3) var(--ec-space-4);
+}
+
+.ec-file-marks {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: var(--ec-space-2);
+}
+
+/* In the side column the marks stand under the name, at its left edge. */
+.ec-file-card-compact .ec-file-row:has(> .ec-file-marks) {
+    flex-wrap: wrap;
+
+    & > .ec-file-main {
+        flex-basis: 0;
+    }
+
+    & > .ec-file-marks {
+        flex: 1 1 100%;
+        order: 1;
+        padding-left: calc(var(--ec-file-icon-compact-size) + var(--ec-space-3));
+    }
+}

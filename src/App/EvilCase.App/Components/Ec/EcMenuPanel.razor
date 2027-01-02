@@ -1,0 +1,108 @@
+@* The open items of a menu: a panel at its trigger, below lg a sheet. *@
+<div class="ec-menu-backdrop" @onclick="this.OnClose"></div>
+<div class="@(this.Style is null ? "ec-menu ec-menu-popup" : "ec-menu ec-menu-popup ec-menu-placed")" role="menu" aria-label="@this.AriaLabel" style="@this.Style"
+     @onkeydown="this.OnKeyDown" @onkeydown:preventDefault>
+    <EcSheetGrip OnClose="this.OnClose" />
+    @if (this.Title is not null)
+    {
+        @* Below lg the sheet names what its actions act on. *@
+        <div class="ec-menu-title ec-sheet-handle" aria-hidden="true">@this.Title</div>
+    }
+    @for (var index = 0; index < this.Items.Count; index++)
+    {
+        var position = index;
+        var item = this.Items[position];
+
+        if (item.DividerBefore)
+        {
+            <div class="ec-menu-divider" role="separator"></div>
+        }
+
+        <button type="button" role="menuitem" tabindex="-1"
+                class="@(item.Danger ? "ec-menu-item ec-menu-item-danger" : "ec-menu-item")"
+                @ref="this.itemElements[position]" @onclick="() => this.OnSelect.InvokeAsync(item)">
+            <EcIcon Paths="@item.Icon" Size="EcIconSize.Large" />@item.Text
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required string AriaLabel { get; set; }
+
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<EcMenuItem> Items { get; set; }
+
+    /// <summary>The sheet's first line below lg.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>The place of the panel from lg up, where its trigger does not give it.</summary>
+    [Parameter]
+    public string? Style { get; set; }
+
+    /// <summary>Raised by a click outside or the sheet's grip.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    /// <summary>Raised by the keys that close a menu.</summary>
+    [Parameter]
+    public EventCallback OnEscape { get; set; }
+
+    [Parameter]
+    public EventCallback<EcMenuItem> OnSelect { get; set; }
+
+    private ElementReference[] itemElements = [];
+
+    private int active;
+
+    protected override void OnParametersSet()
+    {
+        // The items may change while the menu is open.
+        if (this.itemElements.Length == this.Items.Count)
+            return;
+
+        this.itemElements = new ElementReference[this.Items.Count];
+        this.active = Math.Min(this.active, this.Items.Count - 1);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await this.itemElements[0].FocusAsync();
+    }
+
+    private async Task FocusItem(int index)
+    {
+        this.active = index;
+
+        await this.itemElements[index].FocusAsync();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs args)
+    {
+        var count = this.Items.Count;
+
+        switch (args.Key)
+        {
+            case "ArrowDown":
+                await this.FocusItem((this.active + 1) % count);
+                break;
+            case "ArrowUp":
+                await this.FocusItem((this.active + count - 1) % count);
+                break;
+            case "Home":
+                await this.FocusItem(0);
+                break;
+            case "End":
+                await this.FocusItem(count - 1);
+                break;
+            case "Enter" or " ":
+                await this.OnSelect.InvokeAsync(this.Items[this.active]);
+                break;
+            case "Escape" or "Tab":
+                await this.OnEscape.InvokeAsync();
+                break;
+        }
+    }
+}

@@ -1,4 +1,4 @@
-@* An e-mail: its headers, its body and the names of its attachments. *@
+@* An e-mail: its headers, its body and its attachments. *@
 <ReflowPreview>
     <article class="ec-preview-email" role="document" tabindex="0" aria-label="Obsah zprávy @this.FileName">
         <dl class="ec-preview-email-headers">
@@ -25,13 +25,26 @@
         {
             <section class="ec-preview-email-attachments" aria-label="Přílohy">
                 <h3 class="ec-preview-email-attachments-title">Přílohy (@this.Message.Attachments.Count)</h3>
-                <ul class="ec-preview-email-attachment-list">
-                    @foreach (var attachment in this.Message.Attachments)
+                <ul class="ec-preview-data-message-attachments">
+                    @for (var index = 0; index < this.Message.Attachments.Count; index++)
                     {
-                        <li class="ec-preview-email-attachment">
-                            <EcIcon Paths="@AppIcons.Paperclip" />
-                            <span class="ec-preview-email-attachment-name">@attachment.Name</span>
-                            <span class="ec-preview-email-attachment-size">@FileSizeDisplay.Text(attachment.Size)</span>
+                        var attachmentIndex = index;
+                        var item = this.Message.Attachments[index];
+                        var marks = this.Marks?.Invoke(index) ?? default;
+
+                        <li class="ec-preview-data-message-attachment">
+                            <EcFileIcon FileName="@item.Name" Size="EcFileIconSize.Compact" />
+                            @if (this.OnOpenAttachment.HasDelegate)
+                            {
+                                <button type="button" class="ec-preview-data-message-attachment-open" data-tooltip="Otevřít náhled"
+                                        @onclick="() => this.OnOpenAttachment.InvokeAsync(attachmentIndex)">@item.Name</button>
+                            }
+                            else
+                            {
+                                <span class="ec-preview-data-message-attachment-name">@item.Name</span>
+                            }
+                            <FileTextBadges Flagged="marks.Flagged" Missing="marks.Missing" />
+                            <span class="ec-preview-data-message-attachment-size">@FileSizeDisplay.Text(item.Size)</span>
                         </li>
                     }
                 </ul>
@@ -46,4 +59,16 @@
 
     [Parameter, EditorRequired]
     public required string FileName { get; set; }
+
+    /// <summary>
+    /// Raised with the index of the attachment to preview; without it the attachments do not open.
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnOpenAttachment { get; set; }
+
+    /// <summary>
+    /// What the texts of the files inside say, by their index: flagged, missing.
+    /// </summary>
+    [Parameter]
+    public Func<int, (bool Flagged, bool Missing)>? Marks { get; set; }
 }

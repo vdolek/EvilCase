@@ -253,7 +253,7 @@ public class FilePreviewModalRenderTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(component.FindAll(".ec-main-star"), Is.Empty, "a host that does not handle the mark gets no star");
-            Assert.That(await FilePreviewHeaderMenu.Texts(component), Is.EqualTo(["Nahrát novou verzi", "Přejmenovat"]), "a host that does not handle the delete gets no Smazat");
+            Assert.That(await FilePreviewHeaderMenu.Texts(component), Is.EqualTo(["Nahrát novou verzi", "Přejmenovat", "Přepsat text silným modelem", "Přepsat text rychlým modelem"]), "a host that does not handle the delete gets no Smazat");
         }
 
         await component.Find(".ec-menu-backdrop").ClickAsync(new MouseEventArgs());
@@ -281,7 +281,7 @@ public class FilePreviewModalRenderTests
             Assert.That(component.Find(".ec-preview-alert").TextContent, Is.EqualTo("Hlavní soubor se nepodařilo změnit. Zkuste to za chvíli znovu."));
         }
 
-        Assert.That(await FilePreviewHeaderMenu.Texts(component), Is.EqualTo(["Nahrát novou verzi", "Přejmenovat", "Smazat"]));
+        Assert.That(await FilePreviewHeaderMenu.Texts(component), Is.EqualTo(["Nahrát novou verzi", "Přejmenovat", "Přepsat text silným modelem", "Přepsat text rychlým modelem", "Smazat"]));
 
         await component.FindAll("[role=menuitem]")[^1].ClickAsync(new MouseEventArgs());
 

@@ -4,6 +4,7 @@
 
 @* The library behind a preview reports its page, zoom and search matches to this toolbar through View. *@
 <div class="ec-preview-toolbar" role="toolbar" aria-label="@this.Label">
+    @this.Switch
     @if (this.Paged)
     {
         <div class="ec-preview-toolbar-pages">
@@ -160,6 +161,12 @@
     /// </summary>
     [CascadingParameter(Name = "PreviewActions")]
     public RenderFragment? Actions { get; set; }
+
+    /// <summary>
+    /// The switch between the content of the file and its text, first on the toolbar.
+    /// </summary>
+    [CascadingParameter(Name = "PreviewSwitch")]
+    public RenderFragment? Switch { get; set; }
 
     [Parameter]
     public EventCallback<PreviewZoom> OnZoom { get; set; }

@@ -19,12 +19,18 @@ import type { Node as ProseNode, Slice } from '@milkdown/kit/prose/model';
 import type { Command, EditorState, Plugin, Selection, Transaction } from '@milkdown/kit/prose/state';
 import type { EditorView, NodeView, NodeViewConstructor, ViewMutationRecord } from '@milkdown/kit/prose/view';
 import { frontMatterPlugins, keepFrontMatter, propertiesView } from './properties.js';
+import { pageView, showGaps, transcriptPlugins } from './transcript.js';
 import { safeLink } from '../../js/preview-shared.js';
 import type { Match } from '../../js/text-search.js';
 
 // An empty or absent attribute is written as none.
 function orNull(value: unknown) {
     return value === '' ? null : ((value ?? null) as string | null);
+}
+
+// The text is the transcript of a file; onPage hears the button of a page's separator, which has none without it.
+export interface Transcript {
+    onPage?: (page: number, button: HTMLElement) => void;
 }
 
 // The kind of a list: bullet, ordered or task.
@@ -343,7 +349,7 @@ function copiedText(slice: Slice) {
 
 // Makes a Milkdown editor of text in parent with the schema every Markdown view shares. editable() and attributes()
 // answer the view's state now; plugins are ProseMirror plugins of its own; onProperties(open) hears the front matter's
-// button.
+// button; transcript makes page markers separators.
 export function markdownEditor(
     parent: HTMLElement,
     text: string,
@@ -353,12 +359,14 @@ export function markdownEditor(
         plugins,
         history: withHistory,
         onProperties,
+        transcript,
     }: {
         editable: () => boolean;
         attributes: () => Record<string, string>;
         plugins: Plugin[];
         history?: boolean;
         onProperties?: (open: boolean) => void;
+        transcript?: Transcript | null;
     },
 ) {
     let editor = Editor.make()
@@ -372,6 +380,7 @@ export function markdownEditor(
                 nodeViews: {
                     list_item: taskItemView(editable) as NodeViewConstructor,
                     front_matter: propertiesView(onProperties),
+                    ...(transcript?.onPage ? { page_marker: pageView(transcript.onPage) } : {}),
                 },
                 // A dropped file is not inserted.
                 handleDrop: (view, event) => Boolean(event.dataTransfer && event.dataTransfer.files.length > 0),
@@ -383,6 +392,7 @@ export function markdownEditor(
         .use(commonmark.filter((plugin) => !remarkPreserveEmptyLinePlugin.includes(plugin)))
         .use(gfm)
         .use(frontMatterPlugins);
+    if (transcript) editor = editor.use(transcriptPlugins).use($prose(showGaps));
     if (withHistory) editor = editor.use(history);
     editor = editor.use(clipboard).use(links).use(images).use(html).use(headings);
     for (const plugin of [keepFrontMatter(editable), ...plugins]) editor = editor.use($prose(() => plugin));

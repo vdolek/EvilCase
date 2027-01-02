@@ -154,6 +154,10 @@ public class EmailFileTests
                     .Take(2),
                 Is.EqualTo([3, 5]),
                 "the size is that of the decoded content");
+            Assert.That(
+                EmailFile.ReadAttachmentsOrDefault("zprava.eml", Encoding.UTF8.GetBytes(eml))?.Select(static file => (file.Name, (long)file.Content.Length)),
+                Is.EqualTo(message.Attachments.Select(static attachment => (attachment.Name, attachment.Size))),
+                "the files read are the attachments listed, in their order");
         }
     }
 
@@ -276,6 +280,7 @@ public class EmailFileTests
             Assert.That(message?.Date, Is.EqualTo(new DateTimeOffset(2026, 3, 2, 9, 15, 0, TimeSpan.Zero)));
             Assert.That(message?.Body.TrimEnd(), Is.EqualTo("Dobrý den."));
             Assert.That(message?.Attachments, Is.EqualTo([new EmailAttachment("Rozhodnutí.pdf", 5, IsInline: false)]));
+            Assert.That(EmailFile.ReadAttachmentsOrDefault("Zpráva.MSG", msg)?.Select(static file => (file.Name, file.Content.Length)), Is.EqualTo([("Rozhodnutí.pdf", 5)]));
         }
     }
 

@@ -139,7 +139,7 @@
 }
 
 /* The version bar, a notice and a signed document's signers sit between the header and the preview. */
-.ec-modal-large .ec-modal-body:has(> :is(.ec-preview-signers, .ec-preview-signed-revision, .ec-preview-versions, .ec-preview-alert)) {
+.ec-modal-large .ec-modal-body:has(> :is(.ec-preview-toolbar, .ec-preview-flag, .ec-preview-signers, .ec-preview-signed-revision, .ec-preview-versions, .ec-preview-alert)) {
     flex-direction: column;
 }
 

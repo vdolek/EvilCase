@@ -1,10 +1,12 @@
 @using EvilBrains.EvilCase.Api.Client
 @using EvilBrains.EvilCase.Api.Contract.Files
 @using EvilBrains.EvilCase.App.Navigation
+@using EvilBrains.EvilCase.Domain.Ai
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.JSInterop
 @implements IDisposable
 @inject IBrowserFiles BrowserFiles
+@inject IFileTextsClient FileTexts
 @inject ILogger<FilePreviewModal> Logger
 @inject IBrowserHistory History
 @inject NavigationManager Navigation
@@ -47,6 +49,10 @@
                             <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.ChevronRight" AriaLabel="@(opened.FromArchive ? "Další soubor archivu" : "Další příloha")"
                                       OnClick="() => this.StepAttachment(1)" />
                         </nav>
+                    }
+                    @if (this.TextActions() is { Count: > 0 } textActions)
+                    {
+                        <EcMenu AriaLabel="@(opened.FromArchive ? "Další akce se souborem archivu" : "Další akce s přílohou")" Title="@attachment.Name" Items="textActions" />
                     }
                 </div>
             }
@@ -138,14 +144,15 @@
                     <EcMenu AriaLabel="Další akce se souborem" Title="@file.FileName" Items="this.MoreActions(file, compact: false)" />
                     @this.FileSteps()
                 </div>
-                @* Below lg the preview's toolbar carries these; a preview without one, an image's included, keeps them here. *@
+                @* Below lg the preview's toolbar carries these; a preview without one keeps them here. *@
                 <div class="ec-preview-compact">@this.CompactActions(file)</div>
             }
             @* Outside the header branches, so no switch of them removes the input while the browser still reads the file from it. *@
             <div class="ec-visually-hidden"><InputFile @ref="this.versionInput" tabindex="-1" aria-label="Nová verze souboru" OnChange="args => this.VersionPicked(file, args)" /></div>
         </Heading>
         <ChildContent>
-            <CascadingValue Name="PreviewActions" Value="@(attachment is null && this.compareStart is null && this.editing is null && preview is not (FilePreviewKind.Image or FilePreviewKind.ConvertedImage) ? this.CompactActions(file) : null)">
+            <CascadingValue Name="PreviewActions" Value="@(attachment is null && this.compareStart is null && this.editing is null ? this.CompactActions(file) : null)">
+            <CascadingValue Name="PreviewSwitch" Value="this.TextSwitch()">
                 @if (this.saveFailure is not null)
                 {
                     <div class="ec-alert ec-preview-alert" role="alert">
@@ -211,15 +218,33 @@
                         </div>
                     }
                 }
+                @if (this.textFailure is not null)
+                {
+                    <div class="ec-alert ec-preview-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.textFailure</div>
+                }
+                @if (this.ShowsText)
+                {
+                    <FileTextView @key="(this.shownKey, this.TextPart)" @ref="this.textView" FileId="file.FileId" Version="@(this.OlderVersion ?? file.Version)" Part="@this.TextPart"
+                                  FileName="@this.TextName" Actions="this.TextActions()" OnMade="this.TextChanged"
+                                  OnRequestPage="@(this.OlderVersion is null ? EventCallback.Factory.Create<(int Page, AiModelTier Model)>(this, asked => this.RequestText(asked.Model, asked.Page)) : default)"
+                                  OnRemoveFlag="@(this.OlderVersion is null ? EventCallback.Factory.Create<int>(this, number => this.unflagging = number) : default)" />
+                }
+                else if (this.compareStart is null && this.editing is null && this.ShownText is { FlagReason: { } flagReason, TextVersion: { } flagged })
+                {
+                    <div class="ec-preview-flag">
+                        <FileTextFlag Reason="@flagReason" OnRemove="@(this.OlderVersion is null ? EventCallback.Factory.Create(this, () => this.unflagging = flagged) : default)" />
+                    </div>
+                }
                 <FileContentPreview @key="this.shownKey" File="file" Version="this.OlderVersion" SignedRevision="this.signedRevision" SizeBytes="@(shownVersion?.SizeBytes ?? file.SizeBytes)" LoadContent="this.LoadContent"
-                                    Attachment="attachment" Content="this.heldContent" Covered="@(this.compareStart is not null || (this.editing is not null && preview != FilePreviewKind.Markdown))"
+                                    Attachment="attachment" Content="this.heldContent" Covered="@(this.ShowsText || this.compareStart is not null || (this.editing is not null && preview != FilePreviewKind.Markdown))"
                                     Edit="@(this.editing is { } markdownEdited && preview == FilePreviewKind.Markdown
                                               ? new MarkdownEdit(this.saving, this.Changes(file, markdownEdited), this.SignatureNote(file),
                                                                  EventCallback.Factory.Create<bool>(this, this.EditorDirtyChanged), EventCallback.Factory.Create(this, this.Save),
                                                                  EventCallback.Factory.Create(this, this.EditorUnavailable), EventCallback.Factory.Create<string>(this, href => this.linkHref = href))
                                               : null)"
                                     MarkdownSource="this.markdownSource" MarkdownSourceChanged="source => this.markdownSource = source" OnChanged="this.ContentChanged"
-                                    OnDownload="() => this.DownloadShown(file)" OnOpenAttachment="this.OpenAttachment" OnOpenFile="this.OpenFile" />
+                                    AttachmentMarks="this.TextMarks" OnDownload="() => this.DownloadShown(file)" OnOpenAttachment="this.OpenAttachment" OnOpenFile="this.OpenFile" />
+            </CascadingValue>
             </CascadingValue>
         </ChildContent>
     </EcModal>
@@ -234,6 +259,14 @@
     @if (this.linkHref is not null)
     {
         <MarkdownLinkModal Href="@this.linkHref" Open OpenChanged="() => this.linkHref = null" OnApply="this.ApplyLink" />
+    }
+    @if (this.unflagging is { } unflagged)
+    {
+        <ConfirmModal Title="Zrušit značku Pokyny pro AI?" ConfirmText="Zrušit značku" ConfirmVariant="EcButtonVariant.Primary" ConfirmIcon="@AppIcons.Check" CancelText="Ponechat značku"
+                      Action="token => this.RemoveFlag(unflagged, token)" NotFoundText="Text se mezitím změnil. Otevřete ho znovu."
+                      FailureText="Značku se nepodařilo zrušit. Zkuste to za chvíli znovu." Open OpenChanged="() => this.unflagging = null" OnDone="this.FlagRemoved">
+            <p class="ec-confirm-text">Soubor <strong>@this.TextName</strong> přestane být označený jako soubor s pokyny pro AI.</p>
+        </ConfirmModal>
     }
     @if (this.restoring is { } restoringNumber)
     {
@@ -295,6 +328,12 @@
 
     [Parameter]
     public EventCallback OnRenamed { get; set; }
+
+    /// <summary>
+    /// Raised when the text of the file was made or lost its flag, which its marks in a list follow.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnTextChanged { get; set; }
 
     /// <summary>
     /// Sets the file as the main file, or unsets it; answers the failure to show. Without it the header carries no star.
@@ -381,6 +420,33 @@
 
         await this.LoadVersionList(file);
 
+        // Another file came meanwhile.
+        if (this.FileId != file.FileId)
+            return;
+
+        this.ShowCurrent(file);
+        await this.LoadTexts(file);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!this.focusVersionsToggle || this.OlderVersion is not null)
+            return;
+
+        this.focusVersionsToggle = false;
+
+        await this.versionsToggle!.Element.FocusAsync();
+    }
+
+    public void Dispose()
+    {
+        this.changesToken?.Cancel();
+        this.changesToken?.Dispose();
+    }
+
+    // Starts the preview anew where another file or version is to show.
+    private void ShowCurrent(FileListItem file)
+    {
         // A compared version no longer listed gives way to the pair the compare opens with, from the current version when
         // the one it opened for is gone; a file left with one version ends the compare.
         if (this.compareStart is { } opened && opened.FileId == file.FileId)
@@ -419,22 +485,6 @@
         this.Reload(file);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!this.focusVersionsToggle || this.OlderVersion is not null)
-            return;
-
-        this.focusVersionsToggle = false;
-
-        await this.versionsToggle!.Element.FocusAsync();
-    }
-
-    public void Dispose()
-    {
-        this.changesToken?.Cancel();
-        this.changesToken?.Dispose();
-    }
-
     // Shows anew what the trail and the held content give; an edit ends.
     private void Reset(byte[]? held = null)
     {
@@ -444,6 +494,8 @@
         this.editing = null;
         this.dirty = false;
         this.saveFailure = null;
+        this.textFailure = null;
+        this.unflagging = null;
     }
 
     private void Reload(FileListItem file)

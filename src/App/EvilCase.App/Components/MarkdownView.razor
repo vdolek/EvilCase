@@ -9,7 +9,7 @@
 @if (this.Source)
 {
     <TextEditor @key="this.sourceKey" @ref="this.sourceEditor" Text="@this.start" Language="CodeLanguage.Markdown" ReadOnly="!this.Editing"
-                FileName="@this.FileName" Notes="this.Notes" Locked="this.Locked" Changes="@(this.Editing ? this.Changes : null)"
+                FileName="@this.FileName" Notes="this.Notes" Intro="this.Intro" Locked="this.Locked" Changes="@(this.Editing ? this.Changes : null)"
                 OnDirtyChanged="this.SourceDirtyChanged" OnSave="this.OnSave" OnUnavailable="this.OnUnavailable">
         <Modes>
             <MarkdownModeSwitch Editing="this.Editing" Source OnSwitch="this.Switch" />
@@ -89,6 +89,10 @@ else
             </PreviewToolbar>
         }
         <div @ref="this.stage" class="ec-preview-stage ec-preview-stage-text" inert="@this.Locked" hidden="@this.Comparing">
+            @if (this.Intro is not null)
+            {
+                <div class="ec-preview-intro">@this.Intro</div>
+            }
             <article @ref="this.host" class="@(this.Editing ? "ec-preview-markdown ec-markdown-editing" : "ec-preview-markdown")" role="document"
                      tabindex="@(this.Editing ? null : "0")" aria-label="Obsah souboru @this.FileName"></article>
         </div>
@@ -198,6 +202,24 @@ else
     [Parameter]
     public EditorChanges? Changes { get; set; }
 
+    /// <summary>
+    /// What stands above the text, outside its zoom and search.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Intro { get; set; }
+
+    /// <summary>
+    /// Whether the text is the transcript of a file: its page markers show as separators of the pages.
+    /// </summary>
+    [Parameter]
+    public bool Transcript { get; set; }
+
+    /// <summary>
+    /// Raised by the button a page separator carries; without it the separators have none.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TranscriptPage> OnPage { get; set; }
+
     // The formatted text shows its changes in place of the edited text.
     private bool Comparing => this.Changes is { Shown: true, Original: not null } && this.compared is not null && !this.compareFailed;
 
@@ -298,6 +320,12 @@ else
             await this.search.Focus();
     }
 
+    [JSInvokable]
+    public async Task NotifyPage(int number, double right, double? top, double? bottom)
+    {
+        await this.OnPage.InvokeAsync(new TranscriptPage(number, right, top, bottom));
+    }
+
     public async ValueTask DisposeAsync()
     {
         await this.cancel.CancelAsync();
@@ -381,7 +409,7 @@ else
                 {
                     this.formattedOpen = true;
                     this.formattedEditing = this.Editing;
-                    await this.Editors.OpenMarkdown(this.host, this.start, this.Editing, $"Obsah souboru {this.FileName}", this.self);
+                    await this.Editors.OpenMarkdown(this.host, this.start, this.Editing, $"Obsah souboru {this.FileName}", this.Transcript, this.OnPage.HasDelegate, this.self);
                 }
                 else if (this.formattedEditing != this.Editing)
                 {

@@ -93,6 +93,59 @@ public class MarkdownEditorLibraryTests
         process.exit(0);
         """;
 
+    // After Dom, opens a transcript and prints the Markdown a save writes, the names of its page separators, the pages their
+    // buttons answer and the texts drawn as missing.
+    private const string TranscriptScript = """
+        const parent = document.body.appendChild(new Node('div'));
+        const pages = [];
+        const markdown = await createMarkdown(parent, process.argv[2], false, 'Text', () => {}, () => {}, () => {}, () => [], { onPage: (page) => pages.push(page) });
+        const all = (node, name) => [...(node.className.split(' ').includes(name) ? [node] : []), ...node.childNodes.flatMap((child) => all(child, name))];
+        for (const button of all(parent, 'ec-markdown-page-action')) button.listeners.click();
+        console.log(JSON.stringify({
+            text: markdown.text(),
+            separators: all(parent, 'ec-markdown-page').map((each) => each.getAttribute('data-page')),
+            pages,
+            missing: [...all(parent, 'ec-markdown-illegible'), ...all(parent, 'ec-markdown-page-failed')].map((each) => each.textContent),
+        }));
+        """;
+
+    [Test]
+    public async Task ATranscriptShowsItsPageMarkersAsSeparatorsAndWritesThemBack()
+    {
+        const string text = """
+            <!-- page 1 -->
+
+            # Výzva
+
+            Účet [nečitelné] a <!-- page 9 --> v textu.
+
+            <!-- page 2 -->
+
+            <!-- page 3 -->
+
+            [stranu se nepodařilo přepsat]
+
+            """;
+        using var library = new ServedLibrary("/lib/milkdown/milkdown.min.js");
+
+        var shown = JsonSerializer.Deserialize<JsonElement>(await library.Run(Dom + TranscriptScript, text));
+
+        var markers = shown.GetProperty("text").GetString()!.Split('\n').Where(static line => line.StartsWith("<!--", StringComparison.Ordinal));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(Values(shown.GetProperty("separators")), Is.EqualTo(["Strana 1", "Strana 2", "Strana 3"]), "only a marker on a line of its own separates pages");
+            Assert.That(Values(shown.GetProperty("pages")), Is.EqualTo(["1", "2", "3"]), "the button of a separator answers its page");
+            Assert.That(Values(shown.GetProperty("missing")), Is.EqualTo(["[nečitelné]", "[stranu se nepodařilo přepsat]"]));
+            Assert.That(markers, Is.EqualTo(["<!-- page 1 -->", "<!-- page 2 -->", "<!-- page 3 -->"]), "a marker is written back as it stood");
+        }
+
+        static IEnumerable<string> Values(JsonElement array)
+        {
+            return array.EnumerateArray().Select(static value => value.ToString());
+        }
+    }
+
     [Test]
     public async Task AFormattedSaveWritesTheFrontMatterAsItStood()
     {

@@ -149,7 +149,7 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 - Nález je značka Pokyny pro AI s důvodem. Nález je i to, když model text odmítne nebo neodpoví tak, jak má.
 - Značka je jen signál: nic neblokuje a její nepřítomnost nic neuvolňuje
   ([EC-0051](../adr/EC-0051-ochrana-pred-pokyny-pro-ai.md)).
-- Značku nese čtení textu, jeho verze a výpis částí. Výpis souborů úkonu ji ukazuje, když ji nese platný text
+- Značku nese čtení textu, jeho verze a výpis částí; čtení textu řekne i to, že kontrola teprve proběhne. Výpis souborů úkonu ji ukazuje, když ji nese platný text
   aktuální verze nebo některé její části.
 - Značku platného textu aktuální verze zruší kdokoli z tenantu, API token ne. Požadavek nese číslo verze textu,
   kterou uživatel viděl; když už neplatí, značka zůstane. Zapíše se kdo a kdy. Nová verze textu se kontroluje
@@ -289,7 +289,9 @@ v úpravách, Markdown formátovaně. Soubor, který po načtení upravit nejde,
 čtení s jeho poznámkou. Potvrzení smazání souboru s více verzemi řekne, kolik verzí se smaže.
 
 U souboru s více verzemi nese řádek štítek „verze 3“ s číslem aktuální verze, kompaktní karta
-ho uvádí textem před velikostí; soubor s jedinou verzí štítek nemá. Soubory a verze nahrané od
+ho uvádí textem před velikostí; soubor s jedinou verzí štítek nemá. Soubor, jehož text nebo text jeho
+části dává pokyny AI, nese štítek „Pokyny pro AI“ v barvě upozornění, soubor bez přepisu (Uložený
+text) štítek „Chybí přepis“ v barvě chyby; na mobilu stojí pod názvem. Soubory a verze nahrané od
 načtení stránky jsou zvýrazněné se štítkem „nový“ nebo „nová verze“ do obnovení stránky. Po
 nahrání karta vypíše soubory, které se nahrály jako nová verze („Smlouva.pdf: nahráno jako
 verze 3.“), a soubory, jejichž obsah je stejný jako poslední verze („Smlouva.pdf: obsah je
@@ -385,11 +387,12 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   podle velikosti papíru.
 - Obrázek se ukáže zpočátku celý v ploše náhledu, nejvýš však ve 100 %, což je jeho skutečná
   velikost v pixelech. Na počítači nese lišta zvětšení a zmenšení, 100 % a přizpůsobení na celý
-  obrázek, hledání ne. Na mobilu se lišta neukáže a dvojí klepnutí vrátí obrázek na celý.
+  obrázek, hledání ne. Na mobilu lišta zvětšení nenese a dvojí klepnutí vrátí obrázek na celý.
 - Sešit se ukáže jako tabulka s kartami listů; z každého listu se ukáže nejvýše prvních
   1 000 řádků a náhled řekne, že je list delší.
-- E-mail ukáže odesílatele, příjemce, předmět, datum, text zprávy a seznam příloh s velikostí;
-  zpráva nenačítá obrázky a nespouští skripty, HTML tělo se ukáže jako text.
+- E-mail ukáže odesílatele, příjemce, předmět, datum, text zprávy a seznam příloh s velikostí; klik
+  na přílohu ukáže její náhled jako u datové zprávy. Otevřít nejde příloha, která na soubor jen odkazuje,
+  a příloha e-mailu uvnitř podepsaného souboru. Zpráva nenačítá obrázky a nespouští skripty, HTML tělo se ukáže jako text.
 - Datová zpráva ukáže předmět se štítkem Datová zpráva, odesílatele a adresáta se jménem, ID
   schránky a adresou, vyplněné K rukám, čísla jednací a spisové značky odesílatele i adresáta,
   vyplněné zmocnění jako „zákon č. 500/2004 Sb., § 19 odst. 4 písm. a“ z vyplněných částí,
@@ -455,6 +458,33 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   jako novou verzi a vypíše „Smlouva.pdf: obnoveno jako verze 4.“. Po vrácení obsahu
   shodného s aktuální verzí karta soubor nezvýrazní a vypíše stejnou hlášku jako po nahrání beze
   změny. Okno Verze souboru vrácení nenabízí.
+
+### Uložený text v náhledu
+
+- Náhled souboru, jehož text není jeho obsah (PDF, obrázek, DOCX, sešit, e-mail, datová zpráva,
+  podepsaný soubor, archiv), nese na začátku lišty přepínač Náhled / Text, příloha a soubor archivu
+  také. Textový soubor, zvuk, video a formát bez textu přepínač nemají. Volba platí při listování,
+  dokud se náhled nezavře; nově otevřený náhled začne náhledem. Na mobilu stojí pole stránky
+  a přepínač Formát / Zdroj na druhém řádku lišty.
+- Text se ukáže jako náhled Markdownu: formátovaně nebo zdrojový kód, se zvětšením a hledáním,
+  nejvýše první 2 miliony znaků. Text starší verze souboru je text té verze a nejde z něj nic měnit.
+- Nad textem stojí jeho zdroj: „Text ze souboru“, „Přepsáno modelem · model · čas“, „Upraveno ručně
+  · e-mail · čas“ nebo „Dodáno přes API · e-mail · čas“, u všech kromě prvního s „Rozhodující je
+  originál“. Přepis s nečitelnými místy nebo nepřepsanými stranami řekne, kolik jich je, a v textu
+  je zvýrazní.
+- Značka strany se ukáže jako oddělovač „Strana 3“, ve zdrojovém kódu jako řádek `<!-- page 3 -->`.
+- Místo textu, který není, stojí jeho stav s důvodem: Text se připravuje, Soubor nemá text,
+  Nepřepsáno, Text nelze přečíst; poslední dva nabídnou přepis. Připravovaný text se
+  ukáže sám, až vznikne, a značka Pokyny pro AI, až skončí kontrola. Při novém přepisu se do té doby
+  ukazuje dosavadní text a řekne to; když nový nevznikne, dosavadní zůstane s důvodem.
+- Nabídka ⋯ nese u PDF a obrázku vždy Přepsat text silným modelem i Přepsat text rychlým modelem,
+  u ostatních formátů s přepínačem Přepsat text; u přílohy a souboru archivu stojí nabídka v jejich
+  hlavičce. Oddělovač strany PDF nese Přepsat stranu se stejnou volbou modelu, na mobilu v panelu
+  zespodu. Odmítnutý přepis řekne proč.
+- Text s pokyny pro AI má nad sebou pruh „Text obsahuje pokyny pro AI“ s důvodem a tlačítkem Zrušit
+  značku; stejný pruh stojí i nad náhledem souboru. Zrušení potvrzuje okno.
+- Příloha zprávy a soubor archivu nesou v seznamu štítky „Pokyny pro AI“ a „Chybí přepis“ jako řádek
+  karty, i za soubory v nich.
 
 ### Úpravy textu
 
