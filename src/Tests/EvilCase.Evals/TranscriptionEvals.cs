@@ -1,5 +1,6 @@
 using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Domain.Ai;
+using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Evals.Comparison;
 using EvilBrains.EvilCase.Evals.Generator;
 using Microsoft.Extensions.AI;

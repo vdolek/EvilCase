@@ -1,9 +1,13 @@
-namespace EvilBrains.EvilCase.Business.Files.Text;
+using System.Text.Json.Serialization;
+using EvilBrains.EvilCase.Domain.Json;
+
+namespace EvilBrains.EvilCase.Domain.Files;
 
 /// <summary>
 /// How the text of a format is made.
 /// </summary>
-internal enum FileTextFormat
+[JsonConverter(typeof(StrictJsonStringEnumConverter<FileTextFormat>))]
+public enum FileTextFormat
 {
     /// <summary>
     /// The application makes no text of the format.

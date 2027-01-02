@@ -1,3 +1,4 @@
+using EvilBrains.EvilCase.Domain.Files;
 using Microsoft.Extensions.AI;
 using UglyToad.PdfPig;
 

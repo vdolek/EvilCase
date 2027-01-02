@@ -1,5 +1,4 @@
 using EvilBrains.EvilCase.Api.Contract.Files;
-using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Files;
@@ -70,7 +69,7 @@ internal static class FileListQuery
                 IsTextMissing = file.Versions
                     .OrderByDescending(static version => version.Number)
                     .Select(version => version.Texts.Count == 0
-                        ? FileTextFormats.Patterns.Any(pattern => EF.Functions.ILike(file.FileName, pattern))
+                        ? FileTextFormats.Extensions.Any(extension => EF.Functions.ILike(file.FileName, "%" + extension))
                         : version.Texts.Any(static text => text.State == FileTextState.NotTranscribed || text.State == FileTextState.Unreadable || text.FailedPages > 0))
                     .First(),
                 IsFlagged = file.Versions

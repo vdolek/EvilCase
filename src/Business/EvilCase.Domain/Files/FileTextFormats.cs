@@ -1,16 +1,16 @@
-namespace EvilBrains.EvilCase.Business.Files.Text;
+namespace EvilBrains.EvilCase.Domain.Files;
 
 /// <summary>
 /// The formats that carry a text, by the extension of the file name.
 /// </summary>
-internal static class FileTextFormats
+public static class FileTextFormats
 {
-    private static readonly Dictionary<string, FileTextFormat> Formats = Extensions();
+    private static readonly Dictionary<string, FileTextFormat> Formats = ByExtension();
 
     /// <summary>
-    /// The LIKE patterns of the file names whose format carries a text.
+    /// The extensions of the formats that carry a text, each with its dot.
     /// </summary>
-    public static readonly string[] Patterns = [.. Formats.Keys.Select(static extension => "%" + extension)];
+    public static IReadOnlyCollection<string> Extensions => Formats.Keys;
 
     public static FileTextFormat Of(string fileName)
     {
@@ -38,7 +38,7 @@ internal static class FileTextFormats
         return Of(fileName) is FileTextFormat.Pdf or FileTextFormat.Image;
     }
 
-    private static Dictionary<string, FileTextFormat> Extensions()
+    private static Dictionary<string, FileTextFormat> ByExtension()
     {
         (FileTextFormat Format, string[] Extensions)[] formats =
         [

@@ -1,5 +1,6 @@
 using System.Text;
 using EvilBrains.EvilCase.Business.Files.Text;
+using EvilBrains.EvilCase.Domain.Files;
 using ImageMagick;
 using Microsoft.Extensions.AI;
 using UglyToad.PdfPig;

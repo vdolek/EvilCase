@@ -7,6 +7,7 @@ using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
 using Microsoft.EntityFrameworkCore;
