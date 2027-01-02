@@ -6,4 +6,9 @@ namespace EvilBrains.EvilCase.Api.Contract.Mcp;
 public static class McpRoute
 {
     public const string Path = "/mcp";
+
+    /// <summary>
+    /// The largest request: a text of the length write_file_text takes, with the escapes of its characters.
+    /// </summary>
+    public const long MaxRequestBytes = 1024 * 1024;
 }

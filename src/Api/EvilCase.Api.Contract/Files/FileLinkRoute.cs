@@ -10,6 +10,8 @@ public static class FileLinkRoute
 
     public const string Path = "/" + Template;
 
+    public const string TextPath = Path + "/text";
+
     public const string SecretParameter = "secret";
 
     public const string FileNameParameter = "fileName";

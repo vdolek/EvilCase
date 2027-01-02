@@ -28,4 +28,9 @@ public enum FileLinkKind
     /// Downloads the earlier revision of a PDF file version one of its signatures covers; the target is the file.
     /// </summary>
     SignedRevisionDownload = 3,
+
+    /// <summary>
+    /// Uploads the text of a file version or of a part inside it; the target is the file.
+    /// </summary>
+    TextUpload = 4,
 }

@@ -26,13 +26,16 @@ internal static class FileLinkTools
             + "name exactly one of actId and fileId. fileName is the name the upload arrives under (at most 256 characters); a new "
             + "version keeps the extension of its file. Send the raw bytes as an HTTP PUT to the URL, as the curl example does; "
             + "at most 150 MB. The link is valid 10 minutes and spent by its first use. The upload answers with the file; 200 "
-            + "where the content equals the current version and nothing was stored.")]
+            + "where the content equals the current version and nothing was stored. With withoutModel no model transcribes the file "
+            + "or a part inside it; supply the text with write_file_text or create_file_text_upload_link, for each part from "
+            + "list_file_texts.")]
     public static async Task<FileLink> CreateFileUploadLink(
         IFileLinkWriter writer,
         IHttpContextAccessor httpContextAccessor,
         [Description("The name the file arrives under.")] string fileName,
         [Description("The act a new file goes onto.")] Guid? actId = null,
         [Description("The file a new version goes onto.")] Guid? fileId = null,
+        [Description("No model transcribes the file.")] bool withoutModel = false,
         CancellationToken token = default)
     {
         var (kind, targetId) = (actId, fileId) switch
@@ -44,7 +47,9 @@ internal static class FileLinkTools
 
         var storedName = FileTools.ValidFileName(fileName);
 
-        var (link, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, targetId, version: null, signature: null, part: null, token);
+        var (link, expires) = await CreateFileLink(
+            writer, httpContextAccessor.HttpContext!, new FileLinkTarget { Kind = kind, TargetId = targetId, WithoutModel = withoutModel }, FileLinkRoute.Path, token);
+
         var url = $"{link}&{FileLinkRoute.FileNameParameter}={Uri.EscapeDataString(storedName)}";
 
         return new FileLink
@@ -80,7 +85,8 @@ internal static class FileLinkTools
             throw McpProblem.Of(ApiProblem.ValidationTitle, "Name at most one of signature and part.");
 
         var kind = signature is null ? FileLinkKind.Download : FileLinkKind.SignedRevisionDownload;
-        var (url, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, kind, fileId, version, signature, part, token);
+        var target = new FileLinkTarget { Kind = kind, TargetId = fileId, Version = version, Signature = signature, Part = part };
+        var (url, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, target, FileLinkRoute.Path, token);
 
         return new FileLink
         {
@@ -91,29 +97,54 @@ internal static class FileLinkTools
         };
     }
 
+    [McpServerTool(Name = "create_file_text_upload_link", Destructive = false, OpenWorld = false)]
+    [Description(
+        "Creates a one-time link that stores the text of the current version of a file, or of a part inside it, for a text too "
+            + "long for write_file_text. Send the text as an HTTP PUT of a UTF-8 file to the URL, as the curl example does; at most "
+            + "2,000,000 characters. The link is valid 10 minutes, spent by its first use and bound to the version current now. "
+            + FileTextTools.FormDescription)]
+    public static async Task<FileLink> CreateFileTextUploadLink(
+        IFileLinkWriter writer,
+        IHttpContextAccessor httpContextAccessor,
+        [Description("The file.")] Guid fileId,
+        [Description("The part inside the file, as list_file_texts names it; the file itself where omitted.")] string? part = null,
+        CancellationToken token = default)
+    {
+        var target = new FileLinkTarget { Kind = FileLinkKind.TextUpload, TargetId = fileId, Part = string.IsNullOrEmpty(part) ? null : part };
+        var (url, expires) = await CreateFileLink(writer, httpContextAccessor.HttpContext!, target, FileLinkRoute.TextPath, token);
+
+        return new FileLink
+        {
+            Method = HttpMethods.Put,
+            Url = url,
+            Expires = expires,
+            Curl = $"curl --fail --upload-file '{LocalPath}' '{url}'",
+        };
+    }
+
     /// <summary>
     /// The link is absolute, from the scheme and host the MCP request arrived at; the host filter and the forwarded headers
     /// vouch for both. The token that asks owns the link, so its revocation takes the link along.
     /// </summary>
     private static async Task<(string Url, DateTime Expires)> CreateFileLink(
-        IFileLinkWriter writer, HttpContext httpContext, FileLinkKind kind, Guid targetId, int? version, int? signature, string? part, CancellationToken token)
+        IFileLinkWriter writer, HttpContext httpContext, FileLinkTarget target, string path, CancellationToken token)
     {
         var apiTokenId = Guid.Parse(httpContext.User.FindFirstValue(AuthClaims.ApiTokenId)!, CultureInfo.InvariantCulture);
 
-        if (await writer.CreateFileLink(kind, targetId, version, signature, part, apiTokenId, token) is not CreatedFileLink created)
+        if (await writer.CreateFileLink(target, apiTokenId, token) is not CreatedFileLink created)
         {
-            throw kind switch
+            throw target.Kind switch
             {
                 FileLinkKind.ActUpload => McpProblem.Of(ActProblems.NotFound),
                 FileLinkKind.VersionUpload => McpProblem.Of(FileProblems.NotFound),
-                FileLinkKind.Download when part is not null => McpProblem.Of(FileProblems.PartNotFound),
-                FileLinkKind.Download or FileLinkKind.SignedRevisionDownload => McpProblem.Of(version is null ? FileProblems.NotFound : FileProblems.VersionNotFound),
+                FileLinkKind.Download or FileLinkKind.TextUpload when target.Part is not null => McpProblem.Of(FileProblems.PartNotFound),
+                FileLinkKind.Download or FileLinkKind.SignedRevisionDownload or FileLinkKind.TextUpload => McpProblem.Of(target.Version is null ? FileProblems.NotFound : FileProblems.VersionNotFound),
                 _ => throw new UnreachableException(),
             };
         }
 
         var request = httpContext.Request;
-        var url = $"{request.Scheme}://{request.Host}{request.PathBase}{FileLinkRoute.Path}?{FileLinkRoute.SecretParameter}={created.Secret}";
+        var url = $"{request.Scheme}://{request.Host}{request.PathBase}{path}?{FileLinkRoute.SecretParameter}={created.Secret}";
 
         return (url, created.Expires);
     }

@@ -12,7 +12,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
     /// </summary>
     public static readonly TimeSpan Lease = TimeSpan.FromMinutes(10);
 
-    public async Task AddFileText(FileVersion version, string fileName, CancellationToken token)
+    public async Task AddFileText(FileVersion version, string fileName, bool withoutModel, CancellationToken token)
     {
         var context = dbSession.Current;
         var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -33,7 +33,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
         // The older version can be deleted between the two reads.
         if (texts.Count == 0)
         {
-            context.FileTexts.Add(new FileText { FileVersionId = version.Id, IsContainer = FileTextFormats.IsContainer(fileName), NextAttempt = now });
+            context.FileTexts.Add(new FileText { FileVersionId = version.Id, IsContainer = FileTextFormats.IsContainer(fileName), WithoutModel = withoutModel, NextAttempt = now });
             return;
         }
 
@@ -46,7 +46,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
         foreach (var text in texts)
         {
             // TenantId and UserId are stamped by UserWriteInterceptor.
-            var copy = text with { Id = Guid.CreateVersion7(), UserId = Guid.Empty, FileVersionId = version.Id, Attempts = 0, NextAttempt = now, LeasedUntil = null };
+            var copy = text with { Id = Guid.CreateVersion7(), UserId = Guid.Empty, FileVersionId = version.Id, WithoutModel = withoutModel, Attempts = 0, NextAttempt = now, LeasedUntil = null };
 
             context.FileTexts.Add(copy);
 

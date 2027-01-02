@@ -68,29 +68,58 @@ internal static class FileTextQuery
     }
 
     /// <summary>
-    /// The database cuts the page, so its characters are whole ones and the rest of the text stays there.
+    /// The wording with a page of its text. The database cuts it, so its characters are whole ones and the rest stays there.
     /// </summary>
     public static async Task<FileTextWording?> ReadPage(this IQueryable<FileTextVersion> versions, IQueryable<User> users, int page, CancellationToken token)
     {
-        var start = (page - 1) * FileLimits.TextPageLength;
-
         return await versions
-            .Join(
-                users,
-                static version => version.UserId,
-                static user => user.Id,
-                (version, user) => new FileTextWording
-                {
-                    Item = new FileTextVersionItem
-                    {
-                        Number = version.Number,
-                        Source = version.Source,
-                        Length = version.Length,
-                        Created = version.Created,
-                        AuthorEmail = user.Email,
-                    },
-                    Text = version.Text.Substring(start, FileLimits.TextPageLength),
-                })
+            .AsWordings(users, (page - 1) * FileLimits.TextPageLength)
             .SingleOrDefaultAsync(token);
+    }
+
+    public static IQueryable<FileTextVersionItem> AsItems(this IQueryable<FileTextVersion> versions, IQueryable<User> users)
+    {
+        return versions
+            .AsWordings(users, start: 0)
+            .Select(static wording => wording.Item);
+    }
+
+    private static IQueryable<FileTextWording> AsWordings(this IQueryable<FileTextVersion> versions, IQueryable<User> users, int start)
+    {
+        return versions.Join(
+            users,
+            static version => version.UserId,
+            static user => user.Id,
+            (version, user) => new FileTextWording
+            {
+                Item = new FileTextVersionItem
+                {
+                    Number = version.Number,
+                    Source = version.Source,
+                    Length = version.Length,
+                    Created = version.Created,
+                    AuthorEmail = user.Email,
+                },
+                Text = version.Text.Substring(start, FileLimits.TextPageLength),
+            });
+    }
+
+    /// <summary>
+    /// Each text with what the lists show of its current wording.
+    /// </summary>
+    public static IQueryable<FileTextRow> AsRows(this IQueryable<FileText> texts)
+    {
+        return texts.Select(static text => new FileTextRow
+        {
+            Text = text,
+            Source = text.Versions
+                .OrderByDescending(static wording => wording.Number)
+                .Select(static wording => (FileTextSource?)wording.Source)
+                .FirstOrDefault(),
+            Length = text.Versions
+                .OrderByDescending(static wording => wording.Number)
+                .Select(static wording => (int?)wording.Length)
+                .FirstOrDefault(),
+        });
     }
 }

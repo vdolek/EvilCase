@@ -37,6 +37,21 @@ public static class FileLimits
     public const int TextPageLength = 50_000;
 
     /// <summary>
+    /// The most characters of a text a user or a token writes.
+    /// </summary>
+    public const int MaxTextLength = 2_000_000;
+
+    /// <summary>
+    /// The most bytes of such a text in UTF-8, with a byte order mark.
+    /// </summary>
+    public const int MaxTextBytes = (4 * MaxTextLength) + 3;
+
+    /// <summary>
+    /// The JSON request that carries such a text, with the escapes of its characters.
+    /// </summary>
+    public const int MaxTextRequestBytes = 2 * MaxTextBytes;
+
+    /// <summary>
     /// The most signers a signed file may carry for them to be listed.
     /// </summary>
     public const int MaxSigners = 50;

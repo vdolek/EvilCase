@@ -61,4 +61,53 @@ public class FileTextsController : ControllerBase
 
         return problem is null ? this.Accepted() : this.Problem(problem);
     }
+
+    /// <summary>
+    /// The text becomes the current wording of the current file version. Where version names another one, nothing is stored.
+    /// </summary>
+    [HttpPut("")]
+    [RequestSizeLimit(FileLimits.MaxTextRequestBytes)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
+    public async Task<ActionResult<FileTextVersionItem>> WriteFileText(
+        [FromServices] IFileTextWriter texts,
+        [FromRoute] Guid fileId,
+        [FromQuery] int? version,
+        [FromQuery] string? part,
+        [FromBody] FileTextWriteRequest request,
+        CancellationToken token)
+    {
+        return this.Answer(fileId, part, await texts.WriteFileText(fileId, version, part ?? "", request.Text, this.User.TextSource(), token));
+    }
+
+    [HttpGet("versions")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<FileTextVersionListResponse>> ListFileTextVersions(
+        [FromServices] IFileTextReader texts, [FromRoute] Guid fileId, [FromQuery] int? version, [FromQuery] string? part, CancellationToken token)
+    {
+        var result = await texts.ListFileTextVersions(fileId, version, part ?? "", token);
+
+        return result switch
+        {
+            FileTextVersionListResponse list => this.Ok(list),
+            FileTextFailure failure => this.Problem(OutcomeProblems.Of(failure)),
+            _ => throw new UnreachableException(),
+        };
+    }
+
+    [HttpPost("versions/{number:int}/restore")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<FileTextVersionItem>> RestoreFileText(
+        [FromServices] IFileTextWriter texts, [FromRoute] Guid fileId, [FromRoute] int number, [FromQuery] string? part, CancellationToken token)
+    {
+        return this.Answer(fileId, part, await texts.RestoreFileText(fileId, part ?? "", number, token));
+    }
 }

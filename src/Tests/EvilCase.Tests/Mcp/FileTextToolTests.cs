@@ -14,7 +14,7 @@ public class FileTextToolTests : FileTextFixture
         var file = await this.Upload("zapis.txt", "vlastní obsah");
         await this.RunWorker();
 
-        var page = await FileTools.ReadFileText(this.Reader, file.FileId, version: null, page: 1, part: null, CancellationToken.None);
+        var page = await FileTextTools.ReadFileText(this.Reader, file.FileId, version: null, page: 1, part: null, CancellationToken.None);
 
         Assert.That(page.Text, Is.EqualTo("vlastní obsah"));
     }
@@ -25,13 +25,13 @@ public class FileTextToolTests : FileTextFixture
         var file = await this.Upload("sken.png", "a");
 
         Assert.That(
-            async () => await FileTools.ReadFileText(this.Reader, file.FileId, version: null, page: 1, part: null, CancellationToken.None),
+            async () => await FileTextTools.ReadFileText(this.Reader, file.FileId, version: null, page: 1, part: null, CancellationToken.None),
             Throws.InstanceOf<McpException>().With.Message.Contains("Text not ready"));
 
         await this.RunWorker();
 
         Assert.That(
-            async () => await FileTools.ReadFileText(this.Reader, file.FileId, version: null, page: 1, part: null, CancellationToken.None),
+            async () => await FileTextTools.ReadFileText(this.Reader, file.FileId, version: null, page: 1, part: null, CancellationToken.None),
             Throws.InstanceOf<McpException>().With.Message.Contains("Not transcribed"));
     }
 
@@ -42,7 +42,7 @@ public class FileTextToolTests : FileTextFixture
         var otherFile = await other.AddActFile(await other.AddAct(await other.AddCase(Day), Day), "zapis.txt");
 
         Assert.That(
-            async () => await FileTools.ReadFileText(this.Reader, otherFile.Id, version: null, page: 1, part: null, CancellationToken.None),
+            async () => await FileTextTools.ReadFileText(this.Reader, otherFile.Id, version: null, page: 1, part: null, CancellationToken.None),
             Throws.InstanceOf<McpException>().With.Message.Contains(FileProblems.NotFound),
             "a file id alone never reaches another tenant's content through a tool");
     }

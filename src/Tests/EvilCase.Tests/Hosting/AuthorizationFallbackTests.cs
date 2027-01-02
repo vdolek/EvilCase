@@ -64,6 +64,7 @@ public class AuthorizationFallbackTests
             "POST api/auth/logout",
             "GET api/file-links",
             "PUT api/file-links",
+            "PUT api/file-links/text",
             "* /health/live",
             "* /health/ready",
             "GET /version",

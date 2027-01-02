@@ -10,4 +10,9 @@ public sealed record FileUpload
     public required string? MediaType { get; init; }
 
     public required Stream Content { get; init; }
+
+    /// <summary>
+    /// No model makes the text of the file or of a part inside it; the uploader supplies it, or asks for it later.
+    /// </summary>
+    public bool WithoutModel { get; init; }
 }

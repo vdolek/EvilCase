@@ -38,12 +38,12 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
   vrátí chybu nástroje a nic nezmění.
 - Chyba validace, nenalezený záznam, konflikt i odepření vrátí chybu nástroje s titulkem
   a detailem Problem Details, jaké vrací REST (SDD-004). Text výjimky se nevrací nikdy.
-- Obsah souboru nejde do argumentu nástroje ani z výsledku, kromě textu z `read_file_text`.
+- Obsah souboru nejde do argumentu nástroje ani z výsledku. Text souboru smí obojí.
 
 ### Jednorázové odkazy
 
 - `create_file_upload_link` vydá odkaz na upload nového souboru do úkonu nebo nové verze
-  souboru, pod jménem z argumentu. `create_file_download_link` vydá odkaz na stažení
+  souboru, pod jménem z argumentu, i s volbou bez přepisu modelem (SDD-012). `create_file_download_link` vydá odkaz na stažení
   verze souboru, bez čísla aktuální; je to nástroj pro čtení.
 - Výsledek nese metodu, absolutní adresu, okamžik vypršení a příklad volání curl.
 - Adresa je `/api/file-links` se schématem a hostem požadavku na `/mcp`. Tajemství je 256
@@ -58,6 +58,9 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 - Upload je PUT surových bajtů. Drží pravidla uploadu (SDD-012): 150 MB, jméno, `MediaType`
   z `Content-Type`, 200 beze změny, 201 se souborem; neplatné jméno odmítne dřív, než odkaz
   spotřebuje.
+- `create_file_text_upload_link` vydá odkaz na upload textu aktuální verze souboru nebo její části.
+  Je to PUT textu v UTF-8 na `/api/file-links/text`, nejvýš 2 miliony znaků, s pravidly uložení
+  textu (SDD-012). Odkaz drží verzi souboru aktuální při vydání; po nahrání novější odpoví 409.
 - Download je GET a odpovídá jako download obsahu s `Cache-Control: no-store`.
 - Odkaz ke stažení může jmenovat podpis PDF číslem, které u podepisujícího uvádí výpis
   podepisujících, a pak vydá podepsanou podobu PDF (SDD-012); podpis bez podepsané podoby je 404.
@@ -73,6 +76,10 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 - `list_file_texts` vypíše text verze souboru a jejích částí: cestu, název, velikost, stav, počet
   stran PDF a zda přepis chybí, a řekne, zda je rozbalení hotové (SDD-012). Cestu části přijímá
   `read_file_text` a `create_file_download_link`.
+- `write_file_text` uloží text aktuální verze souboru nebo její části, nejvýš 100 000 znaků; delší
+  text jde odkazem. Popis obou nástrojů nese formu přepisu (SDD-012).
+- `transcribe_file_text` nechá text vytvořit znovu. `list_files_missing_text` vypíše soubory bez
+  přepisu v tenantu nebo ve spisu.
 - Text, který ještě není hotový, chybí nebo ho nejde přečíst, vrátí chybu nástroje se stavem
   a důvodem.
 

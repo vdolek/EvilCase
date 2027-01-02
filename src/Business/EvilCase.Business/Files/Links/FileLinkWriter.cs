@@ -24,24 +24,17 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
 
     private const int SecretSizeInBytes = 32;
 
-    public async Task<FileLinkCreateResult> CreateFileLink(FileLinkKind kind, Guid targetId, int? version, int? signature, string? part, Guid apiTokenId, CancellationToken token)
+    public async Task<FileLinkCreateResult> CreateFileLink(FileLinkTarget target, Guid apiTokenId, CancellationToken token)
     {
         var context = dbSession.Current;
 
-        if (part is not null)
-        {
-            if (await context.FileVersions.ReadFileVersion(targetId, version, token) is not { } fileVersion || !await context.FileTexts.OfVersion(fileVersion.Id).OfPart(part).AnyAsync(token))
-                return FileLinkCreateFailure.TargetNotFound;
+        var version = target.Version;
 
-            // The path holds only within the version.
-            version = fileVersion.Number;
-        }
-
-        var targetExists = kind switch
+        var targetExists = target.Kind switch
         {
-            FileLinkKind.Download or FileLinkKind.SignedRevisionDownload => await context.FileVersions.ReadFileVersion(targetId, version, token) is not null,
-            FileLinkKind.ActUpload => await context.Acts.Exists(targetId, token),
-            FileLinkKind.VersionUpload => await context.FileAssets.Exists(targetId, token),
+            FileLinkKind.Download or FileLinkKind.SignedRevisionDownload or FileLinkKind.TextUpload => await HasVersion(),
+            FileLinkKind.ActUpload => await context.Acts.Exists(target.TargetId, token),
+            FileLinkKind.VersionUpload => await context.FileAssets.Exists(target.TargetId, token),
             _ => throw new UnreachableException(),
         };
 
@@ -57,11 +50,12 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
             TenantId = userContext.TenantId,
             UserId = userContext.UserId,
             ApiTokenId = apiTokenId,
-            Kind = kind,
-            TargetId = targetId,
+            Kind = target.Kind,
+            TargetId = target.TargetId,
             Version = version,
-            Signature = signature,
-            Part = part,
+            Signature = target.Signature,
+            Part = target.Part,
+            WithoutModel = target.WithoutModel,
             Expires = expires,
         };
 
@@ -69,6 +63,18 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
         await context.SaveChangesAsync(token);
 
         return new CreatedFileLink { Secret = secret, Expires = expires };
+
+        async Task<bool> HasVersion()
+        {
+            if (await context.FileVersions.ReadFileVersion(target.TargetId, target.Version, token) is not { } fileVersion)
+                return false;
+
+            // The path of a part and a text hold only for the version they were made for.
+            if (target.Part is not null || target.Kind == FileLinkKind.TextUpload)
+                version = fileVersion.Number;
+
+            return target.Part is not { } part || await context.FileTexts.OfVersion(fileVersion.Id).OfPart(part).AnyAsync(token);
+        }
     }
 
     public async Task<FileLinkConsumeResult> ConsumeFileLink(string secret, CancellationToken token)
@@ -92,6 +98,7 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
             Version = link.Version,
             Signature = link.Signature,
             Part = link.Part,
+            WithoutModel = link.WithoutModel,
         };
     }
 

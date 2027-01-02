@@ -28,9 +28,9 @@ public class FileTransferController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
     public async Task<ActionResult<FileListItem>> UploadActFile(
-        [FromServices] IFileWriter writer, [FromRoute] Guid actId, [FromForm] IFormFile file, CancellationToken token)
+        [FromServices] IFileWriter writer, [FromRoute] Guid actId, [FromForm] IFormFile file, [FromQuery] bool withoutModel, CancellationToken token)
     {
-        var upload = this.BuildFileUpload(file, out var error);
+        var upload = this.BuildFileUpload(file, withoutModel, out var error);
         if (error is not null)
             return error;
 
@@ -48,9 +48,9 @@ public class FileTransferController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
     public async Task<ActionResult<FileListItem>> UploadFileVersion(
-        [FromServices] IFileWriter writer, [FromRoute] Guid fileId, [FromForm] IFormFile file, CancellationToken token)
+        [FromServices] IFileWriter writer, [FromRoute] Guid fileId, [FromForm] IFormFile file, [FromQuery] bool withoutModel, CancellationToken token)
     {
-        var upload = this.BuildFileUpload(file, out var error);
+        var upload = this.BuildFileUpload(file, withoutModel, out var error);
         if (error is not null)
             return error;
 
@@ -164,7 +164,7 @@ public class FileTransferController : ControllerBase
         return new EmptyResult();
     }
 
-    private FileUpload? BuildFileUpload(IFormFile file, out ActionResult? error)
+    private FileUpload? BuildFileUpload(IFormFile file, bool withoutModel, out ActionResult? error)
     {
         if (file.Length > FileLimits.MaxUploadBytes)
         {
@@ -187,6 +187,7 @@ public class FileTransferController : ControllerBase
             FileName = fileName,
             MediaType = mediaType,
             Content = file.OpenReadStream(),
+            WithoutModel = withoutModel,
         };
     }
 

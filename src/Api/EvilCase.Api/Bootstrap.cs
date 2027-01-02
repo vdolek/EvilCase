@@ -10,6 +10,7 @@ using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,7 @@ public static class Bootstrap
         typeof(ContactTools),
         typeof(LabelTools),
         typeof(CommentTools),
+        typeof(FileTextTools),
         typeof(FileTools),
         typeof(FileLinkTools),
         typeof(SignatureTools),
@@ -98,7 +100,8 @@ public static class Bootstrap
 
                 // Ahead of the scope filter, so a refused call is named too.
                 .AddCallToolFilter(McpRequestLog.CallTool)
-                .AddCallToolFilter(McpScopeFilters.CallTool));
+                .AddCallToolFilter(McpScopeFilters.CallTool)
+                .AddCallToolFilter(McpArgumentLimit.CallTool));
 
         return services;
     }
@@ -109,7 +112,8 @@ public static class Bootstrap
 
         endpoints
             .MapMcp(McpRoute.Path)
-            .RequireAuthorization(ApiTokenPolicy.Name);
+            .RequireAuthorization(ApiTokenPolicy.Name)
+            .WithMetadata(new RequestSizeLimitAttribute(McpRoute.MaxRequestBytes));
 
         // Anonymous in every environment, so an integration reads the contract before it holds a token.
         endpoints

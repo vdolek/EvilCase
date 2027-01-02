@@ -15,6 +15,7 @@ using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Labels;
+using EvilBrains.EvilCase.Domain.Files;
 using Microsoft.AspNetCore.Http;
 
 namespace EvilBrains.EvilCase.Api.Problems;
@@ -24,6 +25,8 @@ namespace EvilBrains.EvilCase.Api.Problems;
 /// </summary>
 internal static class OutcomeProblems
 {
+    private const string TextField = "text";
+
     private static readonly ApiProblem UnknownContact = ApiProblem.Conflict(ContactProblems.UnknownContact, ContactProblems.UnknownContactDetail);
 
     private static readonly ApiProblem AiKeyRejected = new(StatusCodes.Status422UnprocessableEntity, AiProblems.KeyRejected, AiProblems.KeyRejectedDetail);
@@ -232,6 +235,40 @@ internal static class OutcomeProblems
             FileTextFailure.PartNotFound => ApiProblem.NotFound(FileProblems.PartNotFound),
             _ => throw new UnreachableException(),
         };
+    }
+
+    public static ApiProblem Of(FileTextWriteFailure failure)
+    {
+        return failure switch
+        {
+            FileTextWriteFailure.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
+            FileTextWriteFailure.PartNotFound => ApiProblem.NotFound(FileProblems.PartNotFound),
+            FileTextWriteFailure.TextVersionNotFound => ApiProblem.NotFound(FileProblems.TextVersionNotFound),
+            FileTextWriteFailure.VersionNotCurrent => ApiProblem.Conflict(FileProblems.VersionNotCurrent, FileProblems.VersionNotCurrentDetail),
+            FileTextWriteFailure.TextFile => ApiProblem.Conflict(FileProblems.TextFile, FileProblems.TextFileDetail),
+            FileTextWriteFailure.NotUnpacked => ApiProblem.Conflict(FileProblems.NotUnpacked, FileProblems.NotUnpackedDetail),
+            FileTextWriteFailure.Empty => ApiProblem.Invalid(TextField, "The text must not be empty."),
+            FileTextWriteFailure.TooLong => ApiProblem.Invalid(TextField, string.Create(CultureInfo.InvariantCulture, $"The text must not exceed {FileLimits.MaxTextLength:N0} characters.")),
+            _ => throw new UnreachableException(),
+        };
+    }
+
+    public static ApiProblem Of(FileTextFormProblem problem)
+    {
+        var detail = problem.Failure switch
+        {
+            FileTextFormFailure.InvalidCharacter => "The text holds what is no valid UTF-8 text: U+0000, a lone surrogate or an invalid byte.",
+            FileTextFormFailure.FrontMatter => "The text must not start with a front matter block between two --- lines.",
+            FileTextFormFailure.PageMarkers => problem.PageCount switch
+            {
+                0 => "Only the text of a PDF has page markers; leave out the lines <!-- page N -->.",
+                { } count => string.Create(CultureInfo.InvariantCulture, $"The text of each page follows its own line <!-- page N -->, from 1 to {count}, in order and each once."),
+                null => "The text of each page follows its own line <!-- page N -->, from 1 to the last page, in order and each once.",
+            },
+            _ => throw new UnreachableException(),
+        };
+
+        return ApiProblem.Invalid(TextField, detail);
     }
 
     public static ApiProblem? Of(FileTextRequestOutcome outcome)
