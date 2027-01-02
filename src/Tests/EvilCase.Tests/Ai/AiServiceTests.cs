@@ -24,7 +24,7 @@ public class AiServiceTests : TenantFixture
 
     private IAiGateway gateway = null!;
 
-    private IChatClient model = null!;
+    private ScriptedChatClient model = null!;
 
     private TestAiServices services = null!;
 
@@ -35,10 +35,7 @@ public class AiServiceTests : TenantFixture
     {
         this.time = new(DateTime.UtcNow);
 
-        this.model = Substitute.For<IChatClient>();
-        this.model
-            .GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions>(), Arg.Any<CancellationToken>())
-            .Returns(static _ => new ChatResponse(new ChatMessage(ChatRole.Assistant, "answer")) { Usage = new() });
+        this.model = new(ScriptedChatClient.Text("answer"));
 
         this.gateway = Substitute.For<IAiGateway>();
         this.gateway.GetOffer(Arg.Any<AiProvider>()).Returns(TestAiOffer.Create());
@@ -87,7 +84,7 @@ public class AiServiceTests : TenantFixture
         using (Assert.EnterMultipleScope())
         {
             Assert.That(exception!.Refusal, Is.EqualTo(AiRefusal.CapReached));
-            Assert.That(this.ModelCalls(), Is.EqualTo(2));
+            Assert.That(this.model.Requests, Has.Count.EqualTo(2));
             Assert.That(await this.Tenant.Context.AiUsages.CountAsync(), Is.EqualTo(2));
         }
     }
@@ -101,7 +98,7 @@ public class AiServiceTests : TenantFixture
         this.time.Advance(TimeSpan.FromDays(32));
         await this.Call(this.Tenant);
 
-        Assert.That(this.ModelCalls(), Is.EqualTo(2));
+        Assert.That(this.model.Requests, Has.Count.EqualTo(2));
     }
 
     [Test]
@@ -134,7 +131,7 @@ public class AiServiceTests : TenantFixture
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(this.ModelCalls(), Is.EqualTo(2));
+            Assert.That(this.model.Requests, Has.Count.EqualTo(2));
             Assert.That(usage.Spent, Is.EqualTo(2), "the spend of another tenant is neither counted nor shown");
         }
     }
@@ -151,7 +148,7 @@ public class AiServiceTests : TenantFixture
         using (Assert.EnterMultipleScope())
         {
             Assert.That(exception!.Refusal, Is.EqualTo(AiRefusal.Disabled));
-            Assert.That(this.ModelCalls(), Is.Zero);
+            Assert.That(this.model.Requests, Is.Empty);
         }
     }
 
@@ -181,9 +178,7 @@ public class AiServiceTests : TenantFixture
         await client.GetResponseAsync("question", new ChatOptions { ModelId = TestAiOffer.Other });
         await client.GetResponseAsync("question", new ChatOptions { MaxOutputTokens = 100 });
 
-        var options = this.model.ReceivedCalls()
-            .Select(static call => (ChatOptions)call.GetArguments()[1]!)
-            .Select(static options => (options.ModelId, options.MaxOutputTokens));
+        var options = this.model.Requests.Select(static request => (request.Options!.ModelId, request.Options.MaxOutputTokens));
 
         Assert.That(
             options,
@@ -289,10 +284,5 @@ public class AiServiceTests : TenantFixture
     private async Task<AiUsageResponse> ReadUsage(TestTenant tenant, DateTime? period = null)
     {
         return await new AiUsageReader(tenant.Session, this.gateway, this.time).ReadUsage(new() { Period = period }, CancellationToken.None);
-    }
-
-    private int ModelCalls()
-    {
-        return this.model.ReceivedCalls().Count(static call => string.Equals(call.GetMethodInfo().Name, nameof(IChatClient.GetResponseAsync), StringComparison.Ordinal));
     }
 }

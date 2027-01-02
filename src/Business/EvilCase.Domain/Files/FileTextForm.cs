@@ -9,6 +9,15 @@ namespace EvilBrains.EvilCase.Domain.Files;
 public static class FileTextForm
 {
     /// <summary>
+    /// What no check can tell, for whoever writes a transcript: a model as its prompt, an agent as the description of a tool.
+    /// </summary>
+    public const string Rules =
+        "Literal and whole, in the language and the reading order of the original, nothing summarized, corrected or added. Headings, "
+            + "lists and tables are Markdown; a heading the original does not have is not added; the text of a merged cell stands in the "
+            + "first of its cells. An illegible place is [nečitelné]; what is no text is described in brackets: [razítko: …], [podpis], "
+            + "[rukopis: …], [obrázek].";
+
+    /// <summary>
     /// Stands for a picture whose content is not read.
     /// </summary>
     public const string Image = "[obrázek]";
