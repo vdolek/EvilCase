@@ -123,6 +123,30 @@
         padding: 0 var(--ec-space-4);
         background: var(--ec-surface);
     }
+
+    /* In a compare the separator one side has alone is marked as a text is. */
+    &:is(.ec-markdown-compare-added, .ec-markdown-compare-removed) {
+        text-decoration: none;
+    }
+
+    &.ec-markdown-compare-added {
+        background: linear-gradient(var(--ec-compare-inserted-line), var(--ec-compare-inserted-line)) center / 100% 1px no-repeat;
+
+        &::before {
+            background: var(--ec-compare-inserted-bg);
+            text-decoration: underline var(--ec-compare-line-width) var(--ec-compare-inserted-line);
+            text-underline-offset: var(--ec-compare-underline-offset);
+        }
+    }
+
+    &.ec-markdown-compare-removed {
+        background: linear-gradient(var(--ec-compare-deleted-line), var(--ec-compare-deleted-line)) center / 100% 1px no-repeat;
+
+        &::before {
+            background: var(--ec-compare-deleted-bg);
+            text-decoration: line-through var(--ec-compare-line-width) var(--ec-compare-deleted-line);
+        }
+    }
 }
 
 .ec-markdown-editing .ec-markdown-page-action {

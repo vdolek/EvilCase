@@ -427,15 +427,19 @@ function compareProperties(a: PropertiesBlock, b: PropertiesBlock, out: Differen
 // deletions one column shows at { at }, the facing blocks' pairs, the changes in order and the blocks added and removed.
 export function diffMarkdown(older: Blocks, newer: Blocks, diff: DiffTexts) {
     const out: Differences = { older: [], newer: [], deletions: [], pairs: [], changes: [], added: 0, removed: 0 };
-    // The front matters face each other.
+    // The front matters face each other, and so do the separators of the same page; no text holds their keys.
     const key = (block: Block) => {
         if (block.type === 'properties') return '\uFFFF';
+        if (block.type === 'page_marker') return String.fromCharCode(0xe000 + block.level);
         return block.type === 'table'
             ? block.rows.map((row) => row.cells.map((cell) => cell.block.text).join(' ')).join(' ')
             : block.text;
     };
     const isText = (block: Block): block is TextBlock => block.type !== 'table' && block.type !== 'properties';
-    const kind = (block: Block) => (isText(block) ? 'text' : block.type);
+    const kind = (block: Block) => {
+        if (block.type === 'page_marker') return `page ${String(block.level)}`;
+        return isText(block) ? 'text' : block.type;
+    };
     const count = (block: Block) => {
         if (block.type === 'table') return block.rows.length;
         return block.type === 'properties' ? Math.max(block.entries.length, 1) : 1;
