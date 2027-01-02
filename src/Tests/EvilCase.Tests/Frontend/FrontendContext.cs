@@ -33,7 +33,7 @@ internal static class FrontendContext
         AddStub<IClipboardWriter, StubClipboardWriter>(ctx);
         AddStub<IAuthSession, StubAuthSession>(ctx);
         ctx.Services.AddSingleton(UnsignedFiles());
-        ctx.Services.AddSingleton(Substitute.For<IFileTextsClient>());
+        ctx.Services.AddSingleton(TextsWithoutHistory());
         ctx.Services.AddSingleton<LazyAssemblyLoader>();
         ctx.Services.AddTransient<IFilesStates, FilesStates>();
         ctx.Services.AddSingleton<IActFileHandoff, ActFileHandoff>();
@@ -50,6 +50,19 @@ internal static class FrontendContext
         signers.ListFileSigners(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FileSignersResponse { Signers = [] });
 
         return signers;
+    }
+
+    /// <summary>
+    /// Texts with no version but the one a test answers with.
+    /// </summary>
+    private static IFileTextsClient TextsWithoutHistory()
+    {
+        var texts = Substitute.For<IFileTextsClient>();
+        texts
+            .ListFileTextVersions(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(new FileTextVersionListResponse { Items = [] });
+
+        return texts;
     }
 
     private static void AddStub<TService, TStub>(BunitContext ctx)

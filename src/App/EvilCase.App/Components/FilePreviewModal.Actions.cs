@@ -45,17 +45,14 @@ public partial class FilePreviewModal
     {
         var actions = new List<EcMenuItem>();
 
-        if (this.CanEdit)
-            actions.Add(new EcMenuItem { Text = "Upravit", Icon = AppIcons.Edit, OnSelect = EventCallback.Factory.Create(this, this.StartEdit) });
+        if (this.EditAction() is { } edit)
+            actions.Add(edit);
 
         if (!this.uploadingVersion)
             actions.Add(new EcMenuItem { Text = "Nahrát novou verzi", Icon = AppIcons.Upload, OnSelect = EventCallback.Factory.Create(this, this.PickVersion) });
 
-        if (compact && file.VersionCount > 1 && this.OlderVersion is null)
-            actions.Add(new EcMenuItem { Text = string.Create(CultureInfo.CurrentCulture, $"Verze ({file.VersionCount})"), Icon = AppIcons.Clock, OnSelect = EventCallback.Factory.Create(this, this.ToggleVersions) });
-
-        if (compact && file.VersionCount > 1 && FileTypeDisplay.ComparesByContent(file.FileName))
-            actions.Add(new EcMenuItem { Text = "Porovnat", Icon = AppIcons.Compare, OnSelect = EventCallback.Factory.Create(this, () => this.StartCompare(file)) });
+        if (compact)
+            actions.AddRange(this.HistoryActions(file));
 
         actions.Add(new EcMenuItem { Text = "Přejmenovat", Icon = AppIcons.Pencil, OnSelect = EventCallback.Factory.Create(this, this.StartRename) });
         actions.AddRange(this.TextActions());
@@ -78,6 +75,41 @@ public partial class FilePreviewModal
                 DividerBefore = true,
             });
         }
+
+        return actions;
+    }
+
+    private List<EcMenuItem> AttachmentActions(FileListItem file, bool compact)
+    {
+        return
+        [
+            .. this.EditAction() is { } edit ? [edit] : Array.Empty<EcMenuItem>(),
+            .. compact ? this.HistoryActions(file) : [],
+            .. this.TextActions(),
+        ];
+    }
+
+    private EcMenuItem? EditAction()
+    {
+        return this.CanEdit
+            ? new EcMenuItem { Text = this.OnText && this.currentText is null ? "Napsat text" : "Upravit", Icon = AppIcons.Edit, OnSelect = EventCallback.Factory.Create(this, this.StartEdit) }
+            : null;
+    }
+
+    // Verze and Porovnat below lg, where two previews do not fit side by side.
+    private List<EcMenuItem> HistoryActions(FileListItem file)
+    {
+        var actions = new List<EcMenuItem>();
+        var shown = this.Shown;
+
+        if (shown.Count < 2)
+            return actions;
+
+        if (shown.Older is null)
+            actions.Add(new EcMenuItem { Text = string.Create(CultureInfo.CurrentCulture, $"Verze ({shown.Count})"), Icon = AppIcons.Clock, OnSelect = EventCallback.Factory.Create(this, this.ToggleVersions) });
+
+        if (shown.OfTranscript || FileTypeDisplay.ComparesByContent(file.FileName))
+            actions.Add(new EcMenuItem { Text = "Porovnat", Icon = AppIcons.Compare, OnSelect = EventCallback.Factory.Create(this, () => this.StartCompare(file)) });
 
         return actions;
     }

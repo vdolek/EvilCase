@@ -1,4 +1,5 @@
 using EvilBrains.EvilCase.Api.Client;
+using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Models;
 using Microsoft.AspNetCore.Components;
@@ -48,8 +49,13 @@ public partial class FilePreviewModal
 
     private bool editOnShown;
 
+    private bool CanEdit => !this.uploadingVersion && (this.OnText ? this.CanEditText : this.CanEditFile);
+
     // Only the current version of a stored text or code file, read whole and valid UTF-8, is edited.
-    private bool CanEdit => this.contentPreview is { Editable: not null, Ready: true, SignedContentName: null } && this.trail.Count == 0 && this.OlderVersion is null && !this.uploadingVersion;
+    private bool CanEditFile => this.contentPreview is { Editable: not null, Ready: true, SignedContentName: null } && this.trail.Count == 0 && this.OlderVersion is null;
+
+    // The number of the version edited; null where a text is written that was not there.
+    private int? EditedNumber => this.OnText ? this.currentText : this.loadedNumber;
 
     // Only the editor guards the close.
     private EventCallback CloseRequest => this.editing is null ? default : EventCallback.Factory.Create(this, this.RequestClose);
@@ -62,7 +68,7 @@ public partial class FilePreviewModal
         this.saveFailure = null;
         this.dirty = false;
         this.editsFormattedCode = this.contentPreview?.ShowsFormattedCode == true;
-        this.editing = this.contentPreview?.Editable;
+        this.editing = this.OnText ? this.textView?.Editable : this.contentPreview?.Editable;
         this.changesShown = false;
         this.changesNumber = null;
         this.changesFailed = false;
@@ -98,7 +104,7 @@ public partial class FilePreviewModal
 
     private async Task PickChangesVersion(int number)
     {
-        this.changesNumber = number == this.loadedNumber ? null : number;
+        this.changesNumber = number == this.EditedNumber ? null : number;
         this.changesFailed = false;
 
         await this.ReadChangesVersion();
@@ -109,8 +115,8 @@ public partial class FilePreviewModal
     {
         if (this.Current is not { } file
             || this.changesNumber is not { } number
-            || this.versions?.FirstOrDefault(version => version.Number == number) is not { } version
-            || version.SizeBytes > MaxTextBytes
+            || this.Shown.Find(number) is not { } version
+            || version.Size > MaxTextBytes
             || this.changesTexts.ContainsKey((file.FileId, number, version.Created)))
         {
             return;
@@ -129,7 +135,7 @@ public partial class FilePreviewModal
 
         try
         {
-            await using var content = await this.LoadContent(file, number == file.Version ? null : number, token);
+            await using var content = await this.LoadShown(file, number == this.Shown.Current ? null : number, token);
             var bytes = await FileContentPreview.ReadBytes(content, token);
 
             if (!token.IsCancellationRequested)
@@ -174,7 +180,10 @@ public partial class FilePreviewModal
     {
         this.linkHref = null;
 
-        await this.contentPreview!.SetLink(href);
+        if (this.OnText)
+            await this.textView!.SetLink(href);
+        else
+            await this.contentPreview!.SetLink(href);
     }
 
     private async Task CancelEdit()
@@ -270,7 +279,8 @@ public partial class FilePreviewModal
             this.afterDiscard = null;
     }
 
-    // The text goes up as a new version by the same call as Nová verze; a success shows the current version.
+    // A file goes up as a new version by the same call as Nová verze, a transcript is stored as its new version; a success
+    // shows the current one.
     private async Task Save()
     {
         if (this.editing is not { } edited || !this.dirty || this.saving || this.Current is not { } file)
@@ -283,12 +293,9 @@ public partial class FilePreviewModal
 
         try
         {
-            var text = FileTypeDisplay.Preview(file.FileName) == FilePreviewKind.Markdown
-                ? await this.contentPreview!.ReadMarkdown()
-                : await this.editor!.ReadText();
-            var content = edited.Encode(text);
-
-            failure = (await this.UploadVersion(file, new EditedFile(file.FileName, content))).Failure;
+            failure = this.OnText
+                ? await this.StoreText(file, await this.textView!.ReadText())
+                : await this.StoreVersion(file, edited);
         }
         catch (JSException exception)
         {
@@ -311,6 +318,19 @@ public partial class FilePreviewModal
         this.LeaveEdit();
 
         await this.ShowCurrent();
-        await this.VersionChanged.InvokeAsync(null);
+
+        if (this.OnText)
+            await this.TextStored();
+        else
+            await this.VersionChanged.InvokeAsync(null);
+    }
+
+    private async Task<string?> StoreVersion(FileListItem file, EditableText edited)
+    {
+        var text = FileTypeDisplay.Preview(file.FileName) == FilePreviewKind.Markdown
+            ? await this.contentPreview!.ReadMarkdown()
+            : await this.editor!.ReadText();
+
+        return (await this.UploadVersion(file, new EditedFile(file.FileName, edited.Encode(text)))).Failure;
     }
 }

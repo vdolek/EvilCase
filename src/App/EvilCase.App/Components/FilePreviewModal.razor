@@ -22,7 +22,46 @@
 
     <EcModal Title="@shownName" Large Maximizable Hosted="this.Hosted" Open="this.Open" OpenChanged="this.OpenChanged" OnCloseRequest="this.CloseRequest">
         <Heading>
-            @if (attachment is not null)
+            @if (this.compareStart is not null)
+            {
+                @this.BackButton()
+                <EcFileIcon FileName="@shownName" />
+                <div class="ec-preview-title">
+                    <h2 class="ec-preview-name" data-tooltip-overflow>@shownName</h2>
+                    <span class="ec-preview-meta">@this.CompareTitle()</span>
+                </div>
+                <div class="ec-preview-actions">
+                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Compare" AriaLabel="Zavřít porovnání" aria-pressed="true" OnClick="this.CloseCompare"><span class="ec-preview-action-label">Zavřít porovnání</span></EcButton>
+                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="@this.DownloadComparedText(file)" OnClick="() => this.DownloadCompared(file)"><span class="ec-preview-action-label">Stáhnout</span></EcButton>
+                    @this.FileSteps()
+                </div>
+                <div class="ec-preview-compact">
+                    <EcMenu AriaLabel="Další akce s porovnáním" Title="@shownName" Items="this.CompareActions(file)" />
+                </div>
+            }
+            else if (this.editing is not null)
+            {
+                @this.BackButton()
+                <EcFileIcon FileName="@shownName" />
+                <div class="ec-preview-title">
+                    <h2 class="ec-preview-name" data-tooltip-overflow>@shownName</h2>
+                    <span class="ec-preview-meta">
+                        @if (this.dirty)
+                        {
+                            <span class="ec-preview-unsaved">Neuložené změny</span><span class="ec-preview-edit-version">@(" ")<span class="ec-sep" aria-hidden="true">·</span> @this.EditedTitle(file, starts: false)</span>
+                        }
+                        else
+                        {
+                            @this.EditedTitle(file, starts: true)
+                        }
+                    </span>
+                </div>
+                <div class="ec-preview-edit-actions">
+                    <EcButton Variant="EcButtonVariant.Secondary" Disabled="@this.saving" OnClick="this.CancelEdit">Zrušit</EcButton>
+                    <EcButton Variant="EcButtonVariant.Primary" Icon="@AppIcons.Check" Disabled="@(!this.dirty || this.saving)" OnClick="this.Save">Uložit</EcButton>
+                </div>
+            }
+            else if (attachment is not null)
             {
                 var opened = this.trail[^1];
                 var (outerLabel, backText, insideText, downloadText, stepNoun) = opened.FromArchive
@@ -38,6 +77,7 @@
                     <span class="ec-preview-meta">@FileSizeDisplay.Text(attachment.Content.Length) <span class="ec-sep" aria-hidden="true">·</span> @insideText @opened.OuterName</span>
                 </div>
                 <div class="ec-preview-actions">
+                    <span class="ec-text-wide">@this.HistoryButtons(file)</span>
                     <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="@downloadText" OnClick="() => this.DownloadAttachment(attachment)"><span class="ec-preview-action-label">@downloadText</span></EcButton>
                     @if (opened.Files.Count > 1)
                     {
@@ -50,51 +90,13 @@
                                       OnClick="() => this.StepAttachment(1)" />
                         </nav>
                     }
-                    @if (this.TextActions() is { Count: > 0 } textActions)
+                    @if (this.TextActions().Count > 0 || this.Shown.Count > 1)
                     {
-                        <EcMenu AriaLabel="@(opened.FromArchive ? "Další akce se souborem archivu" : "Další akce s přílohou")" Title="@attachment.Name" Items="textActions" />
-                    }
-                </div>
-            }
-            else if (this.compareStart is not null)
-            {
-                var pair = this.ComparedPair;
+                        var menuLabel = opened.FromArchive ? "Další akce se souborem archivu" : "Další akce s přílohou";
 
-                @this.BackButton()
-                <EcFileIcon FileName="@file.FileName" />
-                <div class="ec-preview-title">
-                    <h2 class="ec-preview-name" data-tooltip-overflow>@file.FileName</h2>
-                    <span class="ec-preview-meta">@(pair is { } shownPair ? $"Porovnání verze {shownPair.Older} s verzí {shownPair.Newer}" : "Porovnání verzí")</span>
-                </div>
-                <div class="ec-preview-actions">
-                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Compare" AriaLabel="Zavřít porovnání" aria-pressed="true" OnClick="this.CloseCompare"><span class="ec-preview-action-label">Zavřít porovnání</span></EcButton>
-                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Download" AriaLabel="@($"Stáhnout verzi {pair?.Newer ?? file.Version}")" OnClick="() => this.DownloadCompared(file)"><span class="ec-preview-action-label">Stáhnout</span></EcButton>
-                    @this.FileSteps()
-                </div>
-                <div class="ec-preview-compact">
-                    <EcMenu AriaLabel="Další akce s porovnáním" Title="@file.FileName" Items="this.CompareActions(file)" />
-                </div>
-            }
-            else if (this.editing is not null)
-            {
-                @this.BackButton()
-                <EcFileIcon FileName="@file.FileName" />
-                <div class="ec-preview-title">
-                    <h2 class="ec-preview-name" data-tooltip-overflow>@file.FileName</h2>
-                    <span class="ec-preview-meta">
-                        @if (this.dirty)
-                        {
-                            <span class="ec-preview-unsaved">Neuložené změny</span><span class="ec-preview-edit-version">@(" ")<span class="ec-sep" aria-hidden="true">·</span> upravujete verzi @file.Version</span>
-                        }
-                        else
-                        {
-                            @($"Upravujete verzi {file.Version}")
-                        }
-                    </span>
-                </div>
-                <div class="ec-preview-edit-actions">
-                    <EcButton Variant="EcButtonVariant.Secondary" Disabled="@this.saving" OnClick="this.CancelEdit">Zrušit</EcButton>
-                    <EcButton Variant="EcButtonVariant.Primary" Icon="@AppIcons.Check" Disabled="@(!this.dirty || this.saving)" OnClick="this.Save">Uložit</EcButton>
+                        <span class="ec-text-wide"><EcMenu AriaLabel="@menuLabel" Title="@attachment.Name" Items="this.AttachmentActions(file, compact: false)" /></span>
+                        <span class="ec-text-narrow"><EcMenu AriaLabel="@menuLabel" Title="@attachment.Name" Items="this.AttachmentActions(file, compact: true)" /></span>
+                    }
                 </div>
             }
             else
@@ -120,26 +122,14 @@
                                 <EcBadge Text="@($"verze {olderNumber}")" Tone="EcBadgeTone.FileVersion" />
                             }
                         </div>
-                        <span class="ec-preview-meta">@FileSizeDisplay.Text(shownVersion?.SizeBytes ?? file.SizeBytes) <span class="ec-sep" aria-hidden="true">·</span> @(this.contentPreview?.SignedContentName is { } documentName ? $"podepsaný dokument {documentName}" : MomentDisplay.Text(shownVersion?.Created ?? file.Created))@if (this.Files.Count > 1)
+                        <span class="ec-preview-meta">@FileSizeDisplay.Text(shownVersion?.Size ?? file.SizeBytes) <span class="ec-sep" aria-hidden="true">·</span> @(this.contentPreview?.SignedContentName is { } documentName ? $"podepsaný dokument {documentName}" : MomentDisplay.Text(shownVersion?.Created ?? file.Created))@if (this.Files.Count > 1)
                         {
                             <span class="ec-preview-meta-position">@(" ")<span class="ec-sep" aria-hidden="true">·</span> soubor @(this.Position + 1) z @this.Files.Count</span>
                         }</span>
                     </div>
                 }
                 <div class="ec-preview-actions">
-                    @if (file.VersionCount > 1)
-                    {
-                        <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Clock" @ref="this.versionsToggle"
-                                  AriaLabel="@(this.OlderVersion is not null ? $"Verze, {file.VersionCount}, zobrazena je starší verze" : $"Verze, {file.VersionCount}")" aria-pressed="@(this.OlderVersion is not null || this.versionsOpen ? "true" : "false")"
-                                  aria-disabled="@(this.OlderVersion is not null ? "true" : null)" data-tooltip="@(this.OlderVersion is not null ? "Zobrazena je starší verze" : null)"
-                                  OnClick="this.ToggleVersions">
-                            <span class="ec-preview-action-label">Verze<span class="ec-preview-versions-count">@file.VersionCount</span></span>
-                        </EcButton>
-                    }
-                    @if (file.VersionCount > 1 && attachment is null && FileTypeDisplay.Compares(file.FileName))
-                    {
-                        <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Compare" AriaLabel="Porovnat" OnClick="() => this.StartCompare(file)"><span class="ec-preview-action-label">Porovnat</span></EcButton>
-                    }
+                    @this.HistoryButtons(file)
                     @this.DownloadButton(file, labelled: true)
                     <EcMenu AriaLabel="Další akce se souborem" Title="@file.FileName" Items="this.MoreActions(file, compact: false)" />
                     @this.FileSteps()
@@ -164,12 +154,13 @@
                 {
                     var pair = this.ComparedPair;
 
-                    <VersionCompare @key="file.FileId" File="file" Versions="@(pair is null ? null : this.versions)" VersionsFailed="this.versionsFailed"
-                                    OnRetryVersions="() => this.RetryVersions(file)" Older="@(pair?.Older ?? 0)" Newer="@(pair?.Newer ?? 0)"
-                                    OnPick="picked => this.comparePair = picked" LoadContent="this.LoadContent" OnDownload="number => this.DownloadVersion(file, number)"
+                    <VersionCompare @key="file.FileId" File="file" TranscriptOf="@(this.OnText ? this.TextName : null)" CurrentNumber="this.Shown.Current"
+                                    Versions="@(pair is null ? null : this.Shown.Versions)" VersionsFailed="@(this.OnText ? this.textVersionsFailed : this.versionsFailed)"
+                                    OnRetryVersions="@(async () => await (this.OnText ? this.LoadTextVersions(file) : this.RetryVersions(file)))" Older="@(pair?.Older ?? 0)" Newer="@(pair?.Newer ?? 0)"
+                                    OnPick="picked => this.comparePair = picked" LoadContent="this.LoadShown" OnDownload="number => this.DownloadVersion(file, number)"
                                     OnOpenFile="this.OpenFile" />
                 }
-                else if (this.editing is { } edited && preview != FilePreviewKind.Markdown)
+                else if (this.editing is { } edited && !this.OnText && preview != FilePreviewKind.Markdown)
                 {
                     <TextEditor @ref="this.editor" Text="@edited.Text" FileName="@file.FileName" Locked="this.saving"
                                 Language="@(preview == FilePreviewKind.Code ? FileTypeDisplay.Language(file.FileName) : (CodeLanguage?)null)"
@@ -185,11 +176,17 @@
                 }
                 else
                 {
-                    @if (attachment is null && file.VersionCount > 1 && (this.OlderVersion is not null || this.versionsOpen))
+                    @if (attachment is null && file.VersionCount > 1 && (this.OlderVersion is not null || (this.versionsOpen && !this.OnText)))
                     {
-                        <PreviewVersionBar File="file" OlderVersion="this.OlderVersion" Versions="this.versions" OnSelect="number => this.SelectVersion(file, number)"
+                        <PreviewVersionBar CurrentNumber="file.Version" OlderVersion="this.OlderVersion" Versions="this.versions" OnSelect="number => this.SelectVersion(file, number)"
                                            OnManage="() => this.OnManageVersions.InvokeAsync(file)" OnRestore="() => this.restoring = this.OlderVersion"
                                            OnShowCurrent="this.ShowCurrentVersion" />
+                    }
+                    @if (this.OnText && this.Shown is { Count: > 1 } history && (history.Older is not null || this.versionsOpen))
+                    {
+                        <PreviewVersionBar Transcript CurrentNumber="history.Current" OlderVersion="history.Older" Versions="history.Versions" OnSelect="this.SelectTextVersion"
+                                           OnRestore="@(this.OlderVersion is null ? EventCallback.Factory.Create(this, () => this.restoringText = this.olderText) : default)"
+                                           OnShowCurrent="this.ShowCurrentText" />
                     }
                     @if (this.versionFailure is not null)
                     {
@@ -207,7 +204,7 @@
                     @if (this.contentPreview?.SignedContentName is null && attachment is null && preview == FilePreviewKind.Pdf)
                     {
                         <FileSigners @key="(file.FileId, this.OlderVersion ?? file.Version)" FileId="file.FileId" FileName="@file.FileName" Version="this.OlderVersion" Optional
-                                     ShownSignedRevision="this.signedRevision" ShownSignedRevisionChanged="this.ShowSignedRevision" />
+                                     ShownSignedRevision="this.signedRevision" ShownSignedRevisionChanged="@(this.editing is null ? EventCallback.Factory.Create<int?>(this, this.ShowSignedRevision) : default)" />
                     }
                     @if (this.signedRevision is not null)
                     {
@@ -224,10 +221,14 @@
                 }
                 @if (this.ShowsText)
                 {
-                    <FileTextView @key="(this.shownKey, this.TextPart)" @ref="this.textView" FileId="file.FileId" Version="@(this.OlderVersion ?? file.Version)" Part="@this.TextPart"
-                                  FileName="@this.TextName" Actions="this.TextActions()" OnMade="this.TextChanged"
-                                  OnRequestPage="@(this.OlderVersion is null ? EventCallback.Factory.Create<(int Page, AiModelTier Model)>(this, asked => this.RequestText(asked.Model, asked.Page)) : default)"
-                                  OnRemoveFlag="@(this.OlderVersion is null ? EventCallback.Factory.Create<int>(this, number => this.unflagging = number) : default)" />
+                    var isCurrent = this.OlderVersion is null && this.olderText is null;
+
+                    <FileTextView @key="(this.shownKey, this.TextPart, this.textKey, this.olderText)" @ref="this.textView" FileId="file.FileId" Version="@(this.OlderVersion ?? file.Version)" Part="@this.TextPart"
+                                  TextVersion="this.olderText" FileName="@this.TextName" Actions="this.TextActions()" OnMade="this.TextChanged" OnChanged="this.TextShown"
+                                  Source="this.markdownSource" SourceChanged="source => this.markdownSource = source" OnWrite="@(this.OlderVersion is null ? EventCallback.Factory.Create(this, this.StartEdit) : default)"
+                                  Edit="@(this.editing is { } textEdited ? this.Edit(this.Changes(file, textEdited), notes: null) : null)"
+                                  OnRequestPage="@(isCurrent ? EventCallback.Factory.Create<(int Page, AiModelTier Model)>(this, asked => this.RequestText(asked.Model, asked.Page)) : default)"
+                                  OnRemoveFlag="@(isCurrent ? EventCallback.Factory.Create<int>(this, number => this.unflagging = number) : default)" />
                 }
                 else if (this.compareStart is null && this.editing is null && this.ShownText is { FlagReason: { } flagReason, TextVersion: { } flagged })
                 {
@@ -235,13 +236,9 @@
                         <FileTextFlag Reason="@flagReason" OnRemove="@(this.OlderVersion is null ? EventCallback.Factory.Create(this, () => this.unflagging = flagged) : default)" />
                     </div>
                 }
-                <FileContentPreview @key="this.shownKey" File="file" Version="this.OlderVersion" SignedRevision="this.signedRevision" SizeBytes="@(shownVersion?.SizeBytes ?? file.SizeBytes)" LoadContent="this.LoadContent"
+                <FileContentPreview @key="this.shownKey" File="file" Version="this.OlderVersion" SignedRevision="this.signedRevision" SizeBytes="@(shownVersion?.Size ?? file.SizeBytes)" LoadContent="this.LoadContent"
                                     Attachment="attachment" Content="this.heldContent" Covered="@(this.ShowsText || this.compareStart is not null || (this.editing is not null && preview != FilePreviewKind.Markdown))"
-                                    Edit="@(this.editing is { } markdownEdited && preview == FilePreviewKind.Markdown
-                                              ? new MarkdownEdit(this.saving, this.Changes(file, markdownEdited), this.SignatureNote(file),
-                                                                 EventCallback.Factory.Create<bool>(this, this.EditorDirtyChanged), EventCallback.Factory.Create(this, this.Save),
-                                                                 EventCallback.Factory.Create(this, this.EditorUnavailable), EventCallback.Factory.Create<string>(this, href => this.linkHref = href))
-                                              : null)"
+                                    Edit="@(this.editing is { } markdownEdited && !this.OnText && preview == FilePreviewKind.Markdown ? this.Edit(this.Changes(file, markdownEdited), this.SignatureNote(file)) : null)"
                                     MarkdownSource="this.markdownSource" MarkdownSourceChanged="source => this.markdownSource = source" OnChanged="this.ContentChanged"
                                     AttachmentMarks="this.TextMarks" OnDownload="() => this.DownloadShown(file)" OnOpenAttachment="this.OpenAttachment" OnOpenFile="this.OpenFile" />
             </CascadingValue>
@@ -254,7 +251,7 @@
     }
     @if (this.afterDiscard is not null)
     {
-        <DiscardChangesModal FileName="@file.FileName" OnDiscard="this.Discard" Open OpenChanged="this.KeepEditing" />
+        <DiscardChangesModal FileName="@shownName" OnDiscard="this.Discard" Open OpenChanged="this.KeepEditing" />
     }
     @if (this.linkHref is not null)
     {
@@ -266,6 +263,14 @@
                       Action="token => this.RemoveFlag(unflagged, token)" NotFoundText="Text se mezitím změnil. Otevřete ho znovu."
                       FailureText="Značku se nepodařilo zrušit. Zkuste to za chvíli znovu." Open OpenChanged="() => this.unflagging = null" OnDone="this.FlagRemoved">
             <p class="ec-confirm-text">Soubor <strong>@this.TextName</strong> přestane být označený jako soubor s pokyny pro AI.</p>
+        </ConfirmModal>
+    }
+    @if (this.restoringText is { } restoringTextNumber)
+    {
+        <ConfirmModal Title="Vrátit se k verzi" ConfirmText="Vrátit" ConfirmVariant="EcButtonVariant.Primary" ConfirmIcon="@AppIcons.ArrowBackUp"
+                      Action="token => this.RestoreText(restoringTextNumber, token)" NotFoundText="Verze už neexistuje."
+                      ErrorText="FileTextDisplay.StoreRefusal" FailureText="Verzi se nepodařilo vrátit. Zkuste to za chvíli znovu." Open OpenChanged="() => this.restoringText = null" OnDone="this.TextRestored">
+            <p class="ec-confirm-text">Vznikne nová verze přepisu souboru <strong>@this.TextName</strong> s textem verze @restoringTextNumber.</p>
         </ConfirmModal>
     }
     @if (this.restoring is { } restoringNumber)
@@ -430,12 +435,14 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!this.focusVersionsToggle || this.OlderVersion is not null)
+        if (!this.focusVersionsToggle || this.Shown.Older is not null)
             return;
 
         this.focusVersionsToggle = false;
 
-        await this.versionsToggle!.Element.FocusAsync();
+        // The reference stays after the button itself goes.
+        if (!this.IsHeld && this.Shown.Count > 1 && this.versionsToggle is { } toggle)
+            await toggle.Element.FocusAsync();
     }
 
     public void Dispose()
@@ -449,7 +456,7 @@
     {
         // A compared version no longer listed gives way to the pair the compare opens with, from the current version when
         // the one it opened for is gone; a file left with one version ends the compare.
-        if (this.compareStart is { } opened && opened.FileId == file.FileId)
+        if (this.compareStart is { } opened && opened.FileId == file.FileId && !this.OnText)
         {
             if (file.VersionCount < 2)
             {
@@ -476,8 +483,8 @@
             this.versionFailure = null;
         }
 
-        // Another file ends the compare.
-        if (this.compareStart is { } start && start.FileId != file.FileId)
+        // Another file ends the compare, for a text also another version of it.
+        if (this.compareStart is { } start && (this.OnText || start.FileId != file.FileId))
             this.CloseCompare();
 
         this.renaming = false;
@@ -496,6 +503,7 @@
         this.saveFailure = null;
         this.textFailure = null;
         this.unflagging = null;
+        this.ForgetTextHistory();
     }
 
     private void Reload(FileListItem file)
@@ -521,9 +529,40 @@
             await this.StartEdit();
     }
 
+    // Of the file or, with Text chosen, of its text.
+    private RenderFragment HistoryButtons(FileListItem file)
+    {
+        var shown = this.Shown;
+
+        if (shown.Count < 2)
+            return @<text></text>;
+
+        var isOlder = shown.Older is not null;
+        var label = $"Verze{(shown.OfTranscript ? " přepisu" : "")}, {shown.Count}{(isOlder ? ", zobrazena je starší verze" : "")}";
+
+        return @<text>
+            <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Clock" @ref="this.versionsToggle" AriaLabel="@label" aria-pressed="@(isOlder || this.versionsOpen ? "true" : "false")"
+                      aria-disabled="@(isOlder ? "true" : null)" data-tooltip="@(isOlder ? "Zobrazena je starší verze" : null)" OnClick="this.ToggleVersions">
+                <span class="ec-preview-action-label">Verze<span class="ec-preview-versions-count">@shown.Count</span></span>
+            </EcButton>
+            @if (shown.OfTranscript || FileTypeDisplay.Compares(file.FileName))
+            {
+                <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Compare" AriaLabel="Porovnat" OnClick="() => this.StartCompare(file)"><span class="ec-preview-action-label">Porovnat</span></EcButton>
+            }
+        </text>;
+    }
+
+    private RenderFragment EditedTitle(FileListItem file, bool starts)
+    {
+        if (this.OnText && this.currentText is null)
+            return @<text>@(starts ? "Nový text" : "nový text")</text>;
+
+        return @<text>@(starts ? "Upravujete" : "upravujete") verzi @(this.currentText is { } number && this.OnText ? number : file.Version)@if (this.OnText) { <span class="ec-text-wide">@(" ")přepisu</span> }</text>;
+    }
+
     private RenderFragment BackButton()
     {
-        if (!this.OnBack.HasDelegate)
+        if (!this.OnBack.HasDelegate || this.trail.Count > 0)
             return @<text></text>;
 
         return @<div class="ec-preview-back">
@@ -557,7 +596,7 @@
     private RenderFragment FileSteps()
     {
         return @<text>
-            @if (this.Files.Count > 1)
+            @if (this.Files.Count > 1 && this.trail.Count == 0)
             {
                 <span class="ec-preview-divider" aria-hidden="true"></span>
                 <nav class="ec-preview-nav" aria-label="Soubory">
@@ -572,12 +611,17 @@
     }
 
     // The Změny of the edited text against the version edited or the one chosen; a version that cannot compare says why.
-    private EditorChanges Changes(FileListItem file, EditableText edited)
+    // A text written where there was none has nothing to compare with.
+    private EditorChanges? Changes(FileListItem file, EditableText edited)
     {
+        if (this.EditedNumber is not { } editedNumber)
+            return null;
+
         // A chosen version no longer listed gives way to the version edited.
-        var picked = this.changesNumber is { } chosen ? this.versions?.FirstOrDefault(version => version.Number == chosen) : null;
-        var number = picked?.Number ?? this.loadedNumber ?? file.Version;
-        var selected = picked ?? this.versions?.FirstOrDefault(version => version.Number == number);
+        var shown = this.Shown;
+        var picked = this.changesNumber is { } chosen ? shown.Find(chosen) : null;
+        var number = picked?.Number ?? editedNumber;
+        var selected = picked ?? shown.Find(number);
         var original = picked is null ? edited.Text : null;
         RenderFragment? status = null;
 
@@ -585,7 +629,7 @@
         {
             var read = this.changesTexts.TryGetValue((file.FileId, number, picked.Created), out var text);
 
-            if (FileTypeDisplay.CompareProblem(number, picked.SizeBytes, read && text is null) is { } problem)
+            if (picked.CompareProblem(read && text is null) is { } problem)
                 status = ChangesProblem(problem);
             else if (read)
                 original = text;
@@ -600,7 +644,7 @@
         RenderFragment<string> version = label => @<text>
             @if (selected is not null)
             {
-                <CompareVersionPicker Label="@label" Name="Porovnávaná verze" Versions="this.versions!" Selected="selected" CurrentNumber="file.Version"
+                <CompareVersionPicker Label="@label" Name="Porovnávaná verze" Versions="shown.Versions!" Selected="selected" CurrentNumber="shown.Current"
                                       Allowed="_ => true" OnPick="this.PickChangesVersion" />
             }
             else
@@ -610,6 +654,18 @@
         </text>;
 
         return new EditorChanges(this.changesShown, number, original, version, status, EventCallback.Factory.Create<bool>(this, this.ShowChanges));
+    }
+
+    private MarkdownEdit Edit(EditorChanges? changes, RenderFragment? notes)
+    {
+        return new MarkdownEdit(
+            this.saving,
+            changes,
+            notes,
+            EventCallback.Factory.Create<bool>(this, this.EditorDirtyChanged),
+            EventCallback.Factory.Create(this, this.Save),
+            EventCallback.Factory.Create(this, this.EditorUnavailable),
+            EventCallback.Factory.Create<string>(this, href => this.linkHref = href));
     }
 
     private static RenderFragment ChangesProblem(string problem)

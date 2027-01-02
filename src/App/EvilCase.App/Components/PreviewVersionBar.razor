@@ -1,16 +1,15 @@
-@using EvilBrains.EvilCase.Api.Contract.Files
 @* The bar over the preview of a file with versions: the version shown, the choice of another, the restore of an older
-   one and the way back to the current one. *@
+   one and the way back to the current one. Over the transcript of a file it does the same with its versions. *@
 @{
-    var shown = this.OlderVersion ?? this.File.Version;
+    var shown = this.OlderVersion ?? this.CurrentNumber;
     var shownItem = this.Versions?.FirstOrDefault(version => version.Number == shown);
-    var shortTitle = $"Verze {shown} z {this.File.Version}" + (shownItem is null ? "" : $" · {MomentDisplay.Text(shownItem.Created)}");
-    var title = shortTitle + (shownItem is null ? "" : $" · {shownItem.UploaderEmail}");
+    var shortTitle = $"Verze {shown} z {this.CurrentNumber}" + (shownItem is null ? "" : $" · {MomentDisplay.Text(shownItem.Created)}");
+    var title = shortTitle + (shownItem is null ? "" : $" · {shownItem.Author}");
 }
 
-<div class="@(this.OlderVersion is null ? "ec-preview-versions" : "ec-preview-versions ec-preview-versions-old")" role="group" aria-label="Verze souboru">
-    <span class="ec-preview-versions-label"><EcIcon Paths="@AppIcons.Clock" />Verze</span>
-    <EcPopover @ref="this.popover" AriaLabel="Výběr verze" PanelClass="ec-preview-versions-panel">
+<div class="@(this.OlderVersion is null ? "ec-preview-versions" : "ec-preview-versions ec-preview-versions-old")" role="group" aria-label="@(this.Transcript ? "Verze přepisu" : "Verze souboru")">
+    <span class="ec-preview-versions-label"><EcIcon Paths="@AppIcons.Clock" />@(this.Transcript ? "Verze přepisu" : "Verze")</span>
+    <EcPopover @ref="this.popover" AriaLabel="@(this.Transcript ? "Výběr verze přepisu" : "Výběr verze")" PanelClass="ec-preview-versions-panel">
         <Trigger>
             <span class="ec-preview-versions-trigger"><span class="ec-text-wide">@title</span><span class="ec-text-narrow">@shortTitle</span><EcIcon Paths="@AppIcons.ChevronDown" /></span>
         </Trigger>
@@ -29,21 +28,27 @@
                         <li>
                             <button type="button" class="ec-preview-versions-option" aria-current="@(number == shown ? "true" : null)"
                                     @onclick="() => this.Select(number)">
-                                <span class="ec-preview-versions-option-title">Verze @number@(number == this.File.Version ? " " : "")@if (number == this.File.Version) { <EcBadge Text="aktuální" Tone="EcBadgeTone.Current" /> }</span>
-                                <span class="ec-preview-versions-option-meta">@MomentDisplay.Text(version.Created) · @version.UploaderEmail</span>
+                                <span class="ec-preview-versions-option-title">Verze @number@(number == this.CurrentNumber ? " " : "")@if (number == this.CurrentNumber) { <EcBadge Text="aktuální" Tone="EcBadgeTone.Current" /> }</span>
+                                <span class="ec-preview-versions-option-meta">@MomentDisplay.Text(version.Created)@(version.Source is { } source ? $" · {FileTextDisplay.Origin(source)}" : "") · @version.Author</span>
                             </button>
                         </li>
                     }
                 </ul>
             }
-            <div class="ec-preview-versions-divider" role="separator"></div>
-            <button type="button" class="ec-preview-versions-manage" @onclick="this.Manage">Spravovat verze</button>
+            @if (this.OnManage.HasDelegate)
+            {
+                <div class="ec-preview-versions-divider" role="separator"></div>
+                <button type="button" class="ec-preview-versions-manage" @onclick="this.Manage">Spravovat verze</button>
+            }
         </ChildContent>
     </EcPopover>
     @if (this.OlderVersion is not null)
     {
-        <span class="ec-preview-versions-note">Starší verze. Stáhnout stáhne tuto verzi.</span>
-        <EcButton Variant="EcButtonVariant.Quiet" Size="EcButtonSize.Compact" OnClick="this.OnRestore"><span class="ec-text-wide">Vrátit se k této verzi</span><span class="ec-text-narrow">Vrátit</span></EcButton>
+        <span class="ec-preview-versions-note">@(this.Transcript ? "Starší verze přepisu" : "Starší verze. Stáhnout stáhne tuto verzi.")</span>
+        @if (this.OnRestore.HasDelegate)
+        {
+            <EcButton Variant="EcButtonVariant.Quiet" Size="EcButtonSize.Compact" OnClick="this.OnRestore"><span class="ec-text-wide">Vrátit se k této verzi</span><span class="ec-text-narrow">Vrátit</span></EcButton>
+        }
         <EcButton Variant="EcButtonVariant.Quiet" Size="EcButtonSize.Compact" OnClick="this.OnShowCurrent"><span class="ec-text-wide">Zobrazit aktuální verzi</span><span class="ec-text-narrow">Aktuální</span></EcButton>
     }
 </div>
@@ -51,8 +56,14 @@
 @code {
     private EcPopover? popover;
 
+    /// <summary>
+    /// Whether the versions are of the transcript, not of the file.
+    /// </summary>
+    [Parameter]
+    public bool Transcript { get; set; }
+
     [Parameter, EditorRequired]
-    public required FileListItem File { get; set; }
+    public required int CurrentNumber { get; set; }
 
     /// <summary>
     /// The number of the version shown when it is not the current one.
@@ -61,19 +72,22 @@
     public int? OlderVersion { get; set; }
 
     /// <summary>
-    /// The file's versions; null when they did not load.
+    /// The versions, newest first; null when they did not load.
     /// </summary>
     [Parameter]
-    public IReadOnlyList<FileVersionItem>? Versions { get; set; }
+    public IReadOnlyList<PreviewVersion>? Versions { get; set; }
 
     [Parameter]
     public EventCallback<int> OnSelect { get; set; }
 
+    /// <summary>
+    /// Opens the management of the versions; without it the choice does not offer it.
+    /// </summary>
     [Parameter]
     public EventCallback OnManage { get; set; }
 
     /// <summary>
-    /// Asks to store the older version shown as the file's new version.
+    /// Asks to store the older version shown as a new version; without it the bar does not offer it.
     /// </summary>
     [Parameter]
     public EventCallback OnRestore { get; set; }

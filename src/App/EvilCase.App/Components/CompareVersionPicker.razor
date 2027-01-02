@@ -1,5 +1,3 @@
-@using EvilBrains.EvilCase.Api.Contract.Files
-
 @* One side of a compare: the version it shows and the list to choose another; a version the other side rules out is
    offered disabled. *@
 <div class="ec-text-compare-version">
@@ -26,14 +24,14 @@
                         <button type="button" class="ec-preview-versions-option" aria-current="@(number == this.Selected.Number ? "true" : null)"
                                 disabled="@(!this.Allowed(number))" @onclick="() => this.Pick(number)">
                             <span class="ec-preview-versions-option-title">Verze @number@(number == this.CurrentNumber ? " " : "")@if (number == this.CurrentNumber) { <EcBadge Text="aktuální" Tone="EcBadgeTone.Current" /> }</span>
-                            <span class="ec-preview-versions-option-meta">@MomentDisplay.Text(version.Created) · @version.UploaderEmail</span>
+                            <span class="ec-preview-versions-option-meta">@MomentDisplay.Text(version.Created)@(version.Source is { } source ? $" · {FileTextDisplay.Origin(source)}" : "") · @version.Author</span>
                         </button>
                     </li>
                 }
             </ul>
         </ChildContent>
     </EcPopover>
-    <span class="ec-text-compare-version-meta">@FileSizeDisplay.Text(this.Selected.SizeBytes) <span class="ec-sep" aria-hidden="true">·</span> @this.Selected.UploaderEmail</span>
+    <span class="ec-text-compare-version-meta">@(this.Selected.Source is { } origin ? FileTextDisplay.Origin(origin) : FileSizeDisplay.Text(this.Selected.Size)) <span class="ec-sep" aria-hidden="true">·</span> @this.Selected.Author</span>
 </div>
 
 @code {
@@ -54,16 +52,16 @@
     private string ShownName => this.Name ?? $"{this.Label} verze";
 
     /// <summary>
-    /// The versions of the file, newest first.
+    /// The versions to choose from, newest first.
     /// </summary>
     [Parameter, EditorRequired]
-    public required IReadOnlyList<FileVersionItem> Versions { get; set; }
+    public required IReadOnlyList<PreviewVersion> Versions { get; set; }
 
     [Parameter, EditorRequired]
-    public required FileVersionItem Selected { get; set; }
+    public required PreviewVersion Selected { get; set; }
 
     /// <summary>
-    /// The number of the file's current version.
+    /// The number of the current version.
     /// </summary>
     [Parameter, EditorRequired]
     public required int CurrentNumber { get; set; }

@@ -7,7 +7,8 @@
 @inject ILogger<FileTextView> Logger
 
 @* The stored text of one version of a file, or of a file inside it, shown as a Markdown file is; in place of a text that is
-   not there its state. While the text is being made the view asks for it again by itself. *@
+   not there its state. While the text is being made the view asks for it again by itself. With Edit the text is edited in
+   place, or written where there is none, and holds until the edit ends. *@
 @if (this.failed)
 {
     <PreviewSwitchBar />
@@ -30,7 +31,7 @@ else if (this.page is not { } shown)
     <PreviewSwitchBar />
     <p class="ec-preview-message">Načítám…</p>
 }
-else if (shown.TextVersion is not { } version)
+else if (shown.TextVersion is null && this.Edit is null)
 {
     var (title, text) = FileTextDisplay.State(shown);
 
@@ -39,12 +40,19 @@ else if (shown.TextVersion is not { } version)
         <span class="@(shown.State is FileTextState.NotTranscribed or FileTextState.Unreadable ? "ec-text-state-icon ec-text-state-icon-warning" : "ec-text-state-icon")" aria-hidden="true"><EcIcon Paths="@FileTextDisplay.StateIcon(shown.State)" Size="EcIconSize.Large" /></span>
         <p class="ec-preview-message-title">@title</p>
         <p class="ec-preview-message-text">@text</p>
-        @if (shown.State is FileTextState.NotTranscribed or FileTextState.Unreadable && this.Actions.Count > 0)
+        @if (shown.State != FileTextState.Pending && (this.Actions.Count > 0 || this.Writes(shown)))
         {
             <div class="ec-text-state-actions">
-                @foreach (var action in this.Actions)
+                @if (shown.State is FileTextState.NotTranscribed or FileTextState.Unreadable)
                 {
-                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@action.Icon" OnClick="action.OnSelect">@action.Text</EcButton>
+                    @foreach (var action in this.Actions)
+                    {
+                        <EcButton Variant="EcButtonVariant.Secondary" Icon="@action.Icon" OnClick="action.OnSelect">@action.Text</EcButton>
+                    }
+                }
+                @if (this.Writes(shown))
+                {
+                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Pencil" OnClick="this.OnWrite">Napsat text</EcButton>
                 }
             </div>
         }
@@ -52,41 +60,14 @@ else if (shown.TextVersion is not { } version)
 }
 else
 {
-    <MarkdownView @key="version.Number" Text="@this.content" FileName="@this.FileName" Source="this.source" SourceChanged="shownSource => this.source = shownSource"
-                  Transcript OnPage="@(this.OnRequestPage.HasDelegate ? EventCallback.Factory.Create<TranscriptPage>(this, pressed => this.pressed = pressed) : default)"
-                  OnUnavailable="() => this.failed = true">
-        <Notes>
-            @if (this.truncated)
-            {
-                <ToolbarNote Text="Text je delší, zobrazuje se jen jeho začátek." />
-            }
-        </Notes>
-        <Intro>
-            <div class="ec-text-source">
-                <span class="ec-text-source-origin" data-source="@version.Source"><EcIcon Paths="@FileTextDisplay.SourceIcon(version.Source)" Size="EcIconSize.Small" />@FileTextDisplay.Source(version)</span>
-                @if (version.Source != FileTextSource.File)
-                {
-                    <span class="ec-text-source-note">Rozhodující je originál</span>
-                }
-            </div>
-            @if (version.FlagReason is { } reason)
-            {
-                <FileTextFlag Reason="@reason" OnRemove="@(this.OnRemoveFlag.HasDelegate ? EventCallback.Factory.Create(this, () => this.OnRemoveFlag.InvokeAsync(version.Number)) : default)" />
-            }
-            @if (shown.State == FileTextState.Pending)
-            {
-                <div class="ec-text-note" role="status"><EcIcon Paths="@AppIcons.Clock" />Text se připravuje znovu. Do té doby se ukazuje dosavadní.</div>
-            }
-            else if (shown.Reason is not null)
-            {
-                <div class="ec-alert ec-alert-warning" role="status"><EcIcon Paths="@AppIcons.AlertTriangle" />@($"Nový text se nepodařilo připravit, ukazuje se dosavadní. {FileTextDisplay.Reason(shown)}")</div>
-            }
-            @if (this.gaps is not null)
-            {
-                <div class="ec-alert ec-alert-warning" role="note"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.gaps</div>
-            }
-        </Intro>
-    </MarkdownView>
+    var version = shown.TextVersion;
+
+    <MarkdownView @key="version?.Number" @ref="this.markdownView" Text="@(version is null ? this.blank : this.content)" FileName="@this.FileName"
+                  Source="this.Source" SourceChanged="this.SourceChanged" Transcript
+                  OnPage="@(this.OnRequestPage.HasDelegate ? EventCallback.Factory.Create<TranscriptPage>(this, pressed => this.pressed = pressed) : default)"
+                  Editing="this.Edit is not null" Locked="this.Edit?.Locked ?? false" Changes="this.Edit?.Changes" OnDirtyChanged="this.Edit?.OnDirtyChanged ?? default"
+                  OnSave="this.Edit?.OnSave ?? default" OnLinkRequest="this.Edit?.OnLinkRequest ?? default" OnUnavailable="this.Unavailable"
+                  Notes="@(this.Edit is null ? this.Notes() : this.Edit.Notes)" Intro="@(this.Edit is null && version is not null ? this.Intro(shown, version) : null)" />
 }
 
 @if (this.pressed is { } place)
@@ -105,9 +86,12 @@ else
     // The whole text of the wording in page, its start where it was cut.
     private string content = "";
 
-    private bool truncated;
-
     private string? gaps;
+
+    private MarkdownView? markdownView;
+
+    // What the writing of a text that is not there starts from.
+    private string blank = "";
 
     private bool failed;
 
@@ -118,8 +102,6 @@ else
 
     // The server knows no such file inside the version.
     private bool unlisted;
-
-    private bool source;
 
     // The page whose button was pressed; its menu is open.
     private TranscriptPage? pressed;
@@ -138,6 +120,39 @@ else
 
     [Parameter, EditorRequired]
     public required string FileName { get; set; }
+
+    /// <summary>
+    /// The number of the older version of the text shown; null shows the current one.
+    /// </summary>
+    [Parameter]
+    public int? TextVersion { get; set; }
+
+    /// <summary>
+    /// The edit under way, which begins with <see cref="Editable"/>; null only shows the text.
+    /// </summary>
+    [Parameter]
+    public MarkdownEdit? Edit { get; set; }
+
+    /// <summary>
+    /// Whether the source is shown rather than the formatted text.
+    /// </summary>
+    [Parameter]
+    public bool Source { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> SourceChanged { get; set; }
+
+    /// <summary>
+    /// Raised by Napsat text, offered where there is no text.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnWrite { get; set; }
+
+    /// <summary>
+    /// Raised when the view has read another state or version of the text.
+    /// </summary>
+    [Parameter]
+    public EventCallback<FileTextView> OnChanged { get; set; }
 
     /// <summary>
     /// The ways to have the text made, offered where there is none.
@@ -168,6 +183,53 @@ else
     /// </summary>
     [Parameter]
     public TimeSpan PollInterval { get; set; } = DefaultPollInterval;
+
+    /// <summary>
+    /// What was read of the text last; null until then.
+    /// </summary>
+    public FileTextPage? Page => this.page;
+
+    /// <summary>
+    /// What an edit begins with: the text shown or, where there is none, what it is written into. Null for a text that is
+    /// being made and for one over the limit.
+    /// </summary>
+    internal EditableText? Editable =>
+        this.page switch
+        {
+            null or { TextVersion: null, State: FileTextState.Pending } => null,
+            { TextVersion: null } page when !this.Takes(page) => null,
+            { TextVersion: null } => new EditableText(this.blank, ByteOrderMark: false, "\n"),
+            { TextVersion.Length: > FileLimits.MaxTextLength } => null,
+            _ => new EditableText(this.content, ByteOrderMark: false, "\n"),
+        };
+
+    /// <summary>
+    /// The pages the form of the text asks for: none outside a PDF, null for a PDF whose pages were not counted.
+    /// </summary>
+    public int? FormPages => this.IsPdf ? this.page?.PdfPageCount : 0;
+
+    // A file that carries others takes a text once they are listed, which one from before texts were stored is not yet.
+    private bool Takes(FileTextPage shown)
+    {
+        return shown.Reason != FileTextReason.UploadedEarlier || !FileTextFormats.IsContainer(this.FileName);
+    }
+
+    private bool Writes(FileTextPage shown)
+    {
+        return this.OnWrite.HasDelegate && this.Takes(shown);
+    }
+
+    private bool IsPdf => FileTextFormats.Of(this.FileName) == FileTextFormat.Pdf;
+
+    public async Task<string> ReadText()
+    {
+        return await this.markdownView!.ReadText();
+    }
+
+    public async Task SetLink(string href)
+    {
+        await this.markdownView!.SetLink(href);
+    }
 
     /// <summary>
     /// Reads the text again; the one shown stays until then. Nothing once the view is gone.
@@ -206,9 +268,9 @@ else
         await this.Reload();
     }
 
-    private bool Waits => this.stale || this.page is { State: FileTextState.Pending } or { TextVersion.IsCheckPending: true };
+    private bool Waits => this.stale || (this.TextVersion is null && this.page is { State: FileTextState.Pending } or { TextVersion.IsCheckPending: true });
 
-    // Asks until the text is made and checked; a question that fails is asked again.
+    // Asks until the text is made and checked; a question that fails is asked again. An edit keeps the text it began with.
     private async Task Follow(CancellationToken token)
     {
         try
@@ -218,6 +280,10 @@ else
                 var before = Progress(this.page);
 
                 await Task.Delay(this.PollInterval, token);
+
+                if (this.Edit is not null)
+                    continue;
+
                 await this.InvokeAsync(() => this.Load(token));
 
                 if (!token.IsCancellationRequested && Progress(this.page) != before)
@@ -237,14 +303,26 @@ else
 
     private async Task Load(CancellationToken token)
     {
+        var before = Progress(this.page);
+
         try
         {
-            var first = await this.FileTexts.ReadFileText(this.FileId, this.Version, this.Part, textVersion: null, page: 1, token);
-
-            if (first.TextVersion?.Number != this.page?.TextVersion?.Number)
-                await this.ReadWhole(first, token);
+            var first = await this.FileTexts.ReadFileText(this.FileId, this.Version, this.Part, this.TextVersion, page: 1, token);
+            var text = first.TextVersion?.Number == this.page?.TextVersion?.Number ? this.content : await this.FileTexts.ReadWhole(first, token);
 
             token.ThrowIfCancellationRequested();
+
+            // An edit began meanwhile, so the answer is asked for again after it.
+            if (this.Edit is not null)
+            {
+                this.stale = true;
+
+                return;
+            }
+
+            this.content = text;
+            this.gaps = first.TextVersion is null ? null : FileTextDisplay.Gaps(text);
+            this.blank = this.IsPdf ? FileTextForm.OfPages(Enumerable.Repeat("", first.PdfPageCount ?? 1)) : "";
             this.page = first;
             this.stale = false;
         }
@@ -266,27 +344,18 @@ else
             this.stale = !this.failed;
         }
 
+        if (Progress(this.page) != before)
+            await this.OnChanged.InvokeAsync(this);
+
         this.StateHasChanged();
     }
 
-    // The other pages are of the wording the first one is, whatever comes meanwhile.
-    private async Task ReadWhole(FileTextPage first, CancellationToken token)
+    private async Task Unavailable()
     {
-        var text = new System.Text.StringBuilder(first.Text);
-        var pages = Math.Min(first.PageCount, FileLimits.MaxTextLength / FileLimits.TextPageLength);
-
-        for (var number = 2; number <= pages; number++)
-        {
-            var next = await this.FileTexts.ReadFileText(this.FileId, this.Version, this.Part, first.TextVersion?.Number, number, token);
-
-            text.Append(next.Text);
-        }
-
-        token.ThrowIfCancellationRequested();
-
-        this.content = text.ToString();
-        this.truncated = first.PageCount > pages;
-        this.gaps = first.TextVersion is null ? null : FileTextDisplay.Gaps(this.content);
+        if (this.Edit is { } edit)
+            await edit.OnUnavailable.InvokeAsync();
+        else
+            this.failed = true;
     }
 
     private void ClosePageMenu()
@@ -309,5 +378,45 @@ else
             Icon = AppIcons.Refresh,
             OnSelect = EventCallback.Factory.Create(this, () => this.OnRequestPage.InvokeAsync((number, model))),
         };
+    }
+
+    private RenderFragment Notes()
+    {
+        return @<text>
+            @if (this.page is { TextVersion.Length: > FileLimits.MaxTextLength })
+            {
+                <ToolbarNote Text="Text je delší, zobrazuje se jen jeho začátek." />
+            }
+        </text>;
+    }
+
+    // Where the text comes from and what to know about it. What is being made or failed is the current text.
+    private RenderFragment Intro(FileTextPage shown, FileTextVersionItem version)
+    {
+        return @<text>
+            <div class="ec-text-source">
+                <span class="ec-text-source-origin" data-source="@version.Source"><EcIcon Paths="@FileTextDisplay.SourceIcon(version.Source)" Size="EcIconSize.Small" />@FileTextDisplay.Source(version)</span>
+                @if (version.Source != FileTextSource.File)
+                {
+                    <span class="ec-text-source-note">Rozhodující je originál</span>
+                }
+            </div>
+            @if (version.FlagReason is { } reason)
+            {
+                <FileTextFlag Reason="@reason" OnRemove="@(this.OnRemoveFlag.HasDelegate ? EventCallback.Factory.Create(this, () => this.OnRemoveFlag.InvokeAsync(version.Number)) : default)" />
+            }
+            @if (this.TextVersion is null && shown.State == FileTextState.Pending)
+            {
+                <div class="ec-text-note" role="status"><EcIcon Paths="@AppIcons.Clock" />Text se připravuje znovu. Do té doby se ukazuje dosavadní.</div>
+            }
+            else if (this.TextVersion is null && shown.Reason is not null)
+            {
+                <div class="ec-alert ec-alert-warning" role="status"><EcIcon Paths="@AppIcons.AlertTriangle" />@($"Nový text se nepodařilo připravit, ukazuje se dosavadní. {FileTextDisplay.Reason(shown)}")</div>
+            }
+            @if (this.gaps is not null)
+            {
+                <div class="ec-alert ec-alert-warning" role="note"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.gaps</div>
+            }
+        </text>;
     }
 }
