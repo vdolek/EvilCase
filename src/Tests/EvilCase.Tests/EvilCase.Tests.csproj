@@ -41,6 +41,7 @@
 
   <ItemGroup>
     <None Include="..\..\..\docs\export\**\*.schema.json" LinkBase="ExportSchemas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Files\Text\Samples\*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Formats\Workbooks\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

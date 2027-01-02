@@ -70,7 +70,10 @@ public class TranscriptionEvals
 
     private async Task<EvaluationResult> Transcribe(string group, string sample, AiModelTier tier, DataContent page, params IReadOnlyList<EvaluationContext> contexts)
     {
-        return await this.run.Evaluate(group, sample, tier, PageTranscription.Messages(page), PageTranscription.Options(), contexts, TestContext.CurrentContext.CancellationToken);
+        // The model gets the page the way the application sends it.
+        using var source = PageSource.Open(string.Equals(page.MediaType, "application/pdf", StringComparison.Ordinal) ? FileTextFormat.Pdf : FileTextFormat.Image, page.Data.ToArray());
+
+        return await this.run.Evaluate(group, sample, tier, PageTranscription.Messages(source.Read(1)), PageTranscription.Options(), contexts, TestContext.CurrentContext.CancellationToken);
     }
 
     private static IEnumerable<TestCaseData> SyntheticPages()

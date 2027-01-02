@@ -12,6 +12,11 @@ public enum SamplePageForm
 
     CleanScan,
 
+    /// <summary>
+    /// A clean scan lying on its side in a PDF that turns the page upright.
+    /// </summary>
+    ScannedPdf,
+
     SkewedScan,
 
     Photo,

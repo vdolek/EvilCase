@@ -9,7 +9,7 @@ using UglyToad.PdfPig.Writer;
 namespace EvilBrains.EvilCase.Evals.Generator;
 
 /// <summary>
-/// Draws a sample as the model gets it: a PDF with letters, or a picture that looks like a scan, a photo or a fax.
+/// Draws a sample as a user uploads it: a PDF with letters, or a picture that looks like a scan, a photo or a fax.
 /// </summary>
 internal static class PageRenderer
 {
@@ -29,6 +29,9 @@ internal static class PageRenderer
         using var image = Draw(layout);
 
         Degrade(image, form);
+
+        if (form == SamplePageForm.ScannedPdf)
+            return new(ScannedPdf(image), "application/pdf");
 
         // JPEG blurs the two colours of a fax.
         return form == SamplePageForm.Fax ? new(image.ToByteArray(MagickFormat.Png), "image/png") : new(image.ToByteArray(MagickFormat.Jpeg), "image/jpeg");
@@ -59,6 +62,20 @@ internal static class PageRenderer
             page.DrawCircle(new PdfPoint(stamp.CenterX, PageLayout.Height - stamp.CenterY), stamp.Radius * 2);
             page.AddText(stamp.Text, 7, new PdfPoint(stamp.CenterX - (PageFonts.Width(stamp.Text, 7, isBold: false) / 2), PageLayout.Height - stamp.CenterY), regular);
         }
+
+        return document.Build();
+    }
+
+    private static byte[] ScannedPdf(MagickImage scan)
+    {
+        using var document = new PdfDocumentBuilder();
+
+        scan.Rotate(-90);
+
+        var page = document.AddPage(PageLayout.Height, PageLayout.Width);
+
+        page.SetRotation(new PageRotationDegrees(90));
+        page.AddJpeg(scan.ToByteArray(MagickFormat.Jpeg), new PdfRectangle(0, 0, PageLayout.Height, PageLayout.Width));
 
         return document.Build();
     }
@@ -115,7 +132,7 @@ internal static class PageRenderer
     {
         Action<MagickImage> degrade = form switch
         {
-            SamplePageForm.CleanScan => Scan,
+            SamplePageForm.CleanScan or SamplePageForm.ScannedPdf => Scan,
             SamplePageForm.SkewedScan => ScanSkewed,
             SamplePageForm.Photo => Photograph,
             SamplePageForm.Fax => Fax,
