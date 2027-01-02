@@ -13,9 +13,9 @@ public static class FileTextForm
     /// </summary>
     public const string Rules =
         "Literal and whole, in the language and the reading order of the original, nothing summarized, corrected or added. Headings, "
-            + "lists and tables are Markdown; a heading the original does not have is not added; the text of a merged cell stands in the "
-            + "first of its cells. An illegible place is [nečitelné]; what is no text is described in brackets: [razítko: …], [podpis], "
-            + "[rukopis: …], [obrázek].";
+            + "lists and tables are Markdown without HTML; a heading the original does not have is not added; the text of a merged cell "
+            + "stands in the first of its cells and the lines of one cell are joined by a space. An illegible "
+            + "place is [nečitelné]; what is no text is described in brackets: [razítko: …], [podpis], [rukopis: …], [obrázek].";
 
     /// <summary>
     /// Stands for a picture whose content is not read.
