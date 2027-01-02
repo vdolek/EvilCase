@@ -52,8 +52,7 @@ export const documentUrls = new Map<Element, string[]>();
 // document also the page in view.
 export const fitModes = ['page-width', 'page-fit'];
 const views = new Map<Element, ViewState>();
-const highlights: HighlightRegistry | undefined =
-    'CSS' in globalThis && 'highlights' in CSS ? CSS.highlights : undefined;
+const highlights = 'CSS' in globalThis && 'highlights' in CSS ? CSS.highlights : undefined;
 const hitName = 'ec-preview-hit';
 const currentHitName = 'ec-preview-hit-current';
 export const highlightRules = `::highlight(${hitName}) { background-color: var(--ec-preview-hit); }
