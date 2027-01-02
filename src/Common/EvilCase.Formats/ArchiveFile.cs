@@ -6,7 +6,7 @@ namespace EvilBrains.EvilCase.Formats;
 /// <summary>
 /// A ZIP or ASiC archive (asice, sce, asics, scs) as the preview lists it: its files, read whole within the limits.
 /// </summary>
-public static class ArchiveFile
+public static partial class ArchiveFile
 {
     /// <summary>
     /// The largest archive the preview reads, as for a data message.
@@ -42,36 +42,20 @@ public static class ArchiveFile
 
             var entries = new List<ArchiveEntry>();
             var left = MaxUncompressedBytes;
-            var buffer = new byte[81920];
 
             foreach (var entry in archive.Entries)
             {
-                if (entry.FullName.Length == 0 || entry.FullName[^1] is '/' or '\\')
+                if (IsFolder(entry))
                     continue;
 
-                // The declared size is the archive's claim; the inflated bytes are counted.
-                if (entry.Length > left)
+                if (ReadWithin(entry, left) is not { } bytes)
                     return null;
-
-                using var stream = entry.Open();
-                using var bytes = new MemoryStream();
-                int read;
-
-                while ((read = stream.Read(buffer)) > 0)
-                {
-                    if (bytes.Length + read > left)
-                        return null;
-
-                    bytes.Write(buffer, 0, read);
-                }
 
                 left -= bytes.Length;
 
-                var segments = entry.FullName.Split('/', '\\')
-                    .Select(static segment => FileNameRules.SafeFileName(segment, EntryFallback))
-                    .ToList();
+                var segments = Segments(entry);
 
-                entries.Add(new ArchiveEntry(string.Join('/', segments), segments[^1], bytes.ToArray()));
+                entries.Add(new ArchiveEntry(string.Join('/', segments), segments[^1], bytes));
             }
 
             return entries;
