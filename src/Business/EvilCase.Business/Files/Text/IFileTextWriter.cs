@@ -20,9 +20,10 @@ public interface IFileTextWriter
     public Task<FileTextWriteResult> WriteFileText(Guid fileId, int? version, string part, string text, FileTextSource source, CancellationToken token);
 
     /// <summary>
-    /// Stores an older wording of the current version again as its newest one, with the source it has.
+    /// Stores an older wording of the current version again as its newest one, with the source it has. Where a version
+    /// is named, it must still be the current one.
     /// </summary>
-    public Task<FileTextWriteResult> RestoreFileText(Guid fileId, string part, int textVersion, CancellationToken token);
+    public Task<FileTextWriteResult> RestoreFileText(Guid fileId, int? version, string part, int textVersion, CancellationToken token);
 
     /// <summary>
     /// Takes the flag for instructions meant for an AI away from the text of the current version, or of the part inside it. Not

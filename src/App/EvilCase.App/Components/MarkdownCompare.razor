@@ -63,6 +63,13 @@ else
     public RenderFragment? Modes { get; set; }
 
     /// <summary>
+    /// Whether the texts are transcripts of a file: their page markers show as separators of the pages. Fixed for the
+    /// compare's life.
+    /// </summary>
+    [Parameter]
+    public bool Transcript { get; set; }
+
+    /// <summary>
     /// Raised when the texts formatted do not differ.
     /// </summary>
     [Parameter]
@@ -80,7 +87,7 @@ else
 
     protected override async Task<CompareView> Open(DotNetObjectReference<CompareComponent> owner)
     {
-        return await this.Compares.OpenMarkdownCompare(this.Host, this.Older, this.Newer, this.Labels, owner);
+        return await this.Compares.OpenMarkdownCompare(this.Host, this.Older, this.Newer, this.Labels, this.Transcript, owner);
     }
 
     protected override async Task OnOpened(CompareView shown)

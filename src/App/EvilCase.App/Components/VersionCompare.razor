@@ -6,7 +6,7 @@
 @* The compare of two versions, the older on the left. A text, code or Markdown file compares by content, Markdown
    formatted or as its source; versions equal but for their line breaks say only that they are equal. Any other file, and
    a text with a side over 1 MB or not in UTF-8, shows the two previews side by side; below lg that text says why it does
-   not compare. *@
+   not compare. Two versions of a transcript compare as two of a Markdown file. *@
 @if (this.Versions is null || this.Item(this.Older) is not { } older || this.Item(this.Newer) is not { } newer)
 {
     <div class="ec-preview-stage ec-text-compare-stage">
@@ -23,13 +23,13 @@
         </div>
     </div>
 }
-else if (!FileTypeDisplay.ComparesByContent(this.File.FileName))
+else if (!this.HasContentToCompare)
 {
     @this.Sides(older, newer)
 }
 else if (this.ComparesByContent(older, newer) && this.Texts(older, newer) is ({ } olderText, { } newerText) && !this.unavailable && !SameText(olderText, newerText))
 {
-    var preview = FileTypeDisplay.Preview(this.File.FileName);
+    var preview = this.TranscriptOf is null ? FileTypeDisplay.Preview(this.File.FileName) : FilePreviewKind.Markdown;
     var language = preview switch
     {
         FilePreviewKind.Code => FileTypeDisplay.Language(this.File.FileName),
@@ -37,11 +37,12 @@ else if (this.ComparesByContent(older, newer) && this.Texts(older, newer) is ({ 
         _ => (CodeLanguage?)null,
     };
 
-    IReadOnlyList<string> labels = [$"Verze {this.Older} souboru {this.File.FileName}", $"Verze {this.Newer} souboru {this.File.FileName}", $"Rozdíly mezi verzí {this.Older} a verzí {this.Newer}"];
+    var subject = this.TranscriptOf is { } transcribed ? $"přepisu souboru {transcribed}" : $"souboru {this.File.FileName}";
+    IReadOnlyList<string> labels = [$"Verze {this.Older} {subject}", $"Verze {this.Newer} {subject}", $"Rozdíly mezi verzí {this.Older} a verzí {this.Newer}"];
 
     if (preview == FilePreviewKind.Markdown && !this.ShowsSource(older, newer))
     {
-        <MarkdownCompare @key="(this.Older, this.Newer, this.round)" Older="@olderText" Newer="@newerText" Labels="labels"
+        <MarkdownCompare @key="(this.Older, this.Newer, this.round)" Older="@olderText" Newer="@newerText" Labels="labels" Transcript="@(this.TranscriptOf is not null)"
                          Unified="this.unified" UnifiedChanged="unified => this.unified = unified" Modes="this.MarkdownModes(source: false)"
                          Versions="this.Pickers(older, newer)" OnSame="() => this.SameFormatted(older, newer)" OnUnavailable="() => this.unavailable = true" />
     }
@@ -55,7 +56,7 @@ else if (this.ComparesByContent(older, newer) && this.Texts(older, newer) is ({ 
 }
 else
 {
-    var sideBySide = !this.ComparesByContent(older, newer);
+    var sideBySide = this.TranscriptOf is null && !this.ComparesByContent(older, newer);
 
     if (sideBySide)
     {
@@ -128,10 +129,19 @@ else
     public required FileListItem File { get; set; }
 
     /// <summary>
-    /// The versions of the file, newest first; null until they load.
+    /// The name of the file whose transcript the versions are of; null where they are of <see cref="File"/> itself.
     /// </summary>
     [Parameter]
-    public IReadOnlyList<FileVersionItem>? Versions { get; set; }
+    public string? TranscriptOf { get; set; }
+
+    [Parameter, EditorRequired]
+    public required int CurrentNumber { get; set; }
+
+    /// <summary>
+    /// The versions, newest first; null until they load.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<PreviewVersion>? Versions { get; set; }
 
     /// <summary>
     /// Whether the versions did not load.
@@ -157,6 +167,9 @@ else
     [Parameter]
     public EventCallback<(int Older, int Newer)> OnPick { get; set; }
 
+    /// <summary>
+    /// Reads a version by its number, the current one by null.
+    /// </summary>
     [Parameter, EditorRequired]
     public required Func<FileListItem, int?, CancellationToken, Task<Stream>> LoadContent { get; set; }
 
@@ -169,9 +182,11 @@ else
     [Parameter]
     public EventCallback<Guid> OnOpenFile { get; set; }
 
+    private bool HasContentToCompare => this.TranscriptOf is not null || FileTypeDisplay.ComparesByContent(this.File.FileName);
+
     protected override async Task OnParametersSetAsync()
     {
-        if (this.Versions is null || (this.Older, this.Newer) == this.loadedPair || !FileTypeDisplay.ComparesByContent(this.File.FileName))
+        if (this.Versions is null || (this.Older, this.Newer) == this.loadedPair || !this.HasContentToCompare)
             return;
 
         this.loadedPair = (this.Older, this.Newer);
@@ -185,7 +200,7 @@ else
         this.loadToken?.Dispose();
     }
 
-    private FileVersionItem? Item(int number)
+    private PreviewVersion? Item(int number)
     {
         return this.Versions?.FirstOrDefault(version => version.Number == number);
     }
@@ -198,8 +213,8 @@ else
         var token = (this.loadToken = new CancellationTokenSource()).Token;
         var pending = new[] { this.Older, this.Newer }
             .Select(this.Item)
-            .OfType<FileVersionItem>()
-            .Where(version => version.SizeBytes <= FileTypeDisplay.MaxTextBytes && !this.texts.ContainsKey((version.Number, version.Created)))
+            .OfType<PreviewVersion>()
+            .Where(version => version.Size <= FileTypeDisplay.MaxTextBytes && !this.texts.ContainsKey((version.Number, version.Created)))
             .ToList();
 
         this.failed.Clear();
@@ -211,11 +226,11 @@ else
             this.loading = false;
     }
 
-    private async Task LoadSide(FileVersionItem version, CancellationToken token)
+    private async Task LoadSide(PreviewVersion version, CancellationToken token)
     {
         try
         {
-            await using var content = await this.LoadContent(this.File, version.Number == this.File.Version ? null : version.Number, token);
+            await using var content = await this.LoadContent(this.File, version.Number == this.CurrentNumber ? null : version.Number, token);
             var bytes = await FileContentPreview.ReadBytes(content, token);
 
             if (!token.IsCancellationRequested)
@@ -235,30 +250,33 @@ else
     }
 
     // The texts of both sides when both were read and are UTF-8.
-    private (string?, string?) Texts(FileVersionItem older, FileVersionItem newer)
+    private (string?, string?) Texts(PreviewVersion older, PreviewVersion newer)
     {
         return (this.texts.GetValueOrDefault((older.Number, older.Created)), this.texts.GetValueOrDefault((newer.Number, newer.Created)));
     }
 
     // A version not read yet counts as UTF-8 until it is.
-    private bool ComparesByContent(FileVersionItem older, FileVersionItem newer)
+    private bool ComparesByContent(PreviewVersion older, PreviewVersion newer)
     {
-        return FileTypeDisplay.ComparesByContent(this.File.FileName, older.SizeBytes, newer.SizeBytes, utf8: !this.NotUtf8(older) && !this.NotUtf8(newer));
+        if (this.TranscriptOf is not null)
+            return older.CompareProblem(notUtf8: false) is null && newer.CompareProblem(notUtf8: false) is null;
+
+        return FileTypeDisplay.ComparesByContent(this.File.FileName, older.Size, newer.Size, utf8: !this.NotUtf8(older) && !this.NotUtf8(newer));
     }
 
-    private bool NotUtf8(FileVersionItem version)
+    private bool NotUtf8(PreviewVersion version)
     {
         return this.texts.TryGetValue((version.Number, version.Created), out var text) && text is null;
     }
 
     // Why each side, the newer first, does not compare.
-    private List<string> Problems(FileVersionItem older, FileVersionItem newer)
+    private List<string> Problems(PreviewVersion older, PreviewVersion newer)
     {
         var problems = new List<string>();
 
         foreach (var version in new[] { newer, older })
         {
-            if (FileTypeDisplay.CompareProblem(version.Number, version.SizeBytes, this.NotUtf8(version)) is { } problem)
+            if (version.CompareProblem(this.NotUtf8(version)) is { } problem)
                 problems.Add(problem);
         }
 
@@ -271,12 +289,12 @@ else
         this.round++;
     }
 
-    private bool ShowsSource(FileVersionItem older, FileVersionItem newer)
+    private bool ShowsSource(PreviewVersion older, PreviewVersion newer)
     {
         return this.source ?? this.sameFormatted.Contains((older.Number, older.Created, newer.Number, newer.Created));
     }
 
-    private void SameFormatted(FileVersionItem older, FileVersionItem newer)
+    private void SameFormatted(PreviewVersion older, PreviewVersion newer)
     {
         this.sameFormatted.Add((older.Number, older.Created, newer.Number, newer.Created));
     }
@@ -287,7 +305,7 @@ else
     }
 
     // Each side loads and shows the preview of its version with its own toolbar.
-    private RenderFragment Sides(FileVersionItem older, FileVersionItem newer)
+    private RenderFragment Sides(PreviewVersion older, PreviewVersion newer)
     {
         return @<div class="ec-version-sides">
             @this.Pickers(older, newer)
@@ -297,7 +315,7 @@ else
                     var number = side.Number;
 
                     <div class="ec-version-side" @key="(side.Number, side.Created)">
-                        <FileContentPreview File="this.File" Version="@(number == this.File.Version ? null : number)" SizeBytes="side.SizeBytes" LoadContent="this.LoadContent"
+                        <FileContentPreview File="this.File" Version="@(number == this.CurrentNumber ? null : number)" SizeBytes="side.Size" LoadContent="this.LoadContent"
                                             Compared OnDownload="() => this.OnDownload.InvokeAsync(number)" OnOpenFile="this.OnOpenFile" />
                     </div>
                 }
@@ -305,13 +323,13 @@ else
         </div>;
     }
 
-    private RenderFragment Pickers(FileVersionItem older, FileVersionItem newer)
+    private RenderFragment Pickers(PreviewVersion older, PreviewVersion newer)
     {
         return @<div class="ec-text-compare-versions" role="group" aria-label="Porovnávané verze">
-            <CompareVersionPicker Label="Starší" Versions="this.Versions!" Selected="older" CurrentNumber="this.File.Version"
+            <CompareVersionPicker Label="Starší" Versions="this.Versions!" Selected="older" CurrentNumber="this.CurrentNumber"
                                   Allowed="number => number < this.Newer" OnPick="number => this.OnPick.InvokeAsync((number, this.Newer))" />
             <span class="ec-text-compare-versions-arrow" aria-hidden="true"><EcIcon Paths="@AppIcons.ArrowRight" /></span>
-            <CompareVersionPicker Label="Novější" Versions="this.Versions!" Selected="newer" CurrentNumber="this.File.Version"
+            <CompareVersionPicker Label="Novější" Versions="this.Versions!" Selected="newer" CurrentNumber="this.CurrentNumber"
                                   Allowed="number => number > this.Older" OnPick="number => this.OnPick.InvokeAsync((this.Older, number))" />
         </div>;
     }

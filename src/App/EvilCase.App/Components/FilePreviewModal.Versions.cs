@@ -1,13 +1,14 @@
 using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.App.Components.Ec;
+using EvilBrains.EvilCase.App.Models;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace EvilBrains.EvilCase.App.Components;
 
 public partial class FilePreviewModal
 {
-    private IReadOnlyList<FileVersionItem>? versions;
+    private IReadOnlyList<PreviewVersion>? versions;
 
     private bool versionsFailed;
 
@@ -26,7 +27,7 @@ public partial class FilePreviewModal
     // The older version Vrátit se k této verzi asks to restore.
     private int? restoring;
 
-    private FileVersionItem? ShownVersionItem => this.OlderVersion is { } number ? this.versions?.FirstOrDefault(version => version.Number == number) : null;
+    private PreviewVersion? ShownVersionItem => this.OlderVersion is { } number ? this.versions?.FirstOrDefault(version => version.Number == number) : null;
 
     private async Task LoadVersionList(FileListItem file)
     {
@@ -48,7 +49,7 @@ public partial class FilePreviewModal
 
         try
         {
-            this.versions = await this.LoadVersions(file, CancellationToken.None);
+            this.versions = [.. (await this.LoadVersions(file, CancellationToken.None)).Select(PreviewVersion.Of)];
         }
         catch (Exception exception) when (exception is ApiException or HttpRequestException)
         {
@@ -68,7 +69,7 @@ public partial class FilePreviewModal
 
     private void ToggleVersions()
     {
-        if (this.OlderVersion is null)
+        if (this.Shown.Older is null)
             this.versionsOpen = !this.versionsOpen;
     }
 
@@ -129,7 +130,7 @@ public partial class FilePreviewModal
             await this.BrowserFiles.DownloadFile(file.FileId, number, file.FileName, CancellationToken.None);
     }
 
-    private static bool Listed(IReadOnlyList<FileVersionItem> versions, int number)
+    private static bool Listed(IReadOnlyList<PreviewVersion> versions, int number)
     {
         return versions.Any(version => version.Number == number);
     }

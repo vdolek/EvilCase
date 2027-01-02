@@ -44,9 +44,14 @@ public partial class FilePreviewModal
     private string TextName => this.contentPreview?.SignedContentName ?? FileTypeDisplay.SignedContentName(this.ShownName);
 
     // A text file is its own text.
-    private bool HasText => this.compareStart is null && this.editing is null && FileTextFormats.Of(this.TextName) is not (FileTextFormat.None or FileTextFormat.PlainText);
+    private bool HasText => FileTextFormats.Of(this.TextName) is not (FileTextFormat.None or FileTextFormat.PlainText);
 
-    private bool ShowsText => this.textChosen && this.HasText;
+    private bool OnText => this.textChosen && this.HasText;
+
+    private bool ShowsText => this.OnText && this.compareStart is null;
+
+    // A compare and an edit stay with what they began with.
+    private bool IsHeld => this.compareStart is not null || this.editing is not null;
 
     private FileTextListItem? ShownText => this.texts?.Items.FirstOrDefault(item => string.Equals(item.Part, this.TextPart, StringComparison.Ordinal));
 
@@ -104,7 +109,7 @@ public partial class FilePreviewModal
 
     private RenderFragment? TextSwitch()
     {
-        if (!this.HasText)
+        if (!this.HasText || this.IsHeld)
             return null;
 
         return builder =>
@@ -120,12 +125,15 @@ public partial class FilePreviewModal
     {
         this.textChosen = text;
         this.textFailure = null;
+        this.versionFailure = null;
+        this.versionsOpen = false;
+        this.olderText = null;
     }
 
     // The text is made of the current version only. A PDF and an image go to the model chosen here, whatever the settings say.
     private List<EcMenuItem> TextActions()
     {
-        if (!this.HasText || this.OlderVersion is not null)
+        if (!this.HasText || this.IsHeld || this.OlderVersion is not null)
             return [];
 
         return FileTextFormats.IsForModel(this.TextName)
@@ -144,6 +152,7 @@ public partial class FilePreviewModal
 
         this.textFailure = null;
         this.textChosen = true;
+        this.olderText = null;
 
         string? failure = null;
 

@@ -19,7 +19,7 @@ import type { Node as ProseNode, Slice } from '@milkdown/kit/prose/model';
 import type { Command, EditorState, Plugin, Selection, Transaction } from '@milkdown/kit/prose/state';
 import type { EditorView, NodeView, NodeViewConstructor, ViewMutationRecord } from '@milkdown/kit/prose/view';
 import { frontMatterPlugins, keepFrontMatter, propertiesView } from './properties.js';
-import { pageView, showGaps, transcriptPlugins } from './transcript.js';
+import { keepPages, pageView, showGaps, transcriptPlugins, writeNotes } from './transcript.js';
 import { safeLink } from '../../js/preview-shared.js';
 import type { Match } from '../../js/text-search.js';
 
@@ -392,7 +392,13 @@ export function markdownEditor(
         .use(commonmark.filter((plugin) => !remarkPreserveEmptyLinePlugin.includes(plugin)))
         .use(gfm)
         .use(frontMatterPlugins);
-    if (transcript) editor = editor.use(transcriptPlugins).use($prose(showGaps));
+    if (transcript) {
+        editor = editor
+            .config(writeNotes)
+            .use(transcriptPlugins)
+            .use($prose(showGaps))
+            .use($prose(() => keepPages(editable)));
+    }
     if (withHistory) editor = editor.use(history);
     editor = editor.use(clipboard).use(links).use(images).use(html).use(headings);
     for (const plugin of [keepFrontMatter(editable), ...plugins]) editor = editor.use($prose(() => plugin));

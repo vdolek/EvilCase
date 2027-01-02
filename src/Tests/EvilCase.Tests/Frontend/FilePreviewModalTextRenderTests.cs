@@ -126,11 +126,13 @@ public class FilePreviewModalTextRenderTests
         await component.FindAll(".ec-preview-data-message-attachment-open")[1].ClickAsync(new MouseEventArgs());
         await ShowText(component);
         await component.Find(AttachmentMenu).ClickAsync(new MouseEventArgs());
-        await component.FindAll("[role=menuitem]")[0].ClickAsync(new MouseEventArgs());
+        var first = component.Find("[role=menuitem]").TextContent.Trim();
+        await component.FindAll("[role=menuitem]").Single(static item => string.Equals(item.TextContent.Trim(), "Přepsat text silným modelem", StringComparison.Ordinal)).ClickAsync(new MouseEventArgs());
 
         using (Assert.EnterMultipleScope())
         {
             Assert.That(marks, Is.EqualTo(["Pokyny pro AI", "Chybí přepis"]), "an attachment answers for the file it signs");
+            Assert.That(first, Is.EqualTo("Upravit"), "the text of an attachment is edited as that of the file");
             await texts.Received().ReadFileText(file.FileId, 1, "2", Arg.Is<int?>(static number => number == null), 1, Arg.Any<CancellationToken>());
             await texts.Received(1).RequestFileText(file.FileId, "2", AiModelTier.Strong, Arg.Is<int?>(static page => page == null), Arg.Any<CancellationToken>());
         }

@@ -4,6 +4,7 @@ using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.App.Components;
 using EvilBrains.EvilCase.App.Components.Ec;
+using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Icons;
 using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Files;
@@ -92,6 +93,33 @@ public class FileTextViewRenderTests
     }
 
     [Test]
+    public async Task AnEditKeepsTheTextItBeganWithWhenANewerComes()
+    {
+        await using var ctx = FrontendContext.Create();
+        var asked = new TaskCompletionSource();
+        var newer = new TaskCompletionSource<FileTextPage>();
+
+        ctx.Services
+            .GetRequiredService<IFileTextsClient>()
+            .ReadFileText(Arg.Any<Guid>(), Arg.Any<int?>(), Arg.Any<string?>(), Arg.Any<int?>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(
+                static _ => Task.FromResult(FileTextPages.Text("Text.") with { State = FileTextState.Pending }),
+                async _ =>
+                {
+                    asked.SetResult();
+
+                    return await newer.Task;
+                });
+
+        var component = Render(ctx, static parameters => parameters.Add(static view => view.PollInterval, TimeSpan.FromMilliseconds(1)));
+        await asked.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        component.Render(static parameters => parameters.Add(static view => view.Edit, new MarkdownEdit(Locked: false, Changes: null, Notes: null, default, default, default, default)));
+        await component.InvokeAsync(() => newer.SetResult(FileTextPages.Text("Novější.", textVersion: 2)));
+
+        Assert.That(ctx.Services.GetRequiredService<StubMarkdownEditors>().Opened.Select(static opened => opened.Text), Is.EqualTo(["Text."]));
+    }
+
+    [Test]
     public async Task AFailedQuestionAfterARequestIsAskedAgain()
     {
         await using var ctx = FrontendContext.Create();
@@ -133,6 +161,22 @@ public class FileTextViewRenderTests
             Assert.That(component.Find(".ec-preview-message-title").TextContent, Is.EqualTo(title));
             Assert.That(component.Find(".ec-preview-message-text").TextContent, Is.EqualTo(text));
             Assert.That(component.FindAll(".ec-text-state-actions button"), Has.Count.EqualTo(offered ? 1 : 0));
+        }
+    }
+
+    [TestCase("Výzva.pdf", true)]
+    [TestCase("Zpráva.eml", false)]
+    public void AFileFromBeforeTextsWereStoredTakesAWrittenTextUnlessItCarriesOthers(string name, bool offered)
+    {
+        using var ctx = FrontendContext.Create();
+        Answer(ctx.Services.GetRequiredService<IFileTextsClient>(), FileTextPages.State(FileTextState.NotTranscribed, FileTextReason.UploadedEarlier));
+
+        var component = Render(ctx, static parameters => parameters.Add(static view => view.OnWrite, static () => { }), name);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(component.FindAll(".ec-text-state-actions button"), Has.Count.EqualTo(offered ? 1 : 0));
+            Assert.That(component.Instance.Editable is not null, Is.EqualTo(offered));
         }
     }
 
@@ -192,7 +236,7 @@ public class FileTextViewRenderTests
             .Returns(page);
     }
 
-    private static IRenderedComponent<FileTextView> Render(BunitContext ctx, Action<ComponentParameterCollectionBuilder<FileTextView>>? more = null)
+    private static IRenderedComponent<FileTextView> Render(BunitContext ctx, Action<ComponentParameterCollectionBuilder<FileTextView>>? more = null, string fileName = "Výzva.pdf")
     {
         return ctx.Render<FileTextView>(parameters =>
         {
@@ -200,7 +244,7 @@ public class FileTextViewRenderTests
                 .Add(static view => view.FileId, Guid.NewGuid())
                 .Add(static view => view.Version, 1)
                 .Add(static view => view.Part, "")
-                .Add(static view => view.FileName, "Výzva.pdf");
+                .Add(static view => view.FileName, fileName);
 
             more?.Invoke(parameters);
         });

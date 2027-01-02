@@ -474,8 +474,8 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   je zvýrazní.
 - Značka strany se ukáže jako oddělovač „Strana 3“, ve zdrojovém kódu jako řádek `<!-- page 3 -->`.
 - Místo textu, který není, stojí jeho stav s důvodem: Text se připravuje, Soubor nemá text,
-  Nepřepsáno, Text nelze přečíst; poslední dva nabídnou přepis. Připravovaný text se
-  ukáže sám, až vznikne, a značka Pokyny pro AI, až skončí kontrola. Při novém přepisu se do té doby
+  Nepřepsáno, Text nelze přečíst; poslední dva nabídnou přepis, všechny kromě prvního Napsat
+  text. Připravovaný text se ukáže sám, až vznikne, a značka Pokyny pro AI, až skončí kontrola. Při novém přepisu se do té doby
   ukazuje dosavadní text a řekne to; když nový nevznikne, dosavadní zůstane s důvodem.
 - Nabídka ⋯ nese u PDF a obrázku vždy Přepsat text silným modelem i Přepsat text rychlým modelem,
   u ostatních formátů s přepínačem Přepsat text; u přílohy a souboru archivu stojí nabídka v jejich
@@ -485,6 +485,34 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
   značku; stejný pruh stojí i nad náhledem souboru. Zrušení potvrzuje okno.
 - Příloha zprávy a soubor archivu nesou v seznamu štítky „Pokyny pro AI“ a „Chybí přepis“ jako řádek
   karty, i za soubory v nich.
+
+### Úprava a verze přepisu
+
+- Přepis se v zobrazení Text upravuje, vrací a porovnává jako soubor Markdown (Úpravy textu,
+  Porovnání verzí). Upravit, Verze a Porovnat v hlavičce i v nabídce ⋯ tam pracují s verzemi
+  přepisu, v zobrazení Náhled s verzemi souboru. U přílohy zprávy a souboru archivu je nese jejich
+  hlavička.
+- Upravit je první v nabídce ⋯ u aktuální verze přepisu aktuální verze souboru, který má nejvýš
+  2 miliony znaků. Kde text není, stojí místo něj Napsat text; u PDF začne oddělovači všech stran,
+  jinak prázdným textem. Připravovaný text se nepíše a zpráva, archiv nebo podepsaný soubor
+  nahraný před zavedením přepisu se nejdřív musí přepsat.
+- Hlavička během úprav říká „Upravujete verzi 3 přepisu“, na mobilu bez slova přepisu, nebo
+  „Nový text“, po změně za „Neuložené změny ·“. Zdroj textu a upozornění nad ním se skryjí. Novější
+  text, který mezitím vznikne, se ukáže až po úpravách.
+- Oddělovač strany se ve formátovaných úpravách nedá smazat, přidat ani přesunout a Přepsat stranu
+  nenese; smazání výběru přes více stran oddělovače nechá a citace přes více stran se u nich
+  rozdělí. Ve zdrojovém kódu jsou to obyčejné řádky. Značky `[nečitelné]`, `[podpis]` a další
+  v hranatých závorkách se zapíšou beze změny.
+- Uložit založí další verzi přepisu se zdrojem „Upraveno ručně“. Odmítnuté uložení nechá úpravy
+  otevřené a řekne, co textu chybí k formě přepisu (Forma přepisu), nebo že soubor mezitím dostal
+  novou verzi.
+- Pruh verzí nad přepisem se jmenuje „Verze přepisu“; výběr uvádí u každé verze čas, zdroj
+  a autora, u modelu jeho jméno, a Spravovat verze nenabízí. Starší verze přepisu se jen čte:
+  Vrátit se k této verzi po potvrzení v okně založí verzi s jejím textem, Zobrazit aktuální verzi se
+  vrátí. U starší verze souboru jsou verze jejího přepisu jen ke čtení a porovnání.
+- Porovnání nese „Porovnání verze 1 přepisu s verzí 3“ a u výběru verze její zdroj. Přidaný
+  a odebraný oddělovač strany se vyznačí jako vložený a smazaný text. Stáhnout stáhne soubor. Verze
+  přepisu nad 1 MB se neporovná a porovnání řekne proč.
 
 ### Úpravy textu
 

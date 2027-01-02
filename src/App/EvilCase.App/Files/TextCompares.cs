@@ -13,10 +13,10 @@ internal sealed class TextCompares(IJSRuntime jsRuntime) : JsModule(jsRuntime, "
         return await this.Invoke<CompareView>("openCompare", host, older, newer, language is { } value ? FilePreviews.LanguageValue(value) : null, format, labels, owner);
     }
 
-    public async Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner)
+    public async Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, bool transcript, DotNetObjectReference<CompareComponent> owner)
     {
         // Never cancelled: a compare the browser made must reach the caller to be closed.
-        return await this.Invoke<CompareView>("openMarkdownCompare", host, older, newer, labels, owner);
+        return await this.Invoke<CompareView>("openMarkdownCompare", host, older, newer, labels, transcript, owner);
     }
 
     public async Task<CompareView> ShowCompareFormatted(ElementReference host, bool formatted)

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Api.Contract.Files;
@@ -9,17 +10,26 @@ namespace EvilBrains.EvilCase.App.Models;
 
 internal static class FileTextDisplay
 {
+    public const string NotSaved = "Text se nepodařilo uložit. Zkuste to za chvíli znovu.";
+
     /// <summary>
     /// Where a wording of the text comes from: "Přepsáno modelem · Claude Opus 5.6 · 29. 12. 2026 10:14".
     /// </summary>
     public static string Source(FileTextVersionItem version)
     {
-        return version.Source switch
+        return version.Source == FileTextSource.File
+            ? Origin(version.Source)
+            : $"{Origin(version.Source)} · {version.Model ?? version.AuthorEmail} · {MomentDisplay.Text(version.Created)}";
+    }
+
+    public static string Origin(FileTextSource source)
+    {
+        return source switch
         {
             FileTextSource.File => "Text ze souboru",
-            FileTextSource.Manual => $"Upraveno ručně · {version.AuthorEmail} · {MomentDisplay.Text(version.Created)}",
-            FileTextSource.Api => $"Dodáno přes API · {version.AuthorEmail} · {MomentDisplay.Text(version.Created)}",
-            FileTextSource.Model => $"Přepsáno modelem · {version.Model} · {MomentDisplay.Text(version.Created)}",
+            FileTextSource.Manual => "Upraveno ručně",
+            FileTextSource.Api => "Dodáno přes API",
+            FileTextSource.Model => "Přepsáno modelem",
             _ => throw new UnreachableException(),
         };
     }
@@ -114,6 +124,46 @@ internal static class FileTextDisplay
             FileProblems.PartNotFound => "Text přílohy zatím není k dispozici. Nejdřív přepište soubor, ve kterém je.",
             FileProblems.NotFound => "Soubor už neexistuje.",
             _ => "Přepis se nepodařilo spustit. Zkuste to za chvíli znovu.",
+        };
+    }
+
+    /// <summary>
+    /// Why the file takes no text, written or restored; null where nothing says it.
+    /// </summary>
+    public static string? StoreRefusal(ApiException exception)
+    {
+        return ProblemReply.Of(exception).Title switch
+        {
+            FileProblems.VersionNotCurrent => "Soubor mezitím dostal novou verzi. Text patří k té předchozí a neuložil se.",
+            FileProblems.NotUnpacked => "Soubory uvnitř ještě nejsou rozbalené. Počkejte na přepis souboru, nebo ho spusťte.",
+            FileProblems.NotFound => "Soubor už neexistuje.",
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// Why the edited text was not stored. A <paramref name="pageCount"/> of 0 is a file without pages, null a PDF whose pages
+    /// were not counted.
+    /// </summary>
+    public static string SaveFailure(ApiException exception, string text, int? pageCount)
+    {
+        if (exception.StatusCode != HttpStatusCode.BadRequest)
+            return StoreRefusal(exception) ?? NotSaved;
+
+        if (string.IsNullOrWhiteSpace(text))
+            return "Prázdný text se neukládá.";
+
+        if (FileTextForm.Length(text) > FileLimits.MaxTextLength)
+            return "Text je příliš dlouhý.";
+
+        return FileTextForm.Check(text, pageCount) switch
+        {
+            FileTextFormFailure.InvalidCharacter => "Text obsahuje znak, který se nedá uložit.",
+            FileTextFormFailure.FrontMatter => "Text nesmí začínat blokem mezi řádky ---.",
+            FileTextFormFailure.PageMarkers when pageCount == 0 => "Řádky <!-- page N --> patří jen do textu PDF. Odstraňte je ve zdrojovém kódu.",
+            FileTextFormFailure.PageMarkers => $"Text každé strany musí začínat řádkem <!-- page N -->, od 1 do {pageCount?.ToString(CultureInfo.InvariantCulture) ?? "poslední strany"} popořadě. Opravte to ve zdrojovém kódu.",
+            null => NotSaved,
+            _ => throw new UnreachableException(),
         };
     }
 

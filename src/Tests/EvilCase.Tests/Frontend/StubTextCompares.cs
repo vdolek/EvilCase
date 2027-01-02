@@ -39,7 +39,7 @@ internal sealed class StubTextCompares : ITextCompares
         return Task.FromResult(this.Shown ?? new CompareView(Formatted: format, Formattable: format, Added: 1, Removed: 1, Changes: 1));
     }
 
-    public Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, DotNetObjectReference<CompareComponent> owner)
+    public Task<CompareView> OpenMarkdownCompare(ElementReference host, string older, string newer, IReadOnlyList<string> labels, bool transcript, DotNetObjectReference<CompareComponent> owner)
     {
         _ = owner.Value;
         this.MarkdownOpened.Add((older, newer));

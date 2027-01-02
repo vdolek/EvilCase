@@ -24,7 +24,8 @@ export interface ChainEntry {
 export type Marks = Record<string, string | true>;
 
 export interface TextBlock {
-    type: 'paragraph' | 'heading' | 'code_block' | 'hr' | 'property_raw' | 'property_text';
+    type: 'paragraph' | 'heading' | 'code_block' | 'hr' | 'page_marker' | 'property_raw' | 'property_text';
+    // Of a heading; the number of the page of a separator.
     level: number;
     node: number;
     end: number;
@@ -184,7 +185,7 @@ function blocksOf(doc: ProseNode): Blocks {
         });
         return {
             type: node.type.name as TextBlock['type'],
-            level: (node.attrs.level as number | undefined) ?? 0,
+            level: ((node.attrs.level ?? node.attrs.page) as number | undefined) ?? 0,
             node: pos,
             end: pos + node.nodeSize,
             pos: pos + 1,
@@ -331,8 +332,8 @@ function deletionMarks(older: ProseNode, deletions: Deletion[]) {
 // Opens a read-only compare of the Markdown texts older and newer in parent: side by side with the blocks that face each
 // other level, or with unified the newer alone with what the older had in its place. differences(older, newer) answers
 // the differences of the blocks of two documents (blocksOf); match(text, query) the search's matches in the text of one
-// block. labels names the older, the newer and the one-column text; scroller is the element the compare scrolls in;
-// onFind runs on Ctrl+F or Cmd+F.
+// block. labels names the older, the newer and the one-column text; transcript makes page markers separators of pages;
+// scroller is the element the compare scrolls in; onFind runs on Ctrl+F or Cmd+F.
 export async function createMarkdownCompare(
     parent: HTMLElement,
     scroller: HTMLElement,
@@ -340,6 +341,7 @@ export async function createMarkdownCompare(
     newer: string,
     unified: boolean,
     labels: string[],
+    transcript: boolean,
     onFind: () => void,
     match: (text: string, query: string) => Match[],
     differences: (older: Blocks, newer: Blocks) => Differences,
@@ -374,6 +376,7 @@ export async function createMarkdownCompare(
                     attributes: () => ({ class: 'ec-markdown-content' }),
                     plugins: [marksOf(differencesKey), marksOf(hitsKey), marksOf(spacersKey)],
                     onProperties: showBoth,
+                    transcript: transcript ? {} : null,
                 }),
             );
         }

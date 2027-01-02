@@ -65,7 +65,7 @@ else
             {
                 if (this.Comparing)
                 {
-                    <MarkdownCompare @key="(shownChanges.Original, this.compared)" @ref="this.compare" Older="@(shownChanges.Original!)" Newer="@(this.compared!)" EditorSearch="this.search"
+                    <MarkdownCompare @key="(shownChanges.Original, this.compared)" @ref="this.compare" Older="@(shownChanges.Original!)" Newer="@(this.compared!)" Transcript="this.Transcript" EditorSearch="this.search"
                                      Labels="@([$"Verze {shownChanges.Number} souboru {this.FileName}", $"Upravený text souboru {this.FileName}", $"Upravený text souboru {this.FileName} se změnami proti verzi {shownChanges.Number}"])"
                                      Versions="@shownChanges.Version("Změny proti")" OnUnavailable="() => (this.compared, this.compareFailed) = (null, true)" />
                 }

@@ -159,12 +159,13 @@ export async function openCompare(
 }
 
 // Opens the compare of the Markdown texts older and newer in host, formatted; answers { added, removed, changes } in
-// blocks. labels names the older, the newer and the one-column text.
+// blocks. labels names the older, the newer and the one-column text; transcript shows page markers as separators.
 export async function openMarkdownCompare(
     host: HTMLElement,
     older: string,
     newer: string,
     labels: string[],
+    transcript: boolean,
     owner: DotNetObject,
 ) {
     const [library, markdown] = await Promise.all([loadLibrary(), loadMarkdownLibrary()]);
@@ -180,6 +181,7 @@ export async function openMarkdownCompare(
             newer,
             layout.unified,
             labels,
+            transcript,
             onFind,
             (text, query) => findMatches(foldText(text), query),
             (olderBlocks, newerBlocks) => diffMarkdown(olderBlocks, newerBlocks, library.diffTexts),

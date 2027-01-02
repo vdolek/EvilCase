@@ -137,7 +137,7 @@ internal sealed class FileTextWriter(
         // The run that counts the pages has not come yet.
         if (pageCount is null)
         {
-            pageCount = await this.CountPages(target, part, token);
+            pageCount = await blobStore.CountPdfPages(target.Version, part, token);
             target = target with { PageCount = pageCount };
         }
 
@@ -147,17 +147,17 @@ internal sealed class FileTextWriter(
         return await this.Save(target, new() { Text = written, Source = source }, token);
     }
 
-    public async Task<FileTextWriteResult> RestoreFileText(Guid fileId, string part, int textVersion, CancellationToken token)
+    public async Task<FileTextWriteResult> RestoreFileText(Guid fileId, int? version, string part, int textVersion, CancellationToken token)
     {
-        var (target, refusal) = await this.FindTarget(fileId, version: null, part, token);
+        var (target, refusal) = await this.FindTarget(fileId, version, part, token);
 
         if (target is null)
             return refusal;
 
         var restored = await dbSession.Current.FileTextVersions
             .AsNoTracking()
-            .Where(version => version.FileTextId == target.FileTextId)
-            .SingleOrDefaultAsync(version => version.Number == textVersion, token);
+            .Where(wording => wording.FileTextId == target.FileTextId)
+            .SingleOrDefaultAsync(wording => wording.Number == textVersion, token);
 
         return restored is null
             ? FileTextWriteFailure.TextVersionNotFound
@@ -284,24 +284,6 @@ internal sealed class FileTextWriter(
                 .OfPart("")
                 .Select(static text => text.Id)
                 .SingleAsync(token);
-        }
-    }
-
-    // Null where the content is no readable PDF, so the text is checked only for the order of its pages.
-    private async Task<int?> CountPages(Target target, string part, CancellationToken token)
-    {
-        var version = target.Version;
-
-        if (await blobStore.ReadFileBlobBytes(version.StoragePath, version.SizeBytes, token) is not { } blob)
-            return null;
-
-        try
-        {
-            return FileContainer.ReadPartOrDefault(version.FileAsset!.FileName, blob, part) is { } pdf ? FileTextConverter.PdfPageCount(pdf.Content) : null;
-        }
-        catch (Exception exception) when (exception is not OutOfMemoryException)
-        {
-            return null;
         }
     }
 
