@@ -52,7 +52,7 @@ internal sealed class FileWriter(
                     var file = new FileAsset { ActId = actId, FileName = upload.FileName, IsMain = !await actFiles.AnyAsync(token) };
 
                     context.FileAssets.Add(file);
-                    await this.SaveVersion(NewVersion(file.Id, 1, fileVersionId, upload.MediaType, blob), token);
+                    await this.SaveVersion(NewVersion(file.Id, 1, fileVersionId, upload.MediaType, blob), upload.FileName, token);
 
                     await this.QueueSignatureChecks(actId, file.Id, upload.FileName, number: 1, token);
 
@@ -174,7 +174,7 @@ internal sealed class FileWriter(
             return FileRenameOutcome.NotFound;
 
         if (FileTextFormats.Of(renamed.FileName) != FileTextFormats.Of(fileName))
-            await texts.RetryMissing(fileId, token);
+            await texts.RetryMissing(fileId, fileName, token);
 
         return FileRenameOutcome.Renamed;
     }
@@ -334,9 +334,9 @@ internal sealed class FileWriter(
 
         var version = NewVersion(fileId, current.Number + 1, fileVersionId, mediaType, blob);
 
-        await this.SaveVersion(version, token);
+        await this.SaveVersion(version, current.FileAsset!.FileName, token);
 
-        await this.QueueSignatureChecks(current.FileAsset!.ActId, fileId, current.FileAsset.FileName, version.Number, token);
+        await this.QueueSignatureChecks(current.FileAsset.ActId, fileId, current.FileAsset.FileName, version.Number, token);
 
         return UploadKind.VersionAdded;
     }
@@ -344,12 +344,12 @@ internal sealed class FileWriter(
     /// <summary>
     /// Saves the version in one write with the text that waits for it, and with whatever else the context carries.
     /// </summary>
-    private async Task SaveVersion(FileVersion version, CancellationToken token)
+    private async Task SaveVersion(FileVersion version, string fileName, CancellationToken token)
     {
         var context = dbSession.Current;
 
         context.FileVersions.Add(version);
-        await texts.AddFileText(version, token);
+        await texts.AddFileText(version, fileName, token);
         await context.SaveChangesAsync(token);
 
         texts.Wake();

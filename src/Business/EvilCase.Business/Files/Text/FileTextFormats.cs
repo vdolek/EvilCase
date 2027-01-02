@@ -17,6 +17,14 @@ internal static class FileTextFormats
         return Formats.GetValueOrDefault(Path.GetExtension(fileName));
     }
 
+    /// <summary>
+    /// Whether the file carries other files, which get texts of their own.
+    /// </summary>
+    public static bool IsContainer(string fileName)
+    {
+        return Of(fileName) is FileTextFormat.DataMessage or FileTextFormat.Email or FileTextFormat.Archive or FileTextFormat.SignedFile;
+    }
+
     private static Dictionary<string, FileTextFormat> Extensions()
     {
         (FileTextFormat Format, string[] Extensions)[] formats =
@@ -25,6 +33,10 @@ internal static class FileTextFormats
             (FileTextFormat.Word, [".docx"]),
             (FileTextFormat.Workbook, [".xlsx", ".xls"]),
             (FileTextFormat.Pdf, [".pdf"]),
+            (FileTextFormat.DataMessage, [".zfo"]),
+            (FileTextFormat.Email, [".eml", ".msg"]),
+            (FileTextFormat.Archive, [".zip", ".asice", ".sce", ".asics", ".scs"]),
+            (FileTextFormat.SignedFile, [".p7m"]),
             (FileTextFormat.Image, [".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".heif", ".bmp", ".avif"]),
         ];
 

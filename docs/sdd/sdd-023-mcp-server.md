@@ -61,6 +61,8 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 - Download je GET a odpovídá jako download obsahu s `Cache-Control: no-store`.
 - Odkaz ke stažení může jmenovat podpis PDF číslem, které u podepisujícího uvádí výpis
   podepisujících, a pak vydá podepsanou podobu PDF (SDD-012); podpis bez podepsané podoby je 404.
+- Odkaz ke stažení může jmenovat i část verze, třeba přílohu datové zprávy, a pak vydá její obsah;
+  část, kterou výpis textů nemá, je chyba nástroje.
 - Neznámý, použitý, prošlý nebo jinému účelu vydaný odkaz je 404.
 - Adresa odkazu se nedostane do logu; použití odkazu nese v záznamu cíl a uživatele (SDD-002).
 
@@ -68,6 +70,9 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 
 - `read_file_text` vrátí uložený text verze souboru (SDD-012) po stránkách po 50 000 znacích,
   stránky od 1, s celkovou délkou textu, počtem stránek a zdrojem textu.
+- `list_file_texts` vypíše text verze souboru a jejích částí: cestu, název, velikost, stav, počet
+  stran PDF a zda přepis chybí, a řekne, zda je rozbalení hotové (SDD-012). Cestu části přijímá
+  `read_file_text` a `create_file_download_link`.
 - Text, který ještě není hotový, chybí nebo ho nejde přečíst, vrátí chybu nástroje se stavem
   a důvodem.
 

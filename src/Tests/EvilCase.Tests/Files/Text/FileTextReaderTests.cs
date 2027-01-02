@@ -44,7 +44,7 @@ public class FileTextReaderTests : FileTextFixture
         var file = await this.Upload("zapis.txt", "a");
         await this.RunWorker();
 
-        var result = await this.Reader.ReadFileText(file.FileId, version: null, textVersion: null, page, CancellationToken.None);
+        var result = await this.Reader.ReadFileText(file.FileId, version: null, part: "", textVersion: null, page, CancellationToken.None);
 
         Assert.That(result.Value, Is.EqualTo(FileTextFailure.PageNotFound));
     }
@@ -55,8 +55,8 @@ public class FileTextReaderTests : FileTextFixture
         var file = await this.Upload("zapis.txt", "a");
         await this.RunWorker();
 
-        var fileVersion = await this.Reader.ReadFileText(file.FileId, version: 2, textVersion: null, page: 1, CancellationToken.None);
-        var textVersion = await this.Reader.ReadFileText(file.FileId, version: null, textVersion: 2, page: 1, CancellationToken.None);
+        var fileVersion = await this.Reader.ReadFileText(file.FileId, version: 2, part: "", textVersion: null, page: 1, CancellationToken.None);
+        var textVersion = await this.Reader.ReadFileText(file.FileId, version: null, part: "", textVersion: 2, page: 1, CancellationToken.None);
 
         using (Assert.EnterMultipleScope())
         {
@@ -71,7 +71,7 @@ public class FileTextReaderTests : FileTextFixture
         await using var other = await TestTenant.Create();
         var otherFile = await other.AddActFile(await other.AddAct(await other.AddCase(Day), Day), "cizi.txt");
 
-        var result = await this.Reader.ReadFileText(otherFile.Id, version: null, textVersion: null, page: 1, CancellationToken.None);
+        var result = await this.Reader.ReadFileText(otherFile.Id, version: null, part: "", textVersion: null, page: 1, CancellationToken.None);
 
         Assert.That(result.Value, Is.EqualTo(FileTextFailure.FileNotFound), "a file id alone never reaches another tenant's text");
     }

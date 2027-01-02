@@ -22,7 +22,7 @@ Account → Tenant → User (SDD-006). Tenantová data:
 - **FileAsset** — soubor úkonu, jméno jedinečné v úkonu, v úkonu nejvýše jeden hlavní
   (SDD-012).
 - **FileVersion** — verze souboru: obsah, velikost, hash a kdo ji nahrál (SDD-012).
-- **FileText** — stav textu verze souboru (SDD-012).
+- **FileText** — stav textu verze souboru nebo jedné její části, třeba přílohy datové zprávy (SDD-012).
 - **FileTextVersion** — verze textu: text, zdroj a kdo ji založil (SDD-012).
 - **Comment** — komentář spisu XOR úkonu (SDD-013).
 - **Label** — štítek tenantu (SDD-019).
@@ -48,7 +48,7 @@ Spisová značka je `CaseNumber`, číslo jednací `ActNumber`; cizí, přiděle
 | Act | kaskáda: komentáře, soubory s jejich verzemi, přidělené štítky |
 | Contact | jen ten, na který neodkazuje žádný spis ani úkon (SDD-011) |
 | FileAsset | kaskáda: všechny jeho verze s jejich texty; bloby přežívají záznam; smazaný hlavní soubor předá označení nejstaršímu zbývajícímu (SDD-012) |
-| FileVersion | kaskáda: její text se všemi verzemi textu; jediná verze souboru jen se souborem; blob přežívá záznam (SDD-012) |
+| FileVersion | kaskáda: její texty se všemi verzemi; jediná verze souboru jen se souborem; blob přežívá záznam (SDD-012) |
 | FileText, FileTextVersion | jen s verzí souboru |
 | Comment | prosté; jen autor (SDD-013) |
 | Label | kaskáda: jen jeho přidělení; spisy a úkony, které ho nesly, zůstávají (SDD-019) |

@@ -70,7 +70,9 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 
 - Každá verze souboru má uložený text. U DOCX a sešitu (XLSX, XLS) je to přepis v Markdownu, u textových
   formátů (txt, text, csv, tsv, log, md, markdown, json, xml, isdoc, html, htm, yaml, yml) obsah
-  souboru beze změny, jen bez BOM a s náhradním znakem za to, co není UTF-8.
+  souboru beze změny, jen bez BOM a s náhradním znakem za to, co není UTF-8. U datové zprávy (ZFO)
+  a e-mailu (EML, MSG) je to obálka a text zprávy, u archivu (ZIP, ASiC) a podepsaného souboru (P7M)
+  seznam souborů uvnitř. Soubory uvnitř mají texty vlastní, viz Části.
 - Upload, vrácení verze i seed založí text ve stavu Čeká a na text nečekají. Text vznikne na pozadí,
   i když se aplikace mezitím restartuje.
 - Stavy textu:
@@ -83,7 +85,7 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
   | Nepřepsáno | PDF a obrázek (JPG, PNG, GIF, WebP, HEIC, HEIF, BMP, AVIF), které kód přepsat neumí; soubor nahraný dřív, než se texty ukládaly |
   | Nelze přečíst | poškozený nebo zaheslovaný soubor, soubor nad limit, opakovaná chyba |
 
-- Limit je 30 MB, u sešitu i 150 MB po rozbalení. DOCX s částí nad 30 milionů znaků nebo se zanořením
+- Limit je 30 MB, u datové zprávy 150 MB, u sešitu i 150 MB po rozbalení. DOCX s částí nad 30 milionů znaků nebo se zanořením
   nad 256 úrovní se bere jako poškozený. PDF limit nemá.
 
 - Chyba, která může pominout, se zkusí znovu s rostoucím odstupem, celkem nejvýš pětkrát.
@@ -100,6 +102,20 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
   Nelze přečíst. Karta souborů to neukazuje.
 - Přejmenování na jiný formát nechá vytvořit texty těch verzí, které žádný nemají.
 - Export a archiv souborů texty nenesou.
+
+### Části
+
+- Část je příloha datové zprávy nebo e-mailu, soubor v archivu a soubor uvnitř podpisu. Každá má svůj
+  text se stejnými stavy a pravidly jako soubor. Obrázek zobrazený v textu e-mailu část není, v textu
+  je `[obrázek]`. Podpis bez souboru je Bez textu.
+- Část určuje cesta: pořadí souborů od 1, do kterých je vložená, spojená lomítkem. `2/3` je třetí
+  soubor archivu, který je druhou přílohou. Cesta se mezi verzemi souboru nedrží.
+- Rozbaluje se do tří úrovní, nejvýš 1 000 částí a 150 MB jejich obsahu na verzi souboru. Počet
+  souborů, které se nerozbalily, nese text souboru, ve kterém jsou: `[nerozbalených souborů: N]`.
+  Soubor, který se do limitu nevejde, nechá místo dalším.
+- Rozbalení má před ostatními texty přednost. Výpis částí říká, zda je hotové.
+- Chybějící přepis kterékoli části znamená, že přepis chybí souboru.
+- Obsah části jde stáhnout, jakmile je ve výpisu. Typ obsahu je vždy `application/octet-stream`.
 
 ### Forma přepisu
 
@@ -121,6 +137,9 @@ Převod kódem:
 - Sešit: každý viditelný list s obsahem jako tabulka pod nadpisem se jménem listu, nejvýš 50 000 řádků
   a 100 sloupců, dohromady 30 milionů znaků; počet vynechaných řádků stojí pod tabulkou. Skryté řádky
   a sloupce se vynechají.
+- Datová zpráva a doručenka: vyplněná pole obálky, názvy příloh a události. E-mail: hlavičky, názvy
+  příloh a text; zpráva jen s HTML nebo s obrázky v textu se převede z HTML,
+  nejvýš 2 miliony znaků, a zkrácení stojí na konci. Časy nesou posun od UTC.
 - Obrázek uvnitř dokumentu je `[obrázek]`.
 
 ### Hlavní soubor

@@ -63,12 +63,15 @@ public class FileTransferController : ControllerBase
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult> DownloadFileContent([FromServices] IFileReader files, [FromRoute] Guid fileId, [FromQuery] int? version, CancellationToken token)
+    public async Task<ActionResult> DownloadFileContent(
+        [FromServices] IFileReader files, [FromRoute] Guid fileId, [FromQuery] int? version, [FromQuery] string? part, CancellationToken token)
     {
-        var download = await files.OpenFileContent(fileId, version, token);
+        var download = string.IsNullOrEmpty(part)
+            ? await files.OpenFileContent(fileId, version, token)
+            : await files.OpenFilePart(fileId, version, part, token);
 
         return download is null
-            ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
+            ? this.Problem(ApiProblem.NotFound(string.IsNullOrEmpty(part) ? FileProblems.NotFound : FileProblems.PartNotFound))
             : this.FileContent(download);
     }
 

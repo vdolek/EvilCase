@@ -12,6 +12,8 @@ public static class FileProblems
 
     public const string LinkNotFound = "File link not found";
 
+    public const string PartNotFound = "File part not found";
+
     public const string TextVersionNotFound = "Text version not found";
 
     public const string TextPageNotFound = "Text page not found";

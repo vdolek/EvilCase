@@ -102,8 +102,8 @@ public abstract class FileTextFixture : TenantFixture
         }
     }
 
-    private protected async Task<FileTextPage> Read(Guid fileId, int? version = null, int? textVersion = null, int page = 1)
+    private protected async Task<FileTextPage> Read(Guid fileId, int? version = null, int? textVersion = null, int page = 1, string part = "")
     {
-        return UnionAssert.Holds<FileTextPage>(await this.Reader.ReadFileText(fileId, version, textVersion, page, CancellationToken.None));
+        return UnionAssert.Holds<FileTextPage>(await this.Reader.ReadFileText(fileId, version, part, textVersion, page, CancellationToken.None));
     }
 }

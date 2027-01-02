@@ -29,7 +29,8 @@ internal static class FileTools
     [McpServerTool(Name = "read_file_text", ReadOnly = true, OpenWorld = false)]
     [Description(
         "Reads the stored text of a file version: the content of a text format (txt, csv, md, json, xml, html, yaml, log) as it is, "
-            + "a DOCX and a workbook (XLSX, XLS) as Markdown. The text comes in pages of 50,000 characters with the page count and the "
+            + "a DOCX and a workbook (XLSX, XLS) as Markdown, the envelope of a data message (ZFO) and of an e-mail with its body, and "
+            + "the list of files of an archive. The files inside those have texts of their own: name the part from list_file_texts. The text comes in pages of 50,000 characters with the page count and the "
             + "total length; read the next page until the last. A text that is not made yet, is missing or cannot be read is an error "
             + "that says why. textVersion tells where the text comes from.")]
     public static async Task<FileTextPage> ReadFileText(
@@ -37,9 +38,10 @@ internal static class FileTools
         [Description("The file.")] Guid fileId,
         [Description("The version; the current one where omitted.")] int? version,
         [Description("The page, from 1.")] int page = 1,
+        [Description("The part inside the file, as list_file_texts names it; the file itself where omitted.")] string? part = null,
         CancellationToken token = default)
     {
-        var result = await reader.ReadFileText(fileId, version, textVersion: null, page, token);
+        var result = await reader.ReadFileText(fileId, version, part ?? "", textVersion: null, page, token);
 
         return result switch
         {
@@ -48,6 +50,21 @@ internal static class FileTools
             FileTextFailure failure => throw McpProblem.Of(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
+    }
+
+    [McpServerTool(Name = "list_file_texts", ReadOnly = true, OpenWorld = false)]
+    [Description(
+        "Lists the text of a file version and of every file inside it: the attachments of a data message or an e-mail, the files of "
+            + "an archive and the file a signature carries, up to three levels deep. Each item carries its part (pass it to "
+            + "read_file_text and create_file_download_link as it is), name, size, PDF page count and the state of its text; "
+            + "isTextMissing marks a text that is missing. Where isUnpacked is false, more parts may come; list again later.")]
+    public static async Task<FileTextListResponse> ListFileTexts(
+        IFileTextReader reader,
+        [Description("The file.")] Guid fileId,
+        [Description("The version; the current one where omitted.")] int? version = null,
+        CancellationToken token = default)
+    {
+        return await reader.ListFileTexts(fileId, version, token) ?? throw McpProblem.Of(version is null ? FileProblems.NotFound : FileProblems.VersionNotFound);
     }
 
     [McpServerTool(Name = "rename_file", Destructive = false, OpenWorld = false)]

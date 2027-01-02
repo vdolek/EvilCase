@@ -15,6 +15,16 @@ internal sealed record FileTextOutcome
 
     public int? PageCount { get; init; }
 
+    /// <summary>
+    /// The files the container carries, each to get a text of its own.
+    /// </summary>
+    public IReadOnlyList<FilePart> Parts { get; init; } = [];
+
+    /// <summary>
+    /// The files of the container past the limits.
+    /// </summary>
+    public int LeftOutParts { get; init; }
+
     public static FileTextOutcome Done(string text)
     {
         return new FileTextOutcome { State = FileTextState.Done, Text = text };

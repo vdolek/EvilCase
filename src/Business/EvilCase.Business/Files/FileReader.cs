@@ -1,6 +1,7 @@
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files.Signatures;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Files;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,34 @@ internal sealed class FileReader(IDbSession dbSession, IFileBlobStore blobStore)
             FileName = fileVersion.FileAsset!.FileName,
             MediaType = fileVersion.MediaType ?? DefaultMediaType,
             Content = content,
+        };
+    }
+
+    public async Task<FileDownload?> OpenFilePart(Guid fileId, int? version, string part, CancellationToken token)
+    {
+        var context = dbSession.Current;
+
+        var fileVersion = await context.FileVersions.ReadFileVersion(fileId, version, token);
+        if (fileVersion is null)
+            return null;
+
+        // Only a part within the limits is listed, so nothing else is unpacked.
+        var isListed = await context.FileTexts
+            .OfVersion(fileVersion.Id)
+            .OfPart(part)
+            .AnyAsync(token);
+
+        if (!isListed || await blobStore.ReadFileBlobBytes(fileVersion.StoragePath, fileVersion.SizeBytes, token) is not { } content)
+            return null;
+
+        if (FileContainer.ReadPartOrDefault(fileVersion.FileAsset!.FileName, content, part) is not { } found)
+            return null;
+
+        return new FileDownload
+        {
+            FileName = found.FileName,
+            MediaType = DefaultMediaType,
+            Content = new MemoryStream(found.Content, writable: false),
         };
     }
 

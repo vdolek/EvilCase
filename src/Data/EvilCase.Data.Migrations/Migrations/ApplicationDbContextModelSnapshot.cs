@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20270102140118_FileTexts";
+        public override string LastMigrationId => "20270102143121_FileTextParts";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -470,6 +470,10 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<FileLinkKind>("Kind")
                         .HasColumnType("\"FileLinkKind\"");
 
+                    b.Property<string>("Part")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
                     b.Property<string>("SecretHash")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -525,8 +529,14 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<Guid>("FileVersionId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsContainer")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("LeasedUntil")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LeftOutParts")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("NextAttempt")
                         .HasColumnType("timestamp with time zone");
@@ -538,6 +548,13 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .IsRequired()
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("PartName")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<long?>("PartSizeBytes")
+                        .HasColumnType("bigint");
 
                     b.Property<FileTextReason?>("Reason")
                         .HasColumnType("\"FileTextReason\"");
@@ -559,10 +576,11 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
 
                     b.HasIndex("FileVersionId");
 
-                    b.HasIndex("NextAttempt")
-                        .HasFilter("\"State\" = 'Pending'");
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("IsContainer", "NextAttempt")
+                        .IsDescending(true, false)
+                        .HasFilter("\"State\" = 'Pending'");
 
                     b.HasIndex("TenantId", "FileVersionId", "Part")
                         .IsUnique();
