@@ -3,6 +3,7 @@ using EvilBrains.EvilCase.Api.Contract.Contacts;
 using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Models;
 using EvilBrains.EvilCase.Domain.Acts;
+using EvilBrains.EvilCase.Formats;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
 

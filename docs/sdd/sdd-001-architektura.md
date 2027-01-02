@@ -51,6 +51,7 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 | `Common/EvilCase.Ai` | poskytovatelé AI modelů a jejich ceník; uzavřený modul za `IAiGateway` |
 | `Common/EvilCase.Auth` | autentizace; uzavřený modul za `IAuthService` a `IApiTokenService` |
 | `Common/EvilCase.Files` | souborové úložiště; uzavřený modul za `IFileBlobStore` |
+| `Common/EvilCase.Formats` | čtení formátů souborů: datová zpráva, e-mail, archiv, sešit, podepsaný soubor |
 | `Common/EvilCase.Analyzers` | analyzéry konvencí kódu |
 | `Tests/EvilCase.Tests` | testy aplikace (SDD-003) |
 
@@ -59,9 +60,10 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 ```
 Host → Api, App, Business, Ai, Auth, Files, Data, Data.Migrations
 App → Api.Client → (HTTP) → Api → Business → Data
+App → Formats
 Api → Auth → Data ← Data.Migrations
 Business → Files, Ai
-Host, App, Api.Client, Api, Business, Auth → Api.Contract
+Host, App, Api.Client, Api, Business, Auth, Formats → Api.Contract
 App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract → Domain
 ```
 
@@ -77,6 +79,7 @@ App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract �
   API tokenem a zápis i čtení `__Host-` cookie. Files zná jen Host a Business; ven vede jen
   úložiště obsahu souborů (`IFileBlobStore`). Ai zná jen Host a Business; SDK poskytovatele modelů nezná nikdo
   jiný než Ai a ven vede jen `IAiGateway` ([EC-0043](../adr/EC-0043-ai-vrstva-nad-microsoft-extensions-ai.md)).
+- `EvilCase.Formats` čte obsah souborů z bajtů v paměti. Nezná databázi, úložiště ani HTTP a běží i v prohlížeči.
 
 ### Technologie
 

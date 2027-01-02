@@ -1,0 +1,23 @@
+namespace EvilBrains.EvilCase.Formats;
+
+/// <summary>
+/// An ISDS data message or delivery receipt as the preview shows it.
+/// </summary>
+public sealed record DataMessage(
+    DataMessageKind Kind,
+    string Subject,
+    DataMessageParty Sender,
+    DataMessageParty Recipient,
+    string SenderRefNumber,
+    string SenderIdent,
+    string RecipientRefNumber,
+    string RecipientIdent,
+    string ToHands,
+    string LegalTitle,
+    bool PersonalDelivery,
+    bool SubstituteDeliveryExcluded,
+    string MessageId,
+    DateTimeOffset? Delivered,
+    DateTimeOffset? Accepted,
+    IReadOnlyList<DataMessageAttachment> Attachments,
+    IReadOnlyList<DataMessageEvent> Events);
