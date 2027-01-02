@@ -27,6 +27,7 @@ import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import type { Command } from '@milkdown/kit/prose/state';
 import type { EditorView } from '@milkdown/kit/prose/view';
 import { showProperties } from './properties.js';
+import { openPages } from './transcript.js';
 import type { Transcript } from './shared.js';
 import type { Match } from '../../js/text-search.js';
 
@@ -244,6 +245,7 @@ export async function createMarkdown(
 
     state.commands = manager;
     state.view = view;
+    if (transcript && state.editable) openPages(view);
     // Plugins have settled the document by now; a change is what comes after.
     state.initial = view.state.doc;
     // The read-only view is a document, not a text field.
@@ -261,6 +263,7 @@ export async function createMarkdown(
             state.editable = true;
             view.setProps({});
             markBoxes();
+            if (transcript) openPages(view);
             state.initial = view.state.doc;
             report(true);
             view.focus();

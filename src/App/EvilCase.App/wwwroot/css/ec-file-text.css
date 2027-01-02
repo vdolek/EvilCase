@@ -125,6 +125,10 @@
     }
 }
 
+.ec-markdown-editing .ec-markdown-page-action {
+    display: none;
+}
+
 .ec-markdown-page-action {
     display: flex;
     align-items: center;
