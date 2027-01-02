@@ -106,6 +106,7 @@ Oblast určuje téma rozhodnutí, ne místo, kde se projeví:
 | [EC-0048](EC-0048-ulozeny-text-verzi-souboru.md) | Text každé verze souboru je uložený v databázi, má vlastní verze a vzniká na pozadí z fronty v PostgreSQL | Data | 2027-01-02 | Platí |
 | [EC-0049](EC-0049-testovani-ai.md) | AI se v CI testuje se skriptovaným modelem, kvalita se měří ručně skutečným | Testování a kvalita | 2027-01-02 | Platí |
 | [EC-0050](EC-0050-prepis-modelem.md) | PDF a obrázky přepisuje model po stranách, výchozí je silný; strany pro něj připravuje PdfPig a Magick.NET | Data | 2027-01-02 | Platí |
+| [EC-0051](EC-0051-ochrana-pred-pokyny-pro-ai.md) | Před pokyny pro AI v dokumentech chrání vrstvy; model, který dokument čte, nemá nástroje, a podezřelý text nese značku | Bezpečnost a přihlášení | 2027-01-02 | Platí |
 
 ### Zrušená a nahrazená
 

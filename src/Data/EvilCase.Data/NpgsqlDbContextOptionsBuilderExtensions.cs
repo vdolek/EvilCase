@@ -51,6 +51,7 @@ public static class NpgsqlDbContextOptionsBuilderExtensions
         builder.MapEnum<ContactKind>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<FileLinkKind>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<FileTextReason>(nameTranslator: EnumNameTranslator);
+        builder.MapEnum<FileTextScreening>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<FileTextSource>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<FileTextState>(nameTranslator: EnumNameTranslator);
         builder.MapEnum<LabelColor>(nameTranslator: EnumNameTranslator);

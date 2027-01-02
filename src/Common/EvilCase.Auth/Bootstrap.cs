@@ -68,6 +68,11 @@ public static class Bootstrap
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(AdminPolicy.Name, static policy => policy.RequireRole(nameof(UserRole.Admin)))
             .AddPolicy(
+                SignedInUserPolicy.Name,
+                static policy => policy
+                    .RequireAuthenticatedUser()
+                    .RequireAssertion(static context => !context.User.HasClaim(static claim => string.Equals(claim.Type, AuthClaims.ApiTokenId, StringComparison.Ordinal))))
+            .AddPolicy(
                 ApiTokenPolicy.Name,
                 static policy => policy
                     .AddAuthenticationSchemes(ApiTokenAuthenticationHandler.SchemeName)

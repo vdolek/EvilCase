@@ -43,7 +43,7 @@ internal static class FileTextRuns
             return;
 
         if (outcome.Wording is { } wording)
-            await context.AddWording(text.Id, text.Page is { } page ? await context.InCurrentText(text.Id, page, wording, token) : wording, token);
+            await context.AddWording(text.Id, text.Page is { } page ? await context.InCurrentText(text.Id, page, wording, token) : wording, now, token);
 
         await context.AddParts(text, outcome.Parts, now, token);
         await context.SaveChangesAsync(token);

@@ -41,6 +41,11 @@ public sealed record FileTextListItem
     public int? Length { get; init; }
 
     /// <summary>
+    /// Why the current text is flagged as giving instructions to an AI; null where it is not.
+    /// </summary>
+    public string? FlagReason { get; init; }
+
+    /// <summary>
     /// The files in a container that got no text because they are past the limits.
     /// </summary>
     public int LeftOutParts { get; init; }

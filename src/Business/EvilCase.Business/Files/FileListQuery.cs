@@ -73,6 +73,13 @@ internal static class FileListQuery
                         ? FileTextFormats.Patterns.Any(pattern => EF.Functions.ILike(file.FileName, pattern))
                         : version.Texts.Any(static text => text.State == FileTextState.NotTranscribed || text.State == FileTextState.Unreadable || text.FailedPages > 0))
                     .First(),
+                IsFlagged = file.Versions
+                    .OrderByDescending(static version => version.Number)
+                    .Select(static version => version.Texts.Any(static text => text.Versions
+                        .OrderByDescending(static wording => wording.Number)
+                        .Select(static wording => wording.Screening)
+                        .FirstOrDefault() == FileTextScreening.Flagged))
+                    .First(),
                 TextState = file.Versions
                     .OrderByDescending(static version => version.Number)
                     .Select(static version => version.Texts

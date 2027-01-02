@@ -1,3 +1,4 @@
+using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Files;
 
@@ -22,4 +23,10 @@ public interface IFileTextWriter
     /// Stores an older wording of the current version again as its newest one, with the source it has.
     /// </summary>
     public Task<FileTextWriteResult> RestoreFileText(Guid fileId, string part, int textVersion, CancellationToken token);
+
+    /// <summary>
+    /// Takes the flag for instructions meant for an AI away from the text of the current version, or of the part inside it. Not
+    /// found where the wording of the number is no longer the current one, so that nobody clears a text they have not seen.
+    /// </summary>
+    public Task<DeleteOutcome> RemoveFlag(Guid fileId, string part, int textVersion, CancellationToken token);
 }

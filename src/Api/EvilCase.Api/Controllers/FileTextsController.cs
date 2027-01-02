@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Problems;
+using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Domain.Ai;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -118,5 +120,22 @@ public class FileTextsController : ControllerBase
         [FromServices] IFileTextWriter texts, [FromRoute] Guid fileId, [FromRoute] int number, [FromQuery] string? part, CancellationToken token)
     {
         return this.Answer(fileId, part, await texts.RestoreFileText(fileId, part ?? "", number, token));
+    }
+
+    /// <summary>
+    /// Takes the flag for instructions meant for an AI away from the current text of the current file version: a false alarm. textVersion is
+    /// the number of that text; where a newer one came since, nothing is found.
+    /// </summary>
+    [HttpDelete("flag")]
+    [Authorize(SignedInUserPolicy.Name)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult> RemoveFileTextFlag(
+        [FromServices] IFileTextWriter texts, [FromRoute] Guid fileId, [FromQuery] string? part, [FromQuery] int textVersion, CancellationToken token)
+    {
+        var problem = OutcomeProblems.Of(await texts.RemoveFlag(fileId, part ?? "", textVersion, token), FileProblems.FlagNotFound);
+
+        return problem is null ? this.NoContent() : this.Problem(problem);
     }
 }

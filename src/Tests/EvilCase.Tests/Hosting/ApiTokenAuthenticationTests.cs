@@ -4,6 +4,7 @@ using EvilBrains.EvilCase.Api.Contract.Cases;
 using EvilBrains.EvilCase.Auth;
 using EvilBrains.EvilCase.Business.Cases;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Labels;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.ApiTokens;
@@ -44,10 +45,16 @@ public class ApiTokenAuthenticationTests
             .DeleteLabel(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns(DeleteOutcome.Deleted);
 
+        var texts = Substitute.For<IFileTextWriter>();
+        texts
+            .RemoveFlag(Arg.Any<Guid>(), Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(DeleteOutcome.Deleted);
+
         this.host = new EvilCaseHost(configureServices: services =>
         {
             services.AddSingleton<IApiTokenStore>(this.store);
             services.AddSingleton(labels);
+            services.AddSingleton(texts);
 
             // Records the tenant the request runs under when the reader is asked.
             services.AddScoped(provider =>
@@ -172,6 +179,21 @@ public class ApiTokenAuthenticationTests
         using var response = await this.Send(new HttpMethod(method), path, secret);
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), "token management, /api/auth and /api/ai stay cookie sessions only");
+    }
+
+    [Test]
+    public async Task OnlyASignedInUserTakesAFlagAway()
+    {
+        var path = $"/api/files/{Guid.CreateVersion7()}/text/flag?textVersion=1";
+
+        using var token = await this.Send(HttpMethod.Delete, path, this.store.Issue(this.user, ApiTokenScope.ReadWrite));
+        using var signedIn = await this.Send(HttpMethod.Delete, path, secret: null, TestTokens.TokenFrom(this.host));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(token.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), "an agent that read a planted instruction would clear the warning about it");
+            Assert.That(signedIn.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+        }
     }
 
     [Test]

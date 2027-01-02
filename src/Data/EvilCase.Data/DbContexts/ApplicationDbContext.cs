@@ -316,6 +316,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany(static text => text.Versions)
             .HasForeignKey(static version => version.FileTextId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<FileTextVersion>()
+            .HasOne(typeof(User))
+            .WithMany()
+            .HasForeignKey(nameof(FileTextVersion.FlagRemovedBy))
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // The queue of the check.
+        modelBuilder.Entity<FileTextVersion>()
+            .HasIndex(static version => version.ScreeningDue)
+            .HasFilter(@"""Screening"" = 'Pending'");
     }
 
     private static void ConfigureComments(ModelBuilder modelBuilder)

@@ -206,6 +206,7 @@ internal sealed class FileTextReader(IDbSession dbSession, IAiGateway gateway) :
                     PdfPageCount = row.Text.PageCount,
                     Source = row.Source,
                     Length = row.Length,
+                    FlagReason = row.FlagReason,
                     LeftOutParts = row.Text.LeftOutParts,
                 }),
         ];

@@ -51,7 +51,7 @@ internal sealed class AiSettingsWriter(
                 .SetProperty(static row => row.IsScreeningEnabled, request.IsScreeningEnabled),
             token);
 
-        await texts.ResumeTranscriptions(token);
+        await texts.ResumeModelWork(token);
         await transaction.CommitAsync(token);
 
         return AiSettingsUpdateOutcome.Updated;
@@ -91,7 +91,7 @@ internal sealed class AiSettingsWriter(
                 .SetProperty(static row => row.ProviderStop, (AiProviderStop?)null),
             token);
 
-        await texts.ResumeTranscriptions(token);
+        await texts.ResumeModelWork(token);
         await transaction.CommitAsync(token);
 
         return AiKeySaveOutcome.Saved;

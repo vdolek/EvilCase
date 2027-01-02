@@ -12,7 +12,10 @@ namespace EvilBrains.EvilCase.Api.Mcp;
 internal static class FileTools
 {
     [McpServerTool(Name = "list_act_files", ReadOnly = true, OpenWorld = false)]
-    [Description("Lists the files of an act in upload order, each with its current version, whether it is the main file and the signature file that signs it.")]
+    [Description(
+        "Lists the files of an act in upload order, each with its current version, whether it is the main file and the signature "
+            + "file that signs it. isTextMissing and isFlagged speak of its text and of those of the parts inside it: one is missing, "
+            + "or gives instructions to an AI.")]
     public static async Task<FileListResponse> ListActFiles(IFileReader files, [Description("The act.")] Guid actId, CancellationToken token)
     {
         return await files.ListActFiles(actId, token) ?? throw McpProblem.Of(ActProblems.NotFound);

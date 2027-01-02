@@ -24,4 +24,10 @@ public sealed record FileTextVersionItem
     public required DateTime Created { get; init; }
 
     public required string AuthorEmail { get; init; }
+
+    /// <summary>
+    /// Why the text is flagged as giving instructions to an AI; null where it is not. The flag is only a signal: the check can
+    /// miss an instruction, may not have come yet, or be off.
+    /// </summary>
+    public string? FlagReason { get; init; }
 }

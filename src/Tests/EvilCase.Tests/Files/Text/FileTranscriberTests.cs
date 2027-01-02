@@ -230,7 +230,7 @@ public class FileTranscriberTests : FileTextFixture
         var asked = this.Model.Pages.Count;
 
         this.Model.Answer = static (_, _) => PageModel.Text("text");
-        await this.Queue.ResumeTranscriptions(CancellationToken.None);
+        await this.Queue.ResumeModelWork(CancellationToken.None);
         await this.RunWorker();
 
         using (Assert.EnterMultipleScope())

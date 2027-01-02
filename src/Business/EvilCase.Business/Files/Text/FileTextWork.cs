@@ -1,7 +1,7 @@
 namespace EvilBrains.EvilCase.Business.Files.Text;
 
 /// <summary>
-/// The two queues in FileTexts, so that nothing waits for a model but what only a model reads.
+/// The queues, so that nothing waits for a model but what only a model does.
 /// </summary>
 internal enum FileTextWork
 {
@@ -11,4 +11,9 @@ internal enum FileTextWork
     Conversion = 0,
 
     Transcription = 1,
+
+    /// <summary>
+    /// A model checks a wording for instructions meant for an AI.
+    /// </summary>
+    Screening = 2,
 }
