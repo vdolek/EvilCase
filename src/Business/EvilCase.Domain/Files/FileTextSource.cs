@@ -13,4 +13,14 @@ public enum FileTextSource
     /// The content of a text file, or a document the application converted by code.
     /// </summary>
     File = 0,
+
+    /// <summary>
+    /// A user wrote or corrected it in the application.
+    /// </summary>
+    Manual = 1,
+
+    /// <summary>
+    /// An API token supplied it.
+    /// </summary>
+    Api = 2,
 }

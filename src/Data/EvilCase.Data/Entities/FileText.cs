@@ -57,6 +57,11 @@ public sealed record FileText : IUserOwnedEntity
     public int? PageCount { get; init; }
 
     /// <summary>
+    /// The upload asked that no model makes this text or the text of a part inside.
+    /// </summary>
+    public bool WithoutModel { get; init; }
+
+    /// <summary>
     /// The attempts of the current run, the one under way included.
     /// </summary>
     public int Attempts { get; init; }

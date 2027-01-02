@@ -1,4 +1,5 @@
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Files;
 using Microsoft.EntityFrameworkCore;
@@ -84,50 +85,129 @@ internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
         var rows = await context.FileTexts
             .AsNoTracking()
             .OfVersion(fileVersion.Id)
-            .Select(static text => new
-            {
-                Text = text,
-                Current = text.Versions
-                    .OrderByDescending(static wording => wording.Number)
-                    .Select(static wording => new { wording.Source, wording.Length })
-                    .FirstOrDefault(),
-            })
+            .AsRows()
             .ToListAsync(token);
-
-        if (rows.Count == 0)
-        {
-            var (state, reason) = WithoutRow(fileName);
-
-            return new FileTextListResponse
-            {
-                Version = fileVersion.Number,
-                IsUnpacked = !FileTextFormats.IsContainer(fileName),
-                Items = [new FileTextListItem { Part = "", Name = fileName, SizeBytes = fileVersion.SizeBytes, State = state, Reason = reason, IsTextMissing = IsMissing(state) }],
-            };
-        }
-
-        var items = rows
-            .OrderBy(static row => FilePartPath.Numbers(row.Text.Part), PartOrder)
-            .Select(row => new FileTextListItem
-            {
-                Part = row.Text.Part,
-                Name = row.Text.PartName ?? fileName,
-                SizeBytes = row.Text.PartSizeBytes ?? fileVersion.SizeBytes,
-                State = row.Text.State,
-                Reason = row.Text.Reason,
-                IsTextMissing = IsMissing(row.Text.State),
-                PdfPageCount = row.Text.PageCount,
-                Source = row.Current?.Source,
-                Length = row.Current?.Length,
-                LeftOutParts = row.Text.LeftOutParts,
-            });
 
         return new FileTextListResponse
         {
             Version = fileVersion.Number,
-            IsUnpacked = !rows.Exists(static row => row.Text is { IsContainer: true, State: FileTextState.Pending }),
-            Items = [.. items],
+            IsUnpacked = rows.Count == 0
+                ? !FileTextFormats.IsContainer(fileName)
+                : !rows.Exists(static row => row.Text is { IsContainer: true, State: FileTextState.Pending }),
+            Items = Items(rows, fileName, fileVersion.SizeBytes),
         };
+    }
+
+    public async Task<FileTextVersionListResult> ListFileTextVersions(Guid fileId, int? version, string part, CancellationToken token)
+    {
+        var context = dbSession.Current;
+
+        if (await context.FileVersions.ReadFileVersion(fileId, version, token) is not { } fileVersion)
+            return FileTextFailure.FileNotFound;
+
+        var text = context.FileTexts
+            .OfVersion(fileVersion.Id)
+            .OfPart(part);
+
+        if (part.Length > 0 && !await text.AnyAsync(token))
+            return FileTextFailure.PartNotFound;
+
+        var items = await text
+            .SelectMany(static row => row.Versions)
+            .OrderByDescending(static wording => wording.Number)
+            .AsItems(context.Users)
+            .ToListAsync(token);
+
+        return new FileTextVersionListResponse { Items = items };
+    }
+
+    public async Task<MissingFileTextListResponse> ListMissingFileTexts(MissingFileTextListRequest request, CancellationToken token)
+    {
+        var context = dbSession.Current;
+
+        var files = context.FileAssets
+            .Where(file => request.CaseId == null || file.Act!.CaseId == request.CaseId)
+            .AsActFiles()
+            .Where(static file => file.File.IsTextMissing);
+
+        var total = await files.CountAsync(token);
+
+        // Ids are version 7, so their order is the one of the uploads.
+        var page = await files
+            .Join(
+                context.Acts,
+                static file => file.ActId,
+                static act => act.Id,
+                static (file, act) => new { file.File, Act = act, CaseTitle = act.Case!.Title })
+            .OrderBy(static file => file.File.FileId)
+            .InPage(request.Skip, request.Take)
+            .Select(file => new
+            {
+                file.File,
+                file.Act,
+                file.CaseTitle,
+                VersionId = context.FileVersions
+                    .Where(version => version.FileAssetId == file.File.FileId)
+                    .Where(version => version.Number == file.File.Version)
+                    .Select(static version => version.Id)
+                    .First(),
+            })
+            .ToListAsync(token);
+
+        var versionIds = page.ConvertAll(static file => file.VersionId);
+
+        var rows = await context.FileTexts
+            .AsNoTracking()
+            .Where(text => versionIds.Contains(text.FileVersionId))
+            .AsRows()
+            .ToListAsync(token);
+
+        var rowsOfVersion = rows.ToLookup(static row => row.Text.FileVersionId);
+
+        return new MissingFileTextListResponse
+        {
+            Items = page.ConvertAll(file => new MissingFileTextItem
+            {
+                FileId = file.File.FileId,
+                FileName = file.File.FileName,
+                Version = file.File.Version,
+                ActId = file.Act.Id,
+                ActTitle = file.Act.Title,
+                CaseId = file.Act.CaseId,
+                CaseTitle = file.CaseTitle,
+                Texts = [.. Items([.. rowsOfVersion[file.VersionId]], file.File.FileName, file.File.SizeBytes).Where(static item => item.IsTextMissing)],
+            }),
+            TotalCount = total,
+        };
+    }
+
+    private static IReadOnlyList<FileTextListItem> Items(IReadOnlyCollection<FileTextRow> rows, string fileName, long sizeBytes)
+    {
+        if (rows.Count == 0)
+        {
+            var (state, reason) = WithoutRow(fileName);
+
+            return [new FileTextListItem { Part = "", Name = fileName, SizeBytes = sizeBytes, State = state, Reason = reason, IsTextMissing = IsMissing(state) }];
+        }
+
+        return
+        [
+            .. rows
+                .OrderBy(static row => FilePartPath.Numbers(row.Text.Part), PartOrder)
+                .Select(row => new FileTextListItem
+                {
+                    Part = row.Text.Part,
+                    Name = row.Text.PartName ?? fileName,
+                    SizeBytes = row.Text.PartSizeBytes ?? sizeBytes,
+                    State = row.Text.State,
+                    Reason = row.Text.Reason,
+                    IsTextMissing = IsMissing(row.Text.State),
+                    PdfPageCount = row.Text.PageCount,
+                    Source = row.Source,
+                    Length = row.Length,
+                    LeftOutParts = row.Text.LeftOutParts,
+                }),
+        ];
     }
 
     private static bool IsMissing(FileTextState state)

@@ -141,24 +141,8 @@ internal sealed class FileTextProcessor(IDbSession dbSession, IFileBlobStore blo
         if (held == 0)
             return;
 
-        // The update above locks the row, so no other wording takes the next number.
-        var current = await context.FileTextVersions
-            .AsNoTracking()
-            .OfText(text.Id)
-            .Current()
-            .SingleOrDefaultAsync(token);
-
-        if (outcome.Text is { } made && !string.Equals(made, current?.Text, StringComparison.Ordinal))
-        {
-            context.FileTextVersions.Add(new FileTextVersion
-            {
-                FileTextId = text.Id,
-                Number = (current?.Number ?? 0) + 1,
-                Text = made,
-                Length = FileTextForm.Length(made),
-                Source = FileTextSource.File,
-            });
-        }
+        if (outcome.Text is { } made)
+            await context.AddWording(text.Id, made, FileTextSource.File, token);
 
         await this.AddParts(text, outcome.Parts, token);
         await context.SaveChangesAsync(token);
@@ -195,6 +179,7 @@ internal sealed class FileTextProcessor(IDbSession dbSession, IFileBlobStore blo
                 PartName = Named(part.Name),
                 PartSizeBytes = part.SizeBytes,
                 IsContainer = FileTextFormats.IsContainer(part.Name),
+                WithoutModel = container.WithoutModel,
                 NextAttempt = now,
             });
         }

@@ -52,14 +52,14 @@ internal sealed class FileWriter(
                     var file = new FileAsset { ActId = actId, FileName = upload.FileName, IsMain = !await actFiles.AnyAsync(token) };
 
                     context.FileAssets.Add(file);
-                    await this.SaveVersion(NewVersion(file.Id, 1, fileVersionId, upload.MediaType, blob), upload.FileName, token);
+                    await this.SaveVersion(NewVersion(file.Id, 1, fileVersionId, upload.MediaType, blob), upload.FileName, upload.WithoutModel, token);
 
                     await this.QueueSignatureChecks(actId, file.Id, upload.FileName, number: 1, token);
 
                     return new UploadedFile { Kind = UploadKind.Uploaded, File = await this.ReadListItem(file.Id, token) };
                 }
 
-                if (await this.SaveNextVersion(existingFileId.Value, fileVersionId, upload.MediaType, blob, token) is not { } kind)
+                if (await this.SaveNextVersion(existingFileId.Value, fileVersionId, upload.MediaType, blob, upload.WithoutModel, token) is not { } kind)
                     continue; // deleted since it was found; the next attempt stores a new file
 
                 return new UploadedFile { Kind = kind, File = await this.ReadListItem(existingFileId.Value, token) };
@@ -88,7 +88,7 @@ internal sealed class FileWriter(
         if (!FileNameRules.SameExtension(fileName, upload.FileName))
             return FileVersionUploadFailure.ExtensionMismatch;
 
-        return await this.StoreNextVersion(fileId, upload.MediaType, upload.Content, token);
+        return await this.StoreNextVersion(fileId, upload.MediaType, upload.Content, upload.WithoutModel, token);
     }
 
     public async Task<FileVersionUploadResult> RestoreFileVersion(Guid fileId, int number, CancellationToken token)
@@ -101,7 +101,13 @@ internal sealed class FileWriter(
         if (content is null)
             return FileVersionUploadFailure.VersionNotFound;
 
-        return await this.StoreNextVersion(fileId, restored.MediaType, content, token);
+        // The choice of the upload holds for its content.
+        var withoutModel = await dbSession.Current.FileTexts
+            .OfVersion(restored.Id)
+            .OfPart("")
+            .AnyAsync(static text => text.WithoutModel, token);
+
+        return await this.StoreNextVersion(fileId, restored.MediaType, content, withoutModel, token);
     }
 
     public async Task<FileVersionDeleteOutcome> DeleteFileVersion(Guid fileId, int number, CancellationToken token)
@@ -294,7 +300,7 @@ internal sealed class FileWriter(
         };
     }
 
-    private async Task<FileVersionUploadResult> StoreNextVersion(Guid fileId, string? mediaType, Stream content, CancellationToken token)
+    private async Task<FileVersionUploadResult> StoreNextVersion(Guid fileId, string? mediaType, Stream content, bool withoutModel, CancellationToken token)
     {
         var fileVersionId = Guid.CreateVersion7();
 
@@ -305,7 +311,7 @@ internal sealed class FileWriter(
         {
             try
             {
-                if (await this.SaveNextVersion(fileId, fileVersionId, mediaType, blob, token) is not { } kind)
+                if (await this.SaveNextVersion(fileId, fileVersionId, mediaType, blob, withoutModel, token) is not { } kind)
                     return FileVersionUploadFailure.FileNotFound;
 
                 return new UploadedFile { Kind = kind, File = await this.ReadListItem(fileId, token) };
@@ -321,7 +327,7 @@ internal sealed class FileWriter(
     /// Saves the blob as the file's next version, numbered after its highest; content equal to the current version saves nothing.
     /// Null where the file is gone.
     /// </summary>
-    private async Task<UploadKind?> SaveNextVersion(Guid fileId, Guid fileVersionId, string? mediaType, FileBlobInfo blob, CancellationToken token)
+    private async Task<UploadKind?> SaveNextVersion(Guid fileId, Guid fileVersionId, string? mediaType, FileBlobInfo blob, bool withoutModel, CancellationToken token)
     {
         var context = dbSession.Current;
 
@@ -334,7 +340,7 @@ internal sealed class FileWriter(
 
         var version = NewVersion(fileId, current.Number + 1, fileVersionId, mediaType, blob);
 
-        await this.SaveVersion(version, current.FileAsset!.FileName, token);
+        await this.SaveVersion(version, current.FileAsset!.FileName, withoutModel, token);
 
         await this.QueueSignatureChecks(current.FileAsset.ActId, fileId, current.FileAsset.FileName, version.Number, token);
 
@@ -344,12 +350,12 @@ internal sealed class FileWriter(
     /// <summary>
     /// Saves the version in one write with the text that waits for it, and with whatever else the context carries.
     /// </summary>
-    private async Task SaveVersion(FileVersion version, string fileName, CancellationToken token)
+    private async Task SaveVersion(FileVersion version, string fileName, bool withoutModel, CancellationToken token)
     {
         var context = dbSession.Current;
 
         context.FileVersions.Add(version);
-        await texts.AddFileText(version, fileName, token);
+        await texts.AddFileText(version, fileName, withoutModel, token);
         await context.SaveChangesAsync(token);
 
         texts.Wake();

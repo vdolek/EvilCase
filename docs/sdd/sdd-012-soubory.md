@@ -93,11 +93,24 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
   Jednotlivou verzi textu smazat nejde, smaže ji smazání verze souboru.
 - Verze souboru s obsahem shodným s některou starší verzí téhož souboru převezme její stav a platný
   text.
+- Zdroj verze textu je soubor (převod kódem nebo obsah textového souboru), ruční úprava, nebo
+  dodání API tokenem.
+- Text aktuální verze souboru i její části jde napsat, upravit a dodat hotový; vznikne nová verze
+  textu. Text má nejvýš 2 miliony znaků, drží formu přepisu a uloží se bez BOM a s konci řádků LF.
+  Odmítne se text textového souboru (platí jeho obsah) a text souboru, jehož části se teprve
+  rozbalují. Kdo uvede verzi souboru, které text patří, dostane odmítnutí, když už není aktuální.
+- Souběh úprav se nehlídá: platí poslední uložení, starší zůstává v historii.
+- Vrácení starší verze textu založí novou verzi se stejným textem a zdrojem.
+- Uložený text zastaví rozpracované vytvoření textu.
+- Upload souboru a verze smí říct, že text nemá vytvořit model; platí to i pro části a pro vrácenou verzi. Kdo nahrává,
+  text dodá sám.
+- Výpis souborů bez přepisu vrací soubory celého tenantu, nebo jednoho spisu, s úkonem, spisem
+  a texty, které chybí.
 - Text aktuální verze jde nechat vytvořit znovu. Stejný výsledek novou verzi textu nezaloží
   a neúspěch dosavadní text nechá a uloží k němu důvod. Text, který mezitím vznikl jinak, má přednost
   před rozpracovaným.
-- Text se čte po stránkách po 50 000 znacích. Číst ho a nechat vytvořit znovu smí kdokoli z tenantu,
-  API token jen pro čtení ho jen čte.
+- Text se čte po stránkách po 50 000 znacích. Číst ho, psát, vrátit jeho verzi a nechat ho vytvořit
+  znovu smí kdokoli z tenantu, API token jen pro čtení ho jen čte.
 - Výpis souborů úkonu říká, že souboru přepis chybí: text aktuální verze je ve stavu Nepřepsáno nebo
   Nelze přečíst. Karta souborů to neukazuje.
 - Přejmenování na jiný formát nechá vytvořit texty těch verzí, které žádný nemají.

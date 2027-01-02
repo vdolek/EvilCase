@@ -65,7 +65,7 @@ public abstract class FileTextFixture : TenantFixture
 
         this.Writer = new FileWriter(
             this.Tenant.Session, this.Blobs, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), queue, NullLogger<FileWriter>.Instance);
-        this.Texts = new FileTextWriter(this.Tenant.Session, queue, this.Tenant.UserContext, this.Time);
+        this.Texts = new FileTextWriter(this.Tenant.Session, queue, this.Blobs, this.Tenant.UserContext, this.Time);
         this.Reader = new FileTextReader(this.Tenant.Session);
         this.Act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
     }
@@ -77,11 +77,11 @@ public abstract class FileTextFixture : TenantFixture
         await this.services.DisposeAsync();
     }
 
-    private protected async Task<FileListItem> Upload(string fileName, byte[] content)
+    private protected async Task<FileListItem> Upload(string fileName, byte[] content, bool withoutModel = false)
     {
         await using var stream = new MemoryStream(content, writable: false);
 
-        var result = await this.Writer.UploadActFile(this.Act.Id, new FileUpload { FileName = fileName, MediaType = null, Content = stream }, CancellationToken.None);
+        var result = await this.Writer.UploadActFile(this.Act.Id, new FileUpload { FileName = fileName, MediaType = null, Content = stream, WithoutModel = withoutModel }, CancellationToken.None);
 
         return UnionAssert.Holds<UploadedFile>(result).File;
     }

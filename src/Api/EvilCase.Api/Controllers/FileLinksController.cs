@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using System.Text;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Links;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
@@ -81,15 +83,60 @@ public class FileLinksController : ControllerBase
 
         using var entered = userContext.Enter(link.TenantId, link.UserId);
 
-        var upload = new FileUpload { FileName = storedName, MediaType = mediaType, Content = this.Request.Body };
+        var upload = new FileUpload { FileName = storedName, MediaType = mediaType, Content = this.Request.Body, WithoutModel = link.WithoutModel };
 
         return link.Kind switch
         {
             FileLinkKind.ActUpload => this.Answer(await writer.UploadActFile(link.TargetId, upload, token)),
             FileLinkKind.VersionUpload => this.Answer(await writer.UploadFileVersion(link.TargetId, upload, token)),
-            FileLinkKind.Download or FileLinkKind.SignedRevisionDownload => throw new UnreachableException(),
+            FileLinkKind.Download or FileLinkKind.SignedRevisionDownload or FileLinkKind.TextUpload => throw new UnreachableException(),
             _ => throw new UnreachableException(),
         };
+    }
+
+    /// <summary>
+    /// The body is the text itself in UTF-8.
+    /// </summary>
+    [HttpPut("text")]
+    [RequestSizeLimit(FileLimits.MaxTextBytes)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
+    public async Task<ActionResult<FileTextVersionItem>> UploadLinkedFileText(
+        [FromServices] IFileLinkWriter links,
+        [FromServices] IFileTextWriter texts,
+        [FromServices] IUserContext userContext,
+        [FromQuery(Name = FileLinkRoute.SecretParameter)] string secret,
+        CancellationToken token)
+    {
+        if (this.Request.ContentLength > FileLimits.MaxTextBytes)
+            return this.Problem(new ApiProblem(StatusCodes.Status413PayloadTooLarge, "Text too large", "The text exceeds the limit."));
+
+        if (await links.ConsumeFileLink(secret, token) is not ConsumedFileLink { Kind: FileLinkKind.TextUpload } link)
+            return this.LinkNotFoundProblem();
+
+        this.LogLink(link);
+
+        // An invalid byte reads as U+FFFD, which the original would not have.
+        using var reader = new StreamReader(this.Request.Body, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true), detectEncodingFromByteOrderMarks: false);
+
+        string text;
+
+        try
+        {
+            text = await reader.ReadToEndAsync(token);
+        }
+        catch (DecoderFallbackException)
+        {
+            return this.Problem(OutcomeProblems.Of(new FileTextFormProblem(FileTextFormFailure.InvalidCharacter, PageCount: null)));
+        }
+
+        using var entered = userContext.Enter(link.TenantId, link.UserId);
+
+        return this.Answer(link.TargetId, link.Part, await texts.WriteFileText(link.TargetId, link.Version, link.Part ?? "", text, FileTextSource.Api, token));
     }
 
     /// <summary>

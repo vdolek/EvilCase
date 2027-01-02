@@ -18,9 +18,21 @@ public static class FileProblems
 
     public const string TextPageNotFound = "Text page not found";
 
+    public const string VersionNotCurrent = "File version not current";
+
+    public const string TextFile = "Text file";
+
+    public const string NotUnpacked = "File not unpacked";
+
     public const string LastVersionDetail = "The only version of a file is deleted only with the file.";
 
     public const string NameTakenDetail = "Another file of the act already carries the name.";
+
+    public const string VersionNotCurrentDetail = "Only the text of the current version is written; the file has a newer one.";
+
+    public const string TextFileDetail = "The text of a text file is its content: have it made, or upload a new version of the file.";
+
+    public const string NotUnpackedDetail = "The files inside are not listed yet. Wait for the text being made, or have it made first.";
 
     public const string ExtensionMismatchDetail = "The new version must keep the extension of the file.";
 }

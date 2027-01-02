@@ -43,7 +43,7 @@ public class FileLinkWriterTests : TenantFixture
     public async Task ALinkIsSpentByItsFirstUse()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
-        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(FileLinkKind.ActUpload, act.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None));
+        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = act.Id }, this.apiToken.Id, CancellationToken.None));
 
         await using var anonymous = TestDatabase.CreateMigrated(new StubUserContext());
         var anonymousWriter = this.WriterOn(anonymous);
@@ -66,7 +66,7 @@ public class FileLinkWriterTests : TenantFixture
     public async Task TwoUsesAtOnceSpendTheLinkOnce()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
-        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(FileLinkKind.ActUpload, act.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None));
+        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = act.Id }, this.apiToken.Id, CancellationToken.None));
 
         await using var one = TestDatabase.CreateMigrated(new StubUserContext());
         await using var two = TestDatabase.CreateMigrated(new StubUserContext());
@@ -82,7 +82,7 @@ public class FileLinkWriterTests : TenantFixture
     public async Task AnExpiredLinkIsRefused()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
-        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(FileLinkKind.ActUpload, act.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None));
+        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = act.Id }, this.apiToken.Id, CancellationToken.None));
 
         this.time.Advance(TimeSpan.FromMinutes(10));
         var used = await this.writer.ConsumeFileLink(created.Secret, CancellationToken.None);
@@ -94,9 +94,9 @@ public class FileLinkWriterTests : TenantFixture
     public async Task TheCleanupRemovesOnlyExpiredLinks()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
-        var older = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(FileLinkKind.ActUpload, act.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None));
+        var older = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = act.Id }, this.apiToken.Id, CancellationToken.None));
         this.time.Advance(TimeSpan.FromMinutes(6));
-        var newer = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(FileLinkKind.ActUpload, act.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None));
+        var newer = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = act.Id }, this.apiToken.Id, CancellationToken.None));
         this.time.Advance(TimeSpan.FromMinutes(5));
 
         await this.writer.DeleteExpiredFileLinks(CancellationToken.None);
@@ -120,7 +120,7 @@ public class FileLinkWriterTests : TenantFixture
         await using var other = await TestTenant.Create();
         var otherAct = await other.AddAct(await other.AddCase(Day), Day);
 
-        var created = await this.writer.CreateFileLink(FileLinkKind.ActUpload, otherAct.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None);
+        var created = await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = otherAct.Id }, this.apiToken.Id, CancellationToken.None);
         var stored = await this.Tenant.Context.FileLinks.CountAsync(link => link.TargetId == otherAct.Id);
 
         using (Assert.EnterMultipleScope())
@@ -136,7 +136,7 @@ public class FileLinkWriterTests : TenantFixture
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
         var file = await this.Tenant.AddActFile(act);
 
-        var created = await this.writer.CreateFileLink(FileLinkKind.Download, file.Id, version: 2, signature: null, part: null, this.apiToken.Id, CancellationToken.None);
+        var created = await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.Download, TargetId = file.Id, Version = 2 }, this.apiToken.Id, CancellationToken.None);
 
         Assert.That(created.Value, Is.EqualTo(FileLinkCreateFailure.TargetNotFound));
     }
@@ -151,8 +151,8 @@ public class FileLinkWriterTests : TenantFixture
         await this.Tenant.Context.SaveChangesAsync();
 
         var created = UnionAssert.Holds<CreatedFileLink>(
-            await this.writer.CreateFileLink(FileLinkKind.Download, file.Id, version: null, signature: null, part: "2/1", this.apiToken.Id, CancellationToken.None));
-        var refused = await this.writer.CreateFileLink(FileLinkKind.Download, file.Id, version: null, signature: null, part: "2/2", this.apiToken.Id, CancellationToken.None);
+            await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.Download, TargetId = file.Id, Part = "2/1" }, this.apiToken.Id, CancellationToken.None));
+        var refused = await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.Download, TargetId = file.Id, Part = "2/2" }, this.apiToken.Id, CancellationToken.None);
 
         await using var anonymous = TestDatabase.CreateMigrated(new StubUserContext());
         var consumed = UnionAssert.Holds<ConsumedFileLink>(await this.WriterOn(anonymous).ConsumeFileLink(created.Secret, CancellationToken.None));
@@ -165,12 +165,26 @@ public class FileLinkWriterTests : TenantFixture
     }
 
     [Test]
+    public async Task ATextUploadLinkHoldsTheVersionCurrentWhenItWasMade()
+    {
+        var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
+        var file = await this.Tenant.AddActFile(act);
+        var created = UnionAssert.Holds<CreatedFileLink>(
+            await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.TextUpload, TargetId = file.Id }, this.apiToken.Id, CancellationToken.None));
+
+        await using var anonymous = TestDatabase.CreateMigrated(new StubUserContext());
+        var consumed = UnionAssert.Holds<ConsumedFileLink>(await this.WriterOn(anonymous).ConsumeFileLink(created.Secret, CancellationToken.None));
+
+        Assert.That((consumed.Kind, consumed.Version, consumed.Part), Is.EqualTo((FileLinkKind.TextUpload, (int?)1, (string?)null)), "a text is never stored with a version it was not made from");
+    }
+
+    [Test]
     public async Task ASignedRevisionDownloadLinkKeepsItsVersionAndSignature()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
         var file = await this.Tenant.AddActFile(act, "Smlouva.pdf");
         var created = UnionAssert.Holds<CreatedFileLink>(
-            await this.writer.CreateFileLink(FileLinkKind.SignedRevisionDownload, file.Id, version: 1, signature: 2, part: null, this.apiToken.Id, CancellationToken.None));
+            await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.SignedRevisionDownload, TargetId = file.Id, Version = 1, Signature = 2 }, this.apiToken.Id, CancellationToken.None));
 
         await using var anonymous = TestDatabase.CreateMigrated(new StubUserContext());
 
@@ -183,7 +197,7 @@ public class FileLinkWriterTests : TenantFixture
     public async Task TheRowHoldsOnlyTheHashOfTheSecret()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
-        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(FileLinkKind.ActUpload, act.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None));
+        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = act.Id }, this.apiToken.Id, CancellationToken.None));
 
         var stored = await this.Tenant.Context.FileLinks
             .AsNoTracking()
@@ -200,7 +214,7 @@ public class FileLinkWriterTests : TenantFixture
     public async Task RevokingTheTokenTakesItsLinksAlong()
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
-        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(FileLinkKind.ActUpload, act.Id, version: null, signature: null, part: null, this.apiToken.Id, CancellationToken.None));
+        var created = UnionAssert.Holds<CreatedFileLink>(await this.writer.CreateFileLink(new FileLinkTarget { Kind = FileLinkKind.ActUpload, TargetId = act.Id }, this.apiToken.Id, CancellationToken.None));
 
         await this.Tenant.Context.ApiTokens
             .Where(stored => stored.Id == this.apiToken.Id)

@@ -22,7 +22,12 @@ internal static class FileTextFormats
     /// </summary>
     public static bool IsContainer(string fileName)
     {
-        return Of(fileName) is FileTextFormat.DataMessage or FileTextFormat.Email or FileTextFormat.Archive or FileTextFormat.SignedFile;
+        return IsContainer(Of(fileName));
+    }
+
+    public static bool IsContainer(FileTextFormat format)
+    {
+        return format is FileTextFormat.DataMessage or FileTextFormat.Email or FileTextFormat.Archive or FileTextFormat.SignedFile;
     }
 
     private static Dictionary<string, FileTextFormat> Extensions()

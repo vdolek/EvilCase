@@ -25,14 +25,14 @@ Tvary API a klienta.
 - Business služba vrací kontraktní DTO; žádná druhá sada modelů.
 - Endpoint bez výslovné výjimky vyžaduje přihlášení. Anonymní jsou přihlášení, obnova tokenu,
   odhlášení, health checks, `/version`, upload a download jednorázovým odkazem
-  `/api/file-links` (přihlášením je odkaz sám, SDD-023), 404 pod `/api`, v každém prostředí
+  `/api/file-links` i `/api/file-links/text` (přihlášením je odkaz sám, SDD-023), 404 pod `/api`, v každém prostředí
   `/openapi/v1.json` a v Development `/scalar`.
 - Přihlášení nese cookie, nebo API token v hlavičce `Authorization: Bearer` (SDD-006). OpenAPI
   dokument deklaruje schéma Bearer.
 - Založení odpovídá 201 s hlavičkou `Location` na detail nového záznamu; u souboru a verze míří na
-  stažení obsahu, detail souboru není. Založení záznamu, který nemá detail, odpovídá 201 bez
+  stažení obsahu, detail souboru není, u verze textu na její čtení. Založení záznamu, který nemá detail, odpovídá 201 bez
   `Location`: API token a štítek. Upload, který nic neuloží, protože se obsah shoduje s aktuální
-  verzí, odpovídá 200. Komentář odpovídá 204 i na založení. Editace a smazání odpovídají 204.
+  verzí, odpovídá 200; stejně uložení textu. Komentář odpovídá 204 i na založení. Editace a smazání odpovídají 204.
 - Hodnota enumerace jde v těle, v query stringu i v argumentu nástroje MCP jako název.
   Číslo v těle a v argumentu MCP ani neznámá hodnota se nepřijme (v API 400, v MCP chyba nástroje).
 - Každý výpis bere stránku, směr řazení, svůj řadicí klíč a hledaný text; k tomu zúžení své
@@ -45,8 +45,9 @@ Tvary API a klienta.
 
 ### Velikost těla požadavku
 
-Tělo požadavku má nejvýše 64 kB (65 536 bajtů), větší je 413; platí i pro `/mcp`. Vyšší limit má
-jen upload souboru a verze a upload jednorázovým odkazem (SDD-012).
+Tělo požadavku má nejvýše 64 kB (65 536 bajtů), větší je 413. Vyšší limit má jen upload souboru,
+verze a textu, i jednorázovým odkazem (SDD-012), a `/mcp` 1 MB kvůli textu v argumentu (SDD-023).
+Argumenty ostatních nástrojů MCP mají dál nejvýš 64 kB.
 
 ### Limity požadavků
 
@@ -63,13 +64,13 @@ s `Retry-After`.
 | Spisy | `/api/cases`, `/api/cases/{id}`; počty podle stavu `/api/cases/counts`, strom souborů spisu `/api/cases/{id}/file-tree` |
 | Úkony | výpis a založení `/api/acts` (spis v těle), detail `/api/acts/{actId}`, stav `/api/acts/{actId}/status` (PUT, prázdný stav ho zruší, Odesláno nastaví neodeslanému úkonu, který není příchozí, dnešní datum) |
 | Kontakty | `/api/contacts`, `/api/contacts/{id}` |
-| Soubory | výpis a upload `/api/acts/{actId}/files`, archiv souborů úkonu `/api/acts/{actId}/files/archive` a spisu s podřízenými spisy `/api/cases/{id}/files/archive`, oba s volitelným `?includeVersions=true`, přejmenování a smazání `/api/files/{id}`, download `/api/files/{id}/content`, podepsaná podoba PDF `/api/files/{id}/signed-revisions/{number}/content`, verze `/api/files/{id}/versions` (výpis, upload nové verze) a `/api/files/{id}/versions/{number}` (smazání), vrácení verze `/api/files/{id}/versions/{number}/restore`, hlavní soubor `/api/files/{id}/main` (PUT nastaví, DELETE zruší), ověření podpisu datové zprávy `/api/files/{id}/signature` a podepisující podepsaného souboru `/api/files/{id}/signers` a jejich ověření `/api/files/{id}/signers/verification`, uložený text `/api/files/{id}/text` (GET vrátí stránku textu, POST ho nechá vytvořit znovu a odpoví 202), výpis textů souboru a jeho částí `/api/files/{id}/text/parts`; text, části, obsah, podepsaná podoba, podpis i podepisující a jejich ověření berou volitelné `?version=`, čtení textu i `?textVersion=` a `?page=`, čtení a vytvoření textu i obsah `?part=` s cestou části (SDD-012) |
+| Soubory | výpis a upload `/api/acts/{actId}/files`, archiv souborů úkonu `/api/acts/{actId}/files/archive` a spisu s podřízenými spisy `/api/cases/{id}/files/archive`, oba s volitelným `?includeVersions=true`, přejmenování a smazání `/api/files/{id}`, download `/api/files/{id}/content`, podepsaná podoba PDF `/api/files/{id}/signed-revisions/{number}/content`, verze `/api/files/{id}/versions` (výpis, upload nové verze) a `/api/files/{id}/versions/{number}` (smazání), vrácení verze `/api/files/{id}/versions/{number}/restore`, hlavní soubor `/api/files/{id}/main` (PUT nastaví, DELETE zruší), ověření podpisu datové zprávy `/api/files/{id}/signature` a podepisující podepsaného souboru `/api/files/{id}/signers` a jejich ověření `/api/files/{id}/signers/verification`, uložený text `/api/files/{id}/text` (GET vrátí stránku textu, PUT uloží novou verzi textu, POST ho nechá vytvořit znovu a odpoví 202), výpis textů souboru a jeho částí `/api/files/{id}/text/parts`, verze textu `/api/files/{id}/text/versions` a jejich vrácení `/api/files/{id}/text/versions/{number}/restore`, výpis souborů bez přepisu `/api/files/missing-text`; upload souboru a verze bere `?withoutModel=true` (SDD-012); text, části, obsah, podepsaná podoba, podpis i podepisující a jejich ověření berou volitelné `?version=`, čtení textu i `?textVersion=` a `?page=`, všechny operace s jedním textem i obsah `?part=` s cestou části (SDD-012) |
 | Komentáře | na vlastníku, `…/comments`, `…/comments/{id}` |
 | Hledání | `/api/search?q=`, viz [SDD-021](sdd-021-vyhledavani.md) |
 | Štítky | `/api/labels`, `/api/labels/{id}`; přidělení na vlastníku `…/labels` |
 | API tokeny | `/api/api-tokens`, zrušení `/api/api-tokens/{id}`; jen přihlášení v prohlížeči (SDD-006) |
 | AI asistent | nastavení `/api/ai/settings`, klíč `/api/ai/key` (PUT uloží, DELETE smaže), spotřeba `/api/ai/usage` (parametr `period` je okamžik uvnitř období, bez něj platí aktuální), zkouška spojení `/api/ai/test` (POST), viz [SDD-024](sdd-024-ai-asistent.md); jen přihlášení v prohlížeči (SDD-006) |
-| Jednorázové odkazy | `/api/file-links?secret=`: GET stáhne obsah, PUT s `&fileName=` nahraje surové bajty; bez přihlášení (SDD-023) |
+| Jednorázové odkazy | `/api/file-links?secret=`: GET stáhne obsah, PUT s `&fileName=` nahraje surové bajty, PUT `/api/file-links/text?secret=` uloží text; bez přihlášení (SDD-023) |
 | MCP | `/mcp`, nástroje nad všemi zdroji výše kromě API tokenů, AI asistenta, archivu souborů a stromu souborů spisu; jen API token (SDD-023) |
 
 - Id v routách je `Guid`.

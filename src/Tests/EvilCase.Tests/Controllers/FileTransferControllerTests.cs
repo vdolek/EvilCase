@@ -17,7 +17,7 @@ public class FileTransferControllerTests
         var controller = new FileTransferController();
         var file = FormFile(FileLimits.MaxUploadBytes + 1);
 
-        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, CancellationToken.None);
+        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, withoutModel: false, CancellationToken.None);
 
         AssertProblem(response.Result, 413);
         Assert.That(writer.ReceivedCalls(), Is.Empty, "an upload over the limit must never reach the writer");
@@ -30,7 +30,7 @@ public class FileTransferControllerTests
         var controller = new FileTransferController();
         var file = FormFile(FileLimits.MaxUploadBytes);
 
-        await controller.UploadActFile(writer, Guid.CreateVersion7(), file, CancellationToken.None);
+        await controller.UploadActFile(writer, Guid.CreateVersion7(), file, withoutModel: false, CancellationToken.None);
 
         await writer
             .Received(1)
@@ -45,7 +45,7 @@ public class FileTransferControllerTests
         var controller = new FileTransferController();
         var file = FormFile(1, fileName: "../../evil.txt");
 
-        await controller.UploadActFile(writer, Guid.CreateVersion7(), file, CancellationToken.None);
+        await controller.UploadActFile(writer, Guid.CreateVersion7(), file, withoutModel: false, CancellationToken.None);
 
         using (Assert.EnterMultipleScope())
         {
@@ -61,7 +61,7 @@ public class FileTransferControllerTests
         var controller = new FileTransferController();
         var file = FormFile(1, fileName: new string('a', FileLimits.MaxFileNameLength + 1) + ".pdf");
 
-        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, CancellationToken.None);
+        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, withoutModel: false, CancellationToken.None);
 
         AssertProblem(response.Result, 400);
         Assert.That(writer.ReceivedCalls(), Is.Empty, "a file name over the FileAsset.FileName column limit must never reach the writer");
@@ -74,7 +74,7 @@ public class FileTransferControllerTests
         var controller = new FileTransferController();
         var file = FormFile(1, fileName: "   ");
 
-        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, CancellationToken.None);
+        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, withoutModel: false, CancellationToken.None);
 
         AssertProblem(response.Result, 400);
         Assert.That(writer.ReceivedCalls(), Is.Empty, "an empty file name must never reach the writer");
@@ -87,7 +87,7 @@ public class FileTransferControllerTests
         var controller = new FileTransferController();
         var file = FormFile(1, contentType: new string('a', FileLimits.MaxMediaTypeLength + 1));
 
-        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, CancellationToken.None);
+        var response = await controller.UploadActFile(writer, Guid.CreateVersion7(), file, withoutModel: false, CancellationToken.None);
 
         AssertProblem(response.Result, 400);
         Assert.That(writer.ReceivedCalls(), Is.Empty, "a media type over the FileAsset.MediaType column limit must never reach the writer");
@@ -101,7 +101,7 @@ public class FileTransferControllerTests
         var controller = new FileTransferController();
         var file = FormFile(1, contentType: null);
 
-        await controller.UploadActFile(writer, Guid.CreateVersion7(), file, CancellationToken.None);
+        await controller.UploadActFile(writer, Guid.CreateVersion7(), file, withoutModel: false, CancellationToken.None);
 
         using (Assert.EnterMultipleScope())
         {

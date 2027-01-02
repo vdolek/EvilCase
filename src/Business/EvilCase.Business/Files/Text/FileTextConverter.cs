@@ -75,7 +75,7 @@ internal static class FileTextConverter
         return WorkbookMarkdown.ConvertOrDefault(content) is { } text ? OfText(text) : FileTextOutcome.Unreadable(FileTextReason.Damaged);
     }
 
-    private static int PdfPageCount(byte[] content)
+    public static int PdfPageCount(byte[] content)
     {
         using var document = PdfDocument.Open(content);
 

@@ -1,3 +1,5 @@
+using EvilBrains.EvilCase.Domain.Files;
+
 namespace EvilBrains.EvilCase.Api.Contract.Files;
 
 public sealed record FileListItem
@@ -36,4 +38,9 @@ public sealed record FileListItem
     /// The current version, or a part of it, has no text although its format can carry one.
     /// </summary>
     public bool IsTextMissing { get; init; }
+
+    /// <summary>
+    /// Where the text of the current version stands, its parts aside; null for a version uploaded before texts were stored.
+    /// </summary>
+    public FileTextState? TextState { get; init; }
 }

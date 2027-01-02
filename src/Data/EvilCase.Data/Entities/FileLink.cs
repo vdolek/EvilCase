@@ -45,10 +45,15 @@ public sealed record FileLink : IEntity
     public int? Signature { get; init; }
 
     /// <summary>
-    /// The path of the part inside the file a download names; null for the file itself.
+    /// The path of the part inside the file a download or a text upload names; null for the file itself.
     /// </summary>
     [MaxLength(1024)]
     public string? Part { get; init; }
+
+    /// <summary>
+    /// An upload whose text no model makes.
+    /// </summary>
+    public bool WithoutModel { get; init; }
 
     public DateTime Created { get; init; }
 

@@ -87,7 +87,7 @@ public class RequestBodyLimitTests
     }
 
     [Test]
-    public void OnlyUploadsRaiseTheCap()
+    public void OnlyUploadsAndTextsRaiseTheCap()
     {
         var raised = this.host.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
@@ -101,6 +101,9 @@ public class RequestBodyLimitTests
             "POST /api/acts/{actId:guid}/files",
             "POST /api/files/{fileId:guid}/versions",
             "PUT /api/file-links",
+            "PUT /api/file-links/text",
+            "PUT /api/files/{fileId:guid}/text",
+            "POST /mcp",
         ];
 
         Assert.That(raised, Is.EquivalentTo(expected), "a raised cap is a decision about one endpoint");

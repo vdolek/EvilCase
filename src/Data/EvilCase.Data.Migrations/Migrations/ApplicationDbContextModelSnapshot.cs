@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20270102143121_FileTextParts";
+        public override string LastMigrationId => "20270102145938_FileTextWriting";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -40,9 +40,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ApiTokenScope", new[] { "ReadOnly", "ReadWrite" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileLinkKind", new[] { "Download", "ActUpload", "VersionUpload", "SignedRevisionDownload" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileLinkKind", new[] { "Download", "ActUpload", "VersionUpload", "SignedRevisionDownload", "TextUpload" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextReason", new[] { "WithoutModel", "UploadedEarlier", "Damaged", "TooLarge", "RepeatedFailure" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextSource", new[] { "File" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextSource", new[] { "File", "Manual", "Api" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextState", new[] { "Pending", "Done", "NoText", "NotTranscribed", "Unreadable" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "LabelColor", new[] { "Blue", "Azure", "Indigo", "Purple", "Pink", "Red", "Orange", "Yellow", "Lime", "Green", "Teal", "Cyan", "Gray" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "UserRole", new[] { "User", "Admin" });
@@ -498,6 +498,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<int?>("Version")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("WithoutModel")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ApiTokenId");
@@ -571,6 +574,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("WithoutModel")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
