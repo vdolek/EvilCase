@@ -28,10 +28,10 @@ internal static class FileTools
 
     [McpServerTool(Name = "read_file_text", ReadOnly = true, OpenWorld = false)]
     [Description(
-        "Reads the text of a file version: a text format (txt, csv, md, json, xml, html, yaml, log) as stored, the text layer of "
-            + "a PDF, the paragraphs of a DOCX. The text comes in pages of 50,000 characters with the page count and total length; "
-            + "read the next page until the last. A scan or an image has no text and says so. A file over 30 MB is not read. "
-            + "Data messages (ZFO), e-mails and p7m content are not read.")]
+        "Reads the stored text of a file version: the content of a text format (txt, csv, md, json, xml, html, yaml, log) as it is, "
+            + "a DOCX and a workbook (XLSX, XLS) as Markdown. The text comes in pages of 50,000 characters with the page count and the "
+            + "total length; read the next page until the last. A text that is not made yet, is missing or cannot be read is an error "
+            + "that says why. textVersion tells where the text comes from.")]
     public static async Task<FileTextPage> ReadFileText(
         IFileTextReader reader,
         [Description("The file.")] Guid fileId,
@@ -39,17 +39,13 @@ internal static class FileTools
         [Description("The page, from 1.")] int page = 1,
         CancellationToken token = default)
     {
-        var result = await reader.ReadFileText(fileId, version, page, token);
+        var result = await reader.ReadFileText(fileId, version, textVersion: null, page, token);
 
         return result switch
         {
+            FileTextPage { Text: null } missing => throw McpProblem.Of(FileTextProblem.Of(missing.State, missing.Reason)),
             FileTextPage read => read,
-            FileTextFailure.FileNotFound => throw McpProblem.Of(FileProblems.NotFound),
-            FileTextFailure.UnsupportedFormat => throw McpProblem.Of("No text", "Text is read from text formats, PDF and DOCX only."),
-            FileTextFailure.TooLarge => throw McpProblem.Of("File too large", "The text of a file over 30 MB is not read."),
-            FileTextFailure.NoText => throw McpProblem.Of("No text", "The file carries no text layer; it is a scan or an image."),
-            FileTextFailure.Unreadable => throw McpProblem.Of("Unreadable file", "The content does not parse as its extension says."),
-            FileTextPageNotFound pageNotFound => throw McpProblem.Of("Page not found", string.Create(CultureInfo.InvariantCulture, $"The text has {pageNotFound.PageCount} page(s).")),
+            FileTextFailure failure => throw McpProblem.Of(OutcomeProblems.Of(failure)),
             _ => throw new UnreachableException(),
         };
     }

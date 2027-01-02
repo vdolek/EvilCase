@@ -1,0 +1,123 @@
+using System.Text;
+
+namespace EvilBrains.EvilCase.Domain.Files;
+
+/// <summary>
+/// The form of a transcript, the same for every way one is made: Markdown without front matter, each page of a PDF opened
+/// by its marker on a line of its own.
+/// </summary>
+public static class FileTextForm
+{
+    /// <summary>
+    /// Stands for a picture whose content is not read.
+    /// </summary>
+    public const string Image = "[obrázek]";
+
+    public static string PageMarker(int page)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"<!-- page {page} -->");
+    }
+
+    /// <summary>
+    /// What breaks the form, or null. A <paramref name="pageCount"/> of 0 is a format without pages and allows no marker; null
+    /// is a PDF whose pages were not counted.
+    /// </summary>
+    public static FileTextFormFailure? Check(string text, int? pageCount)
+    {
+        if (text.Contains('\0', StringComparison.Ordinal) || HasLoneSurrogate(text))
+            return FileTextFormFailure.InvalidCharacter;
+
+        if (HasFrontMatter(text))
+            return FileTextFormFailure.FrontMatter;
+
+        return HasPageMarkers(text, pageCount) ? null : FileTextFormFailure.PageMarkers;
+    }
+
+    /// <summary>
+    /// The text with U+FFFD in place of each character the form refuses.
+    /// </summary>
+    public static string Normalize(string text)
+    {
+        var valid = text.Replace('\0', '\uFFFD');
+
+        // An encoder writes U+FFFD for a lone surrogate.
+        return HasLoneSurrogate(valid) ? Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(valid)) : valid;
+    }
+
+    /// <summary>
+    /// The length in Unicode characters, as the database counts them.
+    /// </summary>
+    public static int Length(string text)
+    {
+        return text.Length - text.Count(char.IsLowSurrogate);
+    }
+
+    private static bool HasLoneSurrogate(string text)
+    {
+        for (var index = 0; index < text.Length; index++)
+        {
+            if (!char.IsSurrogate(text[index]))
+                continue;
+
+            if (index + 1 == text.Length || !char.IsSurrogatePair(text[index], text[index + 1]))
+                return true;
+
+            index++;
+        }
+
+        return false;
+    }
+
+    // As the Markdown view reads it: the first line is a fence and a later line closes it.
+    private static bool HasFrontMatter(string text)
+    {
+        var content = text.AsSpan().TrimStart('\uFEFF');
+        var isFirst = true;
+
+        foreach (var range in content.Split('\n'))
+        {
+            var isFence = content[range].TrimEnd() is "---";
+
+            if (isFirst && !isFence)
+                return false;
+
+            if (!isFirst && isFence)
+                return true;
+
+            isFirst = false;
+        }
+
+        return false;
+    }
+
+    private static bool HasPageMarkers(ReadOnlySpan<char> text, int? pageCount)
+    {
+        var page = 0;
+
+        foreach (var range in text.Split('\n'))
+        {
+            if (!IsPageMarker(text[range]))
+                continue;
+
+            page++;
+
+            if (!text[range].TrimEnd('\r').SequenceEqual(PageMarker(page)))
+                return false;
+        }
+
+        return pageCount is { } count ? page == count : page > 0;
+    }
+
+    private static bool IsPageMarker(ReadOnlySpan<char> line)
+    {
+        const string start = "<!-- page ";
+        const string end = " -->";
+
+        var content = line.TrimEnd('\r');
+
+        return content.Length > start.Length + end.Length
+            && content.StartsWith(start, StringComparison.Ordinal)
+            && content.EndsWith(end, StringComparison.Ordinal)
+            && !content[start.Length..^end.Length].ContainsAnyExceptInRange('0', '9');
+    }
+}

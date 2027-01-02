@@ -38,6 +38,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     public DbSet<FileVersion> FileVersions => this.Set<FileVersion>();
 
+    public DbSet<FileText> FileTexts => this.Set<FileText>();
+
+    public DbSet<FileTextVersion> FileTextVersions => this.Set<FileTextVersion>();
+
     public DbSet<Comment> Comments => this.Set<Comment>();
 
     public DbSet<Label> Labels => this.Set<Label>();
@@ -293,6 +297,23 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasOne(static version => version.FileAsset)
             .WithMany(static asset => asset.Versions)
             .HasForeignKey(static version => version.FileAssetId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<FileText>()
+            .HasOne(static text => text.FileVersion)
+            .WithMany(static version => version.Texts)
+            .HasForeignKey(static text => text.FileVersionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // The queue.
+        modelBuilder.Entity<FileText>()
+            .HasIndex(static text => text.NextAttempt)
+            .HasFilter(@"""State"" = 'Pending'");
+
+        modelBuilder.Entity<FileTextVersion>()
+            .HasOne(static version => version.FileText)
+            .WithMany(static text => text.Versions)
+            .HasForeignKey(static version => version.FileTextId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 

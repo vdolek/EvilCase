@@ -31,10 +31,9 @@ public static partial class WorkbookReader
     /// </summary>
     public static IReadOnlyList<SheetPreview>? ReadOrDefault(byte[] content, int maxRows)
     {
-        var isZip = content is [0x50, 0x4b, ..];
-        var isOle = content is [0xd0, 0xcf, 0x11, 0xe0, ..];
+        var isZip = ZipContent.IsZip(content);
 
-        if (!isZip && !isOle)
+        if (!isZip && !IsOle(content))
             return null;
 
         try

@@ -20,7 +20,7 @@ public class LayerTests
         ["App"] = ["Api.Client", "Formats", "Api.Contract", "Domain"],
         ["Api.Client"] = ["Api.Contract", "Domain"],
         ["Api"] = ["Business", "Auth", "Api.Contract", "Domain"],
-        ["Business"] = ["Data", "Files", "Ai", "Api.Contract", "Domain"],
+        ["Business"] = ["Data", "Files", "Formats", "Ai", "Api.Contract", "Domain"],
         ["Ai"] = ["Domain"],
         ["Auth"] = ["Data", "Api.Contract", "Domain"],
         ["Files"] = [],

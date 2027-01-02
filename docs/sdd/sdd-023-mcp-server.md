@@ -66,12 +66,10 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
 
 ### Text souboru
 
-- `read_file_text` vrátí text verze souboru po stránkách po 50 000 znacích, stránky od 1,
-  s celkovou délkou textu a počtem stránek.
-- Text se čte z textových formátů (txt, text, csv, tsv, log, md, json, xml, html, htm, yaml,
-  yml) jako UTF-8 bez BOM, z textové vrstvy PDF a z odstavců DOCX. Jiný formát vrátí chybu
-  nástroje.
-- Soubor nad 30 MB se nečte. Soubor bez textu, třeba sken, to řekne chybou nástroje.
+- `read_file_text` vrátí uložený text verze souboru (SDD-012) po stránkách po 50 000 znacích,
+  stránky od 1, s celkovou délkou textu, počtem stránek a zdrojem textu.
+- Text, který ještě není hotový, chybí nebo ho nejde přečíst, vrátí chybu nástroje se stavem
+  a důvodem.
 
 ## Rozhodnutí
 
@@ -82,7 +80,7 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
   jen cestu.
 - Odkaz na stažení: nástroj zápisu / nástroj pro čtení. Platí nástroj pro čtení; token jen pro
   čtení soubor stáhne.
-- Text datové zprávy, e-mailu a podepsaného souboru: číst / nečíst. Platí nečíst.
+- Text souboru: číst z originálu při volání / uložený text. Platí uložený text.
 - Podepsaná podoba PDF v MCP: ne / jednorázovým odkazem. Platí jednorázovým odkazem.
 
 ## Dopady

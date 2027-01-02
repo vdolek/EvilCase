@@ -3,7 +3,8 @@ namespace EvilBrains.EvilCase.Business.Files.Text;
 public interface IFileTextReader
 {
     /// <summary>
-    /// One page of the text of a file version; the current version where none is named.
+    /// Where the text of a file version stands and one page of it; the current version and its current wording where none is
+    /// named.
     /// </summary>
-    public Task<FileTextResult> ReadFileText(Guid fileId, int? version, int page, CancellationToken token);
+    public Task<FileTextResult> ReadFileText(Guid fileId, int? version, int? textVersion, int page, CancellationToken token);
 }

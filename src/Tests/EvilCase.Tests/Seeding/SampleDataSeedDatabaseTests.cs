@@ -2,6 +2,7 @@ using EvilBrains.EvilCase.Business.Numbering;
 using EvilBrains.EvilCase.Business.Seeding;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
@@ -34,6 +35,7 @@ public class SampleDataSeedDatabaseTests
             new ActNumberIssuer(session),
             new FakeFileBlobStore(),
             userContext,
+            TimeProvider.System,
             NullLogger<SampleDataSeeder>.Instance);
 
         await seeder.SeedSampleData(tenantId, userId, CancellationToken.None);
@@ -46,6 +48,7 @@ public class SampleDataSeedDatabaseTests
             var contactCount = await context.Contacts.CountAsync();
             var fileAssetCount = await context.FileAssets.CountAsync();
             var fileVersionCount = await context.FileVersions.CountAsync();
+            var waitingTextCount = await context.FileTexts.CountAsync(static text => text.State == FileTextState.Pending);
             var commentCount = await context.Comments.CountAsync();
             var mainCase = cases.Single(static @case => @case.ParentCaseId is null);
             var actsWithExternalNumber = await context.Acts.CountAsync(static act => act.ExternalActNumber != null);
@@ -61,6 +64,7 @@ public class SampleDataSeedDatabaseTests
                 Assert.That(contactCount, Is.EqualTo(11), "the eleven sample contacts");
                 Assert.That(fileAssetCount, Is.EqualTo(56), "55 act files and one evidence bundle");
                 Assert.That(fileVersionCount, Is.EqualTo(57), "every file has a first version and the main file of the main case's first act a second");
+                Assert.That(waitingTextCount, Is.EqualTo(fileVersionCount), "the text of every seeded version is made in the background");
                 Assert.That(commentCount, Is.EqualTo(6), "the six sample comments");
                 Assert.That(mainCase.ExternalCaseNumber, Is.EqualTo("VV41/2025/08464"), "the main case carries its external mark");
                 Assert.That(actsWithExternalNumber, Is.GreaterThan(0), "acts carry their external reference numbers");

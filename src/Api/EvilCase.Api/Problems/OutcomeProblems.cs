@@ -13,6 +13,7 @@ using EvilBrains.EvilCase.Business.Comments;
 using EvilBrains.EvilCase.Business.Contacts;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Labels;
 using Microsoft.AspNetCore.Http;
 
@@ -217,6 +218,27 @@ internal static class OutcomeProblems
             FileVersionUploadFailure.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
             FileVersionUploadFailure.ExtensionMismatch => ApiProblem.Invalid("fileName", FileProblems.ExtensionMismatchDetail),
             FileVersionUploadFailure.VersionNotFound => ApiProblem.NotFound(FileProblems.VersionNotFound),
+            _ => throw new UnreachableException(),
+        };
+    }
+
+    public static ApiProblem Of(FileTextFailure failure)
+    {
+        return failure switch
+        {
+            FileTextFailure.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
+            FileTextFailure.TextVersionNotFound => ApiProblem.NotFound(FileProblems.TextVersionNotFound),
+            FileTextFailure.PageNotFound => ApiProblem.NotFound(FileProblems.TextPageNotFound),
+            _ => throw new UnreachableException(),
+        };
+    }
+
+    public static ApiProblem? Of(FileTextRequestOutcome outcome)
+    {
+        return outcome switch
+        {
+            FileTextRequestOutcome.Queued => null,
+            FileTextRequestOutcome.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
             _ => throw new UnreachableException(),
         };
     }

@@ -66,6 +66,63 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 - Novou verzi nahrát, starší verzi vrátit, verzi smazat i soubor přejmenovat a smazat smí kdokoli
   z tenantu.
 
+### Uložený text
+
+- Každá verze souboru má uložený text. U DOCX a sešitu (XLSX, XLS) je to přepis v Markdownu, u textových
+  formátů (txt, text, csv, tsv, log, md, markdown, json, xml, isdoc, html, htm, yaml, yml) obsah
+  souboru beze změny, jen bez BOM a s náhradním znakem za to, co není UTF-8.
+- Upload, vrácení verze i seed založí text ve stavu Čeká a na text nečekají. Text vznikne na pozadí,
+  i když se aplikace mezitím restartuje.
+- Stavy textu:
+
+  | Stav | Kdy |
+  | --- | --- |
+  | Čeká | text se připravuje; dosavadní text zůstává ke čtení |
+  | Hotovo | text je uložený |
+  | Bez textu | formát text nenese, nebo je dokument prázdný |
+  | Nepřepsáno | PDF a obrázek (JPG, PNG, GIF, WebP, HEIC, HEIF, BMP, AVIF), které kód přepsat neumí; soubor nahraný dřív, než se texty ukládaly |
+  | Nelze přečíst | poškozený nebo zaheslovaný soubor, soubor nad limit, opakovaná chyba |
+
+- Limit je 30 MB, u sešitu i 150 MB po rozbalení. DOCX s částí nad 30 milionů znaků nebo se zanořením
+  nad 256 úrovní se bere jako poškozený. PDF limit nemá.
+
+- Chyba, která může pominout, se zkusí znovu s rostoucím odstupem, celkem nejvýš pětkrát.
+- Text má verze od 1; platí nejvyšší. Verze nese zdroj, počet znaků, čas a toho, kdo ji založil.
+  Jednotlivou verzi textu smazat nejde, smaže ji smazání verze souboru.
+- Verze souboru s obsahem shodným s některou starší verzí téhož souboru převezme její stav a platný
+  text.
+- Text aktuální verze jde nechat vytvořit znovu. Stejný výsledek novou verzi textu nezaloží
+  a neúspěch dosavadní text nechá a uloží k němu důvod. Text, který mezitím vznikl jinak, má přednost
+  před rozpracovaným.
+- Text se čte po stránkách po 50 000 znacích. Číst ho a nechat vytvořit znovu smí kdokoli z tenantu,
+  API token jen pro čtení ho jen čte.
+- Výpis souborů úkonu říká, že souboru přepis chybí: text aktuální verze je ve stavu Nepřepsáno nebo
+  Nelze přečíst. Karta souborů to neukazuje.
+- Přejmenování na jiný formát nechá vytvořit texty těch verzí, které žádný nemají.
+- Export a archiv souborů texty nenesou.
+
+### Forma přepisu
+
+- Přepis je Markdown v UTF-8 bez bloku front matter. Text je doslovný, v jazyce originálu a v pořadí
+  čtení; nic se neshrnuje, neopravuje ani nedoplňuje.
+- Před textem každé strany PDF stojí řádek `<!-- page N -->`, od 1, popořadě a bez opakování. Jiný
+  přepis žádnou značku strany nemá; takový řádek z dokumentu se zapíše s ošetřeným začátkem.
+- Nadpis, seznam a tabulka jsou prvky Markdownu. Nadpis, který v originálu není, se nepřidává. Text
+  sloučené buňky stojí v první z nich.
+- Nečitelné místo je `[nečitelné]`. Co není text, má popis v hranatých závorkách: `[razítko: …]`,
+  `[podpis]`, `[rukopis: …]`, `[obrázek]`.
+- Kód kontroluje kódování, front matter a značky stran. Přepis, který neprojde, neuloží.
+
+Převod kódem:
+
+- DOCX: nadpisy podle úrovně osnovy stylu, číslování a odrážky s popisky jako ve Wordu, tabulky,
+  textová pole za odstavcem, poznámky pod čarou a vysvětlivky na konci. Záhlaví, zápatí, skrytý
+  a odstraněný text se vynechá.
+- Sešit: každý viditelný list s obsahem jako tabulka pod nadpisem se jménem listu, nejvýš 50 000 řádků
+  a 100 sloupců, dohromady 30 milionů znaků; počet vynechaných řádků stojí pod tabulkou. Skryté řádky
+  a sloupce se vynechají.
+- Obrázek uvnitř dokumentu je `[obrázek]`.
+
 ### Hlavní soubor
 
 - Úkon má nejvýše jeden hlavní soubor; spis hlavní soubor nemá. Hlavní je soubor, ne jeho verze:
@@ -702,6 +759,9 @@ Esc a Zrušit ho zahodí. Jméno jiného souboru odmítne hláškou „Soubor to
 - Hlavní soubor uploadu: první soubor bez hlavního / první soubor vůbec. Platí první soubor
   vůbec.
 - Po smazání hlavního souboru: žádný hlavní / nejstarší zbývající. Platí nejstarší zbývající.
+- Text souboru: číst z originálu při dotazu / uložený s verzemi. Platí uložený s verzemi
+  ([EC-0048](../adr/EC-0048-ulozeny-text-verzi-souboru.md)).
+- Text souborů nahraných dřív: zpracovat zpětně / až na vyžádání. Platí až na vyžádání.
 - Soubory spisu: ano / ne. Platí ne; soubor patří úkonu a spis ho nese jen přes své úkony.
 
 ## Dopady

@@ -57,7 +57,6 @@ public static class Bootstrap
         services.AddScoped<IFileWriter, FileWriter>();
         services.AddScoped<IFileArchiveReader, FileArchiveReader>();
         services.AddScoped<ITenantExporter, TenantExporter>();
-        services.AddScoped<IFileTextReader, FileTextReader>();
         services.AddScoped<IFileLinkWriter, FileLinkWriter>();
         services.AddHostedService<FileLinkCleanup>();
         services.AddMemoryCache();
@@ -69,6 +68,7 @@ public static class Bootstrap
         services.AddScoped<IFileSignerReader, FileSignerReader>();
         services.AddSingleton(static _ => Channel.CreateUnbounded<FileSignatureCheck>(new UnboundedChannelOptions { SingleReader = true }));
         services.AddHostedService<FileSignatureChecker>();
+        services.AddFileTexts();
         services.AddScoped<ISearchReader, SearchReader>();
         services.AddScoped<ISampleDataSeeder, SampleDataSeeder>();
         services.AddScoped<ICaseNumberIssuer, CaseNumberIssuer>();
@@ -111,6 +111,16 @@ public static class Bootstrap
         var seeder = scope.ServiceProvider.GetRequiredService<ISampleDataSeeder>();
 
         await seeder.SeedSampleData(user.TenantId, user.Id, token);
+    }
+
+    private static void AddFileTexts(this IServiceCollection services)
+    {
+        services.AddScoped<IFileTextReader, FileTextReader>();
+        services.AddScoped<IFileTextWriter, FileTextWriter>();
+        services.AddScoped<IFileTextQueue, FileTextQueue>();
+        services.AddScoped<IFileTextProcessor, FileTextProcessor>();
+        services.AddSingleton<IFileTextSignal, FileTextSignal>();
+        services.AddHostedService<FileTextWorker>();
     }
 
     private static void AddAi(this IServiceCollection services)

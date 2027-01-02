@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.Channels;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Signatures;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Tests.Data;
 using EvilBrains.EvilCase.Tests.Seeding;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -22,7 +23,13 @@ public class FileWriterSignatureCheckTests : TenantFixture
     public void SetUpWriter()
     {
         this.checks = Channel.CreateUnbounded<FileSignatureCheck>();
-        this.writer = new FileWriter(this.Tenant.Session, new FakeFileBlobStore(), this.Tenant.UserContext, this.checks, NullLogger<FileWriter>.Instance);
+        this.writer = new FileWriter(
+            this.Tenant.Session,
+            new FakeFileBlobStore(),
+            this.Tenant.UserContext,
+            this.checks,
+            new FileTextQueue(this.Tenant.Session, new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            NullLogger<FileWriter>.Instance);
     }
 
     [Test]
