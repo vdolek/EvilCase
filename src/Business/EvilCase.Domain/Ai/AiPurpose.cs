@@ -10,4 +10,9 @@ namespace EvilBrains.EvilCase.Domain.Ai;
 public enum AiPurpose
 {
     FileTranscription = 0,
+
+    /// <summary>
+    /// The check of a text for instructions meant for an AI.
+    /// </summary>
+    TextScreening = 1,
 }

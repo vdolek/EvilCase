@@ -46,6 +46,11 @@ public sealed record TenantAiSettings : ITenantEntity
     public required AiModelTier TranscriptionModel { get; init; }
 
     /// <summary>
+    /// Whether every new text of a file is checked for instructions meant for an AI.
+    /// </summary>
+    public required bool IsScreeningEnabled { get; init; }
+
+    /// <summary>
     /// The last characters of the key in <see cref="TenantAiKey"/>; null while there is none.
     /// </summary>
     [MaxLength(4)]

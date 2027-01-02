@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20270102160722_TranscribedFileTexts";
+        public override string LastMigrationId => "20270102171819_FileTextChecks";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -38,12 +38,13 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiModelTier", new[] { "Fast", "Strong" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProvider", new[] { "Anthropic" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProviderStop", new[] { "KeyRejected", "SpendLimitReached" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiPurpose", new[] { "FileTranscription" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiPurpose", new[] { "FileTranscription", "TextScreening" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ApiTokenScope", new[] { "ReadOnly", "ReadWrite" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileLinkKind", new[] { "Download", "ActUpload", "VersionUpload", "SignedRevisionDownload", "TextUpload" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextReason", new[] { "WithoutModel", "UploadedEarlier", "Damaged", "TooLarge", "RepeatedFailure", "AiDisabled", "ModelUnavailable", "LongPdf", "TooManyPages", "NotTranscribable" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextScreening", new[] { "Pending", "Clean", "Flagged", "FlagRemoved", "NotScreened" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextSource", new[] { "File", "Manual", "Api", "Model" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextState", new[] { "Pending", "Done", "NoText", "NotTranscribed", "Unreadable" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "LabelColor", new[] { "Blue", "Azure", "Indigo", "Purple", "Pink", "Red", "Orange", "Yellow", "Lime", "Green", "Teal", "Cyan", "Gray" });
@@ -613,11 +614,20 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("CleanPieces")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("Created")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("FileTextId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("FlagRemoved")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("FlagRemovedBy")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Length")
@@ -633,6 +643,25 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<string>("PromptVersion")
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime?>("Screened")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<FileTextScreening?>("Screening")
+                        .HasColumnType("\"FileTextScreening\"");
+
+                    b.Property<int>("ScreeningAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ScreeningDue")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ScreeningLeasedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ScreeningReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<FileTextSource>("Source")
                         .HasColumnType("\"FileTextSource\"");
@@ -654,6 +683,11 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FileTextId");
+
+                    b.HasIndex("FlagRemovedBy");
+
+                    b.HasIndex("ScreeningDue")
+                        .HasFilter("\"Screening\" = 'Pending'");
 
                     b.HasIndex("UserId");
 
@@ -990,6 +1024,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.Property<bool>("IsEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsScreeningEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("KeyHint")
                         .HasMaxLength(4)
                         .HasColumnType("character varying(4)");
@@ -1296,6 +1333,11 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .HasForeignKey("FileTextId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("FlagRemovedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
                         .WithMany()

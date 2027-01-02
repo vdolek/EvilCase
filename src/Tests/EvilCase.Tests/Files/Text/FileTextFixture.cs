@@ -80,6 +80,7 @@ public abstract class FileTextFixture : TenantFixture
             .AddScoped<IFileTextContentReader, FileTextContentReader>()
             .AddScoped<IFileTranscriber, FileTranscriber>()
             .AddSingleton<IPageTranscriber, PageTranscriber>()
+            .AddScoped<IFileTextScreener, FileTextScreener>()
             .AddScoped<IAiService, AiService>()
             .AddScoped<IAiKeyReader, AiKeyReader>()
             .AddScoped<IAiLedger, AiLedger>()
@@ -129,13 +130,15 @@ public abstract class FileTextFixture : TenantFixture
     /// </summary>
     private protected async Task RunWorker()
     {
-        while (await this.Worker.ProcessNext(FileTextWork.Conversion, CancellationToken.None) || await this.Worker.ProcessNext(FileTextWork.Transcription, CancellationToken.None))
+        while (await this.Worker.ProcessNext(FileTextWork.Conversion, CancellationToken.None)
+            || await this.Worker.ProcessNext(FileTextWork.Transcription, CancellationToken.None)
+            || await this.Worker.ProcessNext(FileTextWork.Screening, CancellationToken.None))
         {
             // The next one.
         }
     }
 
-    private protected async Task SwitchOnAi(AiModelTier transcriptionModel = AiModelTier.Strong)
+    private protected async Task SwitchOnAi(AiModelTier transcriptionModel = AiModelTier.Strong, bool isScreeningEnabled = false)
     {
         const string key = "synthetic-provider-key";
 
@@ -149,6 +152,7 @@ public abstract class FileTextFixture : TenantFixture
             FastModel = TestAiOffer.Fast,
             StrongModel = TestAiOffer.Strong,
             TranscriptionModel = transcriptionModel,
+            IsScreeningEnabled = isScreeningEnabled,
             KeyHint = key[^4..],
             KeySaved = this.Time.GetUtcNow().UtcDateTime,
         });

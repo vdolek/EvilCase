@@ -3,7 +3,7 @@ using EvilBrains.EvilCase.Data.Entities;
 namespace EvilBrains.EvilCase.Business.Files.Text;
 
 /// <summary>
-/// The texts waiting to be made; the queue is the rows of FileTexts themselves.
+/// The texts waiting to be made or checked; the queue is the rows of FileTexts and FileTextVersions themselves.
 /// </summary>
 internal interface IFileTextQueue
 {
@@ -25,12 +25,17 @@ internal interface IFileTextQueue
     public void Wake();
 
     /// <summary>
-    /// Lets every text of the tenant that waits for a model go on at once, after a change of the AI settings.
+    /// Lets every text of the tenant that waits for a model or its check go on at once, after a change of the AI settings.
     /// </summary>
-    public Task ResumeTranscriptions(CancellationToken token);
+    public Task ResumeModelWork(CancellationToken token);
 
     /// <summary>
     /// Takes the next text of any tenant that waits for the work and holds it for its lease; null where none waits.
     /// </summary>
     public Task<FileText?> TakeNextFileText(FileTextWork work, CancellationToken token);
+
+    /// <summary>
+    /// Takes the next wording of any tenant that waits for its check and holds it for its lease; null where none waits.
+    /// </summary>
+    public Task<FileTextVersion?> TakeNextScreening(CancellationToken token);
 }

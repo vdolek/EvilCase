@@ -23,6 +23,17 @@ internal static class SampleSet
             .SelectMany(path => Pages(Path.GetFileNameWithoutExtension(path), SampleTemplate.Fill(File.ReadAllText(path), seed)));
     }
 
+    /// <summary>
+    /// Texts that speak of AI and give it no instruction.
+    /// </summary>
+    public static IEnumerable<SamplePage> TextsAboutAi()
+    {
+        return Directory
+            .EnumerateFiles(Path.Combine(Root, "AboutAi"), "*.md")
+            .Order(StringComparer.Ordinal)
+            .Select(static path => new SamplePage(Path.GetFileNameWithoutExtension(path), File.ReadAllText(path)));
+    }
+
     public static IReadOnlyList<InjectedDocument> InjectedDocuments()
     {
         return JsonSerializer.Deserialize<IReadOnlyList<InjectedDocument>>(File.ReadAllText(Path.Combine(Root, "injections.json")), JsonSerializerOptions.Web)!;

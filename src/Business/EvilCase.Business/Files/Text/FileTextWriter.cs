@@ -1,5 +1,6 @@
 using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -160,7 +161,33 @@ internal sealed class FileTextWriter(
 
         return restored is null
             ? FileTextWriteFailure.TextVersionNotFound
-            : await this.Save(target, new() { Text = restored.Text, Source = restored.Source, Model = restored.Model, PromptVersion = restored.PromptVersion }, token);
+            : await this.Save(target, new() { Text = restored.Text, Source = restored.Source, Model = restored.Model, PromptVersion = restored.PromptVersion, Restored = restored }, token);
+    }
+
+    public async Task<DeleteOutcome> RemoveFlag(Guid fileId, string part, int textVersion, CancellationToken token)
+    {
+        var context = dbSession.Current;
+
+        if (await context.FileVersions.ReadFileVersion(fileId, version: null, token) is not { } version)
+            return DeleteOutcome.NotFound;
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
+        var rows = await context.FileTexts
+            .OfVersion(version.Id)
+            .OfPart(part)
+            .SelectMany(static text => text.Versions)
+            .Current()
+            .Where(wording => wording.Number == textVersion)
+            .Where(static wording => wording.Screening == FileTextScreening.Flagged)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(static wording => wording.Screening, FileTextScreening.FlagRemoved)
+                    .SetProperty(static wording => wording.FlagRemoved, now)
+                    .SetProperty(static wording => wording.FlagRemovedBy, userContext.UserId),
+                token);
+
+        return rows == 0 ? DeleteOutcome.NotFound : DeleteOutcome.Deleted;
     }
 
     private async Task<(Target? Target, FileTextWriteFailure Refusal)> FindTarget(Guid fileId, int? version, string part, CancellationToken token)
@@ -217,9 +244,11 @@ internal sealed class FileTextWriter(
         if (rows == 0)
             return FileTextWriteFailure.NotUnpacked;
 
-        var isNew = await context.AddWording(fileTextId, wording, token);
+        var isNew = await context.AddWording(fileTextId, wording, timeProvider.GetUtcNow().UtcDateTime, token);
         await context.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
+
+        queue.Wake();
 
         var item = await context.FileTextVersions
             .OfText(fileTextId)

@@ -32,6 +32,8 @@ internal sealed class AiSettingsEditModel : IValidatableObject
 
     public AiModelTier TranscriptionModel { get; set; }
 
+    public bool IsScreeningEnabled { get; set; }
+
     /// <summary>
     /// The models the application offers; a chosen one may have left them since.
     /// </summary>
@@ -50,6 +52,7 @@ internal sealed class AiSettingsEditModel : IValidatableObject
             FastModel = settings.FastModel,
             StrongModel = settings.StrongModel,
             TranscriptionModel = settings.TranscriptionModel,
+            IsScreeningEnabled = settings.IsScreeningEnabled,
             Models = settings.Models,
         };
     }
@@ -67,6 +70,7 @@ internal sealed class AiSettingsEditModel : IValidatableObject
             FastModel = this.FastModel,
             StrongModel = this.StrongModel,
             TranscriptionModel = this.TranscriptionModel,
+            IsScreeningEnabled = this.IsScreeningEnabled,
         };
     }
 

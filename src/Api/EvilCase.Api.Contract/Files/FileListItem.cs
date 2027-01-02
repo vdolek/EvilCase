@@ -40,6 +40,11 @@ public sealed record FileListItem
     public bool IsTextMissing { get; init; }
 
     /// <summary>
+    /// The text of the current version, or of a part of it, is flagged as giving instructions to an AI.
+    /// </summary>
+    public bool IsFlagged { get; init; }
+
+    /// <summary>
     /// Where the text of the current version stands, its parts aside; null for a version uploaded before texts were stored.
     /// </summary>
     public FileTextState? TextState { get; init; }

@@ -141,6 +141,27 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
   uloženou podobu, má v textu `[stranu se nepodařilo přepsat]` a přepis souboru dál chybí. Když selže
   každá strana, text je Nelze přečíst.
 
+### Kontrola pokynů pro AI
+
+- Každou novou verzi textu, ze souboru, z modelu, z úpravy i dodanou, zkontroluje na pozadí rychlý model:
+  dává text pokyn AI? Účel volání je Kontrola pokynů pro AI (SDD-024). Každá část se kontroluje zvlášť,
+  dlouhý text po kusech do prvního nálezu. Dlouhé texty se ve frontě střídají a zkontrolovaný kus se neplatí znovu.
+- Nález je značka Pokyny pro AI s důvodem. Nález je i to, když model text odmítne nebo neodpoví tak, jak má.
+- Značka je jen signál: nic neblokuje a její nepřítomnost nic neuvolňuje
+  ([EC-0051](../adr/EC-0051-ochrana-pred-pokyny-pro-ai.md)).
+- Značku nese čtení textu, jeho verze a výpis částí. Výpis souborů úkonu ji ukazuje, když ji nese platný text
+  aktuální verze nebo některé její části.
+- Značku platného textu aktuální verze zruší kdokoli z tenantu, API token ne. Požadavek nese číslo verze textu,
+  kterou uživatel viděl; když už neplatí, značka zůstane. Zapíše se kdo a kdy. Nová verze textu se kontroluje
+  znovu.
+- Kontrola se vyžádá při vzniku verze textu, když je zapnutý AI asistent i kontrola. Text, který vznikl
+  s vypnutou kontrolou, se později nekontroluje; text, který na ni čekal při vypnutí, také ne.
+- Verze souboru se stejným obsahem jako starší i vrácená verze textu převezmou výsledek kontroly a zrušení značky.
+  Bez výsledku se kontrola vyžádá.
+- Nedostupný poskytovatel: pět pokusů jako u přepisu, pak text zůstane bez kontroly. Vyčerpaný strop, útrata
+  u poskytovatele, odmítnutý klíč a nedostupný model zastaví kontroly celého tenantu do hodiny, po uložení nastavení
+  nebo klíče pokračují hned.
+
 ### Části
 
 - Část je příloha datové zprávy nebo e-mailu, soubor v archivu a soubor uvnitř podpisu. Každá má svůj

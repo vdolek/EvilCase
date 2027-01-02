@@ -93,6 +93,7 @@ public class AiConnectionTesterTests : TenantFixture
             FastModel = TestAiOffer.Fast,
             StrongModel = TestAiOffer.Strong,
             TranscriptionModel = AiModelTier.Strong,
+            IsScreeningEnabled = true,
         });
 
         await this.Tenant.Context.SaveChangesAsync();

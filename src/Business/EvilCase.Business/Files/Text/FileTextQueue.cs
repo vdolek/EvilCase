@@ -48,6 +48,8 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
             .Current()
             .ToDictionaryAsync(static wording => wording.FileTextId, token);
 
+        var isScreeningOn = await context.IsScreeningOn(token);
+
         foreach (var text in texts)
         {
             // TenantId and UserId are stamped by UserWriteInterceptor.
@@ -67,7 +69,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
             context.FileTexts.Add(copy);
 
             if (wordings.TryGetValue(text.Id, out var wording))
-                context.FileTextVersions.Add(wording with { Id = Guid.CreateVersion7(), UserId = Guid.Empty, FileTextId = copy.Id, Number = 1 });
+                context.FileTextVersions.Add((wording with { Id = Guid.CreateVersion7(), UserId = Guid.Empty, FileTextId = copy.Id, Number = 1 }).RequestScreening(isScreeningOn, now));
         }
     }
 
@@ -101,9 +103,12 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
         signal.Set();
     }
 
-    public async Task ResumeTranscriptions(CancellationToken token)
+    public async Task ResumeModelWork(CancellationToken token)
     {
-        await dbSession.ScheduleTranscriptions(timeProvider.GetUtcNow().UtcDateTime, token);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
+        await dbSession.ScheduleTranscriptions(now, token);
+        await dbSession.ScheduleScreenings(now, token);
 
         signal.Set();
     }
@@ -123,6 +128,29 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
                     SELECT "Id" FROM "FileTexts"
                     WHERE "State" = 'Pending' AND ("ModelTier" IS NOT NULL) = {isTranscription} AND "NextAttempt" <= {now} AND ("LeasedUntil" IS NULL OR "LeasedUntil" <= {now})
                     ORDER BY "IsContainer" DESC, "NextAttempt", "Id"
+                    LIMIT 1
+                    FOR UPDATE SKIP LOCKED)
+                RETURNING *
+                """)
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .ToListAsync(token);
+
+        return taken.SingleOrDefault();
+    }
+
+    public async Task<FileTextVersion?> TakeNextScreening(CancellationToken token)
+    {
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
+        var taken = await dbSession.Current.FileTextVersions
+            .FromSql(
+                $"""
+                UPDATE "FileTextVersions" SET "ScreeningLeasedUntil" = {now + Lease}, "ScreeningAttempts" = "ScreeningAttempts" + 1
+                WHERE "Id" = (
+                    SELECT "Id" FROM "FileTextVersions"
+                    WHERE "Screening" = 'Pending' AND "ScreeningDue" <= {now} AND ("ScreeningLeasedUntil" IS NULL OR "ScreeningLeasedUntil" <= {now})
+                    ORDER BY "ScreeningDue", "Id"
                     LIMIT 1
                     FOR UPDATE SKIP LOCKED)
                 RETURNING *

@@ -16,6 +16,8 @@ public static class FileProblems
 
     public const string TextVersionNotFound = "Text version not found";
 
+    public const string FlagNotFound = "Flagged text not found";
+
     public const string TextPageNotFound = "Text page not found";
 
     public const string VersionNotCurrent = "File version not current";

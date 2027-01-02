@@ -8,7 +8,7 @@
 ## Rozsah
 
 Společný základ všeho, co v aplikaci dělá AI model: nastavení tenanta, klíč k poskytovateli, spotřeba
-a strop. Model volá přepis souborů (SDD-012). Modul, který model volá, a ceník drží SDD-001.
+a strop. Model volá přepis souborů a kontrola pokynů pro AI (SDD-012). Modul, který model volá, a ceník drží SDD-001.
 
 ## Popis
 
@@ -24,6 +24,7 @@ Nastavení patří tenantovi. Čte ho každý jeho uživatel, mění jen správc
 - **Rychlý a silný model.** Vybírají se z ceníku aplikace; výchozí určuje ceník. Model, který
   z ceníku zmizel, nejde znovu uložit.
 - **Model pro PDF a obrázky.** Který z obou je přepíše po uploadu (SDD-012). Výchozí je silný.
+- **Kontrola pokynů pro AI.** Zda se nové texty souborů kontrolují (SDD-012). Výchozí je zapnutá.
 
 ### API klíč
 

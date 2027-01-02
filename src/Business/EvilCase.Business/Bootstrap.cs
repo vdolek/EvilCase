@@ -128,6 +128,7 @@ public static class Bootstrap
         services.AddScoped<IFileTextContentReader, FileTextContentReader>();
         services.AddScoped<IFileTranscriber, FileTranscriber>();
         services.AddSingleton<IPageTranscriber, PageTranscriber>();
+        services.AddScoped<IFileTextScreener, FileTextScreener>();
         services.AddSingleton<IFileTextSignal, FileTextSignal>();
         services.AddHostedService<FileTextWorker>();
     }

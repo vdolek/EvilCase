@@ -118,7 +118,7 @@ token smaže a platí od dalšího požadavku, nic token necachuje.
   a volá jen nástroje pro čtení (SDD-023).
 - `/mcp` přijme jen API token; cookie ani access token tam neplatí (SDD-023).
 - Na `/api/auth/**`, na správu tokenů a na `/api/ai/**` odpoví token 403; zůstávají přihlášení
-  v prohlížeči.
+  v prohlížeči. Stejně odpoví na zrušení značky Pokyny pro AI (SDD-012).
 - Zámek přihlášení token nezastaví, stejně jako živé přihlášení.
 - Požadavky s tokenem limit požadavků nemají (SDD-005).
 - „Naposledy použit“ se zapíše nejvýše jednou za minutu.

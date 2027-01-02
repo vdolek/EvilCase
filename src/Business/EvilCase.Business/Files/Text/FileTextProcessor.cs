@@ -46,7 +46,7 @@ internal sealed class FileTextProcessor(
     {
         await dbSession.EndRun(text, outcome, this.Now, token);
 
-        if (outcome.State == FileTextState.Pending)
+        if (outcome.State == FileTextState.Pending || outcome.Wording is not null)
             queue.Wake();
     }
 

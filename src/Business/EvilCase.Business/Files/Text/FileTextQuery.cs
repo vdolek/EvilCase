@@ -117,6 +117,7 @@ internal static class FileTextQuery
                     Length = version.Length,
                     Created = version.Created,
                     AuthorEmail = user.Email,
+                    FlagReason = version.Screening == FileTextScreening.Flagged ? version.ScreeningReason : null,
                 },
                 Text = version.Text.Substring(start, FileLimits.TextPageLength),
             });
@@ -137,6 +138,10 @@ internal static class FileTextQuery
             Length = text.Versions
                 .OrderByDescending(static wording => wording.Number)
                 .Select(static wording => (int?)wording.Length)
+                .FirstOrDefault(),
+            FlagReason = text.Versions
+                .OrderByDescending(static wording => wording.Number)
+                .Select(static wording => wording.Screening == FileTextScreening.Flagged ? wording.ScreeningReason : null)
                 .FirstOrDefault(),
         });
     }

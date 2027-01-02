@@ -20,6 +20,7 @@ internal static class AiDisplay
         return purpose switch
         {
             AiPurpose.FileTranscription => "Přepis souborů",
+            AiPurpose.TextScreening => "Kontrola pokynů pro AI",
             _ => throw new UnreachableException(),
         };
     }

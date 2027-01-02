@@ -17,18 +17,11 @@ internal sealed class FileTranscriber(
     IFileTextContentReader contents,
     IAiService ai,
     IPageTranscriber pages,
+    IFileTextQueue queue,
     IOptions<FileTextSettings> settings,
     TimeProvider timeProvider,
     ILogger<FileTranscriber> logger) : IFileTranscriber
 {
-    // 1, 4, 16 and 64 minutes: an outage of an hour costs no text.
-    private static readonly TimeSpan FirstDelay = TimeSpan.FromMinutes(1);
-
-    // How often a tenant at its cap looks whether a new period or a higher cap let it on.
-    private static readonly TimeSpan CapDelay = TimeSpan.FromMinutes(5);
-
-    private static readonly TimeSpan StopDelay = TimeSpan.FromHours(1);
-
     private DateTime Now => timeProvider.GetUtcNow().UtcDateTime;
 
     public async Task TranscribePages(FileText text, CancellationToken token)
@@ -110,7 +103,7 @@ internal sealed class FileTranscriber(
         else if (failures.OfType<AiRefusedException>().FirstOrDefault() is { } refused)
             await this.Stop(text, refused.Refusal);
         else if (failures.OfType<AiProviderException>().Any(static failure => failure.Failure is AiProviderFailure.KeyRejected or AiProviderFailure.SpendLimitReached))
-            await this.Postpone(text, StopDelay);
+            await this.Postpone(text, ModelRetry.StopDelay);
         else if (failures.OfType<AiProviderException>().Any(static failure => failure.Failure == AiProviderFailure.ModelNotFound))
             await this.Store(text, FileTextOutcome.NotTranscribed(FileTextReason.ModelUnavailable, text.PageCount).Keeping(text));
         else if (token.IsCancellationRequested)
@@ -160,7 +153,7 @@ internal sealed class FileTranscriber(
     {
         await (refusal switch
         {
-            AiRefusal.CapReached => this.Postpone(text, CapDelay),
+            AiRefusal.CapReached => this.Postpone(text, ModelRetry.CapDelay),
             AiRefusal.Disabled => this.Store(text, FileTextOutcome.NotTranscribed(FileTextReason.AiDisabled, text.PageCount).Keeping(text)),
             AiRefusal.KeyMissing or AiRefusal.ModelNotOffered => this.Store(text, FileTextOutcome.NotTranscribed(FileTextReason.ModelUnavailable, text.PageCount).Keeping(text)),
             _ => throw new UnreachableException(),
@@ -181,7 +174,7 @@ internal sealed class FileTranscriber(
         if (text.Attempts >= settings.Value.MaxAttempts)
             await this.GiveUp(text, model, CancellationToken.None);
         else
-            await dbSession.PutBack(text, text.Attempts, this.Now + (FirstDelay * Math.Pow(4, text.Attempts - 1)), CancellationToken.None);
+            await dbSession.PutBack(text, text.Attempts, this.Now + ModelRetry.DelayAfter(text.Attempts), CancellationToken.None);
     }
 
     // The pages there are make the text, unless there is none or they would replace a whole one.
@@ -193,12 +186,15 @@ internal sealed class FileTranscriber(
             ? Outcome(text, model)
             : FileTextOutcome.Unreadable(FileTextReason.RepeatedFailure).Keeping(text);
 
-        await dbSession.EndRun(text, outcome, this.Now, token);
+        await this.Store(text, outcome);
     }
 
     private async Task Store(FileText text, FileTextOutcome outcome)
     {
         await dbSession.EndRun(text, outcome, this.Now, CancellationToken.None);
+
+        if (outcome.Wording is not null)
+            queue.Wake();
     }
 
     private static IEnumerable<int> WaitingPages(FileText text)

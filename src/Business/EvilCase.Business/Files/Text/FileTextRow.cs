@@ -16,4 +16,9 @@ internal sealed record FileTextRow
     /// The characters of the current wording.
     /// </summary>
     public required int? Length { get; init; }
+
+    /// <summary>
+    /// Why the current wording is flagged.
+    /// </summary>
+    public required string? FlagReason { get; init; }
 }

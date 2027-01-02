@@ -23,6 +23,7 @@ internal static class AiDefaults
             FastModel = offer.DefaultFastModel,
             StrongModel = offer.DefaultStrongModel,
             TranscriptionModel = AiModelTier.Strong,
+            IsScreeningEnabled = true,
         };
     }
 }
