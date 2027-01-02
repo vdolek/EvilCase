@@ -241,7 +241,7 @@ public class FileTextScreenerTests : FileTextFixture
         await this.RunWorker();
 
         await this.SwitchScreening(isEnabled: true, isScreeningEnabled: false);
-        await this.Texts.RestoreFileText(file.FileId, part: "", textVersion: 1, CancellationToken.None);
+        await this.Texts.RestoreFileText(file.FileId, version: null, part: "", textVersion: 1, CancellationToken.None);
 
         Assert.That((await this.ListFile()).IsFlagged, Is.True, "an API token would clear a flag by a restore");
     }

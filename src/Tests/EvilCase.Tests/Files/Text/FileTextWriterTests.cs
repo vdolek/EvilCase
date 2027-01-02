@@ -158,9 +158,10 @@ public class FileTextWriterTests : FileTextFixture
         await this.Write(file.FileId, "první", FileTextSource.Api);
         await this.Write(file.FileId, "druhý");
 
-        var restored = UnionAssert.Holds<WrittenFileText>(await this.Texts.RestoreFileText(file.FileId, part: "", textVersion: 1, CancellationToken.None));
-        var current = UnionAssert.Holds<WrittenFileText>(await this.Texts.RestoreFileText(file.FileId, part: "", textVersion: 3, CancellationToken.None));
-        var unknown = await this.Texts.RestoreFileText(file.FileId, part: "", textVersion: 4, CancellationToken.None);
+        var restored = UnionAssert.Holds<WrittenFileText>(await this.Texts.RestoreFileText(file.FileId, version: null, part: "", textVersion: 1, CancellationToken.None));
+        var current = UnionAssert.Holds<WrittenFileText>(await this.Texts.RestoreFileText(file.FileId, version: null, part: "", textVersion: 3, CancellationToken.None));
+        var unknown = await this.Texts.RestoreFileText(file.FileId, version: null, part: "", textVersion: 4, CancellationToken.None);
+        var outdated = await this.Texts.RestoreFileText(file.FileId, version: 2, part: "", textVersion: 1, CancellationToken.None);
 
         using (Assert.EnterMultipleScope())
         {
@@ -168,6 +169,7 @@ public class FileTextWriterTests : FileTextFixture
             Assert.That((await this.Read(file.FileId)).Text, Is.EqualTo("první"));
             Assert.That(current.IsNew, Is.False);
             Assert.That(unknown.Value, Is.EqualTo(FileTextWriteFailure.TextVersionNotFound));
+            Assert.That(outdated.Value, Is.EqualTo(FileTextWriteFailure.VersionNotCurrent));
         }
     }
 

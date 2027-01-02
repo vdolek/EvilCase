@@ -111,15 +111,19 @@ public class FileTextsController : ControllerBase
         };
     }
 
+    /// <summary>
+    /// The wording of the number becomes the current one of the current file version again. Where version names another one,
+    /// nothing is stored.
+    /// </summary>
     [HttpPost("versions/{number:int}/restore")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<FileTextVersionItem>> RestoreFileText(
-        [FromServices] IFileTextWriter texts, [FromRoute] Guid fileId, [FromRoute] int number, [FromQuery] string? part, CancellationToken token)
+        [FromServices] IFileTextWriter texts, [FromRoute] Guid fileId, [FromRoute] int number, [FromQuery] int? version, [FromQuery] string? part, CancellationToken token)
     {
-        return this.Answer(fileId, part, await texts.RestoreFileText(fileId, part ?? "", number, token));
+        return this.Answer(fileId, part, await texts.RestoreFileText(fileId, version, part ?? "", number, token));
     }
 
     /// <summary>
