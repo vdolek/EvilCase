@@ -78,7 +78,8 @@ textu souboru. Tvary REST API drží SDD-005, API tokeny SDD-006.
   `read_file_text` a `create_file_download_link`.
 - `write_file_text` uloží text aktuální verze souboru nebo její části, nejvýš 100 000 znaků; delší
   text jde odkazem. Popis obou nástrojů nese formu přepisu (SDD-012).
-- `transcribe_file_text` nechá text vytvořit znovu. `list_files_missing_text` vypíše soubory bez
+- `transcribe_file_text` nechá text vytvořit znovu, u PDF a obrázku silným, nebo rychlým modelem, u PDF
+  i jen jednu stranu (SDD-012). `list_files_missing_text` vypíše soubory bez
   přepisu v tenantu nebo ve spisu.
 - Text, který ještě není hotový, chybí nebo ho nejde přečíst, vrátí chybu nástroje se stavem
   a důvodem.

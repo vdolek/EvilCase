@@ -3,11 +3,13 @@ using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Business.Ai;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Secrets;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
+using EvilBrains.EvilCase.Tests.Files.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -56,6 +58,7 @@ public class AiSettingsTests : TenantFixture
             Assert.That(settings.MonthlyCap, Is.Zero);
             Assert.That(settings.PeriodStart, Is.EqualTo(new DateTime(2026, 11, 30, 23, 0, 0, DateTimeKind.Utc)), "the period starts with the current month by Prague clocks");
             Assert.That((settings.FastModel, settings.StrongModel), Is.EqualTo((TestAiOffer.Fast, TestAiOffer.Strong)));
+            Assert.That(settings.TranscriptionModel, Is.EqualTo(AiModelTier.Strong));
         }
     }
 
@@ -76,6 +79,7 @@ public class AiSettingsTests : TenantFixture
             Assert.That(settings.MonthlyCap, Is.EqualTo(50.01m), "a cap is kept in whole cents");
             Assert.That(settings.PeriodStart, Is.EqualTo(PeriodStart));
             Assert.That(settings.FastModel, Is.EqualTo(TestAiOffer.Other));
+            Assert.That(settings.TranscriptionModel, Is.EqualTo(AiModelTier.Fast));
             Assert.That(settings.Key, Is.EqualTo(new AiKeyInfo { Hint = "k3Qx", Saved = Now }), "a save of the settings leaves the key alone");
             Assert.That(await this.Tenant.Context.TenantAiSettings.CountAsync(), Is.EqualTo(1));
         }
@@ -235,7 +239,7 @@ public class AiSettingsTests : TenantFixture
     private static AiSettingsEditRequest Edit(
         bool isEnabled = true, decimal cap = 50, string fastModel = TestAiOffer.Fast, string strongModel = TestAiOffer.Strong)
     {
-        return new() { IsEnabled = isEnabled, MonthlyCap = cap, PeriodStart = PeriodStart, FastModel = fastModel, StrongModel = strongModel };
+        return new() { IsEnabled = isEnabled, MonthlyCap = cap, PeriodStart = PeriodStart, FastModel = fastModel, StrongModel = strongModel, TranscriptionModel = AiModelTier.Fast };
     }
 
     private AiSettingsReader Reader(TestTenant tenant)
@@ -245,6 +249,9 @@ public class AiSettingsTests : TenantFixture
 
     private AiSettingsWriter Writer(TestTenant tenant, IDbSession? session = null)
     {
-        return new(session ?? tenant.Session, this.gateway, this.cipher, tenant.UserContext, new TestTimeProvider(Now));
+        var time = new TestTimeProvider(Now);
+        var texts = new FileTextQueue(session ?? tenant.Session, new FileTextSignal(TestFileTextSettings.Default), tenant.UserContext, time);
+
+        return new(session ?? tenant.Session, this.gateway, this.cipher, texts, tenant.UserContext, time);
     }
 }

@@ -1,57 +1,117 @@
+using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace EvilBrains.EvilCase.Business.Files.Text;
 
-internal sealed class FileTextWriter(IDbSession dbSession, IFileTextQueue queue, IFileBlobStore blobStore, IUserContext userContext, TimeProvider timeProvider)
+internal sealed class FileTextWriter(
+    IDbSession dbSession, IFileTextQueue queue, IFileBlobStore blobStore, IAiGateway gateway, IUserContext userContext, IOptions<FileTextSettings> settings, TimeProvider timeProvider)
     : IFileTextWriter
 {
-    public async Task<FileTextRequestOutcome> RequestFileText(Guid fileId, string part, CancellationToken token)
+    public async Task<FileTextRequestOutcome> RequestFileText(Guid fileId, string part, AiModelTier? model, int? page, CancellationToken token)
     {
         var context = dbSession.Current;
 
         if (await context.FileVersions.ReadFileVersion(fileId, version: null, token) is not { } version)
             return FileTextRequestOutcome.FileNotFound;
 
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-
         var texts = context.FileTexts
             .OfVersion(version.Id)
             .OfPart(part);
 
-        var partName = await texts.Select(static text => text.PartName).FirstOrDefaultAsync(token);
-        var isContainer = FileTextFormats.IsContainer(partName ?? version.FileAsset!.FileName);
+        var known = await texts
+            .Select(static text => new { text.PartName, text.PageCount, text.State, text.ModelTier, HasText = text.Versions.Count > 0 })
+            .SingleOrDefaultAsync(token);
 
-        var requeued = await texts.Requeue(userContext.UserId, isContainer, now, token);
-
-        if (requeued == 0 && part.Length > 0)
+        if (known is null && part.Length > 0)
             return FileTextRequestOutcome.PartNotFound;
 
-        if (requeued == 0)
-        {
-            // Uploaded before texts were stored.
-            context.FileTexts.Add(new FileText { FileVersionId = version.Id, IsContainer = isContainer, NextAttempt = now });
+        var fileName = known?.PartName ?? version.FileAsset!.FileName;
 
-            try
-            {
-                await context.SaveChangesAsync(token);
-            }
-            catch (DbUpdateException exception) when (exception.IsUniqueViolation())
-            {
-                // Another request added the row first, so the text waits.
-                context.ChangeTracker.Clear();
-            }
+        if (page is { } wanted && !(FileTextFormats.Of(fileName) == FileTextFormat.Pdf && known is { HasText: true } && wanted >= 1 && wanted <= known.PageCount))
+            return FileTextRequestOutcome.PageNotFound;
+
+        AiModelTier? tier = null;
+
+        if (FileTextFormats.IsForModel(fileName))
+        {
+            if (known?.PageCount > settings.Value.MaxPages)
+                return FileTextRequestOutcome.TooManyPages;
+
+            if (await context.ReadTranscriptionModel(token) is not { } chosen)
+                return FileTextRequestOutcome.AiDisabled;
+
+            tier = model ?? chosen;
+        }
+
+        if (!await this.Resume(texts, tier, page, token))
+        {
+            // One file at a time: another request would throw away the pages this one has paid for.
+            if (known is { State: FileTextState.Pending, ModelTier: not null })
+                return FileTextRequestOutcome.Running;
+
+            await this.Enqueue(texts, version.Id, FileTextFormats.IsContainer(fileName), tier, page, token);
         }
 
         queue.Wake();
 
         return FileTextRequestOutcome.Queued;
+    }
+
+    /// <summary>
+    /// The same transcription asked for again keeps the pages it has, whether it waits or was stopped.
+    /// </summary>
+    private async Task<bool> Resume(IQueryable<FileText> texts, AiModelTier? tier, int? page, CancellationToken token)
+    {
+        if (tier is null)
+            return false;
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
+        var rows = await texts
+            .Where(static text => text.State == FileTextState.Pending || text.FinishedPages != null)
+            .Where(text => text.ModelTier == tier)
+            .Where(text => text.Page == page)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(static text => text.State, FileTextState.Pending)
+                    .SetProperty(static text => text.Reason, (FileTextReason?)null)
+                    .SetProperty(static text => text.UserId, userContext.UserId)
+                    .SetProperty(static text => text.Attempts, 0)
+                    .SetProperty(static text => text.NextAttempt, now),
+                token);
+
+        return rows > 0;
+    }
+
+    private async Task Enqueue(IQueryable<FileText> texts, Guid fileVersionId, bool isContainer, AiModelTier? tier, int? page, CancellationToken token)
+    {
+        var context = dbSession.Current;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+
+        if (await texts.Requeue(userContext.UserId, isContainer, tier, page, now, token) > 0)
+            return;
+
+        // Uploaded before texts were stored.
+        context.FileTexts.Add(new FileText { FileVersionId = fileVersionId, IsContainer = isContainer, ModelTier = tier, NextAttempt = now });
+
+        try
+        {
+            await context.SaveChangesAsync(token);
+        }
+        catch (DbUpdateException exception) when (exception.IsUniqueViolation())
+        {
+            // Another request added the row first, so the text waits.
+            context.ChangeTracker.Clear();
+        }
     }
 
     public async Task<FileTextWriteResult> WriteFileText(Guid fileId, int? version, string part, string text, FileTextSource source, CancellationToken token)
@@ -83,7 +143,7 @@ internal sealed class FileTextWriter(IDbSession dbSession, IFileTextQueue queue,
         if (FileTextForm.Check(written, pageCount) is { } failure)
             return new FileTextFormProblem(failure, pageCount);
 
-        return await this.Save(target, written, source, token);
+        return await this.Save(target, new() { Text = written, Source = source }, token);
     }
 
     public async Task<FileTextWriteResult> RestoreFileText(Guid fileId, string part, int textVersion, CancellationToken token)
@@ -100,7 +160,7 @@ internal sealed class FileTextWriter(IDbSession dbSession, IFileTextQueue queue,
 
         return restored is null
             ? FileTextWriteFailure.TextVersionNotFound
-            : await this.Save(target, restored.Text, restored.Source, token);
+            : await this.Save(target, new() { Text = restored.Text, Source = restored.Source, Model = restored.Model, PromptVersion = restored.PromptVersion }, token);
     }
 
     private async Task<(Target? Target, FileTextWriteFailure Refusal)> FindTarget(Guid fileId, int? version, string part, CancellationToken token)
@@ -129,7 +189,7 @@ internal sealed class FileTextWriter(IDbSession dbSession, IFileTextQueue queue,
             : (new Target(current, text?.Id, format, text?.PageCount), default);
     }
 
-    private async Task<FileTextWriteResult> Save(Target target, string text, FileTextSource source, CancellationToken token)
+    private async Task<FileTextWriteResult> Save(Target target, FileTextNewWording wording, CancellationToken token)
     {
         var context = dbSession.Current;
 
@@ -150,13 +210,14 @@ internal sealed class FileTextWriter(IDbSession dbSession, IFileTextQueue queue,
                     .SetProperty(static row => row.State, FileTextState.Done)
                     .SetProperty(static row => row.Reason, (FileTextReason?)null)
                     .SetProperty(static row => row.PageCount, row => target.PageCount ?? row.PageCount)
+                    .SetProperty(static row => row.FinishedPages, (string?[]?)null)
                     .SetProperty(static row => row.LeasedUntil, (DateTime?)null),
                 token);
 
         if (rows == 0)
             return FileTextWriteFailure.NotUnpacked;
 
-        var isNew = await context.AddWording(fileTextId, text, source, token);
+        var isNew = await context.AddWording(fileTextId, wording, token);
         await context.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
 
@@ -166,7 +227,7 @@ internal sealed class FileTextWriter(IDbSession dbSession, IFileTextQueue queue,
             .AsItems(context.Users)
             .SingleAsync(token);
 
-        return new WrittenFileText(target.Version.Number, item, isNew);
+        return new WrittenFileText(target.Version.Number, item.WithModelName(gateway), isNew);
     }
 
     /// <summary>

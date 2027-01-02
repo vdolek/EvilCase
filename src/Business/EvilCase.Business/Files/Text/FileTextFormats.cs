@@ -30,6 +30,14 @@ internal static class FileTextFormats
         return format is FileTextFormat.DataMessage or FileTextFormat.Email or FileTextFormat.Archive or FileTextFormat.SignedFile;
     }
 
+    /// <summary>
+    /// Whether only a model reads the file.
+    /// </summary>
+    public static bool IsForModel(string fileName)
+    {
+        return Of(fileName) is FileTextFormat.Pdf or FileTextFormat.Image;
+    }
+
     private static Dictionary<string, FileTextFormat> Extensions()
     {
         (FileTextFormat Format, string[] Extensions)[] formats =

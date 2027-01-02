@@ -22,6 +22,7 @@ internal static class AiDefaults
             PeriodStart = PragueTime.MonthStart(now),
             FastModel = offer.DefaultFastModel,
             StrongModel = offer.DefaultStrongModel,
+            TranscriptionModel = AiModelTier.Strong,
         };
     }
 }

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Api.Problems;
 using EvilBrains.EvilCase.Business.Files.Text;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Files;
 using ModelContextProtocol.Server;
 
@@ -27,7 +28,7 @@ internal static class FileTextTools
     [McpServerTool(Name = "read_file_text", ReadOnly = true, OpenWorld = false)]
     [Description(
         "Reads the stored text of a file version: the content of a text format (txt, csv, md, json, xml, html, yaml, log) as it is, "
-            + "a DOCX and a workbook (XLSX, XLS) as Markdown, the envelope of a data message (ZFO) and of an e-mail with its body, and "
+            + "the transcript of a PDF or an image by a model, a DOCX and a workbook (XLSX, XLS) as Markdown, the envelope of a data message (ZFO) and of an e-mail with its body, and "
             + "the list of files of an archive, or the text a user or a token wrote. The files inside those have texts of their own: name "
             + "the part from list_file_texts. The text comes in pages of 50,000 characters with the page count and the total length; "
             + "read the next page until the last. A text that is not made yet, is missing or cannot be read is an error that says "
@@ -56,7 +57,9 @@ internal static class FileTextTools
         "Lists the text of a file version and of every file inside it: the attachments of a data message or an e-mail, the files of "
             + "an archive and the file a signature carries, up to three levels deep. Each item carries its part (pass it to "
             + "read_file_text and create_file_download_link as it is), name, size, PDF page count and the state of its text; "
-            + "isTextMissing marks a text that is missing. Where isUnpacked is false, more parts may come; list again later.")]
+            + "isTextMissing marks a text that is missing or misses a page, which has the line "
+            + FileTextForm.FailedPage
+            + " instead. Where isUnpacked is false, more parts may come; list again later.")]
     public static async Task<FileTextListResponse> ListFileTexts(
         IFileTextReader reader,
         [Description("The file.")] Guid fileId,
@@ -111,13 +114,16 @@ internal static class FileTextTools
     [McpServerTool(Name = "transcribe_file_text", Destructive = false, OpenWorld = false)]
     [Description(
         "Makes the text of the current version of a file, or of a part inside it, again in the background; read_file_text says when "
-            + "it is there. The text there is stays readable until then.")]
+            + "it is there. The text there is stays readable until then. A PDF and an image are transcribed by a model of the AI "
+            + "assistant, which costs money; a page of a PDF that came out wrong can be transcribed alone.")]
     public static async Task<string> TranscribeFileText(
         IFileTextWriter writer,
         [Description("The file.")] Guid fileId,
         [Description("The part inside the file, as list_file_texts names it; the file itself where omitted.")] string? part = null,
+        [Description("For a PDF or an image, the strong or the fast model; the one of the settings where omitted.")] AiModelTier? model = null,
+        [Description("The only page of a PDF to transcribe, from 1; every page where omitted.")] int? page = null,
         CancellationToken token = default)
     {
-        return McpProblem.Answer(OutcomeProblems.Of(await writer.RequestFileText(fileId, part ?? "", token)), "The text is being made.");
+        return McpProblem.Answer(OutcomeProblems.Of(await writer.RequestFileText(fileId, part ?? "", model, page, token)), "The text is being made.");
     }
 }

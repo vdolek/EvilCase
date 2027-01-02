@@ -41,5 +41,17 @@ internal sealed class AiLedger(IDbSession dbSession, TimeProvider timeProvider) 
         });
 
         await context.SaveChangesAsync(token);
+
+        // Only a change is written; every write of the row goes into its history.
+        await context.TenantAiSettings
+            .Where(static row => row.ProviderStop != null)
+            .ExecuteUpdateAsync(static setters => setters.SetProperty(static row => row.ProviderStop, (AiProviderStop?)null), token);
+    }
+
+    public async Task RecordStop(AiProviderStop stop, CancellationToken token)
+    {
+        await dbSession.Current.TenantAiSettings
+            .Where(row => row.ProviderStop != stop)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(static row => row.ProviderStop, stop), token);
     }
 }

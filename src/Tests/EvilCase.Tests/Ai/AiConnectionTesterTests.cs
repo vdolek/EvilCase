@@ -92,6 +92,7 @@ public class AiConnectionTesterTests : TenantFixture
             PeriodStart = DateTime.UtcNow,
             FastModel = TestAiOffer.Fast,
             StrongModel = TestAiOffer.Strong,
+            TranscriptionModel = AiModelTier.Strong,
         });
 
         await this.Tenant.Context.SaveChangesAsync();

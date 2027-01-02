@@ -8,9 +8,14 @@ namespace EvilBrains.EvilCase.Business.Files.Text;
 internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal, IUserContext userContext, TimeProvider timeProvider) : IFileTextQueue
 {
     /// <summary>
-    /// How long a run holds its text; one interrupted by a restart is taken again after it.
+    /// How long a run holds its text; one interrupted by a crash is taken again after it.
     /// </summary>
     public static readonly TimeSpan Lease = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// A page can wait for the pages of other texts, each up to the time limit of a page.
+    /// </summary>
+    public static readonly TimeSpan TranscriptionLease = TimeSpan.FromHours(1);
 
     public async Task AddFileText(FileVersion version, string fileName, bool withoutModel, CancellationToken token)
     {
@@ -46,7 +51,18 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
         foreach (var text in texts)
         {
             // TenantId and UserId are stamped by UserWriteInterceptor.
-            var copy = text with { Id = Guid.CreateVersion7(), UserId = Guid.Empty, FileVersionId = version.Id, WithoutModel = withoutModel, Attempts = 0, NextAttempt = now, LeasedUntil = null };
+            var copy = text with
+            {
+                Id = Guid.CreateVersion7(),
+                UserId = Guid.Empty,
+                FileVersionId = version.Id,
+                WithoutModel = withoutModel,
+                ModelTier = withoutModel ? null : text.ModelTier,
+                Page = withoutModel ? null : text.Page,
+                Attempts = 0,
+                NextAttempt = now,
+                LeasedUntil = null,
+            };
 
             context.FileTexts.Add(copy);
 
@@ -66,14 +82,14 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
 
         var rows = await missing
             .OfPart("")
-            .Requeue(userContext.UserId, isContainer, now, token);
+            .Requeue(userContext.UserId, isContainer, modelTier: null, page: null, now, token);
 
         // A part is read through the file, so a wrong name of the file took its text too.
         if (isContainer)
         {
             rows += await missing
                 .Where(static text => text.Part != "")
-                .Requeue(userContext.UserId, isContainer: null, now, token);
+                .Requeue(userContext.UserId, isContainer: null, modelTier: null, page: null, now, token);
         }
 
         if (rows > 0)
@@ -85,10 +101,18 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
         signal.Set();
     }
 
-    public async Task<FileText?> TakeNextFileText(CancellationToken token)
+    public async Task ResumeTranscriptions(CancellationToken token)
+    {
+        await dbSession.ScheduleTranscriptions(timeProvider.GetUtcNow().UtcDateTime, token);
+
+        signal.Set();
+    }
+
+    public async Task<FileText?> TakeNextFileText(FileTextWork work, CancellationToken token)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        var leasedUntil = now + Lease;
+        var isTranscription = work == FileTextWork.Transcription;
+        var leasedUntil = now + (isTranscription ? TranscriptionLease : Lease);
 
         // One statement finds and holds the row, so two workers never take the same one.
         var taken = await dbSession.Current.FileTexts
@@ -97,7 +121,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
                 UPDATE "FileTexts" SET "LeasedUntil" = {leasedUntil}, "Attempts" = "Attempts" + 1
                 WHERE "Id" = (
                     SELECT "Id" FROM "FileTexts"
-                    WHERE "State" = 'Pending' AND "NextAttempt" <= {now} AND ("LeasedUntil" IS NULL OR "LeasedUntil" <= {now})
+                    WHERE "State" = 'Pending' AND ("ModelTier" IS NOT NULL) = {isTranscription} AND "NextAttempt" <= {now} AND ("LeasedUntil" IS NULL OR "LeasedUntil" <= {now})
                     ORDER BY "IsContainer" DESC, "NextAttempt", "Id"
                     LIMIT 1
                     FOR UPDATE SKIP LOCKED)

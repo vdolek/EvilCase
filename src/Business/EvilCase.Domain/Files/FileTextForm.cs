@@ -13,14 +13,19 @@ public static class FileTextForm
     /// </summary>
     public const string Rules =
         "Literal and whole, in the language and the reading order of the original, nothing summarized, corrected or added. Headings, "
-            + "lists and tables are Markdown; a heading the original does not have is not added; the text of a merged cell stands in the "
-            + "first of its cells. An illegible place is [nečitelné]; what is no text is described in brackets: [razítko: …], [podpis], "
-            + "[rukopis: …], [obrázek].";
+            + "lists and tables are Markdown without HTML; a heading the original does not have is not added; the text of a merged cell "
+            + "stands in the first of its cells and the lines of one cell are joined by a space. An illegible "
+            + "place is [nečitelné]; what is no text is described in brackets: [razítko: …], [podpis], [rukopis: …], [obrázek].";
 
     /// <summary>
     /// Stands for a picture whose content is not read.
     /// </summary>
     public const string Image = "[obrázek]";
+
+    /// <summary>
+    /// Stands on a line of its own for a page whose transcription failed.
+    /// </summary>
+    public const string FailedPage = "[stranu se nepodařilo přepsat]";
 
     public static string PageMarker(int page)
     {
@@ -51,6 +56,64 @@ public static class FileTextForm
 
         // An encoder writes U+FFFD for a lone surrogate.
         return HasLoneSurrogate(valid) ? Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(valid)) : valid;
+    }
+
+    /// <summary>
+    /// The transcript of a PDF from those of its pages.
+    /// </summary>
+    public static string OfPages(IEnumerable<string> pages)
+    {
+        return string.Join("\n\n", pages.Select(static (text, index) => Section(index + 1, text)));
+    }
+
+    /// <summary>
+    /// The transcript with another text of the page; the other pages stay as they are. The transcript has the page.
+    /// </summary>
+    public static string ReplacePage(string transcript, int page, string text)
+    {
+        var lines = transcript.Split('\n');
+        var start = Array.FindIndex(lines, line => string.Equals(line.TrimEnd('\r'), PageMarker(page), StringComparison.Ordinal));
+        var end = Array.FindIndex(lines, start + 1, static line => IsPageMarker(line));
+
+        string[] parts =
+        [
+            .. lines[..start],
+            end < 0 ? Section(page, text) : Section(page, text) + "\n",
+            .. end < 0 ? [] : lines[end..],
+        ];
+
+        return string.Join('\n', parts);
+    }
+
+    /// <summary>
+    /// The text of a page with what only looks like a page marker or front matter written so that it reads the same and is none.
+    /// </summary>
+    public static string Escape(string text)
+    {
+        var escaped = string.Join('\n', text.Split('\n').Select(static line => IsPageMarker(line) ? "\\" + line : line));
+
+        return HasFrontMatter(escaped) ? "***" + escaped["---".Length..] : escaped;
+    }
+
+    /// <summary>
+    /// How many pages carry <see cref="FailedPage"/> instead of their text.
+    /// </summary>
+    public static int CountFailedPages(string transcript)
+    {
+        var count = 0;
+
+        foreach (var line in transcript.AsSpan().EnumerateLines())
+        {
+            if (line is FailedPage)
+                count++;
+        }
+
+        return count;
+    }
+
+    private static string Section(int page, string text)
+    {
+        return text.Length == 0 ? PageMarker(page) : $"{PageMarker(page)}\n\n{text}";
     }
 
     /// <summary>

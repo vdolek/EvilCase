@@ -115,10 +115,19 @@ public static class Bootstrap
 
     private static void AddFileTexts(this IServiceCollection services)
     {
+        services
+            .AddOptions<FileTextSettings>()
+            .BindConfiguration(FileTextSettings.Section, static options => options.ErrorOnUnknownConfiguration = true)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         services.AddScoped<IFileTextReader, FileTextReader>();
         services.AddScoped<IFileTextWriter, FileTextWriter>();
         services.AddScoped<IFileTextQueue, FileTextQueue>();
         services.AddScoped<IFileTextProcessor, FileTextProcessor>();
+        services.AddScoped<IFileTextContentReader, FileTextContentReader>();
+        services.AddScoped<IFileTranscriber, FileTranscriber>();
+        services.AddSingleton<IPageTranscriber, PageTranscriber>();
         services.AddSingleton<IFileTextSignal, FileTextSignal>();
         services.AddHostedService<FileTextWorker>();
     }

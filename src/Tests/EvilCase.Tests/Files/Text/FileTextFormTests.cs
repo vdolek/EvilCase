@@ -33,6 +33,29 @@ public class FileTextFormTests
     // An attribute stores its text as UTF-8, which has no lone surrogate.
     private static readonly string[][] InvalidTexts = [["a\0b", "a\uFFFDb"], ["a\uD83Db", "a\uFFFDb"], ["a\uDCC4", "a\uFFFD"]];
 
+    [TestCase("a\n<!-- page 1 -->\nb", "a\n\\<!-- page 1 -->\nb")]
+    [TestCase("---\na: b\n---\ntext", "***\na: b\n---\ntext")]
+    [TestCase("---\ntext", "---\ntext")]
+    public void WhatOnAPageLooksLikeTheFormIsEscaped(string page, string escaped)
+    {
+        var text = FileTextForm.Escape(page);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(text, Is.EqualTo(escaped));
+            Assert.That(FileTextForm.Check(text, pageCount: 0), Is.Null);
+        }
+    }
+
+    [TestCase(1, "<!-- page 1 -->\n\nnová\n\n<!-- page 2 -->\nb\n\n<!-- page 3 -->\nc")]
+    [TestCase(3, "<!-- page 1 -->\na\n\n<!-- page 2 -->\nb\n\n<!-- page 3 -->\n\nnová")]
+    public void APageIsReplacedBetweenItsMarkerAndTheNextOne(int page, string replaced)
+    {
+        var text = FileTextForm.ReplacePage("<!-- page 1 -->\na\n\n<!-- page 2 -->\nb\n\n<!-- page 3 -->\nc", page, "nová");
+
+        Assert.That(text, Is.EqualTo(replaced));
+    }
+
     [TestCaseSource(nameof(InvalidTexts))]
     public void ACharacterTheDatabaseRefusesBreaksTheFormAndIsReplaced(string text, string normalized)
     {

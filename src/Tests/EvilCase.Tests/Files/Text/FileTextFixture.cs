@@ -1,18 +1,25 @@
 using System.Text;
 using System.Threading.Channels;
+using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Business.Ai;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Signatures;
 using EvilBrains.EvilCase.Business.Files.Text;
+using EvilBrains.EvilCase.Business.Secrets;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
+using EvilBrains.EvilCase.Tests.Ai;
 using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace EvilBrains.EvilCase.Tests.Files.Text;
 
@@ -22,6 +29,8 @@ namespace EvilBrains.EvilCase.Tests.Files.Text;
 public abstract class FileTextFixture : TenantFixture
 {
     private protected static readonly DateOnly Day = new(2026, 8, 21);
+
+    private static readonly SecretCipher Cipher = new(Options.Create(new SecretSettings { EncryptionKey = Convert.ToBase64String(new byte[32]) }));
 
     private ServiceProvider services = null!;
 
@@ -33,6 +42,8 @@ public abstract class FileTextFixture : TenantFixture
 
     private protected FileTextWorker Worker { get; private set; } = null!;
 
+    private protected FileTextQueue Queue { get; private set; } = null!;
+
     private protected FileWriter Writer { get; private set; } = null!;
 
     private protected FileTextWriter Texts { get; private set; } = null!;
@@ -41,11 +52,24 @@ public abstract class FileTextFixture : TenantFixture
 
     private protected Act Act { get; private set; } = null!;
 
+    private protected IAiGateway Gateway { get; private set; } = null!;
+
+    /// <summary>
+    /// The model of both tiers.
+    /// </summary>
+    private protected PageModel Model { get; private set; } = null!;
+
     [SetUp]
     public async Task SetUpTexts()
     {
         this.Blobs = new MemoryBlobStore();
         this.Time = new TestTimeProvider(new DateTime(2027, 1, 2, 12, 0, 0, DateTimeKind.Utc));
+
+        this.Model = new PageModel();
+        this.Gateway = Substitute.For<IAiGateway>();
+        this.Gateway.GetOffer(Arg.Any<AiProvider>()).Returns(TestAiOffer.Create());
+        this.Gateway.CreateChatClient(Arg.Any<AiProvider>(), Arg.Any<string>(), Arg.Any<string>()).Returns(this.Model);
+        this.Gateway.ReadTokens(Arg.Any<AiProvider>(), Arg.Any<UsageDetails>()).Returns(new AiTokens { Input = 1, CacheRead = 0, CacheWrite = 0, Output = 1 });
 
         this.services = new ServiceCollection()
             .AddScoped<IUserContext>(static _ => new StubUserContext())
@@ -53,20 +77,28 @@ public abstract class FileTextFixture : TenantFixture
             .AddScoped<IDbSession>(static provider => new TransactionalDbSession(provider.GetRequiredService<ApplicationDbContext>()))
             .AddScoped<IFileTextQueue, FileTextQueue>()
             .AddScoped<IFileTextProcessor, FileTextProcessor>()
+            .AddScoped<IFileTextContentReader, FileTextContentReader>()
+            .AddScoped<IFileTranscriber, FileTranscriber>()
+            .AddSingleton<IPageTranscriber, PageTranscriber>()
+            .AddScoped<IAiService, AiService>()
+            .AddScoped<IAiKeyReader, AiKeyReader>()
+            .AddScoped<IAiLedger, AiLedger>()
+            .AddSingleton(this.Gateway)
+            .AddSingleton<ISecretCipher>(Cipher)
+            .AddSingleton(TestFileTextSettings.Default)
             .AddSingleton<IFileTextSignal, FileTextSignal>()
             .AddSingleton<IFileBlobStore>(this.Blobs)
             .AddSingleton<TimeProvider>(this.Time)
             .AddSingleton(typeof(ILogger<>), typeof(NullLogger<>))
             .BuildServiceProvider();
 
-        this.Worker = new FileTextWorker(this.services.GetRequiredService<IFileTextSignal>(), this.services.GetRequiredService<IServiceScopeFactory>(), NullLogger<FileTextWorker>.Instance);
-
-        var queue = new FileTextQueue(this.Tenant.Session, this.services.GetRequiredService<IFileTextSignal>(), this.Tenant.UserContext, this.Time);
+        this.Worker = new FileTextWorker(this.services.GetRequiredService<IFileTextSignal>(), this.services.GetRequiredService<IServiceScopeFactory>(), TestFileTextSettings.Default, NullLogger<FileTextWorker>.Instance);
+        this.Queue = new FileTextQueue(this.Tenant.Session, this.services.GetRequiredService<IFileTextSignal>(), this.Tenant.UserContext, this.Time);
 
         this.Writer = new FileWriter(
-            this.Tenant.Session, this.Blobs, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), queue, NullLogger<FileWriter>.Instance);
-        this.Texts = new FileTextWriter(this.Tenant.Session, queue, this.Blobs, this.Tenant.UserContext, this.Time);
-        this.Reader = new FileTextReader(this.Tenant.Session);
+            this.Tenant.Session, this.Blobs, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), this.Queue, NullLogger<FileWriter>.Instance);
+        this.Texts = new FileTextWriter(this.Tenant.Session, this.Queue, this.Blobs, this.Gateway, this.Tenant.UserContext, TestFileTextSettings.Default, this.Time);
+        this.Reader = new FileTextReader(this.Tenant.Session, this.Gateway);
         this.Act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
     }
 
@@ -74,6 +106,7 @@ public abstract class FileTextFixture : TenantFixture
     public async Task TearDownTexts()
     {
         this.Worker.Dispose();
+        this.Model.Dispose();
         await this.services.DisposeAsync();
     }
 
@@ -96,10 +129,31 @@ public abstract class FileTextFixture : TenantFixture
     /// </summary>
     private protected async Task RunWorker()
     {
-        while (await this.Worker.ProcessNext(CancellationToken.None))
+        while (await this.Worker.ProcessNext(FileTextWork.Conversion, CancellationToken.None) || await this.Worker.ProcessNext(FileTextWork.Transcription, CancellationToken.None))
         {
             // The next one.
         }
+    }
+
+    private protected async Task SwitchOnAi(AiModelTier transcriptionModel = AiModelTier.Strong)
+    {
+        const string key = "synthetic-provider-key";
+
+        this.Tenant.Context.TenantAiKeys.Add(new TenantAiKey { Ciphertext = Cipher.Encrypt(key, AiKeyOwner.Of(this.Tenant.UserContext.TenantId)) });
+        this.Tenant.Context.TenantAiSettings.Add(new TenantAiSettings
+        {
+            IsEnabled = true,
+            Provider = AiProvider.Anthropic,
+            MonthlyCap = 50,
+            PeriodStart = this.Time.GetUtcNow().UtcDateTime.AddHours(-1),
+            FastModel = TestAiOffer.Fast,
+            StrongModel = TestAiOffer.Strong,
+            TranscriptionModel = transcriptionModel,
+            KeyHint = key[^4..],
+            KeySaved = this.Time.GetUtcNow().UtcDateTime,
+        });
+
+        await this.Tenant.Context.SaveChangesAsync();
     }
 
     private protected async Task<FileTextPage> Read(Guid fileId, int? version = null, int? textVersion = null, int page = 1, string part = "")

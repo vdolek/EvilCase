@@ -11,7 +11,7 @@ namespace EvilBrains.EvilCase.Tests.Hosting;
 
 public class AiSettingsAccessTests
 {
-    private const string Settings = """{ "isEnabled": false, "monthlyCap": 50, "periodStart": "2026-12-15T13:30:00Z", "fastModel": "a", "strongModel": "b" }""";
+    private const string Settings = """{ "isEnabled": false, "monthlyCap": 50, "periodStart": "2026-12-15T13:30:00Z", "fastModel": "a", "strongModel": "b", "transcriptionModel": "Strong" }""";
 
     private const string Key = """{ "apiKey": "synthetic-provider-key" }""";
 
@@ -35,6 +35,7 @@ public class AiSettingsAccessTests
                 PeriodStart = DateTime.UnixEpoch,
                 FastModel = "a",
                 StrongModel = "b",
+                TranscriptionModel = AiModelTier.Strong,
                 Models = [],
             });
 

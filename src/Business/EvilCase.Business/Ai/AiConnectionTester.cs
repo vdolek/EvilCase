@@ -31,7 +31,7 @@ internal sealed class AiConnectionTester(IDbSession dbSession, IAiGateway gatewa
             return exception.Failure switch
             {
                 AiProviderFailure.KeyRejected => AiConnectionTestFailure.KeyRejected,
-                AiProviderFailure.Unavailable or AiProviderFailure.RequestRejected => AiConnectionTestFailure.ProviderUnavailable,
+                AiProviderFailure.Unavailable or AiProviderFailure.RequestRejected or AiProviderFailure.SpendLimitReached or AiProviderFailure.ModelNotFound => AiConnectionTestFailure.ProviderUnavailable,
                 _ => throw new UnreachableException(),
             };
         }

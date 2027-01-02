@@ -30,6 +30,18 @@ public sealed record FileTextVersion : IUserOwnedEntity
 
     public required FileTextSource Source { get; init; }
 
+    /// <summary>
+    /// The id of the model that transcribed it.
+    /// </summary>
+    [MaxLength(128)]
+    public string? Model { get; init; }
+
+    /// <summary>
+    /// The version of the prompt it was transcribed with.
+    /// </summary>
+    [MaxLength(16)]
+    public string? PromptVersion { get; init; }
+
     public DateTime Created { get; init; }
 
     public DateTime? Updated { get; init; }

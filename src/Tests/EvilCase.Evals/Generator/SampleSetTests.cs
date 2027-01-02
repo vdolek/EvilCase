@@ -34,6 +34,7 @@ public class SampleSetTests
 
     [TestCase(SamplePageForm.TextPdf, "application/pdf")]
     [TestCase(SamplePageForm.CleanScan, "image/jpeg")]
+    [TestCase(SamplePageForm.ScannedPdf, "application/pdf")]
     [TestCase(SamplePageForm.SkewedScan, "image/jpeg")]
     [TestCase(SamplePageForm.Photo, "image/jpeg")]
     [TestCase(SamplePageForm.Fax, "image/png")]

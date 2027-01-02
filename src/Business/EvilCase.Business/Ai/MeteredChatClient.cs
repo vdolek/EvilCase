@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using EvilBrains.EvilCase.Ai;
+using EvilBrains.EvilCase.Domain.Ai;
 using EvilBrains.EvilCase.Domain.Users;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +22,7 @@ internal sealed class MeteredChatClient(IChatClient inner, AiCall call, IAiGatew
     {
         await this.WithLedger(async ledger => await ledger.EnsureCallAllowed(cancellationToken));
 
-        var response = await base.GetResponseAsync(messages, this.Limited(options), cancellationToken);
+        var response = await this.Call(messages, options, cancellationToken);
         var usage = response.Usage ?? throw new UnreachableException("Every provider reports the usage of an answered call.");
         var tokens = gateway.ReadTokens(call.Provider, usage);
 
@@ -38,6 +39,41 @@ internal sealed class MeteredChatClient(IChatClient inner, AiCall call, IAiGatew
         IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
         throw new NotSupportedException("A metered client does not stream.");
+    }
+
+    /// <summary>
+    /// The metadata name the model of the call, so a feature can say what made its result.
+    /// </summary>
+    public override object? GetService(Type serviceType, object? serviceKey = null)
+    {
+        return serviceKey is null && serviceType == typeof(ChatClientMetadata)
+            ? new ChatClientMetadata(defaultModelId: call.Model.Id)
+            : base.GetService(serviceType, serviceKey);
+    }
+
+    private async Task<ChatResponse> Call(IEnumerable<ChatMessage> messages, ChatOptions? options, CancellationToken token)
+    {
+        try
+        {
+            return await base.GetResponseAsync(messages, this.Limited(options), token);
+        }
+        catch (AiProviderException exception) when (StopOf(exception.Failure) is { } stop)
+        {
+            await this.WithLedger(async ledger => await ledger.RecordStop(stop, CancellationToken.None));
+
+            throw;
+        }
+    }
+
+    private static AiProviderStop? StopOf(AiProviderFailure failure)
+    {
+        return failure switch
+        {
+            AiProviderFailure.KeyRejected => AiProviderStop.KeyRejected,
+            AiProviderFailure.SpendLimitReached => AiProviderStop.SpendLimitReached,
+            AiProviderFailure.Unavailable or AiProviderFailure.RequestRejected or AiProviderFailure.ModelNotFound => null,
+            _ => throw new UnreachableException(),
+        };
     }
 
     private ChatOptions Limited(ChatOptions? options)

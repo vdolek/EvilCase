@@ -68,7 +68,8 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 
 ### Uložený text
 
-- Každá verze souboru má uložený text. U DOCX a sešitu (XLSX, XLS) je to přepis v Markdownu, u textových
+- Každá verze souboru má uložený text. PDF a obrázek (JPG, PNG, GIF, WebP, HEIC, HEIF, BMP, AVIF)
+  přepíše model, viz Přepis modelem. U DOCX a sešitu (XLSX, XLS) je to přepis v Markdownu, u textových
   formátů (txt, text, csv, tsv, log, md, markdown, json, xml, isdoc, html, htm, yaml, yml) obsah
   souboru beze změny, jen bez BOM a s náhradním znakem za to, co není UTF-8. U datové zprávy (ZFO)
   a e-mailu (EML, MSG) je to obálka a text zprávy, u archivu (ZIP, ASiC) a podepsaného souboru (P7M)
@@ -82,8 +83,8 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
   | Čeká | text se připravuje; dosavadní text zůstává ke čtení |
   | Hotovo | text je uložený |
   | Bez textu | formát text nenese, nebo je dokument prázdný |
-  | Nepřepsáno | PDF a obrázek (JPG, PNG, GIF, WebP, HEIC, HEIF, BMP, AVIF), které kód přepsat neumí; soubor nahraný dřív, než se texty ukládaly |
-  | Nelze přečíst | poškozený nebo zaheslovaný soubor, soubor nad limit, opakovaná chyba |
+  | Nepřepsáno | PDF nebo obrázek, který model nepřepsal, viz Přepis modelem; soubor nahraný dřív, než se texty ukládaly |
+  | Nelze přečíst | poškozený nebo zaheslovaný soubor, soubor nad limit, opakovaná chyba, přepis, který model odmítl celý |
 
 - Limit je 30 MB, u datové zprávy 150 MB, u sešitu i 150 MB po rozbalení. DOCX s částí nad 30 milionů znaků nebo se zanořením
   nad 256 úrovní se bere jako poškozený. PDF limit nemá.
@@ -93,8 +94,8 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
   Jednotlivou verzi textu smazat nejde, smaže ji smazání verze souboru.
 - Verze souboru s obsahem shodným s některou starší verzí téhož souboru převezme její stav a platný
   text.
-- Zdroj verze textu je soubor (převod kódem nebo obsah textového souboru), ruční úprava, nebo
-  dodání API tokenem.
+- Zdroj verze textu je soubor (převod kódem nebo obsah textového souboru), model, ruční úprava, nebo
+  dodání API tokenem. U modelu nese verze i jeho název a verzi zadání.
 - Text aktuální verze souboru i její části jde napsat, upravit a dodat hotový; vznikne nová verze
   textu. Text má nejvýš 2 miliony znaků, drží formu přepisu a uloží se bez BOM a s konci řádků LF.
   Odmítne se text textového souboru (platí jeho obsah) a text souboru, jehož části se teprve
@@ -112,9 +113,33 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 - Text se čte po stránkách po 50 000 znacích. Číst ho, psát, vrátit jeho verzi a nechat ho vytvořit
   znovu smí kdokoli z tenantu, API token jen pro čtení ho jen čte.
 - Výpis souborů úkonu říká, že souboru přepis chybí: text aktuální verze je ve stavu Nepřepsáno nebo
-  Nelze přečíst. Karta souborů to neukazuje.
+  Nelze přečíst, nebo v něm chybí strana, kterou model nepřepsal. Karta souborů to neukazuje.
 - Přejmenování na jiný formát nechá vytvořit texty těch verzí, které žádný nemají.
 - Export a archiv souborů texty nenesou.
+
+### Přepis modelem
+
+- Model přepisuje PDF a obrázky po stranách, každou samostatným voláním s účelem Přepis souborů (SDD-024).
+  Textovou vrstvu PDF nečte ([EC-0050](../adr/EC-0050-prepis-modelem.md)).
+- Po uploadu přepíše model zvolený v nastavení AI asistenta každý obrázek a PDF do 50 stran, i uvnitř
+  jiného souboru.
+- Kdo nechá text vytvořit znovu, může říct, zda silným, nebo rychlým modelem; jinak platí nastavení.
+  U PDF může jmenovat jednu stranu hotového přepisu: nahradí se jen ona.
+- Bez modelu zůstane text Nepřepsáno s důvodem: AI asistent je vypnutý, klíč nebo model nefunguje, PDF má
+  přes 50 stran a nikdo o přepis nepožádal, PDF má přes 500 stran, soubor byl nahraný bez přepisu modelem.
+- Vyžádaný přepis s vypnutým AI asistentem, PDF nad 500 stran a jiný přepis téhož souboru, než který
+  běží, se odmítnou hned.
+- Přepisují se nejvýš čtyři strany najednou v celé aplikaci. Dlouhé soubory se ve frontě střídají a převod
+  kódem na ně nečeká.
+- Hotové strany se neplatí znovu: přerušený přepis pokračuje od první chybějící, a to i přepis zastavený
+  vypnutím AI asistenta, když o něj někdo požádá znovu.
+- Nedostupný poskytovatel: další pokus za 1, 4, 16 a 64 minut. Po pátém bez nové strany se uloží, co je
+  hotové; text, který soubor už má, zůstane.
+- Vyčerpaný strop, útrata u poskytovatele a odmítnutý klíč pokus neberou a zastaví přepisy celého
+  tenantu. Pokračují samy, nejpozději do hodiny, po uložení nastavení nebo klíče hned.
+- Strana, kterou model odmítl nebo nedokončil, a strana s vyplněným polem formuláře, které v PDF nemá
+  uloženou podobu, má v textu `[stranu se nepodařilo přepsat]` a přepis souboru dál chybí. Když selže
+  každá strana, text je Nelze přečíst.
 
 ### Části
 
@@ -137,7 +162,7 @@ a jinými entitami; tentýž dokument ve dvou úkonech jsou dva soubory. Jméno 
 - Před textem každé strany PDF stojí řádek `<!-- page N -->`, od 1, popořadě a bez opakování. Jiný
   přepis žádnou značku strany nemá; takový řádek z dokumentu se zapíše s ošetřeným začátkem.
 - Nadpis, seznam a tabulka jsou prvky Markdownu. Nadpis, který v originálu není, se nepřidává. Text
-  sloučené buňky stojí v první z nich.
+  sloučené buňky stojí v první z nich a řádky jedné buňky spojuje mezera. HTML v přepisu není.
 - Nečitelné místo je `[nečitelné]`. Co není text, má popis v hranatých závorkách: `[razítko: …]`,
   `[podpis]`, `[rukopis: …]`, `[obrázek]`.
 - Kód kontroluje kódování, front matter a značky stran. Přepis, který neprojde, neuloží.

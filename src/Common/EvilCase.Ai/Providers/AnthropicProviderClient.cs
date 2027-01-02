@@ -1,6 +1,7 @@
 using System.Net;
 using Anthropic;
 using Anthropic.Exceptions;
+using Anthropic.Models;
 using Anthropic.Models.Messages;
 using EvilBrains.EvilCase.Domain.Ai;
 using Microsoft.Extensions.AI;
@@ -13,6 +14,10 @@ internal sealed class AnthropicProviderClient(IHttpClientFactory httpClients) : 
 
     // Somebody waits for the answer at a screen; a model call keeps the SDK's own timeout and retries.
     private static readonly TimeSpan ListTimeout = TimeSpan.FromSeconds(10);
+
+    // The limit set in the Console and an empty credit answer 400 with no code of their own; the documentation tells them by the
+    // start of the message.
+    private static readonly string[] SpentMessages = ["\"You have reached your specified ", "\"Your credit balance is too low"];
 
     public AiProvider Provider => AiProvider.Anthropic;
 
@@ -54,8 +59,12 @@ internal sealed class AnthropicProviderClient(IHttpClientFactory httpClients) : 
     {
         return exception switch
         {
+            AnthropicEnforcedSpendLimitReachedException or AnthropicContractSpendLimitReachedException => AiProviderFailure.SpendLimitReached,
+            AnthropicApiException { StatusCode: HttpStatusCode.PaymentRequired } => AiProviderFailure.SpendLimitReached,
+            AnthropicApiException { StatusCode: HttpStatusCode.BadRequest } rejected when SpentMessages.Any(rejected.ResponseBody.Contains) => AiProviderFailure.SpendLimitReached,
             AnthropicApiException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden } => AiProviderFailure.KeyRejected,
-            AnthropicApiException { StatusCode: HttpStatusCode.TooManyRequests or >= HttpStatusCode.InternalServerError } => AiProviderFailure.Unavailable,
+            AnthropicApiException { StatusCode: HttpStatusCode.NotFound } => AiProviderFailure.ModelNotFound,
+            AnthropicApiException { StatusCode: HttpStatusCode.RequestTimeout or HttpStatusCode.Conflict or HttpStatusCode.TooManyRequests or >= HttpStatusCode.InternalServerError } => AiProviderFailure.Unavailable,
             AnthropicApiException => AiProviderFailure.RequestRejected,
 
             // An error inside a stream, a lost connection and a timeout.

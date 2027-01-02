@@ -10,5 +10,5 @@ internal interface IFileTextSignal
     /// <summary>
     /// Returns once set, or after the interval.
     /// </summary>
-    public Task Wait(TimeSpan interval, CancellationToken token);
+    public Task Wait(FileTextWork work, TimeSpan interval, CancellationToken token);
 }

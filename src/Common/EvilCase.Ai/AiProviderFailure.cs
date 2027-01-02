@@ -16,4 +16,14 @@ public enum AiProviderFailure
     /// The provider refused the request itself.
     /// </summary>
     RequestRejected = 2,
+
+    /// <summary>
+    /// The account spent its limit or its credit; no call passes until that changes at the provider.
+    /// </summary>
+    SpendLimitReached = 3,
+
+    /// <summary>
+    /// The provider does not have what the request names, which is the model.
+    /// </summary>
+    ModelNotFound = 4,
 }

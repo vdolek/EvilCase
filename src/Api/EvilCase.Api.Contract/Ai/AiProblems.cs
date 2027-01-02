@@ -2,6 +2,10 @@ namespace EvilBrains.EvilCase.Api.Contract.Ai;
 
 public static class AiProblems
 {
+    public const string Disabled = "AI assistant off";
+
+    public const string DisabledDetail = "Only a model reads a PDF or an image, and the AI assistant is off. An administrator switches it on.";
+
     public const string KeyMissing = "AI key missing";
 
     public const string KeyMissingDetail = "The AI assistant is switched on only with a stored key.";

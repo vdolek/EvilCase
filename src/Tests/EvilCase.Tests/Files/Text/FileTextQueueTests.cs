@@ -93,7 +93,7 @@ public class FileTextQueueTests : FileTextFixture
     [TestCase("smlouva.docx", FileTextState.Unreadable, FileTextReason.Damaged)]
     [TestCase("sesit.xlsx", FileTextState.Unreadable, FileTextReason.Damaged)]
     [TestCase("rozhodnuti.pdf", FileTextState.Unreadable, FileTextReason.Damaged)]
-    [TestCase("sken.png", FileTextState.NotTranscribed, FileTextReason.WithoutModel)]
+    [TestCase("sken.png", FileTextState.NotTranscribed, FileTextReason.AiDisabled)]
     [TestCase("nahravka.mp3", FileTextState.NoText, null)]
     public async Task AFileWithoutATextSaysWhy(string fileName, FileTextState state, FileTextReason? reason)
     {
@@ -120,7 +120,7 @@ public class FileTextQueueTests : FileTextFixture
         var file = await this.Upload("zapis.txt", "a");
         this.Blobs.IsBroken = true;
 
-        for (var attempt = 1; attempt < FileTextProcessor.MaxAttempts; attempt++)
+        for (var attempt = 1; attempt < TestFileTextSettings.Default.Value.MaxAttempts; attempt++)
         {
             await this.RunWorker();
             this.Time.Advance(TimeSpan.FromHours(1));
@@ -131,7 +131,7 @@ public class FileTextQueueTests : FileTextFixture
         var failed = await this.Read(file.FileId);
 
         this.Blobs.IsBroken = false;
-        await this.Texts.RequestFileText(file.FileId, part: "", CancellationToken.None);
+        await this.Texts.RequestFileText(file.FileId, part: "", model: null, page: null, CancellationToken.None);
         await this.RunWorker();
 
         using (Assert.EnterMultipleScope())
@@ -159,7 +159,7 @@ public class FileTextQueueTests : FileTextFixture
     public async Task AnInterruptedRunIsTakenAgainAfterItsLease()
     {
         var file = await this.Upload("zapis.txt", "a");
-        var queue = new FileTextQueue(this.Tenant.Session, new FileTextSignal(), this.Tenant.UserContext, this.Time);
+        var queue = new FileTextQueue(this.Tenant.Session, new FileTextSignal(TestFileTextSettings.Default), this.Tenant.UserContext, this.Time);
         await this.TakeOwn(queue);
 
         await this.RunWorker();
@@ -179,10 +179,10 @@ public class FileTextQueueTests : FileTextFixture
     public async Task ARunWhoseTextWasRequestedAgainMeanwhileStoresNothing()
     {
         var file = await this.Upload("zapis.txt", "a");
-        var taken = await this.TakeOwn(new FileTextQueue(this.Tenant.Session, new FileTextSignal(), this.Tenant.UserContext, this.Time));
+        var taken = await this.TakeOwn(new FileTextQueue(this.Tenant.Session, new FileTextSignal(TestFileTextSettings.Default), this.Tenant.UserContext, this.Time));
 
-        await this.Texts.RequestFileText(file.FileId, part: "", CancellationToken.None);
-        await new FileTextProcessor(new TransactionalDbSession(this.Tenant.Context), this.Blobs, this.Time, new Frontend.CapturingLogger<FileTextProcessor>()).ProcessFileText(taken, CancellationToken.None);
+        await this.Texts.RequestFileText(file.FileId, part: "", model: null, page: null, CancellationToken.None);
+        await new TransactionalDbSession(this.Tenant.Context).EndRun(taken, FileTextOutcome.Done("starší běh"), this.Time.GetUtcNow().UtcDateTime, CancellationToken.None);
 
         Assert.That((await this.Read(file.FileId)).State, Is.EqualTo(FileTextState.Pending), "the later run makes the text");
     }
@@ -194,7 +194,7 @@ public class FileTextQueueTests : FileTextFixture
         await this.Tenant.Context.FileTexts.ExecuteDeleteAsync();
 
         var before = await this.Read(file.FileId);
-        var outcome = await this.Texts.RequestFileText(file.FileId, part: "", CancellationToken.None);
+        var outcome = await this.Texts.RequestFileText(file.FileId, part: "", model: null, page: null, CancellationToken.None);
         await this.RunWorker();
 
         using (Assert.EnterMultipleScope())
@@ -211,7 +211,7 @@ public class FileTextQueueTests : FileTextFixture
         var file = await this.Upload("zapis.txt", "a");
         await this.RunWorker();
 
-        await this.Texts.RequestFileText(file.FileId, part: "", CancellationToken.None);
+        await this.Texts.RequestFileText(file.FileId, part: "", model: null, page: null, CancellationToken.None);
         var waiting = await this.Read(file.FileId);
         await this.RunWorker();
 
@@ -229,7 +229,7 @@ public class FileTextQueueTests : FileTextFixture
         await this.RunWorker();
         await this.Writer.RenameFile(file.FileId, "zapis.docx", CancellationToken.None);
 
-        await this.Texts.RequestFileText(file.FileId, part: "", CancellationToken.None);
+        await this.Texts.RequestFileText(file.FileId, part: "", model: null, page: null, CancellationToken.None);
         await this.RunWorker();
 
         var text = await this.Read(file.FileId);
@@ -260,13 +260,13 @@ public class FileTextQueueTests : FileTextFixture
         await using var other = await TestTenant.Create();
         var otherFile = await other.AddActFile(await other.AddAct(await other.AddCase(Day), Day), "cizi.txt");
 
-        Assert.That(await this.Texts.RequestFileText(otherFile.Id, part: "", CancellationToken.None), Is.EqualTo(FileTextRequestOutcome.FileNotFound));
+        Assert.That(await this.Texts.RequestFileText(otherFile.Id, part: "", model: null, page: null, CancellationToken.None), Is.EqualTo(FileTextRequestOutcome.FileNotFound));
     }
 
     // Another test may have left rows in the queue; they are held and stay out of the way.
     private async Task<EvilCase.Data.Entities.FileText> TakeOwn(FileTextQueue queue)
     {
-        while (await queue.TakeNextFileText(CancellationToken.None) is { } taken)
+        while (await queue.TakeNextFileText(FileTextWork.Conversion, CancellationToken.None) is { } taken)
         {
             if (taken.TenantId == this.Tenant.UserContext.TenantId)
                 return taken;

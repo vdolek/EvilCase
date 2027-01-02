@@ -1,25 +1,25 @@
+using System.Diagnostics;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Domain.Files;
-using EvilBrains.EvilCase.Files;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace EvilBrains.EvilCase.Business.Files.Text;
 
-internal sealed class FileTextProcessor(IDbSession dbSession, IFileBlobStore blobStore, TimeProvider timeProvider, ILogger<FileTextProcessor> logger) : IFileTextProcessor
+internal sealed class FileTextProcessor(
+    IDbSession dbSession, IFileTextContentReader contents, IFileTextQueue queue, IOptions<FileTextSettings> settings, TimeProvider timeProvider, ILogger<FileTextProcessor> logger)
+    : IFileTextProcessor
 {
-    public const int MaxAttempts = 5;
-
-    // Mirrors the length of FileText.PartName; the end of a longer name is its file.
-    private const int MaxPartNameLength = 1024;
-
     private static readonly TimeSpan FirstDelay = TimeSpan.FromSeconds(30);
+
+    private DateTime Now => timeProvider.GetUtcNow().UtcDateTime;
 
     public async Task ProcessFileText(FileText text, CancellationToken token)
     {
         // An attempt that took the whole process down left no trace but its count.
-        if (text.Attempts > MaxAttempts)
+        if (text.Attempts > settings.Value.MaxAttempts)
         {
             await this.Store(text, FileTextOutcome.Unreadable(FileTextReason.RepeatedFailure), token);
             return;
@@ -35,65 +35,91 @@ internal sealed class FileTextProcessor(IDbSession dbSession, IFileBlobStore blo
 
             dbSession.Current.ChangeTracker.Clear();
 
-            if (text.Attempts == MaxAttempts)
+            if (text.Attempts == settings.Value.MaxAttempts)
                 await this.Store(text, FileTextOutcome.Unreadable(FileTextReason.RepeatedFailure), token);
             else
-                await this.PutBack(text, token);
+                await dbSession.PutBack(text, text.Attempts, this.Now + (FirstDelay * Math.Pow(2, text.Attempts - 1)), token);
         }
+    }
+
+    private async Task Store(FileText text, FileTextOutcome outcome, CancellationToken token)
+    {
+        await dbSession.EndRun(text, outcome, this.Now, token);
+
+        if (outcome.State == FileTextState.Pending)
+            queue.Wake();
     }
 
     private async Task<FileTextOutcome> MakeText(FileText text, CancellationToken token)
     {
-        var version = await dbSession.Current.FileVersions
-            .Include(static fileVersion => fileVersion.FileAsset)
-            .AsNoTracking()
-            .SingleOrDefaultAsync(fileVersion => fileVersion.Id == text.FileVersionId, token);
+        return await contents.ReadContent(text, token) switch
+        {
+            FilePartContent content => FileTextFormats.IsForModel(content.FileName)
+                ? await this.HandOver(text, content, token)
+                : await this.Convert(text, content, token),
+            FileTextOutcome outcome => outcome,
+            _ => throw new UnreachableException(),
+        };
+    }
 
-        // Deleted since it was taken; there is no row to write to either.
-        if (version is null)
-            return new FileTextOutcome { State = FileTextState.NoText };
-
-        var fileName = version.FileAsset!.FileName;
-        var fileFormat = FileTextFormats.Of(fileName);
-
-        if (fileFormat == FileTextFormat.None || FileTextFormats.Of(text.PartName ?? fileName) == FileTextFormat.None)
-            return new FileTextOutcome { State = FileTextState.NoText };
-
-        if (version.SizeBytes > FileTextConverter.MaxBytes(fileFormat))
-            return FileTextOutcome.Unreadable(FileTextReason.TooLarge);
-
-        var blob = await blobStore.ReadFileBlobBytes(version.StoragePath, version.SizeBytes, token) ?? throw new IOException("The blob of the version is missing.");
+    private async Task<FileTextOutcome> Convert(FileText text, FilePartContent content, CancellationToken token)
+    {
+        var format = FileTextFormats.Of(content.FileName);
         var budget = text.IsContainer ? await this.ReadBudget(text, token) : new FilePartBudget(0, 0);
 
         FileTextOutcome outcome;
-        FileTextFormat format;
 
         try
         {
-            if (FileContainer.ReadPartOrDefault(fileName, blob, text.Part) is not { } content)
-                return FileTextOutcome.Unreadable(FileTextReason.Damaged);
-
-            format = FileTextFormats.Of(content.FileName);
-
-            if (content.Content.Length > FileTextConverter.MaxBytes(format))
-                return FileTextOutcome.Unreadable(FileTextReason.TooLarge);
-
             outcome = FileTextFormats.IsContainer(content.FileName)
                 ? FileContainer.Unpack(format, content.FileName, content.Content, budget)
                 : FileTextConverter.Convert(format, content.Content);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            // The parser's message can quote the document.
-            logger.LogWarning("Part {Part} of version {FileVersionNumber} of file {FileAssetId} does not parse as its extension says", text.Part, version.Number, version.FileAssetId);
-
-            return FileTextOutcome.Unreadable(FileTextReason.Damaged);
+            return this.Damaged(text);
         }
 
-        if (format != FileTextFormat.PlainText && outcome.Text is { } transcript && FileTextForm.Check(transcript, pageCount: 0) is { } failure)
+        if (format != FileTextFormat.PlainText && outcome.Wording is { } wording && FileTextForm.Check(wording.Text, pageCount: 0) is { } failure)
             throw new InvalidOperationException($"The conversion wrote a transcript that breaks the form: {failure}.");
 
         return outcome;
+    }
+
+    // Only a model reads the format. What speaks against it is the reason the text is missing.
+    private async Task<FileTextOutcome> HandOver(FileText text, FilePartContent content, CancellationToken token)
+    {
+        int? pageCount;
+
+        try
+        {
+            pageCount = FileTextFormats.Of(content.FileName) == FileTextFormat.Pdf ? FileTextConverter.PdfPageCount(content.Content) : null;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            return this.Damaged(text);
+        }
+
+        if (text.WithoutModel)
+            return FileTextOutcome.NotTranscribed(FileTextReason.WithoutModel, pageCount);
+
+        if (await dbSession.Current.ReadTranscriptionModel(token) is not { } tier)
+            return FileTextOutcome.NotTranscribed(FileTextReason.AiDisabled, pageCount);
+
+        if (pageCount > settings.Value.MaxPages)
+            return FileTextOutcome.NotTranscribed(FileTextReason.TooManyPages, pageCount);
+
+        return pageCount > settings.Value.AutomaticPages
+            ? FileTextOutcome.NotTranscribed(FileTextReason.LongPdf, pageCount)
+            : new FileTextOutcome { State = FileTextState.Pending, ModelTier = tier, PageCount = pageCount };
+    }
+
+    // The parser's message can quote the document, so it is not logged.
+    private FileTextOutcome Damaged(FileText text)
+    {
+        logger.LogWarning("The file of text {FileTextId} does not parse as its extension says", text.Id);
+
+        return FileTextOutcome.Unreadable(FileTextReason.Damaged);
     }
 
     // What the parts outside this container leave of the limits. A container at the last level is not unpacked.
@@ -115,94 +141,5 @@ internal sealed class FileTextProcessor(IDbSession dbSession, IFileBlobStore blo
         return new FilePartBudget(
             Math.Max(0, FileContainer.MaxParts - others.Count),
             Math.Max(0, FileContainer.MaxPartBytes - others.Sum(static part => part.PartSizeBytes ?? 0)));
-    }
-
-    /// <summary>
-    /// Writes the outcome unless the text was taken from this run meanwhile. A text already there outlives a run that made
-    /// none, which leaves only its reason.
-    /// </summary>
-    private async Task Store(FileText text, FileTextOutcome outcome, CancellationToken token)
-    {
-        var context = dbSession.Current;
-
-        await using var transaction = await dbSession.BeginTransaction(token);
-
-        var held = await context.FileTexts
-            .HeldBy(text)
-            .ExecuteUpdateAsync(
-                setters => setters
-                    .SetProperty(static row => row.State, row => row.Versions.Count > 0 ? FileTextState.Done : outcome.State)
-                    .SetProperty(static row => row.Reason, outcome.Reason)
-                    .SetProperty(static row => row.PageCount, row => outcome.PageCount ?? row.PageCount)
-                    .SetProperty(static row => row.LeftOutParts, outcome.LeftOutParts)
-                    .SetProperty(static row => row.LeasedUntil, (DateTime?)null),
-                token);
-
-        if (held == 0)
-            return;
-
-        if (outcome.Text is { } made)
-            await context.AddWording(text.Id, made, FileTextSource.File, token);
-
-        await this.AddParts(text, outcome.Parts, token);
-        await context.SaveChangesAsync(token);
-
-        await transaction.CommitAsync(token);
-    }
-
-    // The content of a version never changes, so a container read again finds its parts there.
-    private async Task AddParts(FileText container, IReadOnlyList<FilePart> parts, CancellationToken token)
-    {
-        if (parts.Count == 0)
-            return;
-
-        var context = dbSession.Current;
-
-        var known = await context.FileTexts
-            .OfVersion(container.FileVersionId)
-            .Select(static text => text.Part)
-            .ToHashSetAsync(token);
-
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-
-        foreach (var part in parts)
-        {
-            var path = FilePartPath.Of(container.Part, part.Number);
-
-            if (known.Contains(path))
-                continue;
-
-            context.FileTexts.Add(new FileText
-            {
-                FileVersionId = container.FileVersionId,
-                Part = path,
-                PartName = Named(part.Name),
-                PartSizeBytes = part.SizeBytes,
-                IsContainer = FileTextFormats.IsContainer(part.Name),
-                WithoutModel = container.WithoutModel,
-                NextAttempt = now,
-            });
-        }
-    }
-
-    private static string Named(string name)
-    {
-        var end = name[^Math.Min(name.Length, MaxPartNameLength)..];
-
-        // The cut must not leave half a character.
-        return char.IsLowSurrogate(end[0]) ? end[1..] : end;
-    }
-
-    private async Task PutBack(FileText text, CancellationToken token)
-    {
-        var nextAttempt = timeProvider.GetUtcNow().UtcDateTime + (FirstDelay * Math.Pow(2, text.Attempts - 1));
-
-        await dbSession.Current.FileTexts
-            .HeldBy(text)
-            .ExecuteUpdateAsync(
-                setters => setters
-                    .SetProperty(static row => row.NextAttempt, nextAttempt)
-                    .SetProperty(static row => row.LeasedUntil, (DateTime?)null),
-                token);
     }
 }

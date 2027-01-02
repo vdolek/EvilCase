@@ -2,6 +2,7 @@ using System.Diagnostics;
 using EvilBrains.EvilCase.Ai;
 using EvilBrains.EvilCase.Api.Contract.Ai;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Secrets;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -12,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EvilBrains.EvilCase.Business.Ai;
 
 internal sealed class AiSettingsWriter(
-    IDbSession dbSession, IAiGateway gateway, ISecretCipher cipher, IUserContext userContext, TimeProvider timeProvider) : IAiSettingsWriter
+    IDbSession dbSession, IAiGateway gateway, ISecretCipher cipher, IFileTextQueue texts, IUserContext userContext, TimeProvider timeProvider) : IAiSettingsWriter
 {
     private const int HintLength = 4;
 
@@ -45,9 +46,11 @@ internal sealed class AiSettingsWriter(
                 .SetProperty(static row => row.MonthlyCap, cap)
                 .SetProperty(static row => row.PeriodStart, request.PeriodStart.ToUniversalTime())
                 .SetProperty(static row => row.FastModel, request.FastModel)
-                .SetProperty(static row => row.StrongModel, request.StrongModel),
+                .SetProperty(static row => row.StrongModel, request.StrongModel)
+                .SetProperty(static row => row.TranscriptionModel, request.TranscriptionModel),
             token);
 
+        await texts.ResumeTranscriptions(token);
         await transaction.CommitAsync(token);
 
         return AiSettingsUpdateOutcome.Updated;
@@ -83,9 +86,11 @@ internal sealed class AiSettingsWriter(
         await context.TenantAiSettings.ExecuteUpdateAsync(
             setters => setters
                 .SetProperty(static row => row.KeyHint, request.ApiKey[^HintLength..])
-                .SetProperty(static row => row.KeySaved, timeProvider.GetUtcNow().UtcDateTime),
+                .SetProperty(static row => row.KeySaved, timeProvider.GetUtcNow().UtcDateTime)
+                .SetProperty(static row => row.ProviderStop, (AiProviderStop?)null),
             token);
 
+        await texts.ResumeTranscriptions(token);
         await transaction.CommitAsync(token);
 
         return AiKeySaveOutcome.Saved;
@@ -107,7 +112,8 @@ internal sealed class AiSettingsWriter(
             static setters => setters
                 .SetProperty(static row => row.IsEnabled, valueExpression: false)
                 .SetProperty(static row => row.KeyHint, (string?)null)
-                .SetProperty(static row => row.KeySaved, (DateTime?)null),
+                .SetProperty(static row => row.KeySaved, (DateTime?)null)
+                .SetProperty(static row => row.ProviderStop, (AiProviderStop?)null),
             token);
 
         await transaction.CommitAsync(token);
@@ -122,7 +128,7 @@ internal sealed class AiSettingsWriter(
             AiProviderFailure.KeyRejected => AiKeySaveOutcome.Rejected,
 
             // Nothing but the key varies in the request, so a refused request says nothing about the key.
-            AiProviderFailure.Unavailable or AiProviderFailure.RequestRejected => AiKeySaveOutcome.ProviderUnavailable,
+            AiProviderFailure.Unavailable or AiProviderFailure.RequestRejected or AiProviderFailure.SpendLimitReached or AiProviderFailure.ModelNotFound => AiKeySaveOutcome.ProviderUnavailable,
             _ => throw new UnreachableException(),
         };
     }

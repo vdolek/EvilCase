@@ -25,7 +25,12 @@ internal interface IFileTextQueue
     public void Wake();
 
     /// <summary>
-    /// Takes the next waiting text of any tenant and holds it for its lease; null where none waits.
+    /// Lets every text of the tenant that waits for a model go on at once, after a change of the AI settings.
     /// </summary>
-    public Task<FileText?> TakeNextFileText(CancellationToken token);
+    public Task ResumeTranscriptions(CancellationToken token);
+
+    /// <summary>
+    /// Takes the next text of any tenant that waits for the work and holds it for its lease; null where none waits.
+    /// </summary>
+    public Task<FileText?> TakeNextFileText(FileTextWork work, CancellationToken token);
 }

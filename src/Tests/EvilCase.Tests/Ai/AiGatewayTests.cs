@@ -48,7 +48,8 @@ public class AiGatewayTests
     [TestCase(HttpStatusCode.Forbidden, "permission_error", AiProviderFailure.KeyRejected)]
     [TestCase(HttpStatusCode.TooManyRequests, "rate_limit_error", AiProviderFailure.Unavailable)]
     [TestCase((HttpStatusCode)529, "overloaded_error", AiProviderFailure.Unavailable)]
-    [TestCase(HttpStatusCode.NotFound, "not_found_error", AiProviderFailure.RequestRejected)]
+    [TestCase(HttpStatusCode.NotFound, "not_found_error", AiProviderFailure.ModelNotFound)]
+    [TestCase(HttpStatusCode.RequestEntityTooLarge, "request_too_large", AiProviderFailure.RequestRejected)]
     public async Task ARefusalNamesItsFailureAndNothingOfTheAnswer(HttpStatusCode status, string type, AiProviderFailure failure)
     {
         using var http = new StubProviderHttp(status, $$"""{ "type": "error", "error": { "type": "{{type}}", "message": "quoted request" } }""");
@@ -70,6 +71,21 @@ public class AiGatewayTests
         var exception = await Assert.ThrowsAsync<AiProviderException>(async () => await Gateway(http).ListModels(AiProvider.Anthropic, "key", CancellationToken.None));
 
         Assert.That(exception!.Failure, Is.EqualTo(AiProviderFailure.Unavailable));
+    }
+
+    // The codes and the messages are those of the documentation (Errors, Rate limits).
+    [TestCase(HttpStatusCode.TooManyRequests, """{ "type": "rate_limit_error", "message": "You have reached your API usage limits: …", "details": { "error_code": "enforced_spend_limit_reached" } }""")]
+    [TestCase(HttpStatusCode.BadRequest, """{ "type": "invalid_request_error", "message": "You have reached your specified API usage limits. You will regain access on 2027-02-01 at 00:00 UTC." }""")]
+    [TestCase(HttpStatusCode.BadRequest, """{ "type": "invalid_request_error", "message": "You have reached your specified workspace API usage limits." }""")]
+    [TestCase(HttpStatusCode.PaymentRequired, """{ "type": "billing_error", "message": "Check your payment details." }""")]
+    public async Task ASpentAccountIsToldFromALimitOfRequests(HttpStatusCode status, string error)
+    {
+        using var http = new StubProviderHttp(status, $$"""{ "type": "error", "error": {{error}} }""");
+        using var client = Gateway(http).CreateChatClient(AiProvider.Anthropic, "key", "claude-haiku-5-5");
+
+        var exception = await Assert.ThrowsAsync<AiProviderException>(async () => await client.GetResponseAsync("Question"));
+
+        Assert.That(exception!.Failure, Is.EqualTo(AiProviderFailure.SpendLimitReached));
     }
 
     [Test]

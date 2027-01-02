@@ -42,6 +42,7 @@ internal sealed class TestAiServices(IAiGateway gateway, TimeProvider time) : IA
             PeriodStart = DateTime.UtcNow.AddHours(-1),
             FastModel = fastModel,
             StrongModel = strongModel,
+            TranscriptionModel = AiModelTier.Strong,
             KeyHint = apiKey[^4..],
             KeySaved = DateTime.UtcNow,
         });

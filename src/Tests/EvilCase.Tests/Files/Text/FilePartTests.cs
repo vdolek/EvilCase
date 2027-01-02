@@ -75,7 +75,7 @@ public class FilePartTests : FileTextFixture
         var file = await this.Upload("prilohy.zip", SyntheticZip.Archive(("a.txt", "a"u8.ToArray())));
         await this.RunWorker();
 
-        await this.Texts.RequestFileText(file.FileId, part: "", CancellationToken.None);
+        await this.Texts.RequestFileText(file.FileId, part: "", model: null, page: null, CancellationToken.None);
         await this.RunWorker();
 
         Assert.That((await this.List(file.FileId)).Items, Has.Count.EqualTo(2));
@@ -85,7 +85,7 @@ public class FilePartTests : FileTextFixture
     public async Task AWrongNameOfTheFileTakesThePartsOnlyUntilItIsCorrected()
     {
         var file = await this.Upload("prilohy.zip", SyntheticZip.Archive(("b.zip", SyntheticZip.Archive(("a.txt", "a"u8.ToArray())))));
-        await this.Worker.ProcessNext(CancellationToken.None);
+        await this.Worker.ProcessNext(FileTextWork.Conversion, CancellationToken.None);
         await this.Writer.RenameFile(file.FileId, "prilohy.bak", CancellationToken.None);
         await this.RunWorker();
 
@@ -120,8 +120,8 @@ public class FilePartTests : FileTextFixture
         var file = await this.Upload("prilohy.zip", SyntheticZip.Archive(("a.txt", "a"u8.ToArray())));
         await this.RunWorker();
 
-        var queued = await this.Texts.RequestFileText(file.FileId, part: "1", CancellationToken.None);
-        var unknown = await this.Texts.RequestFileText(file.FileId, part: "2", CancellationToken.None);
+        var queued = await this.Texts.RequestFileText(file.FileId, part: "1", model: null, page: null, CancellationToken.None);
+        var unknown = await this.Texts.RequestFileText(file.FileId, part: "2", model: null, page: null, CancellationToken.None);
 
         using (Assert.EnterMultipleScope())
         {
@@ -153,7 +153,7 @@ public class FilePartTests : FileTextFixture
 
         // Another test may have left containers in the queue.
         do
-            await this.Worker.ProcessNext(CancellationToken.None);
+            await this.Worker.ProcessNext(FileTextWork.Conversion, CancellationToken.None);
         while (!(await this.List(container.FileId)).IsUnpacked);
 
         Assert.That((await this.Tenant.Context.FileTexts.SingleAsync(static text => text.Part == "" && !text.IsContainer)).State, Is.EqualTo(FileTextState.Pending));
@@ -188,7 +188,7 @@ public class FilePartTests : FileTextFixture
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(await new FileTextReader(other.Session).ListFileTexts(file.FileId, version: null, CancellationToken.None), Is.Null);
+            Assert.That(await new FileTextReader(other.Session, this.Gateway).ListFileTexts(file.FileId, version: null, CancellationToken.None), Is.Null);
             Assert.That(await new FileReader(other.Session, this.Blobs).OpenFilePart(file.FileId, version: null, "1", CancellationToken.None), Is.Null);
         }
     }

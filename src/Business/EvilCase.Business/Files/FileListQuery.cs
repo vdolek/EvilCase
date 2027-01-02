@@ -71,7 +71,7 @@ internal static class FileListQuery
                     .OrderByDescending(static version => version.Number)
                     .Select(version => version.Texts.Count == 0
                         ? FileTextFormats.Patterns.Any(pattern => EF.Functions.ILike(file.FileName, pattern))
-                        : version.Texts.Any(static text => text.State == FileTextState.NotTranscribed || text.State == FileTextState.Unreadable))
+                        : version.Texts.Any(static text => text.State == FileTextState.NotTranscribed || text.State == FileTextState.Unreadable || text.FailedPages > 0))
                     .First(),
                 TextState = file.Versions
                     .OrderByDescending(static version => version.Number)

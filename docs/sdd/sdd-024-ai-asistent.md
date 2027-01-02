@@ -8,7 +8,7 @@
 ## Rozsah
 
 Společný základ všeho, co v aplikaci dělá AI model: nastavení tenanta, klíč k poskytovateli, spotřeba
-a strop. Žádná funkce aplikace zatím model nevolá. Modul, který model volá, a ceník drží SDD-001.
+a strop. Model volá přepis souborů (SDD-012). Modul, který model volá, a ceník drží SDD-001.
 
 ## Popis
 
@@ -23,6 +23,7 @@ Nastavení patří tenantovi. Čte ho každý jeho uživatel, mění jen správc
 - **Začátek období.** Datum a čas v pražském čase. Výchozí je začátek aktuálního měsíce.
 - **Rychlý a silný model.** Vybírají se z ceníku aplikace; výchozí určuje ceník. Model, který
   z ceníku zmizel, nejde znovu uložit.
+- **Model pro PDF a obrázky.** Který z obou je přepíše po uploadu (SDD-012). Výchozí je silný.
 
 ### API klíč
 
@@ -55,6 +56,9 @@ Každé volání:
 
 Volání, na které poskytovatel neodpověděl, se nezapíše. Volání, která běží zároveň, mohou strop
 překročit o svou cenu. Bez klíče, který jde přečíst, nebo s modelem mimo ceník funkce model nedostane.
+
+Když poskytovatel odmítne klíč nebo ohlásí vyčerpaný limit či kredit účtu, nastavení si to zapíše a vrací
+jako stav poskytovatele. Zruší ho první úspěšné volání a uložení nebo smazání klíče.
 
 ### Spotřeba a strop
 

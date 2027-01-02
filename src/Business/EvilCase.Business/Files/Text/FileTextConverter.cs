@@ -28,7 +28,8 @@ internal static class FileTextConverter
     }
 
     /// <summary>
-    /// Throws where the content does not parse as its format says. A container goes through <see cref="FileContainer"/>.
+    /// Throws where the content does not parse as its format says. A container goes through <see cref="FileContainer"/>,
+    /// a PDF and an image through a model.
     /// </summary>
     public static FileTextOutcome Convert(FileTextFormat format, byte[] content)
     {
@@ -38,8 +39,7 @@ internal static class FileTextConverter
             FileTextFormat.PlainText => OfText(PlainText(content)),
             FileTextFormat.Word => OfText(WordText(content)),
             FileTextFormat.Workbook => WorkbookText(content),
-            FileTextFormat.Pdf => new FileTextOutcome { State = FileTextState.NotTranscribed, Reason = FileTextReason.WithoutModel, PageCount = PdfPageCount(content) },
-            FileTextFormat.Image => new FileTextOutcome { State = FileTextState.NotTranscribed, Reason = FileTextReason.WithoutModel },
+            FileTextFormat.Pdf or FileTextFormat.Image => throw new UnreachableException(),
             FileTextFormat.DataMessage or FileTextFormat.Email or FileTextFormat.Archive or FileTextFormat.SignedFile => throw new UnreachableException(),
             _ => throw new UnreachableException(),
         };

@@ -9,6 +9,7 @@ using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Files;
 using EvilBrains.EvilCase.Tests.Data;
+using EvilBrains.EvilCase.Tests.Files.Text;
 using EvilBrains.EvilCase.Tests.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -34,7 +35,7 @@ public class FileWriterTests : TenantFixture
             this.blobs,
             this.Tenant.UserContext,
             Channel.CreateUnbounded<FileSignatureCheck>(),
-            new FileTextQueue(this.Tenant.Session, new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            new FileTextQueue(this.Tenant.Session, new FileTextSignal(TestFileTextSettings.Default), this.Tenant.UserContext, TimeProvider.System),
             NullLogger<FileWriter>.Instance);
     }
 
@@ -72,7 +73,7 @@ public class FileWriterTests : TenantFixture
             recording,
             this.Tenant.UserContext,
             Channel.CreateUnbounded<FileSignatureCheck>(),
-            new FileTextQueue(this.Tenant.Session, new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            new FileTextQueue(this.Tenant.Session, new FileTextSignal(TestFileTextSettings.Default), this.Tenant.UserContext, TimeProvider.System),
             NullLogger<FileWriter>.Instance);
 
         await recordingWriter.UploadActFile(act.Id, Upload("a.txt"), CancellationToken.None);
@@ -703,7 +704,7 @@ public class FileWriterTests : TenantFixture
             store,
             this.Tenant.UserContext,
             Channel.CreateUnbounded<FileSignatureCheck>(),
-            new FileTextQueue(new FixedDbSession(context), new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            new FileTextQueue(new FixedDbSession(context), new FileTextSignal(TestFileTextSettings.Default), this.Tenant.UserContext, TimeProvider.System),
             NullLogger<FileWriter>.Instance);
     }
 
