@@ -62,7 +62,7 @@ Host → Api, App, Business, Ai, Auth, Files, Data, Data.Migrations
 App → Api.Client → (HTTP) → Api → Business → Data
 App → Formats
 Api → Auth → Data ← Data.Migrations
-Business → Files, Ai
+Business → Files, Ai, Formats
 Host, App, Api.Client, Api, Business, Auth, Formats → Api.Contract
 App, Api.Client, Api, Business, Ai, Auth, Data, Data.Migrations, Api.Contract → Domain
 ```
