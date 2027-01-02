@@ -26,6 +26,7 @@ SDD-006.
   Každý úkon dostane jeden, jmenovaný podle svého čísla s lomítky nahrazenými pomlčkami;
   poslední úkon hlavního spisu dostane druhý, s přílohami. Soubor prvního úkonu hlavního spisu má
   dvě verze. Spis soubory nenese. Žádná PDF, žádné binárky v repozitáři.
+  Text souborů vznikne po seedu na pozadí jako po uploadu (SDD-012).
 - Zdroj pravdy seedu je kód; markdown je předloha a neparsuje se.
 
 ## Rozhodnutí

@@ -1,64 +1,73 @@
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Data.DbContexts;
-using EvilBrains.EvilCase.Files;
-using Microsoft.Extensions.Logging;
+using EvilBrains.EvilCase.Domain.Files;
+using Microsoft.EntityFrameworkCore;
 
 namespace EvilBrains.EvilCase.Business.Files.Text;
 
-internal sealed class FileTextReader(IDbSession dbSession, IFileBlobStore blobStore, ILogger<FileTextReader> logger) : IFileTextReader
+internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
 {
-    public async Task<FileTextResult> ReadFileText(Guid fileId, int? version, int page, CancellationToken token)
+    private const int LastPossiblePage = int.MaxValue / FileLimits.TextPageLength;
+
+    public async Task<FileTextResult> ReadFileText(Guid fileId, int? version, int? textVersion, int page, CancellationToken token)
     {
-        var fileVersion = await dbSession.Current.FileVersions.ReadFileVersion(fileId, version, token);
-        if (fileVersion is null)
+        var context = dbSession.Current;
+
+        if (await context.FileVersions.ReadFileVersion(fileId, version, token) is not { } fileVersion)
             return FileTextFailure.FileNotFound;
 
-        var fileName = fileVersion.FileAsset!.FileName;
+        if (page is < 1 or > LastPossiblePage)
+            return FileTextFailure.PageNotFound;
 
-        if (!FileTextExtraction.Reads(fileName))
-            return FileTextFailure.UnsupportedFormat;
+        var text = await context.FileTexts
+            .AsNoTracking()
+            .OfVersion(fileVersion.Id)
+            .OfFileItself()
+            .SingleOrDefaultAsync(token);
 
-        if (fileVersion.SizeBytes > FileLimits.MaxReadBytes)
-            return FileTextFailure.TooLarge;
+        var wording = text is null ? null : await context.FileTextVersions
+            .OfText(text.Id)
+            .Numbered(textVersion)
+            .ReadPage(context.Users, page, token);
 
-        // The parsers read synchronously and seek; the blob is read off the disk asynchronously first.
-        var content = await blobStore.ReadFileBlobBytes(fileVersion.StoragePath, fileVersion.SizeBytes, token);
-        if (content is null)
-            return FileTextFailure.FileNotFound;
+        if (wording is null && textVersion is not null)
+            return FileTextFailure.TextVersionNotFound;
 
-        await using var buffer = new MemoryStream(content, writable: false);
+        var pageCount = wording is null ? 0 : PageCount(wording.Item.Length);
 
-        string text;
+        if (wording is not null && page > pageCount)
+            return FileTextFailure.PageNotFound;
 
-        try
-        {
-            text = FileTextExtraction.Extract(fileName, buffer);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            // The parser's message can quote the document.
-            logger.LogWarning("Text of version {FileVersionNumber} of {FileAssetId} could not be read", fileVersion.Number, fileId);
-
-            return FileTextFailure.Unreadable;
-        }
-
-        if (string.IsNullOrWhiteSpace(text))
-            return FileTextFailure.NoText;
-
-        var pageCount = FileTextPaging.PageCount(text.Length);
-
-        if (FileTextPaging.Page(text, page) is not { } pageText)
-            return new FileTextPageNotFound { PageCount = pageCount };
+        var (state, reason) = text is null ? WithoutRow(fileVersion.FileAsset!.FileName) : (text.State, text.Reason);
 
         return new FileTextPage
         {
             FileId = fileId,
-            FileName = fileName,
+            FileName = fileVersion.FileAsset!.FileName,
             Version = fileVersion.Number,
+            State = state,
+            Reason = reason,
+            PdfPageCount = text?.PageCount,
+            TextVersion = wording?.Item,
             Page = page,
             PageCount = pageCount,
-            TotalLength = text.Length,
-            Text = pageText,
+            Text = wording?.Text,
         };
+    }
+
+    // A version uploaded before texts were stored has no row.
+    private static (FileTextState State, FileTextReason? Reason) WithoutRow(string fileName)
+    {
+        return FileTextFormats.Of(fileName) == FileTextFormat.None
+            ? (FileTextState.NoText, null)
+            : (FileTextState.NotTranscribed, FileTextReason.UploadedEarlier);
+    }
+
+    /// <summary>
+    /// The pages of <see cref="FileLimits.TextPageLength"/> characters a text of the length has.
+    /// </summary>
+    internal static int PageCount(int length)
+    {
+        return Math.Max(1, (length + FileLimits.TextPageLength - 1) / FileLimits.TextPageLength);
     }
 }

@@ -31,4 +31,9 @@ public sealed record FileListItem
     /// detached.
     /// </summary>
     public Guid? SignatureFileId { get; init; }
+
+    /// <summary>
+    /// The current version, or a part of it, has no text although its format can carry one.
+    /// </summary>
+    public bool IsTextMissing { get; init; }
 }

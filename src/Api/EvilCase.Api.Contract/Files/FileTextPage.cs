@@ -1,7 +1,9 @@
+using EvilBrains.EvilCase.Domain.Files;
+
 namespace EvilBrains.EvilCase.Api.Contract.Files;
 
 /// <summary>
-/// One page of the text read from a file version.
+/// Where the text of a file version stands and, where there is one, a page of it.
 /// </summary>
 public sealed record FileTextPage
 {
@@ -11,17 +13,29 @@ public sealed record FileTextPage
 
     public required int Version { get; init; }
 
+    public required FileTextState State { get; init; }
+
     /// <summary>
-    /// 1-based.
+    /// Why there is no text, or why the last run left the text there was.
+    /// </summary>
+    public FileTextReason? Reason { get; init; }
+
+    /// <summary>
+    /// The pages of a PDF, once counted.
+    /// </summary>
+    public int? PdfPageCount { get; init; }
+
+    /// <summary>
+    /// Null where there is no text. A text being made again keeps the one it had.
+    /// </summary>
+    public FileTextVersionItem? TextVersion { get; init; }
+
+    /// <summary>
+    /// The page of the text, 1-based; not a page of the document.
     /// </summary>
     public required int Page { get; init; }
 
     public required int PageCount { get; init; }
 
-    /// <summary>
-    /// The characters of the whole text, every page together.
-    /// </summary>
-    public required int TotalLength { get; init; }
-
-    public required string Text { get; init; }
+    public string? Text { get; init; }
 }

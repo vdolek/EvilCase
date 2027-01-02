@@ -1,6 +1,9 @@
 using EvilBrains.EvilCase.Api.Contract.Files;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
+using EvilBrains.EvilCase.Domain.Files;
+using Microsoft.EntityFrameworkCore;
 
 namespace EvilBrains.EvilCase.Business.Files;
 
@@ -62,6 +65,14 @@ internal static class FileListQuery
                     .First(),
                 Version = file.Versions.Max(static version => version.Number),
                 VersionCount = file.Versions.Count,
+
+                // A version uploaded before texts were stored has no row.
+                IsTextMissing = file.Versions
+                    .OrderByDescending(static version => version.Number)
+                    .Select(version => version.Texts.Count == 0
+                        ? FileTextFormats.Patterns.Any(pattern => EF.Functions.ILike(file.FileName, pattern))
+                        : version.Texts.Any(static text => text.State == FileTextState.NotTranscribed || text.State == FileTextState.Unreadable))
+                    .First(),
             },
         });
     }

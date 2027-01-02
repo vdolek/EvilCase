@@ -3,6 +3,7 @@ using System.Threading.Channels;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files.Signatures;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Data;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -13,7 +14,9 @@ using Microsoft.Extensions.Logging;
 
 namespace EvilBrains.EvilCase.Business.Files;
 
-internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore, IUserContext userContext, Channel<FileSignatureCheck> signatureChecks, ILogger<FileWriter> logger) : IFileWriter
+internal sealed class FileWriter(
+    IDbSession dbSession, IFileBlobStore blobStore, IUserContext userContext, Channel<FileSignatureCheck> signatureChecks, IFileTextQueue texts, ILogger<FileWriter> logger)
+    : IFileWriter
 {
     /// <summary>
     /// The unique indexes settle a race for a file name, a version number or the main file; a loser retries.
@@ -49,8 +52,7 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
                     var file = new FileAsset { ActId = actId, FileName = upload.FileName, IsMain = !await actFiles.AnyAsync(token) };
 
                     context.FileAssets.Add(file);
-                    context.FileVersions.Add(NewVersion(file.Id, 1, fileVersionId, upload.MediaType, blob));
-                    await context.SaveChangesAsync(token);
+                    await this.SaveVersion(NewVersion(file.Id, 1, fileVersionId, upload.MediaType, blob), token);
 
                     await this.QueueSignatureChecks(actId, file.Id, upload.FileName, number: 1, token);
 
@@ -137,16 +139,16 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
     {
         var files = dbSession.Current.FileAssets;
 
-        var actId = await files
+        var renamed = await files
             .WithId(fileId)
-            .Select(static file => (Guid?)file.ActId)
+            .Select(static file => new { file.ActId, file.FileName })
             .SingleOrDefaultAsync(token);
 
-        if (actId is null)
+        if (renamed is null)
             return FileRenameOutcome.NotFound;
 
         var taken = await files
-            .OfAct(actId.Value)
+            .OfAct(renamed.ActId)
             .Named(fileName)
             .Where(file => file.Id != fileId)
             .AnyAsync(token);
@@ -170,6 +172,9 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
 
         if (rows == 0)
             return FileRenameOutcome.NotFound;
+
+        if (FileTextFormats.Of(renamed.FileName) != FileTextFormats.Of(fileName))
+            await texts.RetryMissing(fileId, token);
 
         return FileRenameOutcome.Renamed;
     }
@@ -329,12 +334,25 @@ internal sealed class FileWriter(IDbSession dbSession, IFileBlobStore blobStore,
 
         var version = NewVersion(fileId, current.Number + 1, fileVersionId, mediaType, blob);
 
-        context.FileVersions.Add(version);
-        await context.SaveChangesAsync(token);
+        await this.SaveVersion(version, token);
 
         await this.QueueSignatureChecks(current.FileAsset!.ActId, fileId, current.FileAsset.FileName, version.Number, token);
 
         return UploadKind.VersionAdded;
+    }
+
+    /// <summary>
+    /// Saves the version in one write with the text that waits for it, and with whatever else the context carries.
+    /// </summary>
+    private async Task SaveVersion(FileVersion version, CancellationToken token)
+    {
+        var context = dbSession.Current;
+
+        context.FileVersions.Add(version);
+        await texts.AddFileText(version, token);
+        await context.SaveChangesAsync(token);
+
+        texts.Wake();
     }
 
     /// <summary>

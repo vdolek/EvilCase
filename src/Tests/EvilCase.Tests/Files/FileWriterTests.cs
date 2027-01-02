@@ -4,6 +4,7 @@ using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Signatures;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
 using EvilBrains.EvilCase.Files;
@@ -28,7 +29,13 @@ public class FileWriterTests : TenantFixture
     public void SetUpWriter()
     {
         this.blobs = new FakeFileBlobStore();
-        this.writer = new FileWriter(this.Tenant.Session, this.blobs, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), NullLogger<FileWriter>.Instance);
+        this.writer = new FileWriter(
+            this.Tenant.Session,
+            this.blobs,
+            this.Tenant.UserContext,
+            Channel.CreateUnbounded<FileSignatureCheck>(),
+            new FileTextQueue(this.Tenant.Session, new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            NullLogger<FileWriter>.Instance);
     }
 
     [Test]
@@ -60,7 +67,13 @@ public class FileWriterTests : TenantFixture
     {
         var act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
         var recording = new RecordingTenantBlobStore();
-        var recordingWriter = new FileWriter(this.Tenant.Session, recording, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), NullLogger<FileWriter>.Instance);
+        var recordingWriter = new FileWriter(
+            this.Tenant.Session,
+            recording,
+            this.Tenant.UserContext,
+            Channel.CreateUnbounded<FileSignatureCheck>(),
+            new FileTextQueue(this.Tenant.Session, new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            NullLogger<FileWriter>.Instance);
 
         await recordingWriter.UploadActFile(act.Id, Upload("a.txt"), CancellationToken.None);
 
@@ -685,7 +698,13 @@ public class FileWriterTests : TenantFixture
 
     private FileWriter WriterOver(ApplicationDbContext context, IFileBlobStore store)
     {
-        return new FileWriter(new FixedDbSession(context), store, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), NullLogger<FileWriter>.Instance);
+        return new FileWriter(
+            new FixedDbSession(context),
+            store,
+            this.Tenant.UserContext,
+            Channel.CreateUnbounded<FileSignatureCheck>(),
+            new FileTextQueue(new FixedDbSession(context), new FileTextSignal(), this.Tenant.UserContext, TimeProvider.System),
+            NullLogger<FileWriter>.Instance);
     }
 
     private sealed class RecordingTenantBlobStore : IFileBlobStore

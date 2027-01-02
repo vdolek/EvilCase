@@ -16,6 +16,7 @@ internal sealed class SampleDataSeeder(
     IActNumberIssuer actNumberIssuer,
     IFileBlobStore fileBlobStore,
     IUserContext userContext,
+    TimeProvider timeProvider,
     ILogger<SampleDataSeeder> logger) : ISampleDataSeeder
 {
     public async Task SeedSampleData(Guid tenantId, Guid userId, CancellationToken token)
@@ -254,6 +255,7 @@ internal sealed class SampleDataSeeder(
                 MediaType = "text/plain",
                 StoragePath = blob.StoragePath,
             });
+            context.FileTexts.Add(new FileText { FileVersionId = fileVersionId, NextAttempt = timeProvider.GetUtcNow().UtcDateTime });
             counters.FileVersionCount++;
         }
     }
