@@ -54,6 +54,7 @@ Kód žije v `src/`, řešení `EvilCase.slnx`:
 | `Common/EvilCase.Formats` | čtení formátů souborů: datová zpráva, e-mail, archiv, sešit, podepsaný soubor |
 | `Common/EvilCase.Analyzers` | analyzéry konvencí kódu |
 | `Tests/EvilCase.Tests` | testy aplikace (SDD-003) |
+| `Tests/EvilCase.Evals` | měření kvality AI skutečným modelem, jen ručně (SDD-003) |
 
 ### Vrstvy
 

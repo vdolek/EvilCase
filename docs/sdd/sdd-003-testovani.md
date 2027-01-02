@@ -21,9 +21,13 @@ Vrstvy testů a povinné testy.
 - Netriviální čistá doménová logika se testuje bez databáze.
 - Playwright v `App/EvilCase.App/e2e` proti publikovanému hostu na desktopu a mobilu: co ukáže až
   produkční sestavení (EC-0034).
-- Poskytovatele AI v testech zastupuje podvržená HTTP odpověď. Živý test (`AiProviderLiveTests`) ho volá
+- Model v testech zastupuje `ScriptedChatClient` s připravenými odpověďmi, samotného poskytovatele
+  podvržená HTTP odpověď (EC-0049). Živý test (`AiProviderLiveTests`) ho volá
   doopravdy s klíčem z `EVILCASE_AI_TEST_KEY`. Stojí peníze, proto se pouští jen ručně, filtrem na své
   jméno, a v CI neběží.
+- Kvalitu přepisu a odolnost proti podvrženým pokynům měří `Tests/EvilCase.Evals` skutečným modelem
+  na umělých stranách. Spouští se jen ručně, `dotnet r evals` nebo workflow `AI evals`; postup a
+  proměnné popisuje `README.md` projektu. V běžném běhu testů běží jen testy generátoru a porovnání.
 
 ### Povinné testy
 

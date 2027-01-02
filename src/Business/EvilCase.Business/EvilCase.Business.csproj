@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="EvilBrains.EvilCase.Evals" />
     <InternalsVisibleTo Include="EvilBrains.EvilCase.Tests" />
   </ItemGroup>
 

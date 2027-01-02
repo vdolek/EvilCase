@@ -15,12 +15,10 @@ internal static class FileTextTools
     /// The form of a transcript (SDD-012), for the tools that take one.
     /// </summary>
     public const string FormDescription =
-        "The text is a transcript in Markdown without front matter: literal, whole, in the language and the reading order of the "
-            + "original, nothing summarized, corrected or added. In a PDF each page starts with a line <!-- page N --> of its own, from "
-            + "1 in order, for every page list_file_texts counts; no other file has such a line. Headings, lists and tables are "
-            + "Markdown; a heading the original does not have is not added; the text of a merged cell stands in the first of its cells. "
-            + "An illegible place is [nečitelné]; what is no text is described in brackets: [razítko: …], [podpis], [rukopis: …], "
-            + "[obrázek]. A text that breaks the form is refused with the reason.";
+        "The text is a transcript in Markdown without front matter. "
+            + FileTextForm.Rules
+            + " In a PDF each page starts with a line <!-- page N --> of its own, from 1 in order, for every page list_file_texts "
+            + "counts; no other file has such a line. A text that breaks the form is refused with the reason.";
 
     public const string WriteFileTextName = "write_file_text";
 
