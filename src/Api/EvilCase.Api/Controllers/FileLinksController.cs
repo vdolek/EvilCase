@@ -38,9 +38,12 @@ public class FileLinksController : ControllerBase
 
         using var entered = userContext.Enter(link.TenantId, link.UserId);
 
-        var download = link.Signature is { } signature
-            ? await files.OpenFileSignedRevision(link.TargetId, link.Version, signature, token)
-            : await files.OpenFileContent(link.TargetId, link.Version, token);
+        var download = link switch
+        {
+            { Signature: { } signature } => await files.OpenFileSignedRevision(link.TargetId, link.Version, signature, token),
+            { Part: { } part } => await files.OpenFilePart(link.TargetId, link.Version, part, token),
+            _ => await files.OpenFileContent(link.TargetId, link.Version, token),
+        };
 
         return download is null
             ? this.Problem(ApiProblem.NotFound(FileProblems.NotFound))
@@ -105,6 +108,9 @@ public class FileLinksController : ControllerBase
 
         if (link.Signature is { } signature)
             context.SetRequestLogValue("Signature", signature);
+
+        if (link.Part is { } part)
+            context.SetRequestLogValue("Part", part);
     }
 
     private ActionResult LinkNotFoundProblem()

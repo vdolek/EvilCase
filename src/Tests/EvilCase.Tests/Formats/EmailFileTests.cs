@@ -147,13 +147,96 @@ public class EmailFileTests
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(message.Attachments.Select(static attachment => attachment.Name), Is.EqualTo(["příloha", "Rozhodnutí.pdf", "pozn.txt", "příloha"]), "a part without a name is a příloha");
+            Assert.That(message.Attachments.Select(static attachment => attachment.Name), Is.EqualTo(["příloha", "Rozhodnutí.pdf", "pozn.txt", "zpráva.eml"]), "a part without a name is a příloha, a message a zpráva");
             Assert.That(
                 message.Attachments
                     .Select(static attachment => attachment.Size)
                     .Take(2),
                 Is.EqualTo([3, 5]),
                 "the size is that of the decoded content");
+        }
+    }
+
+    [Test]
+    public async Task TheTextBehindAnAttachmentBelongsToTheMessage()
+    {
+        const string eml = """
+            Content-Type: multipart/mixed; boundary="m"
+
+            --m
+            Content-Type: text/plain
+
+            prvni
+            --m
+            Content-Type: application/pdf; name="a.pdf"
+            Content-Disposition: inline
+
+            abcd
+            --m
+            Content-Type: multipart/alternative; boundary="a"
+
+            --a
+            Content-Type: text/plain
+
+            druhý
+            --a
+            Content-Type: text/html
+
+            <b>druhý</b>
+            --a--
+            --m--
+            """;
+
+        var content = EmailFile.ReadOrDefault("zprava.eml", Encoding.UTF8.GetBytes(eml));
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(content?.Message.Body, Is.EqualTo("prvni\n\ndruhý"));
+            Assert.That(content?.Html, Is.EqualTo("<pre>prvni</pre>\n<b>druhý</b>"));
+            Assert.That(content?.Message.Attachments.Select(static attachment => attachment.Name), Is.EqualTo(["a.pdf"]));
+        }
+    }
+
+    [Test]
+    public void OnlyAPictureTheBodyShowsIsInline()
+    {
+        const string eml = """
+            Content-Type: multipart/mixed; boundary="m"
+
+            --m
+            Content-Type: text/html
+
+            <img src="cid:part10"><a href="cid:doc">a</a>
+            --m
+            Content-Type: image/png
+            Content-ID: <part10>
+
+            a
+            --m
+            Content-Type: image/png
+            Content-ID: <part1>
+
+            a
+            --m
+            Content-Type: application/pdf
+            Content-ID: <doc>
+
+            a
+            --m
+            Content-Type: message/rfc822; name="Fwd: Smlouva"
+
+            Subject: a
+
+            a
+            --m--
+            """;
+
+        var attachments = EmailFile.ReadOrDefault("zprava.eml", Encoding.UTF8.GetBytes(eml))!.Message.Attachments;
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(attachments.Select(static attachment => attachment.IsInline), Is.EqualTo([true, false, false, false]));
+            Assert.That(attachments[^1].Name, Is.EqualTo("Fwd_ Smlouva.eml"), "the type of an attached message is known from its name");
         }
     }
 
@@ -192,7 +275,7 @@ public class EmailFileTests
             Assert.That(message?.Subject, Is.EqualTo("Rozhodnutí o přestupku"));
             Assert.That(message?.Date, Is.EqualTo(new DateTimeOffset(2026, 3, 2, 9, 15, 0, TimeSpan.Zero)));
             Assert.That(message?.Body.TrimEnd(), Is.EqualTo("Dobrý den."));
-            Assert.That(message?.Attachments, Is.EqualTo([new EmailAttachment("Rozhodnutí.pdf", 5)]));
+            Assert.That(message?.Attachments, Is.EqualTo([new EmailAttachment("Rozhodnutí.pdf", 5, IsInline: false)]));
         }
     }
 

@@ -13,11 +13,11 @@ internal static class FileTextQuery
     }
 
     /// <summary>
-    /// The text of the file itself, not of a part inside it.
+    /// The text of the part, of the file itself where the path is empty.
     /// </summary>
-    public static IQueryable<FileText> OfFileItself(this IQueryable<FileText> texts)
+    public static IQueryable<FileText> OfPart(this IQueryable<FileText> texts, string part)
     {
-        return texts.Where(static text => text.Part == "");
+        return texts.Where(text => text.Part == part);
     }
 
     /// <summary>
@@ -33,14 +33,16 @@ internal static class FileTextQuery
 
     /// <summary>
     /// Lets the worker make the texts again as the user; a run under way loses them. Returns how many.
+    /// Whether the text is a container stays as it is where null.
     /// </summary>
-    public static async Task<int> Requeue(this IQueryable<FileText> texts, Guid userId, DateTime now, CancellationToken token)
+    public static async Task<int> Requeue(this IQueryable<FileText> texts, Guid userId, bool? isContainer, DateTime now, CancellationToken token)
     {
         return await texts.ExecuteUpdateAsync(
             setters => setters
                 .SetProperty(static text => text.State, FileTextState.Pending)
                 .SetProperty(static text => text.Reason, (FileTextReason?)null)
                 .SetProperty(static text => text.UserId, userId)
+                .SetProperty(static text => text.IsContainer, text => isContainer ?? text.IsContainer)
                 .SetProperty(static text => text.Attempts, 0)
                 .SetProperty(static text => text.NextAttempt, now)
                 .SetProperty(static text => text.LeasedUntil, (DateTime?)null),

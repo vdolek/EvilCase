@@ -10,4 +10,9 @@ public enum FileTextFailure
     TextVersionNotFound = 1,
 
     PageNotFound = 2,
+
+    /// <summary>
+    /// The version has no such part, or it is not unpacked yet.
+    /// </summary>
+    PartNotFound = 3,
 }

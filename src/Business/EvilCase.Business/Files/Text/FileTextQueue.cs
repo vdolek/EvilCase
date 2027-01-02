@@ -12,7 +12,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
     /// </summary>
     public static readonly TimeSpan Lease = TimeSpan.FromMinutes(10);
 
-    public async Task AddFileText(FileVersion version, CancellationToken token)
+    public async Task AddFileText(FileVersion version, string fileName, CancellationToken token)
     {
         var context = dbSession.Current;
         var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -33,7 +33,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
         // The older version can be deleted between the two reads.
         if (texts.Count == 0)
         {
-            context.FileTexts.Add(new FileText { FileVersionId = version.Id, NextAttempt = now });
+            context.FileTexts.Add(new FileText { FileVersionId = version.Id, IsContainer = FileTextFormats.IsContainer(fileName), NextAttempt = now });
             return;
         }
 
@@ -55,13 +55,26 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
         }
     }
 
-    public async Task RetryMissing(Guid fileId, CancellationToken token)
+    public async Task RetryMissing(Guid fileId, string fileName, CancellationToken token)
     {
-        var rows = await dbSession.Current.FileTexts
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var isContainer = FileTextFormats.IsContainer(fileName);
+
+        var missing = dbSession.Current.FileTexts
             .Where(text => text.FileVersion!.FileAssetId == fileId)
-            .OfFileItself()
-            .Where(static text => text.Versions.Count == 0)
-            .Requeue(userContext.UserId, timeProvider.GetUtcNow().UtcDateTime, token);
+            .Where(static text => text.Versions.Count == 0);
+
+        var rows = await missing
+            .OfPart("")
+            .Requeue(userContext.UserId, isContainer, now, token);
+
+        // A part is read through the file, so a wrong name of the file took its text too.
+        if (isContainer)
+        {
+            rows += await missing
+                .Where(static text => text.Part != "")
+                .Requeue(userContext.UserId, isContainer: null, now, token);
+        }
 
         if (rows > 0)
             signal.Set();
@@ -85,7 +98,7 @@ internal sealed class FileTextQueue(IDbSession dbSession, IFileTextSignal signal
                 WHERE "Id" = (
                     SELECT "Id" FROM "FileTexts"
                     WHERE "State" = 'Pending' AND "NextAttempt" <= {now} AND ("LeasedUntil" IS NULL OR "LeasedUntil" <= {now})
-                    ORDER BY "NextAttempt", "Id"
+                    ORDER BY "IsContainer" DESC, "NextAttempt", "Id"
                     LIMIT 1
                     FOR UPDATE SKIP LOCKED)
                 RETURNING *

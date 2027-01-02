@@ -3,7 +3,7 @@ using EvilBrains.EvilCase.Domain.Files;
 namespace EvilBrains.EvilCase.Api.Contract.Files;
 
 /// <summary>
-/// Where the text of a file version stands and, where there is one, a page of it.
+/// Where the text of a file version or of a part inside it stands and, where there is one, a page of it.
 /// </summary>
 public sealed record FileTextPage
 {
@@ -12,6 +12,16 @@ public sealed record FileTextPage
     public required string FileName { get; init; }
 
     public required int Version { get; init; }
+
+    /// <summary>
+    /// The path of the part inside the file; empty for the file itself.
+    /// </summary>
+    public required string Part { get; init; }
+
+    /// <summary>
+    /// The name of the part; null for the file itself.
+    /// </summary>
+    public string? PartName { get; init; }
 
     public required FileTextState State { get; init; }
 

@@ -7,9 +7,21 @@ namespace EvilBrains.EvilCase.Business.Files.Text;
 
 internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
 {
+    // A container stands right before its parts.
+    private static readonly Comparer<IReadOnlyList<int>> PartOrder = Comparer<IReadOnlyList<int>>.Create(static (left, right) =>
+    {
+        foreach (var (first, second) in left.Zip(right))
+        {
+            if (first != second)
+                return first.CompareTo(second);
+        }
+
+        return left.Count.CompareTo(right.Count);
+    });
+
     private const int LastPossiblePage = int.MaxValue / FileLimits.TextPageLength;
 
-    public async Task<FileTextResult> ReadFileText(Guid fileId, int? version, int? textVersion, int page, CancellationToken token)
+    public async Task<FileTextResult> ReadFileText(Guid fileId, int? version, string part, int? textVersion, int page, CancellationToken token)
     {
         var context = dbSession.Current;
 
@@ -22,8 +34,11 @@ internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
         var text = await context.FileTexts
             .AsNoTracking()
             .OfVersion(fileVersion.Id)
-            .OfFileItself()
+            .OfPart(part)
             .SingleOrDefaultAsync(token);
+
+        if (text is null && part.Length > 0)
+            return FileTextFailure.PartNotFound;
 
         var wording = text is null ? null : await context.FileTextVersions
             .OfText(text.Id)
@@ -45,6 +60,8 @@ internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
             FileId = fileId,
             FileName = fileVersion.FileAsset!.FileName,
             Version = fileVersion.Number,
+            Part = part,
+            PartName = text?.PartName,
             State = state,
             Reason = reason,
             PdfPageCount = text?.PageCount,
@@ -53,6 +70,69 @@ internal sealed class FileTextReader(IDbSession dbSession) : IFileTextReader
             PageCount = pageCount,
             Text = wording?.Text,
         };
+    }
+
+    public async Task<FileTextListResponse?> ListFileTexts(Guid fileId, int? version, CancellationToken token)
+    {
+        var context = dbSession.Current;
+
+        if (await context.FileVersions.ReadFileVersion(fileId, version, token) is not { } fileVersion)
+            return null;
+
+        var fileName = fileVersion.FileAsset!.FileName;
+
+        var rows = await context.FileTexts
+            .AsNoTracking()
+            .OfVersion(fileVersion.Id)
+            .Select(static text => new
+            {
+                Text = text,
+                Current = text.Versions
+                    .OrderByDescending(static wording => wording.Number)
+                    .Select(static wording => new { wording.Source, wording.Length })
+                    .FirstOrDefault(),
+            })
+            .ToListAsync(token);
+
+        if (rows.Count == 0)
+        {
+            var (state, reason) = WithoutRow(fileName);
+
+            return new FileTextListResponse
+            {
+                Version = fileVersion.Number,
+                IsUnpacked = !FileTextFormats.IsContainer(fileName),
+                Items = [new FileTextListItem { Part = "", Name = fileName, SizeBytes = fileVersion.SizeBytes, State = state, Reason = reason, IsTextMissing = IsMissing(state) }],
+            };
+        }
+
+        var items = rows
+            .OrderBy(static row => FilePartPath.Numbers(row.Text.Part), PartOrder)
+            .Select(row => new FileTextListItem
+            {
+                Part = row.Text.Part,
+                Name = row.Text.PartName ?? fileName,
+                SizeBytes = row.Text.PartSizeBytes ?? fileVersion.SizeBytes,
+                State = row.Text.State,
+                Reason = row.Text.Reason,
+                IsTextMissing = IsMissing(row.Text.State),
+                PdfPageCount = row.Text.PageCount,
+                Source = row.Current?.Source,
+                Length = row.Current?.Length,
+                LeftOutParts = row.Text.LeftOutParts,
+            });
+
+        return new FileTextListResponse
+        {
+            Version = fileVersion.Number,
+            IsUnpacked = !rows.Exists(static row => row.Text is { IsContainer: true, State: FileTextState.Pending }),
+            Items = [.. items],
+        };
+    }
+
+    private static bool IsMissing(FileTextState state)
+    {
+        return state is FileTextState.NotTranscribed or FileTextState.Unreadable;
     }
 
     // A version uploaded before texts were stored has no row.

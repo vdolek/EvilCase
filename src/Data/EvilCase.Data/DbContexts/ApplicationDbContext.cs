@@ -307,7 +307,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         // The queue.
         modelBuilder.Entity<FileText>()
-            .HasIndex(static text => text.NextAttempt)
+            .HasIndex(static text => new { text.IsContainer, text.NextAttempt })
+            .IsDescending(true, false)
             .HasFilter(@"""State"" = 'Pending'");
 
         modelBuilder.Entity<FileTextVersion>()

@@ -25,6 +25,14 @@ internal static class MarkdownText
         return string.Join("\\\n", lines).Trim();
     }
 
+    /// <summary>
+    /// A text in one line after other ones, where no line start can have a meaning.
+    /// </summary>
+    public static string Line(string text)
+    {
+        return Inline(SingleLine(text));
+    }
+
     public static string Heading(int level, string text)
     {
         var line = Inline(SingleLine(text));

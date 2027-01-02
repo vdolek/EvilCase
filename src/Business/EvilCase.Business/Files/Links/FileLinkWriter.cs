@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using EvilBrains.EvilCase.Business.Entities;
+using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Business.Tracing;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Data.Entities;
@@ -23,9 +24,18 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
 
     private const int SecretSizeInBytes = 32;
 
-    public async Task<FileLinkCreateResult> CreateFileLink(FileLinkKind kind, Guid targetId, int? version, int? signature, Guid apiTokenId, CancellationToken token)
+    public async Task<FileLinkCreateResult> CreateFileLink(FileLinkKind kind, Guid targetId, int? version, int? signature, string? part, Guid apiTokenId, CancellationToken token)
     {
         var context = dbSession.Current;
+
+        if (part is not null)
+        {
+            if (await context.FileVersions.ReadFileVersion(targetId, version, token) is not { } fileVersion || !await context.FileTexts.OfVersion(fileVersion.Id).OfPart(part).AnyAsync(token))
+                return FileLinkCreateFailure.TargetNotFound;
+
+            // The path holds only within the version.
+            version = fileVersion.Number;
+        }
 
         var targetExists = kind switch
         {
@@ -51,6 +61,7 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
             TargetId = targetId,
             Version = version,
             Signature = signature,
+            Part = part,
             Expires = expires,
         };
 
@@ -80,6 +91,7 @@ internal sealed class FileLinkWriter(IDbSession dbSession, IUserContext userCont
             TargetId = link.TargetId,
             Version = link.Version,
             Signature = link.Signature,
+            Part = link.Part,
         };
     }
 

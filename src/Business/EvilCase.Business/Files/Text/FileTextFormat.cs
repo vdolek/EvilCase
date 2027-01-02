@@ -22,4 +22,15 @@ internal enum FileTextFormat
     Pdf = 4,
 
     Image = 5,
+
+    DataMessage = 6,
+
+    Email = 7,
+
+    Archive = 8,
+
+    /// <summary>
+    /// A signature that carries the file it signs.
+    /// </summary>
+    SignedFile = 9,
 }

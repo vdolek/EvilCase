@@ -44,6 +44,12 @@ public sealed record FileLink : IEntity
     /// </summary>
     public int? Signature { get; init; }
 
+    /// <summary>
+    /// The path of the part inside the file a download names; null for the file itself.
+    /// </summary>
+    [MaxLength(1024)]
+    public string? Part { get; init; }
+
     public DateTime Created { get; init; }
 
     public DateTime? Updated { get; init; }

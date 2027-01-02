@@ -21,4 +21,9 @@ public sealed record ConsumedFileLink
     /// The signature whose signed revision a <see cref="FileLinkKind.SignedRevisionDownload"/> serves.
     /// </summary>
     public int? Signature { get; init; }
+
+    /// <summary>
+    /// The path of the part inside the file a <see cref="FileLinkKind.Download"/> serves; null for the file itself.
+    /// </summary>
+    public string? Part { get; init; }
 }

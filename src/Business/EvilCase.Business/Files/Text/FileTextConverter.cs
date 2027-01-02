@@ -17,11 +17,18 @@ internal static class FileTextConverter
     /// </summary>
     public static long MaxBytes(FileTextFormat format)
     {
-        return format == FileTextFormat.Pdf ? FileLimits.MaxUploadBytes : FileLimits.MaxReadBytes;
+        return format switch
+        {
+            FileTextFormat.Pdf => FileLimits.MaxUploadBytes,
+            FileTextFormat.DataMessage => FileLimits.MaxDataMessageBytes,
+            FileTextFormat.None or FileTextFormat.PlainText or FileTextFormat.Word or FileTextFormat.Workbook or FileTextFormat.Image => FileLimits.MaxReadBytes,
+            FileTextFormat.Email or FileTextFormat.Archive or FileTextFormat.SignedFile => FileLimits.MaxReadBytes,
+            _ => throw new UnreachableException(),
+        };
     }
 
     /// <summary>
-    /// Throws where the content does not parse as its format says.
+    /// Throws where the content does not parse as its format says. A container goes through <see cref="FileContainer"/>.
     /// </summary>
     public static FileTextOutcome Convert(FileTextFormat format, byte[] content)
     {
@@ -33,6 +40,7 @@ internal static class FileTextConverter
             FileTextFormat.Workbook => WorkbookText(content),
             FileTextFormat.Pdf => new FileTextOutcome { State = FileTextState.NotTranscribed, Reason = FileTextReason.WithoutModel, PageCount = PdfPageCount(content) },
             FileTextFormat.Image => new FileTextOutcome { State = FileTextState.NotTranscribed, Reason = FileTextReason.WithoutModel },
+            FileTextFormat.DataMessage or FileTextFormat.Email or FileTextFormat.Archive or FileTextFormat.SignedFile => throw new UnreachableException(),
             _ => throw new UnreachableException(),
         };
     }

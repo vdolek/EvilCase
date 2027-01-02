@@ -14,8 +14,9 @@ a oprava se nesmí ztratit.
 
 ## Rozhodnutí
 
-- Text má vlastní tabulku: jeden řádek na verzi souboru se stavem a důvodem, proč text není. Text
-  sám je v druhé tabulce po verzích, které jen přibývají; platí verze s nejvyšším číslem.
+- Text má vlastní tabulku: jeden řádek na verzi souboru a na každou její část (přílohu,
+  soubor v archivu) se stavem a důvodem, proč text není. Text sám je v druhé tabulce po verzích,
+  které jen přibývají; platí verze s nejvyšším číslem.
 - Přepis je Markdown v jedné formě, ať ho napsal kód, model, člověk nebo agent. Forma i její kontrola
   jsou na jednom místě v `EvilCase.Domain`. Textový soubor má místo přepisu svůj obsah beze změny.
 - Řádek vzniká ve stejné transakci jako verze souboru. Řádky ve stavu Čeká jsou fronta; jiná tabulka

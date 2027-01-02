@@ -229,6 +229,7 @@ internal static class OutcomeProblems
             FileTextFailure.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
             FileTextFailure.TextVersionNotFound => ApiProblem.NotFound(FileProblems.TextVersionNotFound),
             FileTextFailure.PageNotFound => ApiProblem.NotFound(FileProblems.TextPageNotFound),
+            FileTextFailure.PartNotFound => ApiProblem.NotFound(FileProblems.PartNotFound),
             _ => throw new UnreachableException(),
         };
     }
@@ -239,6 +240,7 @@ internal static class OutcomeProblems
         {
             FileTextRequestOutcome.Queued => null,
             FileTextRequestOutcome.FileNotFound => ApiProblem.NotFound(FileProblems.NotFound),
+            FileTextRequestOutcome.PartNotFound => ApiProblem.NotFound(FileProblems.PartNotFound),
             _ => throw new UnreachableException(),
         };
     }

@@ -21,10 +21,31 @@ public sealed record FileText : IUserOwnedEntity
     public required Guid FileVersionId { get; init; }
 
     /// <summary>
-    /// The path of the part inside the file; empty for the file itself.
+    /// The path of the part inside the file, such as 2/3; empty for the file itself.
     /// </summary>
     [MaxLength(1024)]
     public string Part { get; init; } = "";
+
+    /// <summary>
+    /// The name of the part, with its folders in an archive; null for the file itself.
+    /// </summary>
+    [MaxLength(1024)]
+    public string? PartName { get; init; }
+
+    /// <summary>
+    /// The unpacked size of the part; null for the file itself.
+    /// </summary>
+    public long? PartSizeBytes { get; init; }
+
+    /// <summary>
+    /// The file or part carries other files. It is taken out of the queue first, so its parts are known soon.
+    /// </summary>
+    public bool IsContainer { get; init; }
+
+    /// <summary>
+    /// The files of a container that got no text of their own because of the limits.
+    /// </summary>
+    public int LeftOutParts { get; init; }
 
     public FileTextState State { get; init; }
 
