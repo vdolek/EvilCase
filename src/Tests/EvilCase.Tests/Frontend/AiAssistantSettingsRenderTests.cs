@@ -149,6 +149,7 @@ public class AiAssistantSettingsRenderTests
                 FastModel = Fast,
                 StrongModel = Strong,
                 TranscriptionModel = AiModelTier.Fast,
+                IsScreeningEnabled = true,
             },
             Arg.Any<CancellationToken>());
         Assert.That(component.Find(".ec-ai-message").TextContent.Trim(), Is.EqualTo("Nastavení je uložené."));
@@ -303,6 +304,7 @@ public class AiAssistantSettingsRenderTests
             FastModel = Fast,
             StrongModel = Strong,
             TranscriptionModel = AiModelTier.Fast,
+            IsScreeningEnabled = true,
             Models = [new() { ModelId = Fast, Name = "Fast" }, new() { ModelId = Strong, Name = "Strong" }],
         };
     }

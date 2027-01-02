@@ -37,6 +37,11 @@ public sealed record AiSettingsResponse
     public required AiModelTier TranscriptionModel { get; init; }
 
     /// <summary>
+    /// Whether every new text of a file is checked for instructions meant for an AI.
+    /// </summary>
+    public required bool IsScreeningEnabled { get; init; }
+
+    /// <summary>
     /// Why the provider refuses every call; null while it answers.
     /// </summary>
     public AiProviderStop? ProviderStop { get; init; }

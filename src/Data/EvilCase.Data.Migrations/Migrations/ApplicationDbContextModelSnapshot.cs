@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20270102160722_TranscribedFileTexts";
+        public override string LastMigrationId => "20270102164419_TextScreeningChoice";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -38,7 +38,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiModelTier", new[] { "Fast", "Strong" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProvider", new[] { "Anthropic" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProviderStop", new[] { "KeyRejected", "SpendLimitReached" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiPurpose", new[] { "FileTranscription" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiPurpose", new[] { "FileTranscription", "TextScreening" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ApiTokenScope", new[] { "ReadOnly", "ReadWrite" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
@@ -988,6 +988,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .HasColumnType("character varying(128)");
 
                     b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsScreeningEnabled")
                         .HasColumnType("boolean");
 
                     b.Property<string>("KeyHint")

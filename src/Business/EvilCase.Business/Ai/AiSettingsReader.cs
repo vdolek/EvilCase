@@ -24,6 +24,7 @@ internal sealed class AiSettingsReader(IDbSession dbSession, IAiGateway gateway,
             FastModel = settings.FastModel,
             StrongModel = settings.StrongModel,
             TranscriptionModel = settings.TranscriptionModel,
+            IsScreeningEnabled = settings.IsScreeningEnabled,
             ProviderStop = settings.ProviderStop,
             Models = [.. models.Select(static model => new AiModelItem { ModelId = model.Id, Name = model.Name })],
         };

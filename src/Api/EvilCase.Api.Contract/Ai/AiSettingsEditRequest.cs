@@ -31,4 +31,9 @@ public sealed record AiSettingsEditRequest
     /// Which of the two reads a PDF or an image on its own after the upload.
     /// </summary>
     public required AiModelTier TranscriptionModel { get; init; }
+
+    /// <summary>
+    /// Whether every new text of a file is checked for instructions meant for an AI.
+    /// </summary>
+    public required bool IsScreeningEnabled { get; init; }
 }

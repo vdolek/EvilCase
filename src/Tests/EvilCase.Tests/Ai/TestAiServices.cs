@@ -43,6 +43,7 @@ internal sealed class TestAiServices(IAiGateway gateway, TimeProvider time) : IA
             FastModel = fastModel,
             StrongModel = strongModel,
             TranscriptionModel = AiModelTier.Strong,
+            IsScreeningEnabled = true,
             KeyHint = apiKey[^4..],
             KeySaved = DateTime.UtcNow,
         });

@@ -24,6 +24,7 @@ Nastavení patří tenantovi. Čte ho každý jeho uživatel, mění jen správc
 - **Rychlý a silný model.** Vybírají se z ceníku aplikace; výchozí určuje ceník. Model, který
   z ceníku zmizel, nejde znovu uložit.
 - **Model pro PDF a obrázky.** Který z obou je přepíše po uploadu (SDD-012). Výchozí je silný.
+- **Kontrola pokynů pro AI.** Zda se nové texty souborů kontrolují (SDD-012). Výchozí je zapnutá.
 
 ### API klíč
 

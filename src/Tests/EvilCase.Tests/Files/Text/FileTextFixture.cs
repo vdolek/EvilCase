@@ -135,7 +135,7 @@ public abstract class FileTextFixture : TenantFixture
         }
     }
 
-    private protected async Task SwitchOnAi(AiModelTier transcriptionModel = AiModelTier.Strong)
+    private protected async Task SwitchOnAi(AiModelTier transcriptionModel = AiModelTier.Strong, bool isScreeningEnabled = false)
     {
         const string key = "synthetic-provider-key";
 
@@ -149,6 +149,7 @@ public abstract class FileTextFixture : TenantFixture
             FastModel = TestAiOffer.Fast,
             StrongModel = TestAiOffer.Strong,
             TranscriptionModel = transcriptionModel,
+            IsScreeningEnabled = isScreeningEnabled,
             KeyHint = key[^4..],
             KeySaved = this.Time.GetUtcNow().UtcDateTime,
         });
