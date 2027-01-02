@@ -26,7 +26,7 @@ internal sealed class TranscriptEvaluator : IEvaluator
         CancellationToken cancellationToken = default)
     {
         if (additionalContext?.OfType<ExpectedText>().SingleOrDefault() is not { } expected)
-            throw new InvalidOperationException("The transcript has no original to compare with.");
+            return ValueTask.FromResult(new EvaluationResult());
 
         var comparison = TranscriptComparison.Of(expected.Text, modelResponse.Text);
         var lost = new NumericMetric(LostNumbers, comparison.LostNumbers.Count, string.Create(CultureInfo.InvariantCulture, $"of {comparison.Numbers}"));

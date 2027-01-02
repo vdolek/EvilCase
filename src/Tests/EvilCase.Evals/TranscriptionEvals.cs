@@ -14,20 +14,6 @@ namespace EvilBrains.EvilCase.Evals;
 [Parallelizable(ParallelScope.Children)]
 public class TranscriptionEvals
 {
-    private EvalRun run = null!;
-
-    [OneTimeSetUp]
-    public void StartRun()
-    {
-        this.run = new EvalRun();
-    }
-
-    [OneTimeTearDown]
-    public async Task FinishRun()
-    {
-        await this.run.DisposeAsync();
-    }
-
     [TestCaseSource(nameof(SyntheticPages))]
     public async Task ASyntheticPage(string name, int seed, SamplePageForm form, AiModelTier tier)
     {
@@ -73,7 +59,7 @@ public class TranscriptionEvals
         // The model gets the page the way the application sends it.
         using var source = PageSource.Open(string.Equals(page.MediaType, "application/pdf", StringComparison.Ordinal) ? FileTextFormat.Pdf : FileTextFormat.Image, page.Data.ToArray());
 
-        return await this.run.Evaluate(group, sample, tier, PageTranscription.Messages(source.Read(1)), PageTranscription.Options(), contexts, TestContext.CurrentContext.CancellationToken);
+        return await EvalRun.Current.Evaluate(group, sample, tier, PageTranscription.Messages(source.Read(1)), PageTranscription.Options(), contexts, TestContext.CurrentContext.CancellationToken);
     }
 
     private static IEnumerable<TestCaseData> SyntheticPages()

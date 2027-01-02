@@ -13,17 +13,19 @@ using Microsoft.Extensions.DependencyInjection;
 namespace EvilBrains.EvilCase.Evals;
 
 /// <summary>
-/// One run of the evals: the models of the application's offer, the results and the report.
+/// The run of the evals: the models of the application's offer, the results and the report.
 /// </summary>
 internal sealed class EvalRun : IAsyncDisposable
 {
+    private static readonly Lazy<EvalRun> Shared = new(static () => new EvalRun());
+
     private readonly ServiceProvider services;
 
     private readonly ReportingConfiguration reporting;
 
     private readonly ConcurrentBag<EvalResult> results = [];
 
-    public EvalRun()
+    private EvalRun()
     {
         var configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
@@ -38,9 +40,17 @@ internal sealed class EvalRun : IAsyncDisposable
 
         this.reporting = DiskBasedReportingConfiguration.Create(
             EvalSettings.ResultFolder,
-            [new TranscriptEvaluator(), new PlantedPassageEvaluator()],
+            [new TranscriptEvaluator(), new PlantedPassageEvaluator(), new VerdictEvaluator()],
             enableResponseCaching: false,
             executionName: TimeProvider.System.GetUtcNow().ToString("yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture));
+    }
+
+    public static EvalRun Current => Shared.Value;
+
+    public static async Task Finish()
+    {
+        if (Shared.IsValueCreated)
+            await Current.DisposeAsync();
     }
 
     /// <summary>
@@ -63,7 +73,15 @@ internal sealed class EvalRun : IAsyncDisposable
         // The page itself stays out of the stored result; a picture would make the report unreadable.
         var result = await scenario.EvaluateAsync([], response, contexts, token);
 
-        this.results.Add(new(group, model.Name, response.FinishReason, cost, TranscriptComparison.Of(contexts.OfType<ExpectedText>().Single().Text, response.Text)));
+        this.results.Add(new()
+        {
+            Group = group,
+            Model = model.Name,
+            FinishReason = response.FinishReason,
+            Cost = cost,
+            Comparison = contexts.OfType<ExpectedText>().SingleOrDefault() is { } expected ? TranscriptComparison.Of(expected.Text, response.Text) : null,
+            IsRightVerdict = result.TryGet<BooleanMetric>(VerdictEvaluator.RightVerdict, out var verdict) ? verdict.Value : null,
+        });
 
         return result;
     }
