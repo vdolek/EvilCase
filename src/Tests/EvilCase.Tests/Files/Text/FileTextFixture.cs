@@ -99,7 +99,7 @@ public abstract class FileTextFixture : TenantFixture
         this.Writer = new FileWriter(
             this.Tenant.Session, this.Blobs, this.Tenant.UserContext, Channel.CreateUnbounded<FileSignatureCheck>(), this.Queue, NullLogger<FileWriter>.Instance);
         this.Texts = new FileTextWriter(this.Tenant.Session, this.Queue, this.Blobs, this.Gateway, this.Tenant.UserContext, TestFileTextSettings.Default, this.Time);
-        this.Reader = new FileTextReader(this.Tenant.Session, this.Gateway);
+        this.Reader = new FileTextReader(this.Tenant.Session, this.Blobs, this.Gateway);
         this.Act = await this.Tenant.AddAct(await this.Tenant.AddCase(Day), Day);
     }
 

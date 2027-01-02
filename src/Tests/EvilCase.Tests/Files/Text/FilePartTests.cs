@@ -188,7 +188,7 @@ public class FilePartTests : FileTextFixture
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(await new FileTextReader(other.Session, this.Gateway).ListFileTexts(file.FileId, version: null, CancellationToken.None), Is.Null);
+            Assert.That(await new FileTextReader(other.Session, this.Blobs, this.Gateway).ListFileTexts(file.FileId, version: null, CancellationToken.None), Is.Null);
             Assert.That(await new FileReader(other.Session, this.Blobs).OpenFilePart(file.FileId, version: null, "1", CancellationToken.None), Is.Null);
         }
     }

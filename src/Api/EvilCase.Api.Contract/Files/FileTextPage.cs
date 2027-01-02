@@ -31,7 +31,7 @@ public sealed record FileTextPage
     public FileTextReason? Reason { get; init; }
 
     /// <summary>
-    /// The pages of a PDF, once counted.
+    /// The pages of a PDF; null until counted and where they cannot be.
     /// </summary>
     public int? PdfPageCount { get; init; }
 

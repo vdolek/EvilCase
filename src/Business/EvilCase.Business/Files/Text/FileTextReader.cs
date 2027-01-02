@@ -3,11 +3,12 @@ using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.Business.Entities;
 using EvilBrains.EvilCase.Data.DbContexts;
 using EvilBrains.EvilCase.Domain.Files;
+using EvilBrains.EvilCase.Files;
 using Microsoft.EntityFrameworkCore;
 
 namespace EvilBrains.EvilCase.Business.Files.Text;
 
-internal sealed class FileTextReader(IDbSession dbSession, IAiGateway gateway) : IFileTextReader
+internal sealed class FileTextReader(IDbSession dbSession, IFileBlobStore blobStore, IAiGateway gateway) : IFileTextReader
 {
     // A container stands right before its parts.
     private static readonly Comparer<IReadOnlyList<int>> PartOrder = Comparer<IReadOnlyList<int>>.Create(static (left, right) =>
@@ -66,7 +67,7 @@ internal sealed class FileTextReader(IDbSession dbSession, IAiGateway gateway) :
             PartName = text?.PartName,
             State = state,
             Reason = reason,
-            PdfPageCount = text?.PageCount,
+            PdfPageCount = text is null && FileTextFormats.Of(fileVersion.FileAsset.FileName) == FileTextFormat.Pdf ? await blobStore.CountPdfPages(fileVersion, part, token) : text?.PageCount,
             TextVersion = wording?.Item.WithModelName(gateway),
             Page = page,
             PageCount = pageCount,

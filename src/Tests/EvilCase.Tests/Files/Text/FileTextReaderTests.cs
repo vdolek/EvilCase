@@ -3,6 +3,8 @@ using EvilBrains.EvilCase.Business.Files;
 using EvilBrains.EvilCase.Business.Files.Text;
 using EvilBrains.EvilCase.Domain.Files;
 using EvilBrains.EvilCase.Tests.Data;
+using Microsoft.EntityFrameworkCore;
+using UglyToad.PdfPig.Writer;
 
 namespace EvilBrains.EvilCase.Tests.Files.Text;
 
@@ -97,6 +99,23 @@ public class FileTextReaderTests : FileTextFixture
                 Is.EqualTo(["sken.png", "vadny.docx"]),
                 "a format without a text misses none");
         }
+    }
+
+    [Test]
+    public async Task APdfFromBeforeTextsWereStoredTellsItsPages()
+    {
+        using var document = new PdfDocumentBuilder();
+        document.AddPage(600, 800);
+        document.AddPage(600, 800);
+        var content = document.Build();
+        var file = await this.Tenant.AddActFile(this.Act, "stary.pdf", content.Length);
+        var path = await this.Tenant.Context.FileVersions
+            .Where(version => version.FileAssetId == file.Id)
+            .Select(static version => version.StoragePath)
+            .SingleAsync();
+        this.Blobs.Blobs[path] = content;
+
+        Assert.That((await this.Read(file.Id)).PdfPageCount, Is.EqualTo(2), "a text written for it starts from its pages");
     }
 
     [Test]
