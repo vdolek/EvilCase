@@ -307,6 +307,10 @@
     max-width: 100%;
 }
 
+.ec-ai-rows .ec-segmented {
+    justify-self: start;
+}
+
 .ec-ai-message {
     padding: 0 var(--ec-space-6) var(--ec-space-5);
 }

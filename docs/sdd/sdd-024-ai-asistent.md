@@ -85,6 +85,8 @@ správce, vidí nastavení jen pro čtení, bez tlačítek pro klíč a bez ulo�
 - Zkouška platí pro uložené modely; po změně modelu čeká na uložení. Výsledek je u každého modelu
   zvlášť, model s ohlášeným koncem nese datum.
 - Uložený model, který aplikace už nenabízí, zůstane ve výběru s poznámkou a uložit nejde.
+- Když poskytovatel odmítá klíč nebo požadavky kvůli limitu útraty účtu, řekne nastavení, že přepis
+  stojí a proč.
 - Spotřeba se listuje po obdobích, dozadu k prvnímu zapsanému volání. Varování od 80 % a zpráva
   o zastavení na 100 % jsou jen u aktuálního období.
 - Na mobilu je přepínač vedle nadpisu a řádek spotřeby nese účel, model, počet volání a cenu; tokeny
