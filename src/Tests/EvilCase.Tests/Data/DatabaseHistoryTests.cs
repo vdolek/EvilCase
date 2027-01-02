@@ -10,9 +10,21 @@ namespace EvilBrains.EvilCase.Tests.Data;
 /// </summary>
 public class DatabaseHistoryTests
 {
-    // Each carries a secret or its hash, or a counter, and changes or dies on use; AiUsages never changes at all.
+    // Each carries a secret or its hash, or a counter, and changes or dies on use; AiUsages never changes at all
+    // and the texts of a file keep their own versions.
     private static readonly string[] Unhistorized =
-        ["RefreshTokens", "ApiTokens", "FileLinks", "KnownDevices", "LoginFailures", "TenantAiKeys", "UserPasswords", "AiUsages"];
+    [
+        "RefreshTokens",
+        "ApiTokens",
+        "FileLinks",
+        "KnownDevices",
+        "LoginFailures",
+        "TenantAiKeys",
+        "UserPasswords",
+        "AiUsages",
+        "FileTexts",
+        "FileTextVersions",
+    ];
 
     [Test]
     public async Task InsertUpdateAndDeleteWriteThreeHistoryRowsInOrder()
@@ -70,7 +82,7 @@ public class DatabaseHistoryTests
     }
 
     [Test]
-    public async Task EveryMappedTableExceptTheSecretTablesCarriesTheRecordTrigger()
+    public async Task EveryMappedTableExceptTheListedOnesCarriesTheRecordTrigger()
     {
         await using var context = TestDatabase.CreateMigrated();
 
@@ -95,8 +107,8 @@ public class DatabaseHistoryTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(historized, Is.Not.Empty, "the model maps entities carrying history at all, or this test passes vacuously");
-            Assert.That(triggered, Is.SupersetOf(historized), "a mapped table other than the secret tables has no record_history trigger, so its rows would be written with no history");
-            Assert.That(triggered, Has.None.AnyOf(Unhistorized), "the secret tables stay out of history, so a replaced secret is gone");
+            Assert.That(triggered, Is.SupersetOf(historized), "a mapped table other than the excepted ones has no record_history trigger, so its rows would be written with no history");
+            Assert.That(triggered, Has.None.AnyOf(Unhistorized), "the excepted tables stay out of history, so a replaced secret is gone");
         }
     }
 

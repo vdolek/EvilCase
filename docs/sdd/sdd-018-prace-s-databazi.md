@@ -45,7 +45,8 @@ a refresh tokeny filtr nemají a jmenují řádku jejím id.
   každém refreshi a nesou hash tokenu. `FileLinks` také ne: žijí deset minut a nesou hash
   odkazu (SDD-023). `TenantAiKeys` nesou zašifrovaný API klíč a nahrazený klíč po sobě nic nenechá
   (SDD-024). `UserPasswords` nesou hash hesla a nahrazený hash po sobě nic nenechá (EC-0045).
-  `AiUsages` historii nepotřebuje: řádek se nemění a nemaže.
+  `AiUsages` historii nepotřebuje: řádek se nemění a nemaže. `FileTexts` a `FileTextVersions` také
+  ne: verze textu jsou historií samy (EC-0048).
 - Historický řádek a řádek `AiUsages` jsou jen k čtení, databáze jejich změnu i smazání odmítne.
 - Operátor je ten, kdo byl přihlášený v okamžiku zápisu, ne vlastník řádku.
 

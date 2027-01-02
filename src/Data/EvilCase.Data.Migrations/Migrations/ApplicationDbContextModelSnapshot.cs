@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20261229123542_UserPasswords";
+        public override string LastMigrationId => "20270102140118_FileTexts";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -41,6 +41,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ContactKind", new[] { "Authority", "Official", "Person" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileLinkKind", new[] { "Download", "ActUpload", "VersionUpload", "SignedRevisionDownload" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextReason", new[] { "WithoutModel", "UploadedEarlier", "Damaged", "TooLarge", "RepeatedFailure" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextSource", new[] { "File" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "FileTextState", new[] { "Pending", "Done", "NoText", "NotTranscribed", "Unreadable" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "LabelColor", new[] { "Blue", "Azure", "Indigo", "Purple", "Pink", "Red", "Orange", "Yellow", "Lime", "Green", "Teal", "Cyan", "Gray" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "UserRole", new[] { "User", "Admin" });
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -505,6 +508,113 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("FileLinks");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileText", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Created")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FileVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LeasedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("NextAttempt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("PageCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Part")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<FileTextReason?>("Reason")
+                        .HasColumnType("\"FileTextReason\"");
+
+                    b.Property<FileTextState>("State")
+                        .HasColumnType("\"FileTextState\"");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("Updated")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileVersionId");
+
+                    b.HasIndex("NextAttempt")
+                        .HasFilter("\"State\" = 'Pending'");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TenantId", "FileVersionId", "Part")
+                        .IsUnique();
+
+                    b.ToTable("FileTexts");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileTextVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Created")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FileTextId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Length")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<FileTextSource>("Source")
+                        .HasColumnType("\"FileTextSource\"");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("Updated")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileTextId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TenantId", "FileTextId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("FileTextVersions");
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileVersion", b =>
@@ -1104,6 +1214,52 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileText", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.FileVersion", "FileVersion")
+                        .WithMany("Texts")
+                        .HasForeignKey("FileVersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FileVersion");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileTextVersion", b =>
+                {
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.FileText", "FileText")
+                        .WithMany("Versions")
+                        .HasForeignKey("FileTextId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EvilBrains.EvilCase.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FileText");
+                });
+
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileVersion", b =>
                 {
                     b.HasOne("EvilBrains.EvilCase.Data.Entities.FileAsset", "FileAsset")
@@ -1264,6 +1420,16 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileAsset", b =>
                 {
                     b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileText", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.FileVersion", b =>
+                {
+                    b.Navigation("Texts");
                 });
 
             modelBuilder.Entity("EvilBrains.EvilCase.Data.Entities.Label", b =>

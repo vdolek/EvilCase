@@ -49,4 +49,6 @@ public sealed record FileVersion : IUserOwnedEntity
     public DateTime? Updated { get; init; }
 
     public FileAsset? FileAsset { get; init; }
+
+    public ICollection<FileText> Texts { get; init; } = [];
 }
