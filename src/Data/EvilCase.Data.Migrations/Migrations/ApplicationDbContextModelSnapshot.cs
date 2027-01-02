@@ -24,7 +24,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
         // If you encounter a merge conflict in the line below, it means you need to
         // discard one of the migration branches and recreate its migrations on top of
         // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-        public override string LastMigrationId => "20270102145938_FileTextWriting";
+        public override string LastMigrationId => "20270102154805_StoppedAiProvider";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -36,6 +36,7 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActDirection", new[] { "Incoming", "Outgoing" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ActStatus", new[] { "InProgress", "Sent" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProvider", new[] { "Anthropic" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiProviderStop", new[] { "KeyRejected", "SpendLimitReached" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "AiPurpose", new[] { "FileTranscription" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "ApiTokenScope", new[] { "ReadOnly", "ReadWrite" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "CaseStatus", new[] { "Active", "WaitingOnAuthority", "Closed" });
@@ -984,6 +985,9 @@ namespace EvilBrains.EvilCase.Data.Migrations.Migrations
 
                     b.Property<AiProvider>("Provider")
                         .HasColumnType("\"AiProvider\"");
+
+                    b.Property<AiProviderStop?>("ProviderStop")
+                        .HasColumnType("\"AiProviderStop\"");
 
                     b.Property<string>("StrongModel")
                         .IsRequired()

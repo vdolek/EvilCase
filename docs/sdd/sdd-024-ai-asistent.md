@@ -56,6 +56,9 @@ Každé volání:
 Volání, na které poskytovatel neodpověděl, se nezapíše. Volání, která běží zároveň, mohou strop
 překročit o svou cenu. Bez klíče, který jde přečíst, nebo s modelem mimo ceník funkce model nedostane.
 
+Když poskytovatel odmítne klíč nebo ohlásí vyčerpaný limit či kredit účtu, nastavení si to zapíše a vrací
+jako stav poskytovatele. Zruší ho první úspěšné volání a uložení nebo smazání klíče.
+
 ### Spotřeba a strop
 
 - **Cena** se počítá z ceníku aplikace v okamžiku volání. Kde má model pro dlouhý vstup vyšší cenu, platí

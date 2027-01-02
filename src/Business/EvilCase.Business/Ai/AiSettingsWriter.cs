@@ -83,7 +83,8 @@ internal sealed class AiSettingsWriter(
         await context.TenantAiSettings.ExecuteUpdateAsync(
             setters => setters
                 .SetProperty(static row => row.KeyHint, request.ApiKey[^HintLength..])
-                .SetProperty(static row => row.KeySaved, timeProvider.GetUtcNow().UtcDateTime),
+                .SetProperty(static row => row.KeySaved, timeProvider.GetUtcNow().UtcDateTime)
+                .SetProperty(static row => row.ProviderStop, (AiProviderStop?)null),
             token);
 
         await transaction.CommitAsync(token);
@@ -107,7 +108,8 @@ internal sealed class AiSettingsWriter(
             static setters => setters
                 .SetProperty(static row => row.IsEnabled, valueExpression: false)
                 .SetProperty(static row => row.KeyHint, (string?)null)
-                .SetProperty(static row => row.KeySaved, (DateTime?)null),
+                .SetProperty(static row => row.KeySaved, (DateTime?)null)
+                .SetProperty(static row => row.ProviderStop, (AiProviderStop?)null),
             token);
 
         await transaction.CommitAsync(token);
@@ -122,7 +124,7 @@ internal sealed class AiSettingsWriter(
             AiProviderFailure.KeyRejected => AiKeySaveOutcome.Rejected,
 
             // Nothing but the key varies in the request, so a refused request says nothing about the key.
-            AiProviderFailure.Unavailable or AiProviderFailure.RequestRejected => AiKeySaveOutcome.ProviderUnavailable,
+            AiProviderFailure.Unavailable or AiProviderFailure.RequestRejected or AiProviderFailure.SpendLimitReached or AiProviderFailure.ModelNotFound => AiKeySaveOutcome.ProviderUnavailable,
             _ => throw new UnreachableException(),
         };
     }

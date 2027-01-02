@@ -13,5 +13,13 @@ internal interface IAiLedger
     /// <exception cref="AiRefusedException">The AI is off or the cap of the current period is reached.</exception>
     public Task EnsureCallAllowed(CancellationToken token);
 
+    /// <summary>
+    /// A call that passed also ends a stop of the provider.
+    /// </summary>
     public Task RecordCall(AiPurpose purpose, AiProvider provider, AiModel model, AiTokens tokens, CancellationToken token);
+
+    /// <summary>
+    /// Keeps why the provider refuses every call, for the settings to show.
+    /// </summary>
+    public Task RecordStop(AiProviderStop stop, CancellationToken token);
 }

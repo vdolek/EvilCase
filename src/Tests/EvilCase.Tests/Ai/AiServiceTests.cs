@@ -169,6 +169,22 @@ public class AiServiceTests : TenantFixture
             Is.EqualTo((AiRefusal.Disabled, AiRefusal.ModelNotOffered, AiRefusal.KeyMissing)));
     }
 
+    [TestCase(AiProviderFailure.SpendLimitReached, AiProviderStop.SpendLimitReached)]
+    [TestCase(AiProviderFailure.KeyRejected, AiProviderStop.KeyRejected)]
+    [TestCase(AiProviderFailure.Unavailable, null)]
+    public async Task AProviderThatRefusesEveryCallIsShownUntilACallPasses(AiProviderFailure failure, AiProviderStop? stop)
+    {
+        await this.SwitchOn();
+        using var failing = new ScriptedChatClient(ScriptedChatClient.Failure(new AiProviderException(failure, new InvalidOperationException())), ScriptedChatClient.Text("answer"));
+        this.gateway.CreateChatClient(AiProvider.Anthropic, Key, Arg.Any<string>()).Returns(failing);
+
+        await Assert.ThrowsAsync<AiProviderException>(async () => await this.Call(this.Tenant));
+        var stopped = await this.ReadStop();
+        await this.Call(this.Tenant);
+
+        Assert.That((stopped, await this.ReadStop()), Is.EqualTo((stop, (AiProviderStop?)null)));
+    }
+
     [Test]
     public async Task EveryAnswerIsLimitedAndComesFromThePricedModel()
     {
@@ -279,6 +295,11 @@ public class AiServiceTests : TenantFixture
         var exception = await Assert.ThrowsAsync<AiRefusedException>(async () => await this.Call(tenant));
 
         return exception!.Refusal;
+    }
+
+    private async Task<AiProviderStop?> ReadStop()
+    {
+        return (await new AiSettingsReader(this.Tenant.Session, this.gateway, this.time).ReadSettings(CancellationToken.None)).ProviderStop;
     }
 
     private async Task<AiUsageResponse> ReadUsage(TestTenant tenant, DateTime? period = null)

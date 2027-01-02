@@ -48,6 +48,11 @@ public sealed record TenantAiSettings : ITenantEntity
 
     public DateTime? KeySaved { get; init; }
 
+    /// <summary>
+    /// What the last answer of the provider was, where it stops every call; a call that passes clears it.
+    /// </summary>
+    public AiProviderStop? ProviderStop { get; init; }
+
     public DateTime Created { get; init; }
 
     public DateTime? Updated { get; init; }

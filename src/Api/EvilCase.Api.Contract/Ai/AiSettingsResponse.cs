@@ -32,6 +32,11 @@ public sealed record AiSettingsResponse
     public required string StrongModel { get; init; }
 
     /// <summary>
+    /// Why the provider refuses every call; null while it answers.
+    /// </summary>
+    public AiProviderStop? ProviderStop { get; init; }
+
+    /// <summary>
     /// The models to choose from.
     /// </summary>
     public required IReadOnlyList<AiModelItem> Models { get; init; }
