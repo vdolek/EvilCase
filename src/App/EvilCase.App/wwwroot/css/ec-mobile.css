@@ -841,13 +841,88 @@
         height: var(--ec-touch-min);
     }
 
-    /* Two fingers zoom the preview; a double tap fits it to the width, an image whole. An image's toolbar holds only the zoom. */
+    /* Two fingers zoom the preview; a double tap fits it to the width, an image whole. An image's toolbar without the file actions holds only the zoom. */
     .ec-preview-toolbar-page-word,
     .ec-preview-toolbar-zoom,
     .ec-preview-toolbar > .ec-preview-toolbar-separator,
     .ec-preview-toolbar-label,
-    .ec-preview-view-image > .ec-preview-toolbar {
+    .ec-preview-view-image > .ec-preview-toolbar:not(:has(> .ec-preview-switch, > .ec-preview-toolbar-actions)) {
         display: none;
+    }
+
+    .ec-preview-switch .ec-icon {
+        display: none;
+    }
+
+    /* Without a search the file actions still stand at the end. */
+    .ec-preview-toolbar-actions:not(.ec-preview-toolbar-search-toggle ~ *) {
+        margin-left: auto;
+    }
+
+    /* Beside the Preview and Text switch there is no room for a text's own views or the page: they take a second row. */
+    .ec-preview-toolbar:has(> .ec-preview-switch):has(> :is(.ec-markdown-modes, .ec-preview-toolbar-pages)) {
+        &::before {
+            content: "";
+            flex: 1 1 100%;
+            order: 1;
+        }
+
+        & > .ec-markdown-modes,
+        & > .ec-preview-toolbar-pages,
+        & > .ec-toolbar-notes,
+        & > .ec-preview-toolbar-search {
+            order: 1;
+        }
+    }
+
+    /* Edge to edge like the text below. */
+    .ec-preview-stage > .ec-preview-intro,
+    .ec-preview-view > .ec-preview-intro {
+        gap: var(--ec-space-3);
+        padding: var(--ec-space-4) var(--ec-space-5);
+        background: var(--ec-preview-stage);
+    }
+
+    .ec-preview-stage:has(> .ec-preview-intro) {
+        gap: 0;
+    }
+
+    .ec-text-flag {
+        flex-wrap: wrap;
+
+        & > .ec-alert-text {
+            flex-basis: 0;
+        }
+    }
+
+    .ec-text-state-actions .ec-button,
+    .ec-text-flag .ec-button {
+        height: var(--ec-touch-min);
+    }
+
+    .ec-markdown-page-action {
+        height: var(--ec-touch-min);
+        border-color: transparent;
+    }
+
+    .ec-file-row:has(> .ec-file-marks),
+    .ec-preview-data-message-attachment:has(> .ec-file-marks) {
+        flex-wrap: wrap;
+
+        & > :is(.ec-file-main, .ec-preview-data-message-attachment-open, .ec-preview-data-message-attachment-name) {
+            flex-basis: 0;
+        }
+
+        & > .ec-file-marks {
+            flex: 1 1 100%;
+            order: 1;
+            padding-left: calc(var(--ec-file-icon-size) + var(--ec-space-4));
+        }
+    }
+
+    .ec-file-card-compact .ec-file-row > .ec-file-marks,
+    .ec-preview-data-message-attachment > .ec-file-marks {
+        padding-left: calc(var(--ec-file-icon-compact-size) + var(--ec-space-3));
     }
 
     .ec-preview-stage,

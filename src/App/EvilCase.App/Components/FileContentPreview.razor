@@ -20,6 +20,7 @@
 
     if (preview == FilePreviewKind.None || this.unsupported)
     {
+        <PreviewSwitchBar />
         <div class="ec-preview-message">
             <EcFileIcon FileName="@name" Size="EcFileIconSize.Large" />
             <p class="ec-preview-message-title">Náhled tohoto typu souboru není k dispozici</p>
@@ -29,6 +30,7 @@
     }
     else if (this.failed)
     {
+        <PreviewSwitchBar />
         <div class="ec-preview-message">
             <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />Soubor se nepodařilo načíst. Zkuste to za chvíli znovu.</div>
             <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Refresh" OnClick="this.Show">Zkusit znovu</EcButton>
@@ -36,11 +38,13 @@
     }
     else if (this.loading)
     {
+        <PreviewSwitchBar />
         <p class="ec-preview-message">Načítám…</p>
     }
     else if (preview == FilePreviewKind.Archive)
     {
-        <FileArchivePreview Content="this.archive!" FileName="@name" OnUnreadable="this.Unreadable"
+        <PreviewSwitchBar />
+        <FileArchivePreview Content="this.archive!" FileName="@name" Marks="this.AttachmentMarks" OnUnreadable="this.Unreadable"
                             OnOpenEntry="@(this.OnOpenAttachment.HasDelegate ? EventCallback.Factory.Create<(IReadOnlyList<ArchiveEntry> Entries, int Index)>(this, this.OpenEntry) : default)" />
     }
     else if (preview is FilePreviewKind.Text or FilePreviewKind.Code)
@@ -101,19 +105,22 @@
     }
     else if (preview == FilePreviewKind.Workbook)
     {
+        <PreviewSwitchBar />
         <WorkbookPreview Sheets="this.workbook" />
     }
     else if (preview == FilePreviewKind.Email)
     {
-        <MailPreview Message="this.email!" FileName="@name" />
+        <MailPreview Message="this.email!" FileName="@name" Marks="this.AttachmentMarks"
+                     OnOpenAttachment="@(this.OnOpenAttachment.HasDelegate && this.signedContentName is null ? EventCallback.Factory.Create<int>(this, this.OpenEmailAttachment) : default)" />
     }
     else if (preview == FilePreviewKind.DataMessage)
     {
-        <DataMessagePreview Content="this.dataMessage!" FileName="@name" FileId="@(this.Attachment is null ? this.File.FileId : null)"
+        <DataMessagePreview Content="this.dataMessage!" FileName="@name" Marks="this.AttachmentMarks" FileId="@(this.Attachment is null ? this.File.FileId : null)"
                             Version="@(this.Attachment is null ? this.Version : null)" OnOpenAttachment="@(this.OnOpenAttachment.HasDelegate ? EventCallback.Factory.Create<(DataMessage Message, int Index)>(this, this.OpenAttachment) : default)" OnUnreadable="this.Unreadable" />
     }
     else if (preview == FilePreviewKind.SignedDocument)
     {
+        <PreviewSwitchBar />
         <FileSigners FileId="this.File.FileId" FileName="@this.File.FileName" Version="this.Version" Detached OnOpenFile="this.OnOpenFile" />
     }
     else if (preview == FilePreviewKind.Pdf)
@@ -154,6 +161,8 @@
     private IReadOnlyList<SheetPreview> workbook = [];
 
     private EmailPreview? email;
+
+    private byte[]? emailContent;
 
     private byte[]? document;
 
@@ -265,6 +274,12 @@
     [Parameter]
     public EventCallback<OpenedInnerFile> OnOpenAttachment { get; set; }
 
+    /// <summary>
+    /// What the texts of the files inside the one shown say, by their index: flagged, missing.
+    /// </summary>
+    [Parameter]
+    public Func<int, (bool Flagged, bool Missing)>? AttachmentMarks { get; set; }
+
     [Parameter]
     public EventCallback<Guid> OnOpenFile { get; set; }
 
@@ -326,6 +341,12 @@
     private async Task OpenAttachment((DataMessage Message, int Index) opened)
     {
         await this.OnOpenAttachment.InvokeAsync(new OpenedInnerFile(this.dataMessage!, this.Name, opened.Message.Attachments, FromArchive: false, opened.Index));
+    }
+
+    private async Task OpenEmailAttachment(int index)
+    {
+        if (EmailFile.ReadAttachmentsOrDefault(this.Name, this.emailContent!) is { } attachments)
+            await this.OnOpenAttachment.InvokeAsync(new OpenedInnerFile(this.emailContent!, this.Name, attachments, FromArchive: false, index));
     }
 
     private async Task OpenEntry((IReadOnlyList<ArchiveEntry> Entries, int Index) opened)

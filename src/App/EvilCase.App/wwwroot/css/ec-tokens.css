@@ -193,6 +193,7 @@
     --ec-border-thick: 2px;
     --ec-ring-width: 2px;
     --ec-select-chevron: url("../img/select-chevron.svg");
+    --ec-refresh-accent: url("../img/refresh-accent.svg");
 
     /* Radii */
     --ec-radius-sm: 6px;

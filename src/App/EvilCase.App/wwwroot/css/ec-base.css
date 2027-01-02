@@ -1349,6 +1349,17 @@ html {
     min-width: var(--ec-menu-width);
 }
 
+/* A menu whose trigger the page does not hold stands at the place it was given. */
+@media (min-width: 992px) {
+    .ec-menu.ec-menu-placed {
+        position: fixed;
+        top: var(--ec-menu-top);
+        right: var(--ec-menu-right);
+        bottom: var(--ec-menu-bottom);
+        left: auto;
+    }
+}
+
 .ec-menu-popup .ec-menu-item {
     white-space: nowrap;
 }
@@ -1707,6 +1718,12 @@ html.ec-scroll-locked {
     border-color: var(--ec-success-border);
     background: var(--ec-success-bg);
     color: var(--ec-success-text);
+}
+
+.ec-alert-warning {
+    border-color: var(--ec-warning-border);
+    background: var(--ec-warning-bg);
+    color: var(--ec-warning-text);
 }
 
 .ec-alert-text {

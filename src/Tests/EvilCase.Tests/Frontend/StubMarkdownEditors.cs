@@ -32,7 +32,7 @@ internal sealed class StubMarkdownEditors : IMarkdownEditors
     /// </summary>
     public bool ReadFails { get; set; }
 
-    public Task OpenMarkdown(ElementReference host, string text, bool editable, string label, DotNetObjectReference<MarkdownView> owner)
+    public Task OpenMarkdown(ElementReference host, string text, bool editable, string label, bool transcript, bool pageActions, DotNetObjectReference<MarkdownView> owner)
     {
         if (this.Fails)
             throw new JSException("The Markdown library did not load.");

@@ -11,10 +11,11 @@ internal interface IMarkdownEditors
 {
     /// <summary>
     /// Opens <paramref name="text"/> formatted in <paramref name="host"/>, editable or read-only; <paramref name="owner"/>
-    /// hears of changes, of the search's matches and of Ctrl+F while editable, and of Ctrl+S. A library that does not load
-    /// throws a <c>JSException</c>.
+    /// hears of changes, of the search's matches and of Ctrl+F while editable, of Ctrl+S and of the buttons of pages. The page
+    /// markers of a <paramref name="transcript"/> show as separators, with <paramref name="pageActions"/> each with a button. A
+    /// library that does not load throws a <c>JSException</c>.
     /// </summary>
-    public Task OpenMarkdown(ElementReference host, string text, bool editable, string label, DotNetObjectReference<MarkdownView> owner);
+    public Task OpenMarkdown(ElementReference host, string text, bool editable, string label, bool transcript, bool pageActions, DotNetObjectReference<MarkdownView> owner);
 
     /// <summary>
     /// The edited text as Markdown, its lines joined with "\n".

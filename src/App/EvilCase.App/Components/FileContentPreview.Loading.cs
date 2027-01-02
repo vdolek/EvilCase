@@ -257,7 +257,7 @@ public partial class FileContentPreview
         if (message is null)
             this.unsupported = true;
         else
-            this.email = message;
+            (this.email, this.emailContent) = (message, bytes);
     }
 
     private async Task HoldArchive(Stream content, CancellationToken token)

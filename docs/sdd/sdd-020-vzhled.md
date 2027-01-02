@@ -47,7 +47,7 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
   a Smazat u komentáře, Zrušit filtry) je výjimka: text bez ikony a bez plochy; mazání nese
   barvu chyby.
 - `EcBadge` — pilulka pro stav spisu, směr a stav úkonu, typ kontaktu, stav podpisu datové zprávy
-  a podepsaného souboru a samostatný podpis, číslo verze souboru, nově nahraný soubor či verzi a aktuální verzi; stav spisu i úkonu nese barevnou tečku (Rozpracováno žlutou, Odesláno šedou), směr šipku, stav podpisu ikonu štítu.
+  a podepsaného souboru a samostatný podpis, pokyny pro AI a chybějící přepis souboru, číslo verze souboru, nově nahraný soubor či verzi a aktuální verzi; stav spisu i úkonu nese barevnou tečku (Rozpracováno žlutou, Odesláno šedou), směr šipku, stav podpisu ikonu štítu.
   Neplatný podpis nese barvu chyby, samostatný podpis barvu podpisového souboru.
 - `EcTable` — seznam podle SDD-016: řádek je odkaz po celé šířce, řaditelné záhlaví je
   tlačítko, patička nese rozsah, počet a stránkování; seznam na jednu stránku patičku nemá.
@@ -60,7 +60,7 @@ Aplikace má vlastní sadu komponent s prefixem `Ec`. Obrazovka skládá jen je,
   otevřeným oknem se neposouvá ani na mobilu a po zavření zůstane, kde byla. Okno se seznamem
   verzí a okno o aplikaci jsou pod `lg` spodní panel přes celou šířku.
 - `EcMenu` — tlačítko s nabídkou akcí; Esc i klik mimo ji zavřou, šipky chodí mezi položkami
-  a fokus se vrací na tlačítko.
+  a fokus se vrací na tlačítko. `EcMenuPanel` je nabídka sama, kterou otevírá prvek mimo Blazor.
 - `EcPopover` — prvek, který po kliku ukáže panel s podrobnostmi; Esc, klik mimo i Tab ven z panelu
   ho zavřou a fokus se vrací na prvek. Esc v panelu nezavře okno, ve kterém panel leží. Pod `lg` je panel přes šířku dole na obrazovce.
 - `EcCombobox` — pole s hledáním bez ohledu na diakritiku a se založením záznamu přímo

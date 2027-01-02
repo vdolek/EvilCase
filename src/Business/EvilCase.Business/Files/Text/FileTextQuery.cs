@@ -118,6 +118,7 @@ internal static class FileTextQuery
                     Created = version.Created,
                     AuthorEmail = user.Email,
                     FlagReason = version.Screening == FileTextScreening.Flagged ? version.ScreeningReason : null,
+                    IsCheckPending = version.Screening == FileTextScreening.Pending,
                 },
                 Text = version.Text.Substring(start, FileLimits.TextPageLength),
             });
@@ -131,6 +132,7 @@ internal static class FileTextQuery
         return texts.Select(static text => new FileTextRow
         {
             Text = text,
+            Number = text.Versions.Max(static wording => (int?)wording.Number),
             Source = text.Versions
                 .OrderByDescending(static wording => wording.Number)
                 .Select(static wording => (FileTextSource?)wording.Source)

@@ -14,6 +14,7 @@
 @import "ec-editor.css" layer(components);
 @import "ec-markdown.css" layer(components);
 @import "ec-preview-formats.css" layer(components);
+@import "ec-file-text.css" layer(components);
 @import "ec-versions.css" layer(components);
 @import "ec-comments.css" layer(components);
 @import "ec-settings.css" layer(components);

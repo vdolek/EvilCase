@@ -47,6 +47,10 @@
             @status
         }
     }
+    @if (this.Intro is not null)
+    {
+        <div class="ec-preview-intro">@this.Intro</div>
+    }
     <div class="ec-preview-stage ec-text-editor-stage" inert="@this.Locked">
         <div @ref="this.host" class="ec-text-editor"></div>
     </div>
@@ -105,6 +109,12 @@
 
     [Parameter]
     public RenderFragment? Notes { get; set; }
+
+    /// <summary>
+    /// What stands between the toolbar and the text.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? Intro { get; set; }
 
     /// <summary>
     /// The Změny on the editor's toolbar; null leaves them out. The read-only view has none.

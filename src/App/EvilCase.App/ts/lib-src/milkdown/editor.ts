@@ -27,6 +27,7 @@ import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import type { Command } from '@milkdown/kit/prose/state';
 import type { EditorView } from '@milkdown/kit/prose/view';
 import { showProperties } from './properties.js';
+import type { Transcript } from './shared.js';
 import type { Match } from '../../js/text-search.js';
 
 interface SearchState {
@@ -44,7 +45,7 @@ const recountDelay = 250;
 // Opens the Markdown text in parent, read-only unless editable. While editable, onChange(dirty, active, disabled) hears
 // whether the text changed since the edit began and which toolbar commands are on and unavailable at the cursor; onFind
 // runs on Ctrl+F or Cmd+F; onMatches(current, total) hears the search's position and count while a query is set.
-// match(text, query) answers the matches of query in the text of one block as [from, to] offsets.
+// transcript makes page markers separators of pages. match(text, query) answers the matches of query in the text of one block as [from, to] offsets.
 export async function createMarkdown(
     parent: HTMLElement,
     text: string,
@@ -54,6 +55,7 @@ export async function createMarkdown(
     onFind: () => void,
     onMatches: (current: number, total: number) => void,
     match: (text: string, query: string) => Match[],
+    transcript?: Transcript | null,
 ) {
     const state: {
         editable: boolean;
@@ -208,6 +210,7 @@ export async function createMarkdown(
                 ? { class: 'ec-markdown-content', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label }
                 : { class: 'ec-markdown-content' },
         history: true,
+        transcript,
         plugins: [
             new Plugin({
                 view: () => ({

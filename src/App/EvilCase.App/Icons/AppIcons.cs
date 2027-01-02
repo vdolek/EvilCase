@@ -417,6 +417,11 @@ public static class AppIcons
         + "<path d='M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06' />"
         + "<path d='M15 19l2 2l4 -4' />";
 
+    public const string ShieldExclamation = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
+        + "<path d='M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3' />"
+        + "<path d='M12 9v4' />"
+        + "<path d='M12 16.5v.01' />";
+
     public const string ShieldQuestion = "<path stroke='none' d='M0 0h24v24H0z' fill='none' />"
         + "<path d='M15.065 19.732c-.95 .557 -1.98 .986 -3.065 1.268a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3"
         + "c.51 1.738 .617 3.55 .333 5.303' />"

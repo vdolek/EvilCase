@@ -36,14 +36,32 @@ function markdownOf(host: HTMLElement) {
     return markdown;
 }
 
+// The menu opens below the button, above it where the window ends sooner than the room a menu needs.
+const menuRoom = 140;
+
+function openPage(owner: DotNetObject, page: number, button: HTMLElement) {
+    const { right, top, bottom } = button.getBoundingClientRect();
+    const fits = bottom + menuRoom <= innerHeight;
+    return owner.invokeMethodAsync(
+        'NotifyPage',
+        page,
+        document.documentElement.clientWidth - right,
+        fits ? bottom : null,
+        fits ? null : innerHeight - top,
+    );
+}
+
 // Opens the text in host, read-only unless editable. While editable, Ctrl+S or Cmd+S anywhere in the dialog asks the owner
-// to save. The owner hears NotifyChanged(dirty, active, disabled), NotifyMatches(current, total) of its search, NotifyFind
-// on Ctrl+F and NotifySave.
+// to save. A transcript shows its page markers as separators, with pageActions each with a button. The owner hears NotifyChanged(dirty, active, disabled), NotifyMatches(current, total) of its search, NotifyFind
+// on Ctrl+F, NotifySave and, of a page's button, NotifyPage(page, right, top, bottom) with the place of a menu at it: pixels
+// from the right edge of the window and from its top or its bottom.
 export async function openMarkdown(
     host: HTMLElement,
     text: string,
     editable: boolean,
     label: string,
+    transcript: boolean,
+    pageActions: boolean,
     owner: DotNetObject,
 ) {
     closeMarkdown(host);
@@ -80,6 +98,9 @@ export async function openMarkdown(
                 void owner.invokeMethodAsync('NotifyMatches', current, total);
             },
             (blockText, query) => findMatches(foldText(blockText), query),
+            transcript
+                ? { onPage: pageActions ? (page, button) => void openPage(owner, page, button) : undefined }
+                : null,
         );
     } catch (error) {
         if (views.get(host) === entry) views.delete(host);

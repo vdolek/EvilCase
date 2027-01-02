@@ -1,0 +1,23 @@
+@* Switches a file's preview between its content and its stored text. *@
+<div class="ec-segmented ec-segmented-compact ec-preview-switch" role="group" aria-label="Náhled nebo text">
+    <button type="button" class="ec-segment" aria-pressed="@(this.Text ? "false" : "true")" @onclick="() => this.OnSwitch.InvokeAsync(false)">
+        <EcIcon Paths="@AppIcons.FileTypeOther" Size="EcIconSize.Small" />Náhled
+    </button>
+    <button type="button" class="ec-segment" aria-pressed="@(this.Text ? "true" : "false")" @onclick="() => this.OnSwitch.InvokeAsync(true)">
+        <EcIcon Paths="@AppIcons.FileText" Size="EcIconSize.Small" />Text
+    </button>
+</div>
+
+@code {
+    /// <summary>
+    /// Whether the text is shown.
+    /// </summary>
+    [Parameter]
+    public bool Text { get; set; }
+
+    /// <summary>
+    /// Raised with true for the text, false for the content.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> OnSwitch { get; set; }
+}

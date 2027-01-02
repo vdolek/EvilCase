@@ -1,0 +1,19 @@
+@* The switch of a preview that has no toolbar of its own; nothing for a file without a switch. *@
+@if (this.Switch is not null)
+{
+    <div class="ec-preview-toolbar">
+        @this.Switch
+        @if (this.Actions is not null)
+        {
+            <div class="ec-preview-toolbar-actions">@this.Actions</div>
+        }
+    </div>
+}
+
+@code {
+    [CascadingParameter(Name = "PreviewSwitch")]
+    public RenderFragment? Switch { get; set; }
+
+    [CascadingParameter(Name = "PreviewActions")]
+    public RenderFragment? Actions { get; set; }
+}

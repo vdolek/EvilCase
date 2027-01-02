@@ -30,4 +30,9 @@ public sealed record FileTextVersionItem
     /// miss an instruction, may not have come yet, or be off.
     /// </summary>
     public string? FlagReason { get; init; }
+
+    /// <summary>
+    /// Whether the check for instructions to an AI is still to come.
+    /// </summary>
+    public bool IsCheckPending { get; init; }
 }

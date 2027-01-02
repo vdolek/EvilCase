@@ -31,6 +31,11 @@ public sealed record FileTextListItem
     public int? PdfPageCount { get; init; }
 
     /// <summary>
+    /// The number of the current text; null where there is none.
+    /// </summary>
+    public int? TextVersion { get; init; }
+
+    /// <summary>
     /// Where the current text comes from; null where there is none.
     /// </summary>
     public FileTextSource? Source { get; init; }

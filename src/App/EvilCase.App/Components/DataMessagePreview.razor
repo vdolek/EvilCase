@@ -54,6 +54,7 @@
                         {
                             var attachmentIndex = index;
                             var item = message.Attachments[index];
+                            var marks = this.Marks?.Invoke(index) ?? default;
 
                             <li class="ec-preview-data-message-attachment">
                                 <EcFileIcon FileName="@item.Name" Size="EcFileIconSize.Compact" />
@@ -70,6 +71,7 @@
                                 {
                                     <EcBadge Text="písemnost" Tone="EcBadgeTone.Official" />
                                 }
+                                <FileTextBadges Flagged="marks.Flagged" Missing="marks.Missing" />
                                 <span class="ec-preview-data-message-attachment-size">@FileSizeDisplay.Text(item.Content.Length)</span>
                                 <EcButton Variant="EcButtonVariant.Secondary" Size="EcButtonSize.Compact" Icon="@AppIcons.Download"
                                           AriaLabel="@($"Stáhnout {item.Name}")" data-tooltip="Stáhnout" OnClick="() => this.DownloadAttachment(item)" />
@@ -108,6 +110,12 @@
 
     [Parameter, EditorRequired]
     public required string FileName { get; set; }
+
+    /// <summary>
+    /// What the texts of the files inside say, by their index: flagged, missing.
+    /// </summary>
+    [Parameter]
+    public Func<int, (bool Flagged, bool Missing)>? Marks { get; set; }
 
     /// <summary>
     /// The stored file the ZFO is, whose signature the server verifies; null for an attachment of another data message.

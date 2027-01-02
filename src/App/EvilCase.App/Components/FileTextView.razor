@@ -1,0 +1,313 @@
+@using EvilBrains.EvilCase.Api.Client
+@using EvilBrains.EvilCase.Api.Contract.Files
+@using EvilBrains.EvilCase.Domain.Ai
+@using EvilBrains.EvilCase.Domain.Files
+@implements IDisposable
+@inject IFileTextsClient FileTexts
+@inject ILogger<FileTextView> Logger
+
+@* The stored text of one version of a file, or of a file inside it, shown as a Markdown file is; in place of a text that is
+   not there its state. While the text is being made the view asks for it again by itself. *@
+@if (this.failed)
+{
+    <PreviewSwitchBar />
+    <div class="ec-preview-message">
+        <div class="ec-alert" role="alert"><EcIcon Paths="@AppIcons.AlertTriangle" />Text se nepodařilo načíst. Zkuste to za chvíli znovu.</div>
+        <EcButton Variant="EcButtonVariant.Secondary" Icon="@AppIcons.Refresh" OnClick="this.Reload">Zkusit znovu</EcButton>
+    </div>
+}
+else if (this.unlisted)
+{
+    <PreviewSwitchBar />
+    <div class="ec-preview-message">
+        <span class="ec-text-state-icon" aria-hidden="true"><EcIcon Paths="@AppIcons.FileText" Size="EcIconSize.Large" /></span>
+        <p class="ec-preview-message-title">Text není k dispozici</p>
+        <p class="ec-preview-message-text">Soubor, ve kterém je, se ještě nezpracoval, nebo je příloh příliš mnoho.</p>
+    </div>
+}
+else if (this.page is not { } shown)
+{
+    <PreviewSwitchBar />
+    <p class="ec-preview-message">Načítám…</p>
+}
+else if (shown.TextVersion is not { } version)
+{
+    var (title, text) = FileTextDisplay.State(shown);
+
+    <PreviewSwitchBar />
+    <div class="ec-preview-message" role="status">
+        <span class="@(shown.State is FileTextState.NotTranscribed or FileTextState.Unreadable ? "ec-text-state-icon ec-text-state-icon-warning" : "ec-text-state-icon")" aria-hidden="true"><EcIcon Paths="@FileTextDisplay.StateIcon(shown.State)" Size="EcIconSize.Large" /></span>
+        <p class="ec-preview-message-title">@title</p>
+        <p class="ec-preview-message-text">@text</p>
+        @if (shown.State is FileTextState.NotTranscribed or FileTextState.Unreadable && this.Actions.Count > 0)
+        {
+            <div class="ec-text-state-actions">
+                @foreach (var action in this.Actions)
+                {
+                    <EcButton Variant="EcButtonVariant.Secondary" Icon="@action.Icon" OnClick="action.OnSelect">@action.Text</EcButton>
+                }
+            </div>
+        }
+    </div>
+}
+else
+{
+    <MarkdownView @key="version.Number" Text="@this.content" FileName="@this.FileName" Source="this.source" SourceChanged="shownSource => this.source = shownSource"
+                  Transcript OnPage="@(this.OnRequestPage.HasDelegate ? EventCallback.Factory.Create<TranscriptPage>(this, pressed => this.pressed = pressed) : default)"
+                  OnUnavailable="() => this.failed = true">
+        <Notes>
+            @if (this.truncated)
+            {
+                <ToolbarNote Text="Text je delší, zobrazuje se jen jeho začátek." />
+            }
+        </Notes>
+        <Intro>
+            <div class="ec-text-source">
+                <span class="ec-text-source-origin" data-source="@version.Source"><EcIcon Paths="@FileTextDisplay.SourceIcon(version.Source)" Size="EcIconSize.Small" />@FileTextDisplay.Source(version)</span>
+                @if (version.Source != FileTextSource.File)
+                {
+                    <span class="ec-text-source-note">Rozhodující je originál</span>
+                }
+            </div>
+            @if (version.FlagReason is { } reason)
+            {
+                <FileTextFlag Reason="@reason" OnRemove="@(this.OnRemoveFlag.HasDelegate ? EventCallback.Factory.Create(this, () => this.OnRemoveFlag.InvokeAsync(version.Number)) : default)" />
+            }
+            @if (shown.State == FileTextState.Pending)
+            {
+                <div class="ec-text-note" role="status"><EcIcon Paths="@AppIcons.Clock" />Text se připravuje znovu. Do té doby se ukazuje dosavadní.</div>
+            }
+            else if (shown.Reason is not null)
+            {
+                <div class="ec-alert ec-alert-warning" role="status"><EcIcon Paths="@AppIcons.AlertTriangle" />@($"Nový text se nepodařilo připravit, ukazuje se dosavadní. {FileTextDisplay.Reason(shown)}")</div>
+            }
+            @if (this.gaps is not null)
+            {
+                <div class="ec-alert ec-alert-warning" role="note"><EcIcon Paths="@AppIcons.AlertTriangle" />@this.gaps</div>
+            }
+        </Intro>
+    </MarkdownView>
+}
+
+@if (this.pressed is { } place)
+{
+    <EcMenuPanel AriaLabel="Přepsat stranu" Title="@($"Strana {place.Number}")" Style="@place.Style" OnClose="this.ClosePageMenu" OnEscape="this.ClosePageMenu"
+                 OnSelect="this.SelectPageAction" Items="@([this.PageAction(place.Number, AiModelTier.Strong), this.PageAction(place.Number, AiModelTier.Fast)])" />
+}
+
+@code {
+    private static readonly TimeSpan DefaultPollInterval = TimeSpan.FromSeconds(3);
+
+    private CancellationTokenSource? loading;
+
+    private FileTextPage? page;
+
+    // The whole text of the wording in page, its start where it was cut.
+    private string content = "";
+
+    private bool truncated;
+
+    private string? gaps;
+
+    private bool failed;
+
+    // The last question failed over a text shown already, which may no longer hold.
+    private bool stale;
+
+    private bool disposed;
+
+    // The server knows no such file inside the version.
+    private bool unlisted;
+
+    private bool source;
+
+    // The page whose button was pressed; its menu is open.
+    private TranscriptPage? pressed;
+
+    [Parameter, EditorRequired]
+    public required Guid FileId { get; set; }
+
+    [Parameter, EditorRequired]
+    public required int Version { get; set; }
+
+    /// <summary>
+    /// The path of the file inside the version; empty for the version itself.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public required string Part { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string FileName { get; set; }
+
+    /// <summary>
+    /// The ways to have the text made, offered where there is none.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<EcMenuItem> Actions { get; set; } = [];
+
+    /// <summary>
+    /// Raised with a page of a PDF to transcribe again; without it the separators of pages have no button.
+    /// </summary>
+    [Parameter]
+    public EventCallback<(int Page, AiModelTier Model)> OnRequestPage { get; set; }
+
+    /// <summary>
+    /// Raised with the number of the flagged wording; without it the flag only shows.
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnRemoveFlag { get; set; }
+
+    /// <summary>
+    /// Raised when the text the view waited for was made or turned out not to be, and when its check ended.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnMade { get; set; }
+
+    /// <summary>
+    /// The pause between two questions about a text being made.
+    /// </summary>
+    [Parameter]
+    public TimeSpan PollInterval { get; set; } = DefaultPollInterval;
+
+    /// <summary>
+    /// Reads the text again; the one shown stays until then. Nothing once the view is gone.
+    /// </summary>
+    public async Task Reload()
+    {
+        if (this.disposed)
+            return;
+
+        if (this.loading is not null)
+            await this.loading.CancelAsync();
+
+        this.loading?.Dispose();
+        this.loading = new CancellationTokenSource();
+
+        var token = this.loading.Token;
+
+        this.failed = false;
+        this.unlisted = false;
+
+        await this.Load(token);
+
+        if (!token.IsCancellationRequested && this.Waits)
+            _ = this.Follow(token);
+    }
+
+    public void Dispose()
+    {
+        this.disposed = true;
+        this.loading?.Cancel();
+        this.loading?.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await this.Reload();
+    }
+
+    private bool Waits => this.stale || this.page is { State: FileTextState.Pending } or { TextVersion.IsCheckPending: true };
+
+    // Asks until the text is made and checked; a question that fails is asked again.
+    private async Task Follow(CancellationToken token)
+    {
+        try
+        {
+            while (this.Waits)
+            {
+                var before = Progress(this.page);
+
+                await Task.Delay(this.PollInterval, token);
+                await this.InvokeAsync(() => this.Load(token));
+
+                if (!token.IsCancellationRequested && Progress(this.page) != before)
+                    await this.InvokeAsync(this.OnMade.InvokeAsync);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The view closed or started to read anew.
+        }
+    }
+
+    private static (FileTextState? State, int? Number, bool? CheckPending) Progress(FileTextPage? page)
+    {
+        return (page?.State, page?.TextVersion?.Number, page?.TextVersion?.IsCheckPending);
+    }
+
+    private async Task Load(CancellationToken token)
+    {
+        try
+        {
+            var first = await this.FileTexts.ReadFileText(this.FileId, this.Version, this.Part, textVersion: null, page: 1, token);
+
+            if (first.TextVersion?.Number != this.page?.TextVersion?.Number)
+                await this.ReadWhole(first, token);
+
+            token.ThrowIfCancellationRequested();
+            this.page = first;
+            this.stale = false;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (ApiException exception) when (exception.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            this.page = null;
+            this.stale = false;
+            this.unlisted = true;
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException or TaskCanceledException)
+        {
+            this.Logger.LogWarning(exception, "Loading the text of file {FileId} failed", this.FileId);
+
+            this.failed = this.page is null;
+            this.stale = !this.failed;
+        }
+
+        this.StateHasChanged();
+    }
+
+    // The other pages are of the wording the first one is, whatever comes meanwhile.
+    private async Task ReadWhole(FileTextPage first, CancellationToken token)
+    {
+        var text = new System.Text.StringBuilder(first.Text);
+        var pages = Math.Min(first.PageCount, FileLimits.MaxTextLength / FileLimits.TextPageLength);
+
+        for (var number = 2; number <= pages; number++)
+        {
+            var next = await this.FileTexts.ReadFileText(this.FileId, this.Version, this.Part, first.TextVersion?.Number, number, token);
+
+            text.Append(next.Text);
+        }
+
+        token.ThrowIfCancellationRequested();
+
+        this.content = text.ToString();
+        this.truncated = first.PageCount > pages;
+        this.gaps = first.TextVersion is null ? null : FileTextDisplay.Gaps(this.content);
+    }
+
+    private void ClosePageMenu()
+    {
+        this.pressed = null;
+    }
+
+    private async Task SelectPageAction(EcMenuItem item)
+    {
+        this.pressed = null;
+
+        await item.OnSelect.InvokeAsync();
+    }
+
+    private EcMenuItem PageAction(int number, AiModelTier model)
+    {
+        return new EcMenuItem
+        {
+            Text = model == AiModelTier.Strong ? "Přepsat stranu silným modelem" : "Přepsat stranu rychlým modelem",
+            Icon = AppIcons.Refresh,
+            OnSelect = EventCallback.Factory.Create(this, () => this.OnRequestPage.InvokeAsync((number, model))),
+        };
+    }
+}
