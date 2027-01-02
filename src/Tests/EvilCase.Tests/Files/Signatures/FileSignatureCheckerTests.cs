@@ -6,7 +6,7 @@ using EvilBrains.EvilCase.Domain.Users;
 using EvilBrains.EvilCase.Files;
 using EvilBrains.EvilCase.Tests.Auth;
 using EvilBrains.EvilCase.Tests.Data;
-using EvilBrains.EvilCase.Tests.Frontend;
+using EvilBrains.EvilCase.Tests.Formats;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;

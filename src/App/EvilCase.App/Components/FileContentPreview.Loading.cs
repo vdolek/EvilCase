@@ -4,6 +4,7 @@ using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.App.Files;
 using EvilBrains.EvilCase.App.Models;
+using EvilBrains.EvilCase.Formats;
 using Microsoft.JSInterop;
 
 namespace EvilBrains.EvilCase.App.Components;
@@ -16,6 +17,13 @@ public partial class FileContentPreview
     [
         "DocumentFormat.OpenXml.wasm", "DocumentFormat.OpenXml.Framework.wasm", "System.IO.Packaging.wasm", "ExcelDataReader.wasm",
         "ExcelNumberFormat.wasm", "System.Text.Encoding.CodePages.wasm",
+    ];
+
+    // The project file lists the same ones for lazy loading.
+    private static readonly string[] EmailAssemblies =
+    [
+        "MimeKitLite.wasm", "MsgReader.wasm", "RtfPipe.wasm", "UtfUnknown.wasm", "Microsoft.Maui.Graphics.wasm",
+        "Microsoft.IO.RecyclableMemoryStream.wasm", "System.Security.Cryptography.Pkcs.wasm", "System.Text.Encoding.CodePages.wasm",
     ];
 
     private CancellationTokenSource? loadToken;
@@ -239,7 +247,7 @@ public partial class FileContentPreview
     {
         var bytes = await ReadBytes(content, token);
 
-        await this.Assemblies.LoadAssembliesAsync(EmailFile.Assemblies);
+        await this.Assemblies.LoadAssembliesAsync(EmailAssemblies);
 
         var message = await EmailFile.ParseOrDefault(fileName, bytes, async html => await this.Previews.HtmlToText(html, token));
 

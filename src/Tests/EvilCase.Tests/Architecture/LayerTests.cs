@@ -17,13 +17,14 @@ public class LayerTests
     private static readonly Dictionary<string, IReadOnlyList<string>> AllowedReferences = new()
     {
         ["Host"] = ["Api", "App", "Business", "Ai", "Auth", "Files", "Data", "Data.Migrations", "Api.Contract"],
-        ["App"] = ["Api.Client", "Api.Contract", "Domain"],
+        ["App"] = ["Api.Client", "Formats", "Api.Contract", "Domain"],
         ["Api.Client"] = ["Api.Contract", "Domain"],
         ["Api"] = ["Business", "Auth", "Api.Contract", "Domain"],
         ["Business"] = ["Data", "Files", "Ai", "Api.Contract", "Domain"],
         ["Ai"] = ["Domain"],
         ["Auth"] = ["Data", "Api.Contract", "Domain"],
         ["Files"] = [],
+        ["Formats"] = ["Api.Contract", "Domain"],
         ["Data.Migrations"] = ["Data", "Domain"],
         ["Data"] = ["Domain"],
         ["Api.Contract"] = ["Domain"],

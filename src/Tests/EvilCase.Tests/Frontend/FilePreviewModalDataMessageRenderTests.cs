@@ -3,7 +3,8 @@ using Bunit;
 using EvilBrains.EvilCase.Api.Client;
 using EvilBrains.EvilCase.Api.Contract.Files;
 using EvilBrains.EvilCase.App.Components;
-using EvilBrains.EvilCase.App.Files;
+using EvilBrains.EvilCase.Formats;
+using EvilBrains.EvilCase.Tests.Formats;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EvilBrains.EvilCase.Tests.Frontend;

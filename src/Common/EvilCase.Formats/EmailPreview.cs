@@ -1,0 +1,14 @@
+namespace EvilBrains.EvilCase.Formats;
+
+/// <summary>
+/// A message as the preview shows it: the headers, the body as plain text, and the attachments by name.
+/// </summary>
+public sealed record EmailPreview(
+    string From,
+    IReadOnlyList<string> To,
+    IReadOnlyList<string> Cc,
+    string Subject,
+    DateTimeOffset? Date,
+    string Body,
+    bool Truncated,
+    IReadOnlyList<EmailAttachment> Attachments);
